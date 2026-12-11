@@ -29,6 +29,9 @@ dependencies {
     modRuntimeOnly "net.fabricmc:fabric-language-kotlin:${cobblemon_kotlin_version}"
     runtimeOnly "org.graalvm.js:js:${cobblemon_graaljs_version}"
     runtimeOnly "org.mongodb:mongodb-driver-sync:${cobblemon_mongodb_version}"
+
+    // Cobblemon's battle engine also needs ICU4J on the dedicated server.
+    minecraftServerRuntimeLibraries "com.ibm.icu:icu4j:${cobblemon_icu_version}"
 }
 
 java {
