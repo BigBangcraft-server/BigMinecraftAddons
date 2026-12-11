@@ -12,8 +12,16 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.pedrodalben.bigminecraftaddons.BigMinecraftAddons"]
+    "main": ["com.pedrodalben.bigminecraftaddons.BigMinecraftAddons"],
+    "client": ["com.pedrodalben.bigminecraftaddons.client.BigMinecraftAddonsClient"]
   },
+  "mixins": [
+    "bigminecraftaddons.mixins.json",
+    {
+      "config": "bigminecraftaddons.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.17.2",
     "fabric-api": "*",

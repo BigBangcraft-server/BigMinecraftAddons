@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.pedrodalben.bigminecraftaddons.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FoodDataExhaustionMixin",
+    "PlayerExhaustionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -7,6 +7,17 @@ plugins {
 group = 'com.pedrodalben'
 version = mod_version
 
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        bigminecraftaddons {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
 repositories {
     maven {
         name = 'Modrinth'

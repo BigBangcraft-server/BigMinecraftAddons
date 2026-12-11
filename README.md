@@ -1,6 +1,16 @@
 # Big Minecraft Addons
 
-Mod Java de código aberto para criar extensões para o Cobblemon no Fabric. A versão inicial (0.1.0) inclui o ponto de entrada do mod e o ambiente de desenvolvimento com Cobblemon.
+Mod Java de código aberto com extensões para o Cobblemon no Fabric.
+
+## Mounjaro
+
+O boticário de campo prepara este aplicador com uma Fruta Oran para expedições longas. Combine a fruta, um lingote de cobre e um frasco de vidro em qualquer ordem na bancada. A receita aparece no livro quando você obtém a Fruta Oran. No criativo, procure em Comidas e Bebidas ou use `/give @s bigminecraftaddons:mounjaro`.
+
+Cada caneta começa com três aplicações e ocupa um espaço próprio no inventário. Segure o botão de usar por 1,6 segundo para aplicar na barriga do personagem. Cada aplicação concluída gasta uma dose e reduz em 70% o gasto de fome durante 30 minutos de jogo, inclusive durante a regeneração natural. A próxima aplicação fica disponível quando o efeito termina.
+
+Cada aplicação tem 15% de chance de causar Náusea I por cinco segundos junto com o efeito de redução de fome.
+
+O reservatório e a descrição do item mostram as doses restantes. A caneta vazia fica no inventário. O comando `/give @s bigminecraftaddons:mounjaro` entrega uma caneta cheia. Para testar uma carga específica, use por exemplo `/give @s bigminecraftaddons:mounjaro[bigminecraftaddons:doses=1]`.
 
 ## Compatibilidade
 

@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bigminecraftaddons:item/mounjaro_empty"
+  },
+  "overrides": [
+    {
+      "predicate": { "bigminecraftaddons:doses": 0.25 },
+      "model": "bigminecraftaddons:item/mounjaro_one"
+    },
+    {
+      "predicate": { "bigminecraftaddons:doses": 0.50 },
+      "model": "bigminecraftaddons:item/mounjaro_two"
+    },
+    {
+      "predicate": { "bigminecraftaddons:doses": 0.75 },
+      "model": "bigminecraftaddons:item/mounjaro_full"
+    }
+  ]
+}

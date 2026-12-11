@@ -1,0 +1,10 @@
+{
+  "item.bigminecraftaddons.mounjaro": "Mounjaro",
+  "item.bigminecraftaddons.mounjaro.lore": "From the field apothecary, for the longest expeditions.",
+  "item.bigminecraftaddons.mounjaro.doses": "Applications remaining %s/%s",
+  "item.bigminecraftaddons.mounjaro.empty": "Empty reservoir",
+  "item.bigminecraftaddons.mounjaro.effect": "%s%% less hunger drain for %s min",
+  "item.bigminecraftaddons.mounjaro.nausea": "%s%% chance of nausea for %s s",
+  "item.bigminecraftaddons.mounjaro.use": "Hold %s to apply.",
+  "effect.bigminecraftaddons.appetite_control": "Controlled Appetite"
+}

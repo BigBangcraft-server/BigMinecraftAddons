@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.pedrodalben.bigminecraftaddons.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ItemInHandLayerMixin",
+    "ItemInHandRendererMixin",
+    "PlayerModelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
