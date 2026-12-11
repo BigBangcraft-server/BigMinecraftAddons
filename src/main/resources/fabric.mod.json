@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "bigminecraftaddons",
+  "version": "${version}",
+  "name": "Big Minecraft Addons",
+  "description": "A Fabric mod for extensions to Cobblemon.",
+  "authors": ["Pedro Dalben"],
+  "contact": {
+    "sources": "https://github.com/pedro-dalben/BigMinecraftAddons",
+    "issues": "https://github.com/pedro-dalben/BigMinecraftAddons/issues"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.pedrodalben.bigminecraftaddons.BigMinecraftAddons"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.2",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "cobblemon": "=${cobblemon_version}"
+  }
+}
