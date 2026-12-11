@@ -16,7 +16,7 @@ Instale o Fabric Loader para Minecraft 1.21.1. Coloque os JARs do addon, da Fabr
 
 ## Desenvolvimento
 
-Instale o JDK 21 e abra o repositório como um projeto Gradle no IDE. O Gradle Wrapper usa Gradle 9.9.4 e o build usa Fabric Loom 1.17.21.
+Instale o JDK 21 e abra o repositório como um projeto Gradle no IDE. O Gradle Wrapper usa Gradle 9.8.1 com Fabric Loom 1.17.21. O plugin Kotlin do Gradle habilita o remapeamento dos metadados do Cobblemon. O código do addon é escrito em Java.
 
 ```sh
 ./gradlew build       # Compila e empacota o addon

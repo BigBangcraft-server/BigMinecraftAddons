@@ -1,4 +1,6 @@
 plugins {
+    // Loom uses this plugin to remap the Kotlin metadata in Cobblemon.
+    id 'org.jetbrains.kotlin.jvm' version "${kotlin_plugin_version}"
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 }
 
@@ -22,6 +24,11 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     modImplementation "maven.modrinth:cobblemon:${cobblemon_modrinth_version}"
+
+    // Loom removes the nested JARs from Cobblemon when remapping it for development.
+    modRuntimeOnly "net.fabricmc:fabric-language-kotlin:${cobblemon_kotlin_version}"
+    runtimeOnly "org.graalvm.js:js:${cobblemon_graaljs_version}"
+    runtimeOnly "org.mongodb:mongodb-driver-sync:${cobblemon_mongodb_version}"
 }
 
 java {
