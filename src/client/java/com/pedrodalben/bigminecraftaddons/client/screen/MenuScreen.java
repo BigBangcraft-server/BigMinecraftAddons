@@ -3,7 +3,6 @@ package com.pedrodalben.bigminecraftaddons.client.screen;
 import static com.pedrodalben.bigminecraftaddons.client.screen.MenuFiles.text;
 
 import com.pedrodalben.bigminecraftaddons.client.mission.MissionClient;
-import io.wispforest.owo.ui.base.BaseOwoScreen;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.Components;
 import io.wispforest.owo.ui.component.LabelComponent;
@@ -13,7 +12,6 @@ import io.wispforest.owo.ui.container.ScrollContainer;
 import io.wispforest.owo.ui.core.Color;
 import io.wispforest.owo.ui.core.HorizontalAlignment;
 import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.OwoUIAdapter;
 import io.wispforest.owo.ui.core.Sizing;
 import io.wispforest.owo.ui.core.VerticalAlignment;
 import java.util.ArrayList;
@@ -29,7 +27,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-final class MenuScreen extends BaseOwoScreen<FlowLayout> {
+final class MenuScreen extends TrainerScreen {
     private static final int PANEL_PADDING = 10;
 
     private final MenuDefinition menu;
@@ -55,17 +53,7 @@ final class MenuScreen extends BaseOwoScreen<FlowLayout> {
     }
 
     @Override
-    protected OwoUIAdapter<FlowLayout> createAdapter() {
-        return OwoUIAdapter.create(this, Containers::verticalFlow);
-    }
-
-    @Override
     protected void init() {
-        if (uiAdapter != null) {
-            // Recalculate the bounded panel size when the window or GUI scale changes.
-            uiAdapter.dispose();
-            uiAdapter = null;
-        }
         super.init();
         revealSelectedTab();
     }
@@ -77,9 +65,9 @@ final class MenuScreen extends BaseOwoScreen<FlowLayout> {
         root.verticalAlignment(VerticalAlignment.CENTER);
 
         boolean journal = menu.tabs().size() >= 6;
-        int panelWidth = Math.min(journal ? 488 : 400, width - 16);
+        int panelWidth = panelWidth();
         FlowLayout panel = Containers.verticalFlow(
-                Sizing.fixed(panelWidth), Sizing.fixed(Math.min(journal ? 304 : 220, height - 16)));
+                Sizing.fixed(panelWidth), Sizing.fixed(journal ? panelHeight() : Math.min(220, panelHeight())));
         panel.gap(8);
         panel.padding(Insets.of(PANEL_PADDING));
         panel.surface(theme.frame(menu.accent()));
@@ -89,11 +77,6 @@ final class MenuScreen extends BaseOwoScreen<FlowLayout> {
         int contentWidth = panelWidth - 2 * PANEL_PADDING;
         panel.child(header(contentWidth)).child(tabs(contentWidth)).child(page);
         showPage();
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
     }
 
     @Override

@@ -2,6 +2,12 @@
 
 **J → Rede** reúne os atalhos. A edição atual do BigBangDungeon abre expedições com `/dungeon`. A do BigBangGyms abre ginásios com `/ginasio` e competição com `/ranked`. Abrir por comando, diário, portal ou atalho passa pelo mesmo menu do servidor quando a página pertence a um desses dois mods.
 
+## Tela e controles
+
+Desde a versão 0.2.1, a Central se ajusta à escala da interface e deixa margens ao redor dos cartões. Use a roda do mouse para percorrer as listas. Em um serviço, **Esc** volta dos detalhes para a lista e fecha a janela quando você já está na lista. A tecla de inventário também fecha o serviço.
+
+Os atalhos de inventário do FTB e os itens do JEI ficam no inventário normal. A Central adia a exibição das notificações flutuantes do Minecraft enquanto estiver aberta. Não é preciso mudar a escala global, as teclas ou a configuração dos outros mods.
+
 ## Instalar
 
 1. Use o mesmo JAR do Big Minecraft Addons com `service_v1` nos clientes e no servidor Fabric 1.21.1, junto das [dependências da Central](../README.md#compatibilidade). Troque os JARs antigos, inclusive os que tenham o mesmo nome.
@@ -28,6 +34,8 @@ Edite o JSON em UTF-8 e reabra a página. Só o arquivo alterado é relido. Para
 O botão **Rede** fecha o contêiner e abre a aba de serviços. Os campos de texto do modelo aceitam texto literal ou `{"translate":"chave.de.idioma"}`. O cartão mostra o ícone, nome e resumo recebidos do servidor. Use **+** para o texto completo e **Voltar** para retornar. Um clique normal executa a ação existente. O clique direito é reservado à ação secundária quando existir. Os demais cartões com **+** também aceitam o clique direito para leitura.
 
 ## Integrar outro mod de servidor
+
+No cliente, `ServiceScreen` usa `MenuAccess<ServiceMenu>` para manter os cliques e o estado sincronizados. A página é uma tela comum do owo, sem os slots gráficos de `AbstractContainerScreen`. Essa separação evita que integrações de inventário desenhem controles sobre os cartões. O servidor continua validando as ações.
 
 A Central registra `bigminecraftaddons:service_v1` em `BuiltInRegistries.MENU`. Faça a consulta opcional ao construir a página, depois da inicialização dos mods. Quando o tipo existir, use esse tipo no menu do servidor e abra um `ExtendedScreenHandlerFactory<CompoundTag>` com `ServerPlayer.openMenu`. Sem ele, mantenha o provedor vanilla. O tipo estendido usa `ByteBufCodecs.COMPOUND_TAG`.
 

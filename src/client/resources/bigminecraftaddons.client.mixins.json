@@ -5,7 +5,8 @@
   "client": [
     "ItemInHandLayerMixin",
     "ItemInHandRendererMixin",
-    "PlayerModelMixin"
+    "PlayerModelMixin",
+    "TrainerToastMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -4,14 +4,12 @@ import static com.pedrodalben.bigminecraftaddons.client.screen.MenuScreen.label;
 import static com.pedrodalben.bigminecraftaddons.client.screen.MenuScreen.row;
 
 import com.pedrodalben.bigminecraftaddons.menu.ServiceMenu;
-import io.wispforest.owo.ui.base.BaseOwoHandledScreen;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.Components;
 import io.wispforest.owo.ui.container.Containers;
 import io.wispforest.owo.ui.container.FlowLayout;
 import io.wispforest.owo.ui.core.HorizontalAlignment;
 import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.OwoUIAdapter;
 import io.wispforest.owo.ui.core.Size;
 import io.wispforest.owo.ui.core.Sizing;
 import io.wispforest.owo.ui.core.VerticalAlignment;
@@ -22,6 +20,7 @@ import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,15 +28,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 import org.lwjgl.glfw.GLFW;
 
-/** One handled owo screen for every registered service. No commands or game rules live here. */
-final class ServiceScreen extends BaseOwoHandledScreen<FlowLayout, ServiceMenu> {
+/** Keep vanilla container synchronization without exposing an inventory UI to JEI or FTB. */
+final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMenu> {
     private static final int GAP = 5;
     private static final long UNLOCK_FADE_MS = 1200;
+    private final ServiceMenu menu;
     private final ServiceLayout layout;
     private final ServiceLayout.Page page;
     private final MenuTheme theme;
@@ -53,31 +52,37 @@ final class ServiceScreen extends BaseOwoHandledScreen<FlowLayout, ServiceMenu> 
     }
 
     private ServiceScreen(ServiceMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
+        super(title);
+        this.menu = menu;
         layout = ServiceLayout.load(menu.page.getNamespace());
         page = layout.pages().getOrDefault(menu.page.getPath(), ServiceLayout.Page.DEFAULT);
         theme = layout.theme();
         accent = layout.accent();
-        for (Slot slot : menu.slots) disableSlot(slot);
     }
 
-    @Override protected OwoUIAdapter<FlowLayout> createAdapter() {
-        return OwoUIAdapter.create(this, Containers::verticalFlow);
+    @Override public ServiceMenu getMenu() {
+        return menu;
     }
 
-    @Override protected void init() {
-        if (uiAdapter != null) {
-            uiAdapter.dispose();
-            uiAdapter = null;
+    @Override public void onClose() {
+        if (minecraft.screen != this) return;
+        if (minecraft.player != null && minecraft.player.containerMenu == menu) {
+            minecraft.player.closeContainer();
+        } else {
+            super.onClose();
         }
-        super.init();
+    }
+
+    @Override public void removed() {
+        if (minecraft.player != null) menu.removed(minecraft.player);
+        super.removed();
     }
 
     @Override protected void build(FlowLayout root) {
         root.surface(theme.overlay);
         root.horizontalAlignment(HorizontalAlignment.CENTER);
         root.verticalAlignment(VerticalAlignment.CENTER);
-        int panelWidth = Math.min(488, width - 16);
+        int panelWidth = panelWidth();
         bodyWidth = panelWidth - 25;
         panel = Containers.verticalFlow(Sizing.fixed(panelWidth), Sizing.fixed(90)).gap(7);
         panel.padding(Insets.of(10));
@@ -86,21 +91,26 @@ final class ServiceScreen extends BaseOwoHandledScreen<FlowLayout, ServiceMenu> 
         redraw();
     }
 
-    @Override protected void containerTick() {
-        super.containerTick();
+    @Override public void tick() {
+        super.tick();
+        var player = minecraft.player;
+        if (player == null || player.containerMenu != menu || !player.isAlive() || player.isRemoved()) {
+            onClose();
+            return;
+        }
         if (!invalid && revision != menu.revision()) {
             pending = false;
             redraw();
         }
     }
 
-    // Disable the vanilla inventory's mouse shortcuts and labels, including outside-slot clicks.
-    @Override protected void slotClicked(Slot slot, int index, int button, ClickType type) {}
-    @Override protected void renderLabels(GuiGraphics context, int mouseX, int mouseY) {}
-
     @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (detail >= 0 && keyCode == GLFW.GLFW_KEY_ESCAPE) {
             inspect(-1);
+            return true;
+        }
+        if (minecraft.options.keyInventory.matches(keyCode, scanCode)) {
+            onClose();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
@@ -152,7 +162,7 @@ final class ServiceScreen extends BaseOwoHandledScreen<FlowLayout, ServiceMenu> 
         body.inflate(Size.of(bodyWidth, height));
         int footer = panel.children().size() > 2 ? 29 : 0;
         int desired = 56 + body.height() + footer;
-        panel.verticalSizing(Sizing.fixed(Math.clamp(desired, 114, Math.min(364, height - 16))));
+        panel.verticalSizing(Sizing.fixed(Math.clamp(desired, 114, panelHeight())));
     }
 
     private void overview(FlowLayout body) {
@@ -216,7 +226,13 @@ final class ServiceScreen extends BaseOwoHandledScreen<FlowLayout, ServiceMenu> 
         boolean back = detail >= 0 || menu.allows(menu.back, 0);
         int available = bodyWidth - (back ? 204 : 142);
         var headings = Containers.verticalFlow(Sizing.expand(), Sizing.content()).gap(3);
-        headings.child(label(Component.literal(fit(layout.title().component().getString(), available)), accent));
+        String path = layout.title().component().getString();
+        int separator = path.lastIndexOf('/');
+        String section = path.substring(separator + 1).strip();
+        if (separator >= 0 && !section.isEmpty() && font.width(path) > available) path = section;
+        var breadcrumb = label(Component.literal(fit(path, available)), accent);
+        breadcrumb.tooltip(layout.title().component());
+        headings.child(breadcrumb);
         var caption = label(Component.literal(fit(title.getString(), available - 12)).withStyle(ChatFormatting.BOLD),
                 theme.colors.text());
         caption.tooltip(Component.literal(title.getString()));
