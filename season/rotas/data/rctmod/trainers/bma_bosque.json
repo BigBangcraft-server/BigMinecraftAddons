@@ -1,0 +1,17 @@
+{
+  "name": "Iara do Bosque",
+  "team": [
+    {
+      "species": "oddish",
+      "level": 18
+    },
+    {
+      "species": "deerling",
+      "level": 19
+    },
+    {
+      "species": "ivysaur",
+      "level": 20
+    }
+  ]
+}

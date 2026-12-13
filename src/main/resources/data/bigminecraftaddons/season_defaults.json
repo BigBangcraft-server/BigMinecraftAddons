@@ -1,0 +1,316 @@
+{
+  "community": [
+    {
+      "id": "natal_2026",
+      "name": "Natal do BigMonCraft",
+      "period": {
+        "starts_at": "2026-12-13T00:00:00-03:00",
+        "ends_at": "2027-01-07T00:00:00-03:00",
+        "claim_until": "2027-01-14T00:00:00-03:00"
+      },
+      "kind": "capture",
+      "pokemon_type": "ice",
+      "goal": 50000,
+      "minimum_contribution": 5,
+      "stages": [
+        {
+          "required": 12500,
+          "item": "cobblemon:great_ball",
+          "count": 8
+        },
+        {
+          "required": 25000,
+          "item": "bigminecraftaddons:raid_key_3"
+        },
+        {
+          "required": 37500,
+          "cosmetic": "Cristal de Inverno"
+        },
+        {
+          "required": 50000,
+          "cosmetic": "Estrela do Natal de 2026"
+        }
+      ]
+    }
+  ],
+  "passes": [
+    {
+      "id": "passe_inverno_2026",
+      "name": "Passe de Inverno",
+      "period": {
+        "starts_at": "2026-12-13T00:00:00-03:00",
+        "ends_at": "2027-01-07T00:00:00-03:00",
+        "claim_until": "2027-01-14T00:00:00-03:00"
+      },
+      "xp": {
+        "capture": 10,
+        "victory": 15,
+        "expedition": 100,
+        "raid_win": 75,
+        "mission": 15,
+        "achievement": 25
+      },
+      "cosmetic_levels": [
+        {
+          "required": 1000,
+          "cosmetic": "Luzes do Porto"
+        },
+        {
+          "required": 2500,
+          "cosmetic": "Aurora do Farol"
+        },
+        {
+          "required": 5000,
+          "cosmetic": "Constelação de Natal"
+        }
+      ],
+      "levels": [
+        {
+          "required": 100,
+          "item": "cobblemon:great_ball",
+          "count": 2
+        },
+        {
+          "required": 200,
+          "item": "cobblemon:great_ball",
+          "count": 2
+        },
+        {
+          "required": 300,
+          "item": "cobblemon:great_ball",
+          "count": 2
+        },
+        {
+          "required": 400,
+          "item": "cobblemon:great_ball",
+          "count": 3
+        },
+        {
+          "required": 500,
+          "item": "cobblemon:great_ball",
+          "count": 3
+        },
+        {
+          "required": 600,
+          "item": "cobblemon:great_ball",
+          "count": 3
+        },
+        {
+          "required": 700,
+          "item": "cobblemon:great_ball",
+          "count": 3
+        },
+        {
+          "required": 800,
+          "item": "cobblemon:great_ball",
+          "count": 4
+        },
+        {
+          "required": 900,
+          "item": "cobblemon:great_ball",
+          "count": 4
+        },
+        {
+          "required": 1000,
+          "cosmetic": "Pedra do Farol"
+        },
+        {
+          "required": 1100,
+          "item": "cobblemon:great_ball",
+          "count": 4
+        },
+        {
+          "required": 1200,
+          "item": "cobblemon:great_ball",
+          "count": 5
+        },
+        {
+          "required": 1300,
+          "item": "cobblemon:great_ball",
+          "count": 5
+        },
+        {
+          "required": 1400,
+          "item": "cobblemon:great_ball",
+          "count": 5
+        },
+        {
+          "required": 1500,
+          "item": "cobblemon:great_ball",
+          "count": 5
+        },
+        {
+          "required": 1600,
+          "item": "cobblemon:great_ball",
+          "count": 6
+        },
+        {
+          "required": 1700,
+          "item": "cobblemon:great_ball",
+          "count": 6
+        },
+        {
+          "required": 1800,
+          "item": "cobblemon:great_ball",
+          "count": 6
+        },
+        {
+          "required": 1900,
+          "item": "cobblemon:great_ball",
+          "count": 6
+        },
+        {
+          "required": 2000,
+          "cosmetic": "Floco Dourado"
+        },
+        {
+          "required": 2100,
+          "item": "cobblemon:great_ball",
+          "count": 7
+        },
+        {
+          "required": 2200,
+          "item": "cobblemon:great_ball",
+          "count": 7
+        },
+        {
+          "required": 2300,
+          "item": "cobblemon:great_ball",
+          "count": 7
+        },
+        {
+          "required": 2400,
+          "item": "cobblemon:great_ball",
+          "count": 8
+        },
+        {
+          "required": 2500,
+          "item": "cobblemon:ultra_ball",
+          "count": 8
+        },
+        {
+          "required": 2600,
+          "item": "cobblemon:ultra_ball",
+          "count": 8
+        },
+        {
+          "required": 2700,
+          "item": "cobblemon:ultra_ball",
+          "count": 8
+        },
+        {
+          "required": 2800,
+          "item": "cobblemon:ultra_ball",
+          "count": 9
+        },
+        {
+          "required": 2900,
+          "item": "cobblemon:ultra_ball",
+          "count": 9
+        },
+        {
+          "required": 3000,
+          "cosmetic": "Lanterna de Gelo"
+        },
+        {
+          "required": 3100,
+          "item": "cobblemon:ultra_ball",
+          "count": 9
+        },
+        {
+          "required": 3200,
+          "item": "cobblemon:ultra_ball",
+          "count": 10
+        },
+        {
+          "required": 3300,
+          "item": "cobblemon:ultra_ball",
+          "count": 10
+        },
+        {
+          "required": 3400,
+          "item": "cobblemon:ultra_ball",
+          "count": 10
+        },
+        {
+          "required": 3500,
+          "item": "cobblemon:ultra_ball",
+          "count": 10
+        },
+        {
+          "required": 3600,
+          "item": "cobblemon:ultra_ball",
+          "count": 11
+        },
+        {
+          "required": 3700,
+          "item": "cobblemon:ultra_ball",
+          "count": 11
+        },
+        {
+          "required": 3800,
+          "item": "cobblemon:ultra_ball",
+          "count": 11
+        },
+        {
+          "required": 3900,
+          "item": "cobblemon:ultra_ball",
+          "count": 11
+        },
+        {
+          "required": 4000,
+          "cosmetic": "Enfeite Estrelado"
+        },
+        {
+          "required": 4100,
+          "item": "cobblemon:ultra_ball",
+          "count": 12
+        },
+        {
+          "required": 4200,
+          "item": "cobblemon:ultra_ball",
+          "count": 12
+        },
+        {
+          "required": 4300,
+          "item": "cobblemon:ultra_ball",
+          "count": 12
+        },
+        {
+          "required": 4400,
+          "item": "cobblemon:ultra_ball",
+          "count": 13
+        },
+        {
+          "required": 4500,
+          "item": "cobblemon:ultra_ball",
+          "count": 13
+        },
+        {
+          "required": 4600,
+          "item": "cobblemon:ultra_ball",
+          "count": 13
+        },
+        {
+          "required": 4700,
+          "item": "cobblemon:ultra_ball",
+          "count": 13
+        },
+        {
+          "required": 4800,
+          "item": "cobblemon:ultra_ball",
+          "count": 14
+        },
+        {
+          "required": 4900,
+          "item": "cobblemon:ultra_ball",
+          "count": 14
+        },
+        {
+          "required": 5000,
+          "cosmetic": "Mestre do Inverno"
+        }
+      ]
+    }
+  ]
+}

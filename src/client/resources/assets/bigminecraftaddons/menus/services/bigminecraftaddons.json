@@ -1,0 +1,63 @@
+{
+  "title": {"translate":"screen.bigminecraftaddons.trainer_panel.title"},
+  "icon": "minecraft:name_tag",
+  "theme": "christmas",
+  "accent": "#EBC57B",
+  "pages": {
+    "trainer_profile": {
+      "player_preview_slot": 4,
+      "groups": [
+        {"slots":[4],"columns":1,"lines":4,"highlight":true},
+        {"slots":[19,21],"lines":5},
+        {"slots":[23,25,31,33]}
+      ]
+    },
+    "trainer_achievements": {"groups":[{"slots":[4],"columns":1,"lines":0}],"columns":2,"lines":3},
+    "trainer_achievement": {"columns":2,"lines":2},
+    "trainer_favorite": {"columns":3,"lines":1},
+    "season_history": {"columns":2,"lines":3,"empty":{"translate":"screen.bigminecraftaddons.season.history_empty"}},
+    "season_catalog": {
+      "groups":[{"slots":[4],"columns":1,"lines":0}],
+      "empty":{"translate":"screen.bigminecraftaddons.season.empty"},
+      "columns":2,"lines":3
+    },
+    "community_goal": {"groups":[{"slots":[4],"columns":1,"lines":6,"highlight":true}],"columns":2},
+    "season_pass": {"groups":[{"slots":[4],"columns":1,"lines":5,"highlight":true}],"columns":3},
+    "season_cosmetic":{"columns":2,"lines":0},
+    "season_cosmetics": {"columns":3,"empty":{"translate":"screen.bigminecraftaddons.season.empty_cosmetics"}},
+    "group_invitation": {"groups":[{"slots":[4],"columns":1,"lines":1,"highlight":true}],"columns":2},
+    "group_directory": {
+      "groups":[{"slots":[0,4,8],"columns":3,"lines":0}],
+      "empty":{"translate":"screen.bigminecraftaddons.groups.empty"},
+      "columns":2,"lines":3
+    },
+    "group_details": {"groups":[{"slots":[4],"columns":1,"lines":4,"highlight":true},{"slots":[19,21,23],"columns":2}]},
+    "group_types":{"columns":3,"lines":0},
+    "group_tiers":{"columns":3,"lines":1},
+    "group_application":{"columns":2,"lines":0},
+    "group_applicants":{"columns":2,"lines":0},
+    "group_leave":{"columns":1,"lines":0},
+    "event_calendar": {
+      "groups": [{"slots":[0,4,8],"columns":3,"lines":0}],
+      "columns":2,"lines":3,
+      "empty":{"translate":"screen.bigminecraftaddons.calendar.empty"}
+    },
+    "event_details": {
+      "groups":[{"slots":[4],"columns":1,"lines":4,"highlight":true},{"slots":[19,21,23]}]
+    },
+    "trainer_inbox": {
+      "groups": [{"slots":[4,0,8],"columns":3,"lines":0}],
+      "empty": {"translate":"screen.bigminecraftaddons.inbox.empty"},
+      "columns":2,
+      "lines":4
+    },
+    "market_inbox":{"columns":2,"lines":2,"empty":{"translate":"screen.bigminecraftaddons.inbox.empty"}},
+    "inbox_preferences": {"columns":3,"lines":2},
+    "weekly_hunts": {
+      "groups": [
+        {"slots":[4],"columns":1,"highlight":true},
+        {"slots":[19,21,23,25],"columns":2,"lines":4}
+      ]
+    }
+  }
+}

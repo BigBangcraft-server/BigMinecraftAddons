@@ -1,0 +1,513 @@
+package com.pedrodalben.bigminecraftaddons.mission;
+
+import com.pedrodalben.bigminecraftaddons.Modules;
+import com.cobblemon.mod.common.Cobblemon;
+import com.cobblemon.mod.common.api.battles.model.actor.ActorType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.EntityArgument;
+import com.cobblemon.mod.common.api.events.CobblemonEvents;
+import com.cobblemon.mod.common.api.events.battles.BattleVictoryEvent;
+import com.cobblemon.mod.common.api.types.ElementalType;
+import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
+import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
+import com.pedrodalben.bigminecraftaddons.trainer.TrainerProfiles;
+import com.pedrodalben.bigminecraftaddons.notice.TrainerInbox;
+import com.pedrodalben.bigminecraftaddons.season.SeasonProgression;
+import com.pedrodalben.bigminecraftaddons.item.FieldTools;
+import java.io.IOException;
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
+import static com.pedrodalben.bigminecraftaddons.mission.MissionDefinition.Kind;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class Missions {
+    private static final Logger LOGGER = LoggerFactory.getLogger(BigMinecraftAddons.MOD_ID + "/missions");
+    private static final DateTimeFormatter RESET_DATE = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm XXX", Locale.ROOT);
+    private static final AttachmentType<MissionState> PROGRESS = AttachmentRegistry.create(
+            BigMinecraftAddons.id("mission_progress"), builder -> builder.persistent(MissionState.CODEC).copyOnDeath());
+    private static volatile Missions active;
+
+    private final MinecraftServer server;
+    private final Set<UUID> viewers = new HashSet<>();
+    private final Set<UUID> hudViewers = new HashSet<>();
+    private final Map<UUID, Integer> nextSync = new HashMap<>();
+    private final Map<UUID, Integer> nextInspection = new HashMap<>();
+    private final Map<UUID, Integer> nextClaim = new HashMap<>();
+    private final Map<UUID, MissionPackets.Notice> pending = new HashMap<>();
+    private MissionCatalog catalog;
+    private MissionCycle cachedCycle;
+    private int revision;
+
+    private Missions(MinecraftServer server) {
+        this.server = server;
+    }
+
+    public static void init() {
+        MissionPackets.register();
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            active = new Missions(server);
+            active.loadOnStart();
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            if (active != null && active.server == server) {
+                active = null;
+            }
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (active != null && active.server == server) {
+                active.flush();
+            }
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            if (active != null && active.server == server) {
+                UUID id = handler.player.getUUID();
+                active.viewers.remove(id);
+                active.hudViewers.remove(id);
+                active.pending.remove(id);
+                active.nextSync.remove(id);
+                active.nextInspection.remove(id);
+                active.nextClaim.remove(id);
+            }
+        });
+        ServerPlayNetworking.registerGlobalReceiver(MissionPackets.Watch.TYPE, (payload, context) -> {
+            if (active != null && active.server == context.server()) {
+                active.watch(context.player(), payload.enabled());
+            }
+        });
+        ServerPlayNetworking.registerGlobalReceiver(MissionPackets.HudWatch.TYPE, (payload, context) -> {
+            if (Modules.HUD.enabled() && active != null && active.server == context.server()) {
+                active.watchHud(context.player(), payload.enabled());
+            }
+        });
+        ServerPlayNetworking.registerGlobalReceiver(MissionPackets.Claim.TYPE, (payload, context) -> {
+            if (active != null && active.server == context.server()) active.requestClaim(context.player(), payload);
+        });
+        CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) ->
+                dispatcher.register(Commands.literal("bmamissions").requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("marco")
+                                .then(Commands.argument("jogador", EntityArgument.player())
+                                        .then(Commands.argument("id", StringArgumentType.word())
+                                                .executes(context -> {
+                                                    var player = EntityArgument.getPlayer(context, "jogador");
+                                                    String id = StringArgumentType.getString(context, "id");
+                                                    if (recordMilestone(player, id)) return 1;
+                                                    context.getSource().sendFailure(Component.literal(
+                                                            "Marco desconhecido, bloqueado ou já registrado: " + id));
+                                                    return 0;
+                                                }))))
+                        .then(Commands.literal("reload").executes(context -> {
+                            try {
+                                Missions service = active;
+                                if (service == null || service.server != context.getSource().getServer()) {
+                                    context.getSource().sendFailure(Component.translatable(
+                                            "screen.bigminecraftaddons.missions.unavailable"));
+                                    return 0;
+                                }
+                                service.replaceConfig(MissionConfig.load());
+                                context.getSource().sendSuccess(() -> Component.translatable(
+                                        "commands.bigminecraftaddons.missions.reload"), false);
+                                return 1;
+                            } catch (IOException error) {
+                                context.getSource().sendFailure(Component.translatable(
+                                        "commands.bigminecraftaddons.missions.reload_error", error.getMessage()));
+                                return 0;
+                            }
+                        }))));
+
+        CobblemonEvents.POKEMON_CAPTURED.subscribe(event -> {
+            Missions service = active;
+            if (service != null && event.getPlayer().getServer() == service.server) {
+                service.server.execute(() -> service.capture(event.getPlayer(), event.getPokemon()));
+            }
+        });
+        CobblemonEvents.BATTLE_VICTORY.subscribe(event -> {
+            Missions service = active;
+            if (service != null && !event.getWasWildCapture()) {
+                service.server.execute(() -> service.victory(event));
+            }
+        });
+        CobblemonEvents.EVOLUTION_COMPLETE.subscribe(event ->
+                observe(event.getPokemon().getOwnerPlayer(), Kind.EVOLVE));
+        CobblemonEvents.LEVEL_UP_EVENT.subscribe(event -> {
+            if (event.getNewLevel() > event.getOldLevel()) observe(event.getPokemon().getOwnerPlayer(), Kind.LEVEL_UP);
+        });
+        CobblemonEvents.HATCH_EGG_POST.subscribe(event -> observe(event.getPlayer(), Kind.HATCH));
+        CobblemonEvents.BOBBER_SPAWN_POKEMON_POST.subscribe(event -> {
+            if (event.getBobber().getOwner() instanceof ServerPlayer player) observe(player, Kind.FISH);
+        });
+        CobblemonEvents.MEGA_EVOLUTION.subscribe(event -> {
+            if (event.getPokemon().getActor() instanceof PlayerBattleActor actor) {
+                observe(actor.getEntity(), Kind.MEGA);
+            }
+        });
+        CobblemonEvents.TRADE_EVENT_POST.subscribe(event -> {
+            var service = active;
+            if (service == null) return;
+            var first = event.getTradeParticipant1().getUuid();
+            var second = event.getTradeParticipant2().getUuid();
+            if (!first.equals(second)) service.server.execute(() -> {
+                observe(service.server.getPlayerList().getPlayer(first), Kind.TRADE);
+                observe(service.server.getPlayerList().getPlayer(second), Kind.TRADE);
+            });
+        });
+    }
+
+    private static void observe(ServerPlayer player, Kind kind) {
+        Missions service = active;
+        if (player != null && service != null && player.getServer() == service.server) {
+            service.server.execute(() -> service.advance(player, kind, mission -> true));
+        }
+    }
+
+    public static void admittedToRaid(ServerPlayer player) {
+        observe(player, Kind.RAID_ENTER);
+    }
+
+    /** Only call after a verified server-side result. A retry is a no-op. */
+    public static boolean recordMilestone(ServerPlayer player, String id) {
+        Missions service = active;
+        if (service == null || service.catalog == null || service.server != player.getServer()
+                || !service.server.isSameThread()) return false;
+        MissionDefinition definition = service.catalog.fixedById.get(id);
+        var state = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        if (definition == null || definition.objective().type() != Kind.SIGNAL
+                || !service.catalog.unlocked(state, definition) || service.catalog.complete(state, id)) return false;
+        service.advance(player, Kind.SIGNAL, mission -> mission.id().equals(id));
+        return true;
+    }
+
+    private void loadOnStart() {
+        try {
+            replaceConfig(MissionConfig.load());
+        } catch (IOException error) {
+            LOGGER.warn("Could not load {}. Using the bundled missions: {}", MissionConfig.path(), error.getMessage());
+            try {
+                replaceConfig(MissionConfig.defaults());
+            } catch (IOException invalidTemplate) {
+                LOGGER.error("Could not load the bundled missions", invalidTemplate);
+            }
+        }
+    }
+
+    private void replaceConfig(MissionConfig config) {
+        catalog = new MissionCatalog(config);
+        cachedCycle = null;
+        revision++;
+        viewers.forEach(player -> queue(player, MissionPackets.Notice.NONE));
+        hudViewers.forEach(player -> queue(player, MissionPackets.Notice.NONE));
+        LOGGER.info("Loaded {} fixed missions and {} daily templates", config.fixed().size(), config.daily().size());
+    }
+
+    private void capture(ServerPlayer player, Pokemon pokemon) {
+        if (!TrainerProfiles.capture(player, pokemon)) return;
+        var species = pokemon.getSpecies().getResourceIdentifier();
+        advance(player, MissionDefinition.Kind.CAPTURE, mission -> {
+            var objective = mission.objective();
+            if (objective.species().isPresent() && !objective.species().get().equals(species)) {
+                return false;
+            }
+            if (objective.pokemonType().isEmpty()) {
+                return true;
+            }
+            String type = objective.pokemonType().get();
+            for (ElementalType element : pokemon.getTypes()) {
+                if (type.equalsIgnoreCase(element.getName())) {
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
+    private void victory(BattleVictoryEvent event) {
+        EnumSet<ActorType> opponents = EnumSet.noneOf(ActorType.class);
+        event.getLosers().forEach(actor -> opponents.add(actor.getType()));
+        Set<UUID> counted = new HashSet<>();
+        for (var winner : event.getWinners()) {
+            if (winner instanceof PlayerBattleActor actor) {
+                ServerPlayer player = actor.getEntity();
+                if (player != null && player.getServer() == server && counted.add(player.getUUID())) {
+                    if (!TrainerProfiles.victory(player, event.getBattle().getBattleId(),
+                            opponents.contains(ActorType.WILD) || opponents.contains(ActorType.NPC), actor.getPokemonList())) continue;
+                    advance(player, MissionDefinition.Kind.BATTLE_WIN, mission -> switch (mission.objective().opponent()) {
+                        case ANY -> true;
+                        case WILD -> opponents.contains(ActorType.WILD);
+                        case NPC -> opponents.contains(ActorType.NPC);
+                        case PLAYER -> opponents.contains(ActorType.PLAYER);
+                    });
+                }
+            }
+        }
+    }
+
+    private void advance(ServerPlayer player, MissionDefinition.Kind kind, Predicate<MissionDefinition> matches) {
+        if (catalog == null) {
+            return;
+        }
+        MissionState stored = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        MissionState current = currentState(player, stored, cycleAt(Instant.now()));
+        MissionState updated = catalog.advance(current, kind, matches);
+        if (updated != stored) {
+            player.setAttached(PROGRESS, updated);
+            if (current.fixed() != updated.fixed()) {
+                JourneyBridge.sync(player, catalog, updated);
+                for (var mission : catalog.fixedFor(kind)) {
+                    notifyCompletion(player, current, updated, mission, false);
+                }
+            }
+            if (current.daily() != updated.daily()) {
+                updated.daily().ifPresent(board -> board.missions().forEach(mission ->
+                        notifyCompletion(player, current, updated, mission, true)));
+            }
+            if (subscribed(player.getUUID())) {
+                queue(player.getUUID(), MissionPackets.Notice.NONE);
+            }
+        }
+    }
+
+    private void notifyCompletion(ServerPlayer player, MissionState before, MissionState after,
+                                  MissionDefinition mission, boolean daily) {
+        int required = mission.objective().count();
+        if (mission.objective().type() != Kind.READ && before.progress(mission.id(), daily).count() < required
+                && after.progress(mission.id(), daily).count() >= required) {
+            String cycle = daily ? Long.toString(after.daily().orElseThrow().day()) : "fixed";
+            TrainerInbox.post(player, "mission", cycle + "/" + mission.id(), mission.title());
+            SeasonProgression.mission(player);
+        }
+    }
+
+    private MissionCycle cycleAt(Instant now) {
+        if (cachedCycle == null || !cachedCycle.contains(now)) {
+            cachedCycle = MissionCycle.at(now, catalog.config.timezone(), catalog.config.resetTime());
+        }
+        return cachedCycle;
+    }
+
+    private MissionState currentState(ServerPlayer player, MissionState stored, MissionCycle cycle) {
+        if (stored.daily().isPresent() && stored.daily().get().day() >= cycle.day()) {
+            return stored;
+        }
+        return stored.withDaily(catalog.assign(player.getUUID(), cycle.day()));
+    }
+
+    private void requestClaim(ServerPlayer player, MissionPackets.Claim request) {
+        UUID id = player.getUUID();
+        int tick = server.getTickCount();
+        if (!viewers.contains(id) || tick - nextClaim.getOrDefault(id, tick) < 0) return;
+        nextClaim.put(id, tick + 4);
+        queue(id, claim(player, request));
+    }
+
+    public static String trainerRankSummary(ServerPlayer player) {
+        return JourneyBridge.profile(player);
+    }
+
+    public static String trainerBadges(ServerPlayer player) {
+        var service = active;
+        if (service == null || service.server != player.getServer() || service.catalog == null) return "";
+        var state = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        return service.catalog.config.fixed().stream()
+                .filter(mission -> mission.id().startsWith("insignia_") && service.catalog.complete(state, mission.id()))
+                .map(MissionDefinition::title)
+                .collect(java.util.stream.Collectors.joining(" • "));
+    }
+
+    private MissionPackets.Notice claim(ServerPlayer player, MissionPackets.Claim request) {
+        if (catalog == null) {
+            return MissionPackets.Notice.UNAVAILABLE;
+        }
+        MissionState stored = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        MissionState current = currentState(player, stored, cycleAt(Instant.now()));
+        MissionState.DailyBoard daily = current.daily().orElseThrow();
+        if (request.revision() != revision || (request.daily() && request.day() != daily.day())) {
+            return MissionPackets.Notice.CHANGED;
+        }
+        MissionDefinition mission = request.daily()
+                ? daily.missions().stream().filter(candidate -> candidate.id().equals(request.id())).findFirst().orElse(null)
+                : catalog.fixedById.get(request.id());
+        if (mission == null) {
+            return MissionPackets.Notice.CHANGED;
+        }
+        MissionState.Progress progress = current.progress(mission.id(), request.daily());
+        if (progress.claimed()) {
+            return MissionPackets.Notice.ALREADY_CLAIMED;
+        }
+        if (!catalog.unlocked(current, mission) && !catalog.complete(current, mission.id())) {
+            return MissionPackets.Notice.INCOMPLETE;
+        }
+        if (mission.objective().type() == Kind.READ) {
+            player.setAttached(PROGRESS, current.claim(mission.id(), false));
+            return MissionPackets.Notice.READ;
+        }
+        if (JourneyBridge.inExpedition(player)) return MissionPackets.Notice.EXPEDITION;
+        if (progress.count() < mission.objective().count()) {
+            return MissionPackets.Notice.INCOMPLETE;
+        }
+        var item = BuiltInRegistries.ITEM.get(mission.reward().item());
+        if (item == Items.AIR) {
+            return MissionPackets.Notice.UNAVAILABLE;
+        }
+        ItemStack reward = FieldTools.bonusReward(player, new ItemStack(item, mission.reward().count()));
+        Inventory inventory = player.getInventory();
+        if (!deliverReward(inventory, reward)) {
+            return MissionPackets.Notice.FULL_INVENTORY;
+        }
+        player.setAttached(PROGRESS, current.claim(mission.id(), request.daily()));
+        return MissionPackets.Notice.CLAIMED;
+    }
+
+    public static boolean permanentInventoryAvailable(ServerPlayer player) {
+        var server = player.getServer();
+        return server != null && server.isSameThread() && server.getPlayerList().getPlayer(player.getUUID()) == player
+                && !JourneyBridge.inExpedition(player);
+    }
+
+    /** Use the permanent inventory and apply all slot changes only if the item fits. */
+    public static boolean tryDeliverItem(ServerPlayer player, ItemStack reward) {
+        return !reward.isEmpty() && permanentInventoryAvailable(player)
+                && deliverReward(player.getInventory(), reward);
+    }
+
+    private static boolean deliverReward(Inventory inventory, ItemStack reward) {
+        int toFit = reward.getCount();
+        int stackLimit = Math.min(inventory.getMaxStackSize(), reward.getMaxStackSize());
+        var changes = new ArrayList<SlotUpdate>();
+        for (int slot = 0; slot < inventory.items.size() && toFit > 0; slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item.isEmpty() || ItemStack.isSameItemSameComponents(item, reward)) {
+                int added = Math.min(toFit, stackLimit - item.getCount());
+                if (added > 0) {
+                    changes.add(new SlotUpdate(slot, reward.copyWithCount(item.getCount() + added)));
+                    toFit -= added;
+                }
+            }
+        }
+        if (toFit > 0) {
+            return false;
+        }
+        changes.forEach(change -> inventory.setItem(change.slot, change.stack));
+        inventory.setChanged();
+        return true;
+    }
+
+    private record SlotUpdate(int slot, ItemStack stack) {}
+
+    private void watch(ServerPlayer player, boolean enabled) {
+        UUID id = player.getUUID();
+        if (enabled && ServerPlayNetworking.canSend(player, MissionPackets.Board.TYPE)) {
+            int tick = server.getTickCount();
+            if (viewers.add(id) && catalog != null && tick - nextInspection.getOrDefault(id, tick) >= 0) {
+                nextInspection.put(id, tick + 20);
+                advance(player, Kind.OPEN_DIARY, mission -> true);
+                if (!Cobblemon.INSTANCE.getStorage().getParty(player).isEmpty()) {
+                    advance(player, Kind.PARTY, mission -> true);
+                }
+                JourneyBridge.inspect(player, catalog, player.getAttachedOrElse(PROGRESS, MissionState.EMPTY));
+            }
+            queue(id, MissionPackets.Notice.NONE);
+        } else {
+            unwatch(id);
+        }
+    }
+
+    private void unwatch(UUID id) {
+        viewers.remove(id);
+        if (!subscribed(id)) pending.remove(id);
+    }
+
+    private void watchHud(ServerPlayer player, boolean enabled) {
+        UUID id = player.getUUID();
+        if (enabled && ServerPlayNetworking.canSend(player, MissionPackets.Board.TYPE)) {
+            hudViewers.add(id);
+            queue(id, MissionPackets.Notice.NONE);
+        } else {
+            hudViewers.remove(id);
+            if (!subscribed(id)) pending.remove(id);
+        }
+    }
+
+    private boolean subscribed(UUID id) {
+        return viewers.contains(id) || hudViewers.contains(id);
+    }
+
+    private void queue(UUID id, MissionPackets.Notice notice) {
+        pending.merge(id, notice, (old, next) ->
+                next == MissionPackets.Notice.NONE || old == MissionPackets.Notice.CLAIMED ? old : next);
+    }
+
+    private void flush() {
+        if (pending.isEmpty()) {
+            return;
+        }
+        Instant now = Instant.now();
+        int tick = server.getTickCount();
+        var iterator = pending.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var update = iterator.next();
+            UUID id = update.getKey();
+            if (tick - nextSync.getOrDefault(id, tick) < 0) continue;
+            iterator.remove();
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player != null && ServerPlayNetworking.canSend(player, MissionPackets.Board.TYPE)) {
+                nextSync.put(id, tick + 5);
+                ServerPlayNetworking.send(player, boardFor(player, now, update.getValue()));
+            }
+        }
+    }
+
+    private MissionPackets.Board boardFor(ServerPlayer player, Instant now, MissionPackets.Notice notice) {
+        if (catalog == null) {
+            return new MissionPackets.Board(0, 0, 0, "", MissionPackets.Notice.NONE, "", List.of());
+        }
+        MissionCycle cycle = cycleAt(now);
+        MissionState stored = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        MissionState current = currentState(player, stored, cycle);
+        if (stored != current) {
+            player.setAttached(PROGRESS, current);
+        }
+        var daily = current.daily().orElseThrow();
+        var entries = new ArrayList<MissionPackets.Entry>(daily.missions().size() + catalog.config.fixed().size());
+        daily.missions().forEach(mission -> entries.add(entry(mission, current.progress(mission.id(), true), true, "")));
+        catalog.config.fixed().forEach(mission -> entries.add(entry(mission, current.progress(mission.id(), false), false, catalog.lockReason(current, mission))));
+
+        var zone = catalog.config.timezone();
+        Instant reset = daily.day() == cycle.day() ? cycle.resetsAt()
+                : MissionCycle.resetAfter(daily.day(), zone, catalog.config.resetTime());
+        return new MissionPackets.Board(revision, daily.day(), Math.max(0, reset.toEpochMilli() - now.toEpochMilli()),
+                RESET_DATE.format(reset.atZone(zone)), notice, JourneyBridge.profile(player), entries);
+    }
+
+    private static MissionPackets.Entry entry(MissionDefinition mission, MissionState.Progress progress, boolean daily, String lock) {
+        int goal = mission.objective().count();
+        int count = progress.claimed() ? goal : Math.min(goal, progress.count());
+        return new MissionPackets.Entry(mission.id(), daily, mission.title(), goal, count, mission.reward().item(),
+                mission.reward().count(), progress.claimed(), mission.group(), mission.hint(), lock);
+    }
+}

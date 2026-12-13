@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bigminecraftaddons:item/ticket_de_expedicao"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "bigminecraftaddons:using": 0.48
+      },
+      "model": "bigminecraftaddons:item/ticket_de_expedicao_uso"
+    }
+  ]
+}

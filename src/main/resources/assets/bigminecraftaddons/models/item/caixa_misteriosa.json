@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bigminecraftaddons:item/caixa_misteriosa"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "bigminecraftaddons:using": 0.48
+      },
+      "model": "bigminecraftaddons:item/caixa_misteriosa_uso"
+    },
+    {
+      "predicate": {
+        "bigminecraftaddons:using": 0.8
+      },
+      "model": "bigminecraftaddons:item/caixa_misteriosa_aberta"
+    }
+  ]
+}

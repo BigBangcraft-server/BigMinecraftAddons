@@ -1,0 +1,7 @@
+{
+  "criteria": {
+    "completo": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Campeã das Ruínas",
+  "team": [
+    {
+      "species": "metagross",
+      "level": 60
+    },
+    {
+      "species": "arcanine",
+      "level": 60
+    },
+    {
+      "species": "gyarados",
+      "level": 60
+    },
+    {
+      "species": "roserade",
+      "level": 60
+    },
+    {
+      "species": "garchomp",
+      "level": 61
+    },
+    {
+      "species": "gengar",
+      "level": 62
+    }
+  ]
+}

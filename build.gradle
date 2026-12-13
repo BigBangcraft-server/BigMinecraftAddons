@@ -24,6 +24,17 @@ repositories {
         url = 'https://api.modrinth.com/maven'
         content {
             includeModule 'maven.modrinth', 'cobblemon'
+            includeModule 'maven.modrinth', 'cobblemonraiddens'
+            includeModule 'maven.modrinth', 'asymmetric-battles-api'
+            includeModule 'maven.modrinth', 'geckolib'
+            includeModule 'maven.modrinth', 'cloth-config'
+        }
+    }
+    maven {
+        name = 'Wisp Forest'
+        url = 'https://maven.wispforest.io/releases/'
+        content {
+            includeGroupAndSubgroups 'io.wispforest'
         }
     }
 }
@@ -35,14 +46,25 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     modImplementation "maven.modrinth:cobblemon:${cobblemon_modrinth_version}"
+    modImplementation "io.wispforest:owo-lib:${owo_version}"
 
-    // Loom removes the nested JARs from Cobblemon when remapping it for development.
-    modRuntimeOnly "net.fabricmc:fabric-language-kotlin:${cobblemon_kotlin_version}"
+    // Optional in installed packs. Run the integration by default in the Loom sandbox.
+    modImplementation "maven.modrinth:cobblemonraiddens:${raid_dens_modrinth_version}"
+    modImplementation "maven.modrinth:asymmetric-battles-api:${asymmetric_battles_modrinth_version}"
+    modImplementation "maven.modrinth:geckolib:${geckolib_modrinth_version}"
+    modRuntimeOnly "maven.modrinth:cloth-config:${cloth_config_modrinth_version}"
+
+    // The Cobblemon client API uses Kotlin types, and Loom strips its nested JARs in development.
+    modImplementation "net.fabricmc:fabric-language-kotlin:${cobblemon_kotlin_version}"
     runtimeOnly "org.graalvm.js:js:${cobblemon_graaljs_version}"
     runtimeOnly "org.mongodb:mongodb-driver-sync:${cobblemon_mongodb_version}"
 
     // Cobblemon's battle engine also needs ICU4J on the dedicated server.
     minecraftServerRuntimeLibraries "com.ibm.icu:icu4j:${cobblemon_icu_version}"
+
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 java {
@@ -57,11 +79,18 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
+tasks.named('test') {
+    useJUnitPlatform()
+    workingDir = layout.buildDirectory.dir("tmp/test").get().asFile
+}
+
 processResources {
     def metadata = [
         version: project.version,
         minecraft_version: project.minecraft_version,
-        cobblemon_version: project.cobblemon_version
+        cobblemon_version: project.cobblemon_version,
+        raid_dens_version: project.raid_dens_version,
+        owo_version: project.owo_version
     ]
     inputs.properties(metadata)
     filesMatching('fabric.mod.json') {
@@ -73,4 +102,32 @@ jar {
     from('LICENSE') {
         rename { 'LICENSE_big-minecraft-addons' }
     }
+}
+
+tasks.register('journeyPack', Zip) {
+    group = 'distribution'
+    description = 'Assemble the addon, route datapack, season templates and operator guide.'
+    archiveFileName = "BigMonCraft-Jornada-${project.version}.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from(tasks.named('remapJar')) { into 'mods' }
+    from('season') { into 'season' }
+    from('src/client/resources/assets/bigminecraftaddons/menus') {
+        include 'treinador.json', 'services/*.json'
+        into 'modelos/cliente/config/bigminecraftaddons/menus'
+    }
+    from('src/main/resources/data/bigminecraftaddons/mission_defaults.json') {
+        into 'modelos/servidor/config/bigminecraftaddons'
+        rename { 'missions.json' }
+    }
+    from('docs') {
+        into 'docs'
+        include 'jornada.md', 'missoes.md', 'menus-servicos.md'
+        filteringCharset = 'UTF-8'
+        filter { line -> line
+                .replace('../src/client/resources/assets/', '../modelos/cliente/config/')
+                .replace('../src/main/resources/data/bigminecraftaddons/mission_defaults.json',
+                        '../modelos/servidor/config/bigminecraftaddons/missions.json')
+                .replace('../README.md#compatibilidade', 'jornada.md') }
+    }
+    from('LICENSE')
 }

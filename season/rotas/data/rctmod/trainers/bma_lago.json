@@ -1,0 +1,17 @@
+{
+  "name": "Marina do Lago",
+  "team": [
+    {
+      "species": "psyduck",
+      "level": 11
+    },
+    {
+      "species": "buizel",
+      "level": 12
+    },
+    {
+      "species": "poliwag",
+      "level": 13
+    }
+  ]
+}

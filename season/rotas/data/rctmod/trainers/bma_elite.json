@@ -1,0 +1,25 @@
+{
+  "name": "Guardião da Liga",
+  "team": [
+    {
+      "species": "talonflame",
+      "level": 53
+    },
+    {
+      "species": "flygon",
+      "level": 53
+    },
+    {
+      "species": "lucario",
+      "level": 53
+    },
+    {
+      "species": "milotic",
+      "level": 54
+    },
+    {
+      "species": "gardevoir",
+      "level": 55
+    }
+  ]
+}

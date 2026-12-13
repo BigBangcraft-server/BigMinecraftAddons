@@ -1,0 +1,207 @@
+{
+  "schema-version": 1,
+  "enabled": true,
+  "ladder": {
+    "id": "jornada",
+    "display-name": "&6Além das Ruínas",
+    "initial-rank-id": "iniciante",
+    "luckperms-mode": "REPLACE_LADDER_INHERITANCE_AND_PRIMARY",
+    "require-confirmation": true
+  },
+  "ranks": [
+    {
+      "id": "iniciante",
+      "order": 0,
+      "enabled": true,
+      "display-name": "&6Iniciante",
+      "description": [
+        "Conheça a cidade inicial e a Central com J."
+      ],
+      "icon": {
+        "item": "minecraft:book"
+      },
+      "luckperms": {
+        "group": "iniciante",
+        "set-as-primary-group": true,
+        "mode": "REPLACE_LADDER_INHERITANCE_AND_PRIMARY"
+      },
+      "requirements": {
+        "money": 0,
+        "gems": 0,
+        "task-mode": "ALL",
+        "tasks": []
+      },
+      "actions": {
+        "commands": []
+      }
+    },
+    {
+      "id": "aprendiz",
+      "order": 1,
+      "enabled": true,
+      "display-name": "&6Aprendiz",
+      "description": [
+        "Visite o guia e capture seu primeiro Pokémon."
+      ],
+      "icon": {
+        "item": "minecraft:compass"
+      },
+      "luckperms": {
+        "group": "aprendiz",
+        "set-as-primary-group": true,
+        "mode": "REPLACE_LADDER_INHERITANCE_AND_PRIMARY"
+      },
+      "requirements": {
+        "money": 0,
+        "gems": 0,
+        "task-mode": "ALL",
+        "tasks": [
+          {
+            "id": "jornada_aprendiz",
+            "display-name": "&eAprendiz",
+            "description": [
+              "Visite o guia e capture seu primeiro Pokémon."
+            ],
+            "type": "advancement",
+            "target": 1,
+            "enabled": true,
+            "filters": {
+              "advancements": [
+                "bigminecraftaddons:jornada/aprendiz"
+              ]
+            }
+          }
+        ]
+      },
+      "actions": {
+        "commands": []
+      }
+    },
+    {
+      "id": "desafiante",
+      "order": 2,
+      "enabled": true,
+      "display-name": "&6Desafiante",
+      "description": [
+        "Conquiste a Insígnia da Água."
+      ],
+      "icon": {
+        "item": "minecraft:prismarine_crystals"
+      },
+      "luckperms": {
+        "group": "desafiante",
+        "set-as-primary-group": true,
+        "mode": "REPLACE_LADDER_INHERITANCE_AND_PRIMARY"
+      },
+      "requirements": {
+        "money": 0,
+        "gems": 0,
+        "task-mode": "ALL",
+        "tasks": [
+          {
+            "id": "jornada_desafiante",
+            "display-name": "&eDesafiante",
+            "description": [
+              "Conquiste a Insígnia da Água."
+            ],
+            "type": "advancement",
+            "target": 1,
+            "enabled": true,
+            "filters": {
+              "advancements": [
+                "bigminecraftaddons:jornada/desafiante"
+              ]
+            }
+          }
+        ]
+      },
+      "actions": {
+        "commands": []
+      }
+    },
+    {
+      "id": "veterano",
+      "order": 3,
+      "enabled": true,
+      "display-name": "&6Veterano",
+      "description": [
+        "Obtenha seis insígnias e conclua dois marcos distintos."
+      ],
+      "icon": {
+        "item": "minecraft:spyglass"
+      },
+      "luckperms": {
+        "group": "veterano",
+        "set-as-primary-group": true,
+        "mode": "REPLACE_LADDER_INHERITANCE_AND_PRIMARY"
+      },
+      "requirements": {
+        "money": 0,
+        "gems": 0,
+        "task-mode": "ALL",
+        "tasks": [
+          {
+            "id": "jornada_veterano",
+            "display-name": "&eVeterano",
+            "description": [
+              "Obtenha seis insígnias e conclua dois marcos distintos."
+            ],
+            "type": "advancement",
+            "target": 1,
+            "enabled": true,
+            "filters": {
+              "advancements": [
+                "bigminecraftaddons:jornada/veterano"
+              ]
+            }
+          }
+        ]
+      },
+      "actions": {
+        "commands": []
+      }
+    },
+    {
+      "id": "campeao",
+      "order": 4,
+      "enabled": true,
+      "display-name": "&6Campeão",
+      "description": [
+        "Vença a elite e a campeã oficial."
+      ],
+      "icon": {
+        "item": "minecraft:nether_star"
+      },
+      "luckperms": {
+        "group": "campeao",
+        "set-as-primary-group": true,
+        "mode": "REPLACE_LADDER_INHERITANCE_AND_PRIMARY"
+      },
+      "requirements": {
+        "money": 0,
+        "gems": 0,
+        "task-mode": "ALL",
+        "tasks": [
+          {
+            "id": "jornada_campeao",
+            "display-name": "&eCampeão",
+            "description": [
+              "Vença a elite e a campeã oficial."
+            ],
+            "type": "advancement",
+            "target": 1,
+            "enabled": true,
+            "filters": {
+              "advancements": [
+                "bigminecraftaddons:jornada/campeao"
+              ]
+            }
+          }
+        ]
+      },
+      "actions": {
+        "commands": []
+      }
+    }
+  ]
+}

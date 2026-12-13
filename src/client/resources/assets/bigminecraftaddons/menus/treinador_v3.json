@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "title": {"translate": "screen.bigminecraftaddons.trainer_panel.title"},
+  "icon": "minecraft:bell",
+  "theme": "christmas",
+  "accent": "#EBC57B",
+  "tabs": [
+    {
+      "id": "inicio",
+      "label": {"translate": "screen.bigminecraftaddons.trainer_panel.home"},
+      "widgets": [
+        {"type": "text", "text": {"translate": "screen.bigminecraftaddons.trainer_panel.greeting"}, "bold": true},
+        {"type": "link", "tab": "equipe"},
+        {"type": "link", "tab": "fazenda", "description": {"translate": "screen.bigminecraftaddons.trainer_panel.farm_summary"}}
+      ],
+      "sidebar": [
+        {"type": "player_preview"}
+      ]
+    },
+    {
+      "id": "equipe",
+      "label": {"translate": "screen.bigminecraftaddons.trainer_panel.team"},
+      "icon": "cobblemon:poke_ball",
+      "widgets": [
+        {"type": "party"}
+      ]
+    },
+    {
+      "id": "missoes",
+      "label": {"translate": "screen.bigminecraftaddons.missions.title"},
+      "icon": "minecraft:written_book",
+      "widgets": [
+        {"type": "missions"}
+      ]
+    },
+    {
+      "id": "chaves",
+      "label": {"translate": "screen.bigminecraftaddons.raid_keys.tab"},
+      "icon": "bigminecraftaddons:raid_key_7",
+      "widgets": [
+        {"type": "raid_keys"},
+        {"type": "text", "text": {"translate": "screen.bigminecraftaddons.raid_keys.instructions"}}
+      ]
+    },
+    {
+      "id": "fazenda",
+      "label": {"translate": "screen.bigminecraftaddons.trainer_panel.farm"},
+      "icon": "minecraft:wheat",
+      "widgets": [
+        {"type": "text", "text": {"translate": "screen.bigminecraftaddons.trainer_panel.farm_plot"}, "bold": true},
+        {"type": "text", "text": {"translate": "screen.bigminecraftaddons.trainer_panel.farm_summary"}},
+        {"type": "progress", "label": {"translate": "screen.bigminecraftaddons.trainer_panel.farm_harvest"}, "value": 45}
+      ]
+    }
+  ]
+}

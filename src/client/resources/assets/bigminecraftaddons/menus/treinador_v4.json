@@ -1,0 +1,215 @@
+{
+  "schema_version": 4,
+  "title": "BigMonCraft  •  Além das Ruínas",
+  "icon": "minecraft:compass",
+  "theme": "christmas",
+  "accent": "#EBC57B",
+  "tabs": [
+    {
+      "id": "inicio",
+      "label": "Início",
+      "icon": "minecraft:compass",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "next"
+        },
+        {
+          "type": "link",
+          "tab": "jornada",
+          "description": "Campanha e insígnias"
+        },
+        {
+          "type": "link",
+          "tab": "guia",
+          "description": "Conheça o servidor"
+        },
+        {
+          "type": "link",
+          "tab": "diarias",
+          "description": "Três objetivos por dia"
+        },
+        {
+          "type": "link",
+          "tab": "servicos",
+          "description": "Atalhos da rede"
+        }
+      ],
+      "sidebar": [
+        {
+          "type": "player_preview"
+        }
+      ]
+    },
+    {
+      "id": "jornada",
+      "label": "Jornada",
+      "icon": "minecraft:written_book",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "journey"
+        },
+        {
+          "type": "service",
+          "command": "rankup",
+          "label": "Confirmar promoção",
+          "icon": "minecraft:golden_helmet"
+        }
+      ]
+    },
+    {
+      "id": "guia",
+      "label": "Guia",
+      "icon": "minecraft:book",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "guide"
+        }
+      ]
+    },
+    {
+      "id": "pokemon",
+      "label": "Pokémon",
+      "icon": "cobblemon:poke_ball",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "pokemon"
+        }
+      ]
+    },
+    {
+      "id": "diarias",
+      "label": "Diárias",
+      "icon": "minecraft:clock",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "daily"
+        }
+      ]
+    },
+    {
+      "id": "desafios",
+      "label": "Desafios",
+      "icon": "minecraft:spyglass",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "extras"
+        }
+      ]
+    },
+    {
+      "id": "equipe",
+      "label": {
+        "translate": "screen.bigminecraftaddons.trainer_panel.team"
+      },
+      "icon": "cobblemon:poke_ball",
+      "widgets": [
+        {
+          "type": "party"
+        }
+      ]
+    },
+    {
+      "id": "chaves",
+      "label": {
+        "translate": "screen.bigminecraftaddons.raid_keys.tab"
+      },
+      "icon": "bigminecraftaddons:raid_key_7",
+      "widgets": [
+        {
+          "type": "raid_keys"
+        },
+        {
+          "type": "text",
+          "text": {
+            "translate": "screen.bigminecraftaddons.raid_keys.instructions"
+          }
+        }
+      ]
+    },
+    {
+      "id": "servicos",
+      "label": "Rede",
+      "icon": "minecraft:nether_star",
+      "widgets": [
+        {
+          "type": "service",
+          "command": "rankup",
+          "label": "Promoção de treinador",
+          "icon": "minecraft:golden_helmet"
+        },
+        {
+          "type": "service",
+          "command": "dungeon",
+          "label": "Expedições e Chave do Farol",
+          "icon": "minecraft:sea_lantern"
+        },
+        {
+          "type": "service",
+          "command": "ginasio",
+          "label": "Ginásios comunitários",
+          "icon": "minecraft:shield"
+        },
+        {
+          "type": "service",
+          "command": "ranked",
+          "label": "Ranqueada e Elo",
+          "icon": "minecraft:golden_sword"
+        },
+        {
+          "type": "service",
+          "command": "jobs",
+          "label": "Profissões e contratos",
+          "icon": "minecraft:iron_pickaxe"
+        },
+        {
+          "type": "service",
+          "command": "pokemarket",
+          "label": "Mercado de Pokémon",
+          "icon": "minecraft:emerald"
+        },
+        {
+          "type": "service",
+          "command": "banco",
+          "label": "Câmbio de CobbleDollars",
+          "icon": "minecraft:gold_ingot"
+        },
+        {
+          "type": "service",
+          "command": "kits",
+          "label": "Kits da rede",
+          "icon": "minecraft:chest"
+        },
+        {
+          "type": "service",
+          "command": "warps",
+          "label": "Destinos de viagem",
+          "icon": "minecraft:compass"
+        },
+        {
+          "type": "service",
+          "command": "crates",
+          "label": "Caixas de recompensas",
+          "icon": "minecraft:ender_chest"
+        },
+        {
+          "type": "service",
+          "command": "safari",
+          "label": "Safári",
+          "icon": "minecraft:oak_sapling"
+        },
+        {
+          "type": "service",
+          "command": "torneio",
+          "label": "Torneios",
+          "icon": "minecraft:bell"
+        }
+      ]
+    }
+  ]
+}

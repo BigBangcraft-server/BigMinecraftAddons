@@ -1,0 +1,112 @@
+{
+  "title": "Central do Treinador  /  Liga",
+  "icon": "minecraft:nether_star",
+  "theme": "christmas",
+  "accent": "#EBC57B",
+  "pages": {
+    "home": {
+      "groups": [
+        {"slots": [4], "columns": 1, "highlight": true},
+        {"heading": "Ginásios", "slots": [19, 21, 13, 23]},
+        {"heading": "Competição", "slots": [25, 40, 31, 33]}
+      ]
+    },
+    "catalog": {
+      "groups": [
+        {"heading": "Filtrar ginásios", "slots": [0, 1, 2, 3, 4, 6, 8], "columns": 4, "lines": 0}
+      ],
+      "lines": 4
+    },
+    "gym": {
+      "groups": [
+        {"slots": [4], "columns": 1, "lines": 5, "highlight": true},
+        {"heading": "Visita", "slots": [21, 31, 25, 29]},
+        {"heading": "Arena", "slots": [19, 13, 23, 40], "lines": 4}
+      ]
+    },
+    "confirm": {
+      "groups": [
+        {"slots": [4], "columns": 1, "lines": 3, "highlight": true},
+        {"slots": [31], "columns": 1},
+        {"heading": "Equipe ativa", "slots": [10, 11, 12, 13, 14, 15], "columns": 3, "lines": 3},
+        {"slots": [20, 22, 24], "columns": 3}
+      ]
+    },
+    "manage": {
+      "groups": [
+        {"slots": [4], "columns": 1, "lines": 3, "highlight": true},
+        {"slots": [40], "columns": 1, "lines": 4},
+        {"heading": "Arena", "slots": [10, 11, 12, 16, 15, 14]},
+        {"heading": "Gestão", "slots": [13, 30, 19, 25]},
+        {"heading": "Atendimento e revisão", "slots": [28, 29, 31, 21, 23, 33]},
+        {"heading": "Encerramento", "slots": [34], "columns": 1}
+      ]
+    },
+    "archive": {"columns": 1, "lines": 4},
+    "points": {
+      "groups": [
+        {"slots": [31], "columns": 1}
+      ],
+      "lines": 3
+    },
+    "types": {"columns": 3, "lines": 0},
+    "pending": {"empty": "Não há candidaturas para revisar."},
+    "review": {
+      "groups": [
+        {"slots": [4], "columns": 1, "lines": 4, "highlight": true},
+        {"slots": [28, 31], "lines": 4},
+        {"heading": "Proposta", "slots": [9, 10, 11, 12, 13, 14, 15], "lines": 4},
+        {"heading": "Publicação atual", "slots": [18, 19, 20, 21, 22, 23, 24], "lines": 4},
+        {"heading": "Revisão", "slots": [47, 49, 51]}
+      ]
+    },
+    "team": {
+      "buttons": {
+        "primary": {"translate": "screen.bigminecraftaddons.services.first"},
+        "secondary": {"translate": "screen.bigminecraftaddons.services.remove"}
+      },
+      "groups": [
+        {"heading": "Formação", "slots": [10, 11, 12, 13, 14, 15], "columns": 3},
+        {"slots": [53], "columns": 1, "highlight": true},
+        {"heading": "Escolher Pokémon", "slots": [0, 2, 8, 7], "columns": 2, "lines": 0},
+        {"slots": [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44], "columns": 3, "lines": 2},
+        {"heading": "Busca e importação", "slots": [4, 5, 6], "lines": 1}
+      ],
+      "lines": 3
+    },
+    "ranked": {
+      "groups": [
+        {"slots": [4], "columns": 1, "highlight": true},
+        {"heading": "Modalidades", "slots": [11, 15, 13], "columns": 3, "lines": 1},
+        {"slots": [19, 31]},
+        {"heading": "Temporada", "slots": [21, 23, 25, 40], "lines": 1}
+      ]
+    },
+    "rules": {"columns": 1, "lines": 6},
+    "album": {
+      "groups": [
+        {"slots": [4], "columns": 1, "lines": 4, "highlight": true}
+      ],
+      "lines": 3
+    },
+    "leaderboard": {
+      "groups": [
+        {"heading": "Classificação", "slots": [0, 2, 4, 6, 8], "columns": 3, "lines": 0}
+      ],
+      "lines": 3, "empty": "Nenhum resultado nesta classificação."
+    },
+    "history": {
+      "groups": [
+        {"slots": [2, 6]}
+      ],
+      "lines": 4, "empty": "Nenhum duelo nesta modalidade."
+    },
+    "season": {
+      "groups": [
+        {"slots": [4], "columns": 1, "highlight": true},
+        {"slots": [0, 8]}
+      ],
+      "empty": "Ainda não há resultados nesta temporada."
+    }
+  }
+}

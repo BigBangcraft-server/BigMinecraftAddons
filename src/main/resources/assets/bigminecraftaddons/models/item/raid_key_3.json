@@ -1,0 +1,6 @@
+{
+  "parent": "bigminecraftaddons:item/raid_key",
+  "textures": {
+    "layer0": "bigminecraftaddons:item/raid_key_3"
+  }
+}

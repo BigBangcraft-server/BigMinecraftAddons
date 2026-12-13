@@ -1,10 +1,23 @@
 package com.pedrodalben.bigminecraftaddons;
 
 import com.mojang.serialization.Codec;
+import com.pedrodalben.bigminecraftaddons.menu.ServiceMenu;
 import com.pedrodalben.bigminecraftaddons.effect.AppetiteControlEffect;
+import com.pedrodalben.bigminecraftaddons.hunt.WeeklyHunts;
+import com.pedrodalben.bigminecraftaddons.group.TrainerGroups;
+import com.pedrodalben.bigminecraftaddons.season.SeasonProgression;
+import com.pedrodalben.bigminecraftaddons.event.EventCalendar;
+import com.pedrodalben.bigminecraftaddons.trainer.TrainerProfiles;
 import com.pedrodalben.bigminecraftaddons.item.MounjaroItem;
+import com.pedrodalben.bigminecraftaddons.item.FieldItems;
+import com.pedrodalben.bigminecraftaddons.item.FieldTools;
+import com.pedrodalben.bigminecraftaddons.mission.Missions;
+import com.pedrodalben.bigminecraftaddons.notice.TrainerInbox;
+import com.pedrodalben.bigminecraftaddons.raid.RaidAccess;
+import com.pedrodalben.bigminecraftaddons.raid.RaidKeyItem;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -32,8 +45,23 @@ public final class BigMinecraftAddons implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        Modules.init();
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FOOD_AND_DRINKS)
                 .register(entries -> entries.accept(MOUNJARO));
+        RaidKeyItem.registerAll();
+        FieldItems.register();
+        FieldTools.init();
+        if (FabricLoader.getInstance().isModLoaded("cobblemonraiddens")) {
+            RaidAccess.init();
+        }
+        ServiceMenu.register();
+        Missions.init();
+        TrainerProfiles.init();
+        WeeklyHunts.init();
+        TrainerInbox.init();
+        EventCalendar.init();
+        TrainerGroups.init();
+        SeasonProgression.init();
         LOGGER.info("Big Minecraft Addons initialized");
     }
 

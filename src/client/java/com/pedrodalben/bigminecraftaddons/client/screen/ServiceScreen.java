@@ -1,0 +1,416 @@
+package com.pedrodalben.bigminecraftaddons.client.screen;
+
+import static com.pedrodalben.bigminecraftaddons.client.screen.MenuScreen.label;
+import static com.pedrodalben.bigminecraftaddons.client.screen.MenuScreen.row;
+
+import com.pedrodalben.bigminecraftaddons.menu.ServiceMenu;
+import io.wispforest.owo.ui.base.BaseOwoHandledScreen;
+import io.wispforest.owo.ui.component.ButtonComponent;
+import io.wispforest.owo.ui.component.Components;
+import io.wispforest.owo.ui.container.Containers;
+import io.wispforest.owo.ui.container.FlowLayout;
+import io.wispforest.owo.ui.core.HorizontalAlignment;
+import io.wispforest.owo.ui.core.Insets;
+import io.wispforest.owo.ui.core.OwoUIAdapter;
+import io.wispforest.owo.ui.core.Size;
+import io.wispforest.owo.ui.core.Sizing;
+import io.wispforest.owo.ui.core.VerticalAlignment;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.stream.Collectors;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
+import org.lwjgl.glfw.GLFW;
+
+/** One handled owo screen for every registered service. No commands or game rules live here. */
+final class ServiceScreen extends BaseOwoHandledScreen<FlowLayout, ServiceMenu> {
+    private static final int GAP = 5;
+    private static final long UNLOCK_FADE_MS = 1200;
+    private final ServiceLayout layout;
+    private final ServiceLayout.Page page;
+    private final MenuTheme theme;
+    private final int accent;
+    private FlowLayout panel;
+    private int bodyWidth, revision;
+    private int detail = -1;
+    private long contentVisibleAt = -1;
+    private boolean pending;
+
+    static void register() {
+        MenuScreens.register(ServiceMenu.TYPE, ServiceScreen::new);
+    }
+
+    private ServiceScreen(ServiceMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        layout = ServiceLayout.load(menu.page.getNamespace());
+        page = layout.pages().getOrDefault(menu.page.getPath(), ServiceLayout.Page.DEFAULT);
+        theme = layout.theme();
+        accent = layout.accent();
+        for (Slot slot : menu.slots) disableSlot(slot);
+    }
+
+    @Override protected OwoUIAdapter<FlowLayout> createAdapter() {
+        return OwoUIAdapter.create(this, Containers::verticalFlow);
+    }
+
+    @Override protected void init() {
+        if (uiAdapter != null) {
+            uiAdapter.dispose();
+            uiAdapter = null;
+        }
+        super.init();
+    }
+
+    @Override protected void build(FlowLayout root) {
+        root.surface(theme.overlay);
+        root.horizontalAlignment(HorizontalAlignment.CENTER);
+        root.verticalAlignment(VerticalAlignment.CENTER);
+        int panelWidth = Math.min(488, width - 16);
+        bodyWidth = panelWidth - 25;
+        panel = Containers.verticalFlow(Sizing.fixed(panelWidth), Sizing.fixed(90)).gap(7);
+        panel.padding(Insets.of(10));
+        panel.surface(theme.frame(accent));
+        root.child(panel);
+        redraw();
+    }
+
+    @Override protected void containerTick() {
+        super.containerTick();
+        if (!invalid && revision != menu.revision()) {
+            pending = false;
+            redraw();
+        }
+    }
+
+    // Disable the vanilla inventory's mouse shortcuts and labels, including outside-slot clicks.
+    @Override protected void slotClicked(Slot slot, int index, int button, ClickType type) {}
+    @Override protected void renderLabels(GuiGraphics context, int mouseX, int mouseY) {}
+
+    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (detail >= 0 && keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            inspect(-1);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    private void inspect(int slot) {
+        detail = slot;
+        redraw();
+    }
+
+    private void send(int logical, int button) {
+        if (pending || minecraft.player == null || minecraft.player.containerMenu != menu
+                || minecraft.screen != this || minecraft.gameMode == null || !menu.allows(logical, button)) return;
+        pending = true;
+        minecraft.gameMode.handleInventoryMouseClick(menu.containerId, menu.position(logical), button,
+                ClickType.PICKUP, minecraft.player);
+    }
+
+    private ItemStack item(int logical) {
+        return menu.getSlot(menu.position(logical)).getItem();
+    }
+
+    private String name(int logical) {
+        return item(logical).getHoverName().getString();
+    }
+
+    private String fit(String value, int available) {
+        if (font.width(value) <= available) return value;
+        return font.plainSubstrByWidth(value, Math.max(0, available - font.width("…"))) + "…";
+    }
+
+    private void redraw() {
+        revision = menu.revision();
+        panel.clearChildren();
+        if (detail >= 0 && item(detail).isEmpty()) detail = -1;
+        panel.child(header());
+        if (revision == 0) return;
+        if (contentVisibleAt < 0) contentVisibleAt = net.minecraft.Util.getMillis();
+
+        var body = Containers.verticalFlow(Sizing.fill(), Sizing.content()).gap(GAP);
+        var scroll = Containers.verticalScroll(Sizing.fill(), Sizing.expand(), body);
+        scroll.padding(Insets.right(5));
+        scroll.scrollbarThiccness(3);
+        panel.child(scroll);
+        if (detail >= 0) details(body);
+        else overview(body);
+
+        // Measure only when the content changes. Short menus fit their cards.
+        body.inflate(Size.of(bodyWidth, height));
+        int footer = panel.children().size() > 2 ? 29 : 0;
+        int desired = 56 + body.height() + footer;
+        panel.verticalSizing(Sizing.fixed(Math.clamp(desired, 114, Math.min(364, height - 16))));
+    }
+
+    private void overview(FlowLayout body) {
+        page.playerPreviewSlot().ifPresent(slot -> addPlayerPreview(body, slot));
+        var remaining = new LinkedHashSet<Integer>();
+        int nav = menu.size - 9;
+        for (int i = 0; i < menu.size; i++) {
+            if (i == menu.back || i == menu.close || item(i).isEmpty()) continue;
+            if (menu.pagination && (i == nav + 2 || i == nav + 4 || i == nav + 6)) continue;
+            remaining.add(i);
+        }
+        for (var group : page.groups()) {
+            var slots = group.slots().stream().filter(remaining::remove).toList();
+            if (slots.isEmpty()) continue;
+            group.heading().ifPresent(text -> {
+                var heading = label(text.component().withStyle(ChatFormatting.BOLD), accent);
+                heading.horizontalSizing(Sizing.fill());
+                body.child(heading);
+            });
+            cards(body, slots, group.columns(), group.lines(), group.highlight());
+        }
+        cards(body, List.copyOf(remaining), page.columns(), page.lines(), false);
+        if (remaining.isEmpty()) {
+            page.empty().ifPresent(caption -> {
+                var empty = label(caption.component(), theme.colors.muted());
+                empty.horizontalSizing(Sizing.fill());
+                body.child(empty);
+            });
+        }
+        if (menu.pagination) {
+            var footer = row(Sizing.fixed(22));
+            footer.child(navigation(nav + 2, "previous"));
+            var info = label(Component.literal(name(nav + 4)), theme.colors.text());
+            info.horizontalSizing(Sizing.expand());
+            info.horizontalTextAlignment(HorizontalAlignment.CENTER);
+            footer.child(info).child(navigation(nav + 6, "next"));
+            panel.child(footer);
+        }
+    }
+
+    private void addPlayerPreview(FlowLayout body, int slot) {
+        if (slot >= menu.size || minecraft.level == null || minecraft.player == null) return;
+        var identity = item(slot).get(DataComponents.PROFILE);
+        if (identity == null || identity.id().isEmpty()) return;
+        var id = identity.id().orElseThrow();
+        var loaded = minecraft.level.getPlayerByUUID(id);
+        var model = loaded != null ? loaded : new RemotePlayer(minecraft.level, identity.gameProfile());
+        var box = row(Sizing.fixed(106));
+        box.surface(theme.card);
+        box.child(new PlayerPreview(theme, () -> model, menu.frame, menu.backdrop));
+        body.child(box);
+    }
+
+    private FlowLayout header() {
+        var header = row(Sizing.fixed(27)).gap(5);
+        var badge = Containers.horizontalFlow(Sizing.fixed(26), Sizing.fixed(26));
+        badge.surface(theme.badge);
+        badge.horizontalAlignment(HorizontalAlignment.CENTER);
+        badge.verticalAlignment(VerticalAlignment.CENTER);
+        badge.child(Components.item(new ItemStack(BuiltInRegistries.ITEM.get(layout.icon()))));
+        boolean back = detail >= 0 || menu.allows(menu.back, 0);
+        int available = bodyWidth - (back ? 204 : 142);
+        var headings = Containers.verticalFlow(Sizing.expand(), Sizing.content()).gap(3);
+        headings.child(label(Component.literal(fit(layout.title().component().getString(), available)), accent));
+        var caption = label(Component.literal(fit(title.getString(), available - 12)).withStyle(ChatFormatting.BOLD),
+                theme.colors.text());
+        caption.tooltip(Component.literal(title.getString()));
+        headings.child(caption);
+        header.child(badge).child(headings);
+        if (back) {
+            Component text = detail >= 0 ? text("back") : Component.literal(fit(name(menu.back), 49));
+            header.child(button(text, 57, () -> {
+                if (detail >= 0) inspect(-1);
+                else send(menu.back, 0);
+            }, false));
+        }
+        header.child(button(text("network"), 43, () -> {
+            onClose();
+            MenuFiles.openServices(minecraft);
+        }, false));
+        return header.child(button(MenuFiles.text("close"), 48, this::onClose, false));
+    }
+
+    private ButtonComponent button(Component caption, int width, Runnable action, boolean highlight) {
+        var button = Components.button(caption, ignored -> action.run()).textShadow(false)
+                .renderer((context, widget, delta) -> theme.drawButton(context, widget, highlight
+                        ? MenuTheme.ButtonRole.ACTION : MenuTheme.ButtonRole.STANDARD, accent));
+        button.sizing(Sizing.fixed(width), Sizing.fixed(21));
+        return button;
+    }
+
+    private ButtonComponent navigation(int slot, String key) {
+        var title = item(slot).isEmpty() ? text(key) : Component.literal(name(slot));
+        return button(title, 76, () -> send(slot, 0), false).active(menu.allows(slot, 0));
+    }
+
+    private void cards(FlowLayout body, List<Integer> slots, int preferred, int lines, boolean highlight) {
+        int columns = Math.clamp(bodyWidth / 106, 1, preferred);
+        int w = (bodyWidth - GAP * (columns - 1)) / columns;
+        for (int i = 0; i < slots.size(); i += columns) {
+            int h = 0;
+            var cards = new ArrayList<Card>();
+            for (int j = i; j < Math.min(i + columns, slots.size()); j++) {
+                Card card = new Card(slots.get(j), w, lines, highlight);
+                cards.add(card);
+                h = Math.max(h, card.heightNeeded());
+            }
+            FlowLayout row = row(Sizing.fixed(h)).gap(GAP);
+            for (Card card : cards) row.child(card);
+            body.child(row);
+        }
+    }
+
+    private List<Component> lore(int slot) {
+        return item(slot).getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+    }
+
+    private void details(FlowLayout body) {
+        var summary = row(Sizing.content());
+        summary.surface(theme.card);
+        summary.padding(Insets.of(8));
+        var heading = label(Component.literal(name(detail)).withStyle(ChatFormatting.BOLD), theme.colors.text());
+        heading.horizontalSizing(Sizing.expand());
+        body.child(summary.child(Components.item(item(detail))).child(heading));
+        for (var line : lore(detail)) {
+            var paragraph = label(Component.literal(line.getString()), theme.colors.muted());
+            paragraph.horizontalSizing(Sizing.fill());
+            body.child(paragraph);
+        }
+        if (menu.allows(detail, 0)) {
+            var actions = row(Sizing.fixed(22));
+            boolean secondary = menu.allows(detail, 1);
+            int primaryWidth = secondary ? bodyWidth - 88 : bodyWidth;
+            var buttons = page.buttons().filter(ignored -> secondary);
+            String primary = buttons.map(b -> b.primary().component().getString()).orElseGet(() -> name(detail));
+            actions.child(button(Component.literal(fit(primary, primaryWidth - 14)), primaryWidth,
+                    () -> send(detail, 0), true));
+            if (secondary) {
+                String other = buttons.map(b -> b.secondary().component().getString())
+                        .orElseGet(() -> text("secondary").getString());
+                actions.child(button(Component.literal(fit(other, 72)), 80, () -> send(detail, 1), false));
+            }
+            panel.child(actions);
+        }
+    }
+
+    private static Component text(String key, Object... args) {
+        return Component.translatable("screen.bigminecraftaddons.services." + key, args);
+    }
+
+    private final class Card extends ButtonComponent {
+        private final int slot;
+        private final boolean primary, secondary, highlight, inspectable;
+        private final List<String> lines;
+        private final String caption;
+        private final long deadline;
+        private final int textWidth;
+        private long countdownSecond = -1;
+        private String countdown = "";
+
+        Card(int slot, int width, int maxLines, boolean highlight) {
+            super(Component.literal(name(slot)), ignored -> {});
+            this.slot = slot;
+            primary = menu.allows(slot, 0);
+            secondary = menu.allows(slot, 1);
+            this.highlight = highlight || Boolean.TRUE.equals(item(slot).get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE))
+                    && !item(slot).getItem().components().has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+            textWidth = width - 51;
+            var custom = item(slot).get(DataComponents.CUSTOM_DATA);
+            deadline = custom == null || menu.serverClock() == 0 ? 0 : custom.copyTag().getLong("bma_deadline_ms");
+            caption = fit(name(slot), textWidth);
+            String description = lore(slot).stream().map(Component::getString)
+                    .filter(line -> !line.isBlank()).collect(Collectors.joining("  •  "));
+            var wrapped = font.getSplitter().splitLines(Component.literal(description), textWidth, Style.EMPTY);
+            inspectable = secondary || !caption.equals(name(slot)) || wrapped.size() > maxLines;
+            lines = new ArrayList<>(maxLines);
+            for (int i = 0; i < Math.min(maxLines, wrapped.size()); i++) {
+                String line = wrapped.get(i).getString().strip();
+                if (i == maxLines - 1 && wrapped.size() > maxLines) {
+                    line = font.plainSubstrByWidth(line, textWidth - font.width("…")).stripTrailing();
+                    if (line.endsWith("•")) line = line.substring(0, line.length() - 1).stripTrailing();
+                    line += "…";
+                }
+                if (!line.isBlank()) lines.add(line);
+            }
+            sizing(Sizing.fixed(width), Sizing.fill());
+            active(primary || inspectable);
+            onPress(ignored -> {
+                if (primary) send(slot, 0);
+                else inspect(slot);
+            });
+        }
+
+        int heightNeeded() {
+            return Math.max(highlight ? 44 : 34, 23 + 11 * (lines.size() + (deadline == 0 ? 0 : 1)));
+        }
+
+        @Override public boolean mouseClicked(double x, double y, int button) {
+            if (active && clicked(x, y)) {
+                if (button == 1 && secondary) {
+                    send(slot, 1);
+                    return true;
+                }
+                if (inspectable && (button == 1 || button == 0 && x >= getX() + getWidth() - 19)) {
+                    inspect(slot);
+                    return true;
+                }
+            }
+            return super.mouseClicked(x, y, button);
+        }
+
+        @Override public void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+            int x = getX(), y = getY(), right = x + getWidth(), h = getHeight();
+            var palette = theme.colors;
+            boolean over = active && isHoveredOrFocused();
+            int fill = highlight ? (over ? palette.emphasizedHover() : palette.emphasizedButton())
+                    : over ? palette.buttonHover() : primary ? palette.card() : palette.emptySlot();
+            context.fill(x, y, right, y + h, fill);
+            context.renderOutline(x, y, getWidth(), h, over || highlight ? accent : palette.border());
+            if (menu.highlighted(slot)) {
+                long age = net.minecraft.Util.getMillis() - contentVisibleAt;
+                if (age >= 0 && age < UNLOCK_FADE_MS) {
+                    int alpha = (int) ((UNLOCK_FADE_MS - age) * 160 / UNLOCK_FADE_MS);
+                    int glow = (alpha << 24) | (accent & 0xFFFFFF);
+                    context.fill(x + 1, y + 1, right - 1, y + 3, glow);
+                    context.renderOutline(x, y, getWidth(), h, glow);
+                }
+            }
+            int center = y + h / 2;
+            context.fill(x + 5, center - 11, x + 27, center + 11, palette.track());
+            context.renderItem(item(slot), x + 8, center - 8);
+            int top = center - (8 + (lines.size() + (deadline == 0 ? 0 : 1)) * 11) / 2;
+            context.drawString(font, caption, x + 31, top, highlight ? accent : palette.text(), false);
+            for (var line : lines) {
+                top += 11;
+                context.drawString(font, line, x + 31, top, highlight ? palette.text() : palette.muted(), false);
+            }
+            if (deadline != 0) {
+                long seconds = Math.max(0L, (deadline - menu.serverClock() + 999L) / 1000L);
+                if (seconds != countdownSecond) {
+                    countdownSecond = seconds;
+                    long hours = seconds / 3600L;
+                    if (seconds == 0) countdown = fit(text("schedule_refresh").getString(), textWidth);
+                    else {
+                        String remaining = hours > 0
+                                ? text("hours_short", hours, seconds % 3600L / 60L).getString()
+                                : text("minutes_short", seconds / 60L, seconds % 60L).getString();
+                        countdown = fit(remaining, textWidth);
+                    }
+                }
+                context.drawString(font, countdown, x + 31, top + 11, accent, false);
+            }
+            if (inspectable) {
+                context.fill(right - 17, center - 8, right - 3, center + 8, palette.track());
+                context.drawString(font, "+", right - 13, center - 4, accent, false);
+            } else if (primary) {
+                context.drawString(font, "›", right - 12, center - 4, accent, false);
+            }
+        }
+    }
+}

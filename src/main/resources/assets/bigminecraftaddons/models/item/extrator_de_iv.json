@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bigminecraftaddons:item/extrator_de_iv"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "bigminecraftaddons:using": 0.48
+      },
+      "model": "bigminecraftaddons:item/extrator_de_iv_uso"
+    }
+  ]
+}

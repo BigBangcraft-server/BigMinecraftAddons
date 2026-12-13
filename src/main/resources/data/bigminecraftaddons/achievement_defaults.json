@@ -1,0 +1,14 @@
+{"achievements":[
+  {"id":"primeira_captura","name":"Primeira captura","title":"Treinador iniciante","metric":"captures","goal":1},
+  {"id":"shiny","name":"Sortudo","title":"Caçador de Shiny","metric":"shinies","goal":1,"reward":{"item":"cobblemon:ultra_ball","count":3}},
+  {"id":"colecao","name":"Colecionador","title":"Colecionador","metric":"species","goal":250},
+  {"id":"batalhas","name":"Cem vitórias","title":"Veterano de Batalha","metric":"victories","goal":100},
+  {"id":"expedicao","name":"De volta à vila","title":"Explorador das Ruínas","metric":"expeditions","goal":1},
+  {"id":"raid","name":"Cristal vencido","title":"Guardião dos Cristais","metric":"raids_won","goal":1},
+  {"id":"monocromatico","name":"Monocromático","title":"Colecionador Cromático","metric":"shiny_party","goal":6,"points":60},
+  {"id":"especialista","name":"Especialista","title":"Mestre do Tipo","metric":"monotype_wins","goal":100,"points":40},
+  {"id":"explorador","name":"Explorador","title":"Mestre das Ruínas","metric":"dungeon_grades","goal":4,"points":80},
+  {"id":"invencivel","name":"Invencível","title":"Campeão da Liga","metric":"ranked_streak","goal":10,"points":100},
+  {"id":"magnata","name":"Magnata","title":"Comerciante de Elite","metric":"market_sales","goal":100000,"points":40},
+  {"id":"veterano","name":"Veterano","title":"Veterano de Temporada","metric":"seasons","goal":3,"points":70,"reward":{"cosmetic":"Emblema do Veterano"}}
+]}

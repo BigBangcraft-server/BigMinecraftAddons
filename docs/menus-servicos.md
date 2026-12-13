@@ -1,0 +1,45 @@
+# Menus de serviços da Central
+
+**J → Rede** reúne os atalhos. A edição atual do BigBangDungeon abre expedições com `/dungeon`. A do BigBangGyms abre ginásios com `/ginasio` e competição com `/ranked`. Abrir por comando, diário, portal ou atalho passa pelo mesmo menu do servidor quando a página pertence a um desses dois mods.
+
+## Instalar
+
+1. Use o mesmo JAR do Big Minecraft Addons com `service_v1` nos clientes e no servidor Fabric 1.21.1, junto das [dependências da Central](../README.md#compatibilidade). Troque os JARs antigos, inclusive os que tenham o mesmo nome.
+2. Atualize os serviços desejados no servidor e mantenha suas dependências. Cada um funciona sem o outro. Reinicie as duas pontas. O BigBangDungeon e o BigBangGyms continuam exclusivos do servidor.
+3. Abra cada serviço pelo comando. Se o comando estiver ausente ou indisponível, confira o carregamento do serviço e as permissões. Se abrir um baú, confira se o servidor está com a versão integrada dos dois JARs envolvidos. O modo de baú é automático quando falta o tipo de menu no servidor. Não misture versões da Central entre cliente e servidor.
+4. Se um `treinador.json` personalizado omitir um atalho, acrescente um widget na lista `widgets` da aba desejada. Por exemplo, use `{"type":"service","command":"dungeon","label":"Expedições","icon":"minecraft:sea_lantern"}`. A raiz do comando precisa estar na lista permitida de `MenuDefinition.Service` e anunciada ao jogador pelo servidor.
+
+## Configurar as páginas
+
+O cliente copia cada modelo na primeira abertura do serviço. Distribua os arquivos pela pasta `config/bigminecraftaddons/menus/services/` do modpack para padronizar o visual. Os modelos são [bigbangdungeon.json](../src/client/resources/assets/bigminecraftaddons/menus/services/bigbangdungeon.json) e [bigbanggyms.json](../src/client/resources/assets/bigminecraftaddons/menus/services/bigbanggyms.json).
+
+Edite o JSON em UTF-8 e reabra a página. Só o arquivo alterado é relido. Para recuperar o padrão, mova a cópia local para fora da pasta e abra o serviço. Um erro de leitura gera um aviso no log do cliente e usa o modelo embarcado ou a grade automática. Arquivos personalizados existentes são preservados nas atualizações.
+
+| Campo | Função |
+| --- | --- |
+| `title`, `icon` | Identidade do serviço e ID de item registrado. O servidor informa o título de cada página. |
+| `theme`, `accent` | `christmas` ou `classic` e cor `#RRGGBB`. |
+| `pages` | Objeto por ID local estável, por exemplo `home`. Use letras minúsculas sem acento, números, hífen e sublinhado, de 1 a 48 caracteres. |
+| `groups` | Lista de seções na ordem de leitura. Cada uma tem `slots` com índices lógicos de 0 a 53 sem repetição na página, `heading` opcional e `highlight` opcional. Grupos sem conteúdo ficam ocultos. |
+| `columns`, `lines` | Cada grupo e a lista de itens restantes têm seus próprios limites. De 1 a 4 colunas e de 0 a 6 linhas por descrição. Ambos começam em 2. A grade reduz as colunas em janelas menores. |
+| `buttons` | Legendas `primary` e `secondary` para detalhes de cartões com duas ações. Exemplo na página `team` dos ginásios. |
+| `empty` | Mensagem opcional quando a lista de itens restantes estiver vazia. Útil para históricos e resgates. |
+
+O botão **Rede** fecha o contêiner e abre a aba de serviços. Os campos de texto do modelo aceitam texto literal ou `{"translate":"chave.de.idioma"}`. O cartão mostra o ícone, nome e resumo recebidos do servidor. Use **+** para o texto completo e **Voltar** para retornar. Um clique normal executa a ação existente. O clique direito é reservado à ação secundária quando existir. Os demais cartões com **+** também aceitam o clique direito para leitura.
+
+## Integrar outro mod de servidor
+
+A Central registra `bigminecraftaddons:service_v1` em `BuiltInRegistries.MENU`. Faça a consulta opcional ao construir a página, depois da inicialização dos mods. Quando o tipo existir, use esse tipo no menu do servidor e abra um `ExtendedScreenHandlerFactory<CompoundTag>` com `ServerPlayer.openMenu`. Sem ele, mantenha o provedor vanilla. O tipo estendido usa `ByteBufCodecs.COMPOUND_TAG`.
+
+| Chave NBT | Contrato da versão 1 |
+| --- | --- |
+| `page` | String `namespace:pagina`. O namespace identifica o JSON e a parte local identifica a página. |
+| `rows` | Inteiro de 1 a 6. O servidor usa a ordem de slots de `ChestMenu`, com 9 por linha, seguidos pelo inventário do jogador. |
+| `primary`, `secondary` | Dois valores long. Para cada ação habilitada, marque `1L << slotFisico` no valor do botão correspondente. Use zero para ações ausentes. |
+| `slots` | Array opcional de inteiros, uma permutação completa dos slots do painel. O índice é lógico e o valor é físico. Omitir mantém a ordem original. |
+| `back`, `close` | Índices lógicos reservados à navegação, ou −1 quando ausentes. Fechar usa o ciclo normal do contêiner. |
+| `pagination` | Booleano. Na última linha, reserve as colunas 2, 4 e 6, contando de zero, para anterior, indicador e próxima. |
+
+O conteúdo vem da sincronização normal do contêiner. Deixe vazios os slots decorativos. O cliente organiza todos os itens restantes, mesmo quando a página ainda não foi cadastrada no JSON. Para acrescentar uma ação, implemente-a primeiro no servidor. O clique usa o ID do contêiner, slot físico e botão 0 ou 1 com `ClickType.PICKUP`. Sempre valide jogador, menu ativo, revisão e regras do serviço. Bloqueie a movimentação dos ícones. Ao terminar, abra outra página, feche a janela ou chame `sendAllDataToRemote()` se a página continuar aberta, inclusive em recusas. A Central aguarda essa atualização antes de aceitar outra ação.
+
+Para lançar um modelo padrão, inclua `assets/bigminecraftaddons/menus/services/<namespace>.json` nos recursos do cliente. Para uma mudança incompatível no contrato, registre outro identificador de versão. Os exemplos dos dois provedores estão em `Menus.java` de cada serviço.

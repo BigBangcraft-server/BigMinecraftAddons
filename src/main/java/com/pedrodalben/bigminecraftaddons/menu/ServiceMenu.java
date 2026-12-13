@@ -1,0 +1,94 @@
+package com.pedrodalben.bigminecraftaddons.menu;
+
+import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
+import java.util.List;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Client mirror of a server-owned page. The server keeps its own ChestMenu subclass and
+ * actions. Vanilla handles the container id, inventory synchronization and close lifecycle.
+ */
+public final class ServiceMenu extends ChestMenu {
+    public static final ExtendedScreenHandlerType<ServiceMenu, CompoundTag> TYPE =
+            new ExtendedScreenHandlerType<>(ServiceMenu::new, ByteBufCodecs.COMPOUND_TAG);
+
+    public static void register() {
+        Registry.register(BuiltInRegistries.MENU, BigMinecraftAddons.id("service_v1"), TYPE);
+    }
+
+    public final ResourceLocation page;
+    public final int size, back, close;
+    public final int frame, backdrop;
+    public final boolean pagination;
+    private final long highlighted;
+    private final ServiceSlots actions;
+    private int revision;
+    private final long openedAtNanos = System.nanoTime();
+    private final long serverTime;
+
+    private ServiceMenu(int id, Inventory inventory, CompoundTag data) {
+        this(id, inventory, data, Math.clamp(data.getInt("rows"), 1, 6));
+    }
+
+    private ServiceMenu(int id, Inventory inventory, CompoundTag data, int rows) {
+        super(TYPE, id, inventory, new SimpleContainer(rows * 9), rows);
+        size = rows * 9;
+        page = ResourceLocation.parse(data.getString("page"));
+        actions = new ServiceSlots(size, data.getIntArray("slots"), data.getLong("primary"), data.getLong("secondary"));
+        back = data.contains("back") ? data.getInt("back") : -1;
+        close = data.contains("close") ? data.getInt("close") : -1;
+        pagination = data.getBoolean("pagination");
+        highlighted = data.getLong("highlighted");
+        serverTime = data.getLong("server_time");
+        frame = data.getInt("frame") & 0xFFFFFF;
+        backdrop = data.getInt("backdrop") & 0xFFFFFF;
+    }
+
+    public int position(int logical) {
+        return actions.position(logical);
+    }
+
+    public boolean allows(int logical, int button) {
+        return actions.allows(logical, button);
+    }
+
+    public boolean highlighted(int logical) {
+        return logical >= 0 && logical < size && (highlighted & 1L << logical) != 0;
+    }
+
+    public long serverClock() {
+        return serverTime == 0 ? 0 : serverTime + (System.nanoTime() - openedAtNanos) / 1_000_000;
+    }
+
+    public int revision() {
+        return revision;
+    }
+
+    @Override
+    public void initializeContents(int state, List<ItemStack> items, ItemStack carried) {
+        super.initializeContents(state, items, carried);
+        revision++;
+    }
+
+    @Override
+    public void setItem(int slot, int state, ItemStack stack) {
+        super.setItem(slot, state, stack);
+        if (slot >= 0 && slot < size) revision++;
+    }
+
+    @Override
+    public void clicked(int slot, int button, ClickType type, Player player) {
+        // Do not predict moving icons into the player's inventory on a page click.
+    }
+}

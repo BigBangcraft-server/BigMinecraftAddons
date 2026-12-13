@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "visita": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "entity": {
+          "nbt": "{Tags:[\"bma_serra_marco\"]}"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "bigminecraftaddons:rota/exploracao"
+  }
+}

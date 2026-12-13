@@ -6,8 +6,8 @@
   "description": "A Fabric mod for extensions to Cobblemon.",
   "authors": ["Pedro Dalben"],
   "contact": {
-    "sources": "https://github.com/pedro-dalben/BigMinecraftAddons",
-    "issues": "https://github.com/pedro-dalben/BigMinecraftAddons/issues"
+    "sources": "https://github.com/BigBangcraft-server/BigMinecraftAddons",
+    "issues": "https://github.com/BigBangcraft-server/BigMinecraftAddons/issues"
   },
   "license": "MIT",
   "environment": "*",
@@ -22,11 +22,18 @@
       "environment": "client"
     }
   ],
+  "suggests": {
+    "cobblemonraiddens": "=${raid_dens_version}"
+  },
+  "breaks": {
+    "cobblemonraiddens": ["<${raid_dens_version}", ">${raid_dens_version}"]
+  },
   "depends": {
     "fabricloader": ">=0.17.2",
     "fabric-api": "*",
     "minecraft": "${minecraft_version}",
     "java": ">=21",
-    "cobblemon": "=${cobblemon_version}"
+    "cobblemon": "=${cobblemon_version}",
+    "owo": "=${owo_version}"
   }
 }

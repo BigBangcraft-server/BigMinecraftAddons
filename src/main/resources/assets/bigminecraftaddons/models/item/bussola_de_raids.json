@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bigminecraftaddons:item/bussola_de_raids"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "bigminecraftaddons:using": 0.48
+      },
+      "model": "bigminecraftaddons:item/bussola_de_raids_uso"
+    }
+  ]
+}

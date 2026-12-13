@@ -2,6 +2,77 @@
 
 Mod Java de código aberto com extensões para o Cobblemon no Fabric.
 
+## Central do Treinador
+
+No mundo, pressione **J** para abrir a Central. A aba **Equipe** mostra os Pokémon que o Cobblemon sincroniza com o cliente, com nome, nível e posição de cada vaga livre. A tela inicial mostra a prévia 3D do seu personagem. Em **Chaves**, selecione o nível da raid para consultar seu saldo e conferir se a chave está na mão principal. Em **Jornada**, acompanhe a campanha de Além das Ruínas. A aba **Rede** abre os serviços disponíveis para seu personagem. A tecla pode ser alterada em **Opções → Controles → Atalhos**.
+
+### Dungeons, Ginásios e Ranked
+
+Em **J → Rede**, abra as expedições, os ginásios ou a ranqueada. A Central apresenta as páginas dos serviços com cartões, detalhes e paginação. Os mesmos menus abrem com `/dungeon`, `/ginasio` e `/ranked`. Consulte [instalação, modelos em JSON e integração de outros serviços](docs/menus-servicos.md).
+
+### Criar e editar menus
+
+Ao abrir a Central pela primeira vez, o mod copia o [menu padrão](src/client/resources/assets/bigminecraftaddons/menus/treinador.json) para `config/bigminecraftaddons/menus/treinador.json` na pasta da instância do jogador. Edite o arquivo, salve e reabra com **J**. Para criar outro menu, salve o exemplo abaixo como `equipe.json` na mesma pasta e abra com `/bmamenu equipe`. O comando sugere os nomes dos arquivos disponíveis.
+
+```json
+{
+  "title": "Meu time",
+  "accent": "#83CFB4",
+  "tabs": [
+    {"id": "time", "label": "Equipe", "widgets": [{"type": "party"}]}
+  ]
+}
+```
+
+A lista `tabs` define a ordem das abas e a primeira delas abre por padrão. Cada aba aceita uma lista de `widgets` e uma lista opcional `sidebar` à direita. Use `icon` com o ID de um item no cabeçalho ou como ícone de uma aba nos atalhos. Textos aceitam uma string ou um objeto com a chave `translate` para usar uma tradução do jogo.
+
+| Bloco | Campos |
+| --- | --- |
+| `text` | `text` com o conteúdo e `bold` opcional. Use `{player}` para incluir o nome do jogador. |
+| `link` | `tab` com o ID de uma aba do menu e `description` opcional. Ao omitir a descrição em um atalho para uma aba com `party`, o atalho mostra as vagas livres. |
+| `party` | Exibe a equipe do Cobblemon e as vagas livres. |
+| `player_preview` | Exibe o personagem em 3D. |
+| `raid_keys` | Mostra as chaves e a quantidade de cada nível. O campo opcional `tiers` escolhe os níveis e a ordem. [Exemplo](docs/chaves-de-raid.md#menu-da-central) |
+| `missions` | Mostra missões, bloqueios e resgates do servidor. [Filtros e objetivos](docs/missoes.md) |
+| `service` | Mostra um atalho para um comando de jogador autorizado. Use `command`, `label` e `icon` como em Rede. |
+| `progress` | `label` com o texto e `value` inteiro de 0 a 100. |
+
+Os menus são lidos da configuração do cliente. Se `treinador.json` tiver um erro, a Central abre com o modelo padrão e o log do Minecraft indica o problema.
+
+O tema padrão é `"christmas"` e também vale para os menus existentes. Para voltar ao visual anterior em um menu, adicione `"theme": "classic"` na raiz do JSON e reabra a tela. O campo `accent` continua definindo a cor de destaque.
+
+## Missões
+
+Use **J** ou **/jornada**. Em **Guia** há 21 lições. Em **Jornada**, **Pokémon** e **Desafios**, acompanhe 66 missões com recompensas. A aba **Diárias** recebe três objetivos por jogador, renovados à meia-noite de São Paulo. Os IDs dos arquivos existentes são preservados. O servidor gera `config/bigminecraftaddons/missions.json`. Aplique mudanças com `/bmamissions reload`.
+
+[Instalação da temporada, treinadores e integrações](docs/jornada.md) · [Formato das missões](docs/missoes.md) · [Arquivos da temporada](season/)
+
+Use a mesma versão nos dois lados para o quadro de missões v2. O guia, os objetivos do Cobblemon e o menu funcionam sem a rede. A campanha completa depende dos treinadores do pacote de dados, do mapa e dos serviços indicados no guia.
+
+## Módulos da Central
+
+O servidor cria `config/bigminecraftaddons/modules.json`. Use `false` para desativar um módulo e reinicie o servidor para aplicar a seleção. A lista aceita `profile`, `achievements`, `weekly_hunts`, `events`, `groups`, `hud`, `community`, `field_items`, `inbox` e `season_pass`. As opções omitidas ficam habilitadas. Cada catálogo mantém seu próprio comando de recarga.
+
+A desativação preserva os dados do jogador. Os itens continuam registrados para compatibilidade com mundos e clientes. Chaves de raid e Mounjaro têm seus fluxos próprios. A permissão de viajar para um evento vinculado a uma meta exige que a meta coletiva esteja habilitada e concluída.
+
+## Perfil e pesquisas do treinador
+
+Use **J → Início** para consultar o perfil, a coleção de títulos e a rotação semanal. Fixe objetivos diretamente nos cartões de missão para acompanhar o progresso no HUD. Consulte o [guia do treinador](docs/treinador.md).
+
+## Calendário, avisos e grupos
+
+Consulte os horários de eventos, inscrições e resultados. Os avisos pessoais registram as conclusões e os convites. Jogadores podem anunciar grupos para raids e outras atividades em **J → Rede**. Veja [calendário e preferências](docs/calendario-e-avisos.md) e [grupos e requisitos](docs/grupos.md).
+
+## Temporadas e itens de campo
+
+Consulte as [metas coletivas e o passe](docs/temporadas.md) para configurar as recompensas da temporada. Os [itens de campo](docs/itens-de-campo.md) incluem instrumentos de busca, efeitos temporários, o ticket de expedição e o passe para a área especial de pesca.
+
+## Chaves de raid
+
+Com o [Cobblemon Raid Dens 0.14.6](https://modrinth.com/mod/cobblemonraiddens/version/UGFLiA31) instalado, cada treinador precisa **clicar com o botão direito no cristal com a chave do nível exato na mão principal** e mantê-la equipada até o aceite. Uma chave guardada ou na mão secundária não libera a entrada. Use `/give @s bigminecraftaddons:raid_key_1 1` e troque o nível de 1 a 7. As chaves são entregues por comando e substituem o custo nativo dos cristais, inclusive a Raidita. O servidor consome uma unidade por entrada aceita. Sair, desconectar ou perder não devolve a chave.
+
+[Instalação, comandos e testes das chaves](docs/chaves-de-raid.md)
+
 ## Mounjaro
 
 O boticário de campo prepara este aplicador com uma Fruta Oran para expedições longas. Combine a fruta, um lingote de cobre e um frasco de vidro em qualquer ordem na bancada. A receita aparece no livro quando você obtém a Fruta Oran. No criativo, procure em Comidas e Bebidas ou use `/give @s bigminecraftaddons:mounjaro`.
@@ -21,8 +92,11 @@ O reservatório e a descrição do item mostram as doses restantes. A caneta vaz
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.116.19+1.21.1 |
 | Cobblemon para Fabric | 1.8.4 ([1.8.4F no Modrinth](https://modrinth.com/mod/cobblemon/version/PdOzYHKU)) |
+| oωo (owo-lib) | 0.12.15.4+1.21 ([Versão no Modrinth](https://modrinth.com/mod/owo-lib/version/0.12.15.4%2B1.21)) |
 
-Instale o Fabric Loader para Minecraft 1.21.1. Coloque os JARs do addon, da Fabric API e do Cobblemon para Fabric na pasta `mods/` da instância. O Cobblemon já inclui o Fabric Language Kotlin. [Instalador Fabric](https://fabricmc.net/use/installer/) · [Fabric API para 1.21.1](https://modrinth.com/mod/fabric-api/versions?g=1.21.1) · [Cobblemon para Fabric](https://modrinth.com/mod/cobblemon/version/PdOzYHKU)
+Instale o Fabric Loader para Minecraft 1.21.1. Coloque os JARs do addon, da Fabric API, do Cobblemon para Fabric e da owo-lib na pasta `mods/` do cliente e do servidor. O Cobblemon já inclui o Fabric Language Kotlin. [Instalador Fabric](https://fabricmc.net/use/installer/) · [Fabric API para 1.21.1](https://modrinth.com/mod/fabric-api/versions?g=1.21.1)
+
+Para instalar as integrações de raids, ginásios, expedições, PokéMarket e treinadores da Jornada, consulte as [versões e instruções de homologação](docs/jornada.md#mods-para-homologação).
 
 ## Desenvolvimento
 
@@ -32,14 +106,15 @@ Instale o JDK 21 e abra o repositório como um projeto Gradle no IDE. O Gradle W
 ./gradlew build       # Compila e empacota o addon
 ./gradlew runClient   # Abre o cliente de desenvolvimento
 ./gradlew runServer   # Inicia o servidor dedicado de desenvolvimento
+./gradlew journeyPack # Gera o ZIP da temporada em build/distributions
 ```
 
-No Windows, use `.\gradlew.bat` para executar os comandos. O build gera o JAR instalável em `build/libs/big-minecraft-addons-0.1.0.jar`. O GitHub Actions executa o build e disponibiliza o JAR como artefato das execuções bem-sucedidas. [Histórico de builds](https://github.com/pedro-dalben/BigMinecraftAddons/actions/workflows/build.yml)
+No Windows, use `.\gradlew.bat` para executar os comandos. O build gera o JAR instalável em `build/libs/`. O GitHub Actions executa o build e disponibiliza o JAR como artefato das execuções bem-sucedidas. [Histórico de builds](https://github.com/BigBangcraft-server/BigMinecraftAddons/actions/workflows/build.yml)
 
-O Loom resolve o Cobblemon e a Fabric API para a instância local em `run/`. Na primeira execução do servidor, revise a EULA do Minecraft indicada em `run/eula.txt` antes de aceitá-la e executar o comando novamente.
+O Loom resolve as dependências do addon para a instância local em `run/`. Na primeira execução do servidor, revise a EULA do Minecraft indicada em `run/eula.txt` antes de aceitá-la e executar o comando novamente.
 
 ## Contribuições
 
-Abra uma issue para discutir uma extensão ou relatar um problema. Para correções e melhorias, envie um pull request com os passos usados para validar a mudança. [Issues](https://github.com/pedro-dalben/BigMinecraftAddons/issues) · [Convenções do projeto](AGENTS.md)
+Abra uma issue para discutir uma extensão ou relatar um problema. Para correções e melhorias, envie um pull request com os passos usados para validar a mudança. [Issues](https://github.com/BigBangcraft-server/BigMinecraftAddons/issues) · [Convenções do projeto](AGENTS.md)
 
 O código do Big Minecraft Addons é distribuído sob a [licença MIT](LICENSE).

@@ -1,0 +1,16 @@
+{
+  "criteria": {
+    "vitoria": {
+      "trigger": "rctmod:defeat_count",
+      "conditions": {
+        "count": 1,
+        "trainer_ids": [
+          "bma_campeao"
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "bigminecraftaddons:rota/campeao_liga"
+  }
+}

@@ -1,0 +1,114 @@
+package com.pedrodalben.bigminecraftaddons.mission;
+
+import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+
+public final class MissionPackets {
+    private MissionPackets() {}
+
+    static void register() {
+        PayloadTypeRegistry.playC2S().register(Watch.TYPE, Watch.CODEC);
+        PayloadTypeRegistry.playC2S().register(Claim.TYPE, Claim.CODEC);
+        PayloadTypeRegistry.playC2S().register(HudWatch.TYPE, HudWatch.CODEC);
+        PayloadTypeRegistry.playS2C().register(Board.TYPE, Board.CODEC);
+    }
+
+    public record Watch(boolean enabled) implements CustomPacketPayload {
+        public static final Type<Watch> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(BigMinecraftAddons.MOD_ID, "missions/watch_v2"));
+        static final StreamCodec<FriendlyByteBuf, Watch> CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, Watch::enabled, Watch::new);
+
+        @Override
+        public Type<Watch> type() {
+            return TYPE;
+        }
+    }
+
+    public record HudWatch(boolean enabled) implements CustomPacketPayload {
+        public static final Type<HudWatch> TYPE = new Type<>(BigMinecraftAddons.id("missions/hud_watch_v1"));
+        static final StreamCodec<FriendlyByteBuf, HudWatch> CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, HudWatch::enabled, HudWatch::new);
+
+        @Override
+        public Type<HudWatch> type() {
+            return TYPE;
+        }
+    }
+
+    public record Claim(String id, boolean daily, long day, int revision) implements CustomPacketPayload {
+        public static final Type<Claim> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(BigMinecraftAddons.MOD_ID, "missions/claim_v2"));
+        static final StreamCodec<FriendlyByteBuf, Claim> CODEC = StreamCodec.of((buf, value) -> {
+            buf.writeUtf(value.id, MissionDefinition.MAX_ID_LENGTH);
+            buf.writeBoolean(value.daily);
+            buf.writeLong(value.day);
+            buf.writeVarInt(value.revision);
+        }, buf -> new Claim(buf.readUtf(MissionDefinition.MAX_ID_LENGTH), buf.readBoolean(), buf.readLong(), buf.readVarInt()));
+
+        @Override
+        public Type<Claim> type() {
+            return TYPE;
+        }
+    }
+
+    public record Board(
+            int revision, long day, long millisUntilReset, String resetTime, Notice notice, String profile, List<Entry> missions
+    ) implements CustomPacketPayload {
+        public static final Type<Board> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(BigMinecraftAddons.MOD_ID, "missions/board_v2"));
+        private static final StreamCodec<FriendlyByteBuf, List<Entry>> ENTRIES = ByteBufCodecs.collection(
+                ArrayList::new, Entry.CODEC, MissionConfig.MAX_FIXED + MissionConfig.DAILY_COUNT);
+        static final StreamCodec<FriendlyByteBuf, Board> CODEC = StreamCodec.of((buf, value) -> {
+            buf.writeVarInt(value.revision);
+            buf.writeLong(value.day);
+            buf.writeVarLong(value.millisUntilReset);
+            buf.writeUtf(value.resetTime, 90);
+            buf.writeEnum(value.notice);
+            buf.writeUtf(value.profile, 180);
+            ENTRIES.encode(buf, value.missions);
+        }, buf -> new Board(buf.readVarInt(), buf.readLong(), buf.readVarLong(), buf.readUtf(90),
+                buf.readEnum(Notice.class), buf.readUtf(180), List.copyOf(ENTRIES.decode(buf))));
+
+        @Override
+        public Type<Board> type() {
+            return TYPE;
+        }
+    }
+
+    public record Entry(String id, boolean daily, String title, int goal, int progress, ResourceLocation rewardItem,
+                        int rewardCount, boolean claimed, String group, String hint, String lock) {
+        static final StreamCodec<FriendlyByteBuf, Entry> CODEC = StreamCodec.of((buf, value) -> {
+            buf.writeUtf(value.id, MissionDefinition.MAX_ID_LENGTH);
+            buf.writeBoolean(value.daily);
+            buf.writeUtf(value.title, MissionDefinition.MAX_TITLE_LENGTH);
+            buf.writeVarInt(value.goal);
+            buf.writeVarInt(value.progress);
+            buf.writeResourceLocation(value.rewardItem);
+            buf.writeVarInt(value.rewardCount);
+            buf.writeBoolean(value.claimed);
+            buf.writeUtf(value.group, MissionDefinition.MAX_ID_LENGTH);
+            buf.writeUtf(value.hint, 240);
+            buf.writeUtf(value.lock, 2200);
+        }, buf -> new Entry(buf.readUtf(MissionDefinition.MAX_ID_LENGTH), buf.readBoolean(),
+                buf.readUtf(MissionDefinition.MAX_TITLE_LENGTH), buf.readVarInt(), buf.readVarInt(),
+                buf.readResourceLocation(), buf.readVarInt(), buf.readBoolean(),
+                buf.readUtf(MissionDefinition.MAX_ID_LENGTH), buf.readUtf(240), buf.readUtf(2200)));
+
+        public boolean canClaim() {
+            return !claimed && lock.isEmpty() && (reading() || progress >= goal);
+        }
+
+        public boolean reading() {
+            return rewardCount == 0;
+        }
+    }
+
+    public enum Notice {
+        NONE, CLAIMED, READ, EXPEDITION, FULL_INVENTORY, INCOMPLETE, ALREADY_CLAIMED, CHANGED, UNAVAILABLE
+    }
+}

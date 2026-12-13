@@ -1,0 +1,56 @@
+{
+  "timezone": "America/Sao_Paulo",
+  "reset_time": "00:00",
+  "fixed": [
+    {
+      "id": "primeira_captura",
+      "title": "Primeira captura",
+      "objective": {"type": "capture", "count": 1},
+      "reward": {"item": "cobblemon:poke_ball", "count": 5}
+    },
+    {
+      "id": "primeiras_vitorias",
+      "title": "Vença 3 batalhas",
+      "objective": {"type": "battle_win", "count": 3},
+      "reward": {"item": "cobblemon:great_ball", "count": 4}
+    }
+  ],
+  "daily": [
+    {
+      "id": "capturas_do_dia",
+      "title": "Capture 3 Pokémon",
+      "objective": {"type": "capture", "count": 3},
+      "reward": {"item": "cobblemon:poke_ball", "count": 8}
+    },
+    {
+      "id": "capturas_agua",
+      "title": "Capture 2 Pokémon de Água",
+      "objective": {"type": "capture", "count": 2, "pokemon_type": "water"},
+      "reward": {"item": "cobblemon:great_ball", "count": 3}
+    },
+    {
+      "id": "capturas_normal",
+      "title": "Capture 2 Pokémon do tipo Normal",
+      "objective": {"type": "capture", "count": 2, "pokemon_type": "normal"},
+      "reward": {"item": "cobblemon:oran_berry", "count": 4}
+    },
+    {
+      "id": "vitorias_selvagens",
+      "title": "Vença 2 batalhas selvagens",
+      "objective": {"type": "battle_win", "count": 2, "opponent": "wild"},
+      "reward": {"item": "cobblemon:poke_ball", "count": 6}
+    },
+    {
+      "id": "vitoria_rapida",
+      "title": "Vença uma batalha",
+      "objective": {"type": "battle_win", "count": 1},
+      "reward": {"item": "cobblemon:oran_berry", "count": 3}
+    },
+    {
+      "id": "sequencia_de_vitorias",
+      "title": "Vença 3 batalhas no dia",
+      "objective": {"type": "battle_win", "count": 3},
+      "reward": {"item": "cobblemon:great_ball", "count": 4}
+    }
+  ]
+}

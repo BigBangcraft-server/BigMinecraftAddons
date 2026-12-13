@@ -4,7 +4,14 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "FoodDataExhaustionMixin",
-    "PlayerExhaustionMixin"
+    "PlayerExhaustionMixin",
+    "PlayerSpawnerMixin",
+    "raid.RaidChallengeMixin",
+    "raid.RaidCrystalBlockMixin",
+    "raid.RaidJoinMixin",
+    "raid.RaidRequestMixin",
+    "journey.ContractMixin",
+    "journey.MarketMixin"
   ],
   "injectors": {
     "defaultRequire": 1
