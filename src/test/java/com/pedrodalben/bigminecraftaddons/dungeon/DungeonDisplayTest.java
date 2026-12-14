@@ -29,19 +29,45 @@ class DungeonDisplayTest {
                 assertTrue(Files.isRegularFile(ART.resolve(texture.getValue().getAsString().split(":")[1] + ".png")));
             }
             var image = ImageIO.read(ART.resolve(path.split(":")[1] + ".png").toFile());
-            assertEquals(32, image.getWidth());
-            assertEquals(32, image.getHeight());
-            int[] pixels = image.getRGB(0, 0, 32, 32, null, 0, 32);
+            assertEquals(128, image.getWidth());
+            assertEquals(128, image.getHeight());
+            int[] pixels = image.getRGB(0, 0, 128, 128, null, 0, 128);
             long filled = java.util.Arrays.stream(pixels).filter(x -> x >>> 24 == 255).count();
-            assertTrue(filled > 100 && filled < 900, name);
+            assertTrue(filled > 1400 && filled < 14500, name);
+            assertTrue(java.util.Arrays.stream(pixels).allMatch(p -> p == 0 || p >>> 24 == 255), name);
+            assertTrue(java.util.Arrays.stream(pixels).distinct().count() > 512, name);
             assertTrue(sprites.add(java.util.Arrays.toString(pixels)), name);
         }
         assertNotEquals(Files.readString(root.resolve("escudo.json")), Files.readString(root.resolve("escudo_erguido.json")));
-        for (var layer : List.of("farol_1", "farol_2", "vigia")) {
+        for (var layer : List.of("farol_1", "farol_2", "farol_3", "vigia")) {
             var image = ImageIO.read(ART.resolve("models/armor/" + layer + ".png").toFile());
-            assertEquals(64, image.getWidth());
-            assertEquals(32, image.getHeight());
-            assertEquals(0, image.getRGB(12, 12) >>> 24, "Área do rosto deve ficar aberta");
+            assertEquals(256, image.getWidth());
+            assertEquals(128, image.getHeight());
+            if (layer.equals("farol_1") || layer.equals("vigia")) {
+                for (int y = 46; y < 55; y++) {
+                    for (int x = 38; x < 58; x++) {
+                        assertEquals(0, image.getRGB(x, y) >>> 24, "Área dos olhos deve ficar aberta");
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void allRaisedDetailsCoverTheirModelFaces() throws IOException {
+        var trim = ImageIO.read(ART.resolve("models/armor/farol_3.png").toFile());
+        record Box(String part, int u, int v, int w, int h, int d) {}
+        for (var box : List.of(new Box("gola", 15, 0, 10, 3, 7),
+                new Box("cinto", 0, 11, 10, 2, 6), new Box("bolsa", 0, 0, 5, 4, 2),
+                new Box("fecho", 0, 7, 1, 2, 1), new Box("aba", 25, 21, 5, 2, 1),
+                new Box("ombreira", 33, 11, 6, 4, 6), new Box("bota", 0, 21, 5, 2, 6))) {
+            int x = box.u * 4;
+            int y = box.v * 4;
+            int[] sides = trim.getRGB(x, y + box.d * 4, (box.w + box.d) * 8, box.h * 4,
+                    null, 0, (box.w + box.d) * 8);
+            int[] caps = trim.getRGB(x + box.d * 4, y, box.w * 8, box.d * 4, null, 0, box.w * 8);
+            assertTrue(java.util.Arrays.stream(sides).allMatch(p -> p >>> 24 == 255), box.part);
+            assertTrue(java.util.Arrays.stream(caps).allMatch(p -> p >>> 24 == 255), box.part);
         }
     }
 
@@ -53,11 +79,11 @@ class DungeonDisplayTest {
         var sprite = json.getAsJsonObject("textures").get("layer0").getAsString();
         assertEquals("bigminecraftaddons:item/chave_do_farol", sprite);
         var key = ImageIO.read(ART.resolve(sprite.split(":")[1] + ".png").toFile());
-        assertEquals(32, key.getWidth());
-        assertEquals(32, key.getHeight());
+        assertEquals(128, key.getWidth());
+        assertEquals(128, key.getHeight());
         assertEquals(0, key.getRGB(0, 0) >>> 24);
-        assertEquals(255, key.getRGB(22, 9) >>> 24);
-        assertEquals(255, key.getRGB(5, 25) >>> 24);
+        assertEquals(255, key.getRGB(88, 36) >>> 24);
+        assertEquals(255, key.getRGB(24, 100) >>> 24);
     }
 
     @Test

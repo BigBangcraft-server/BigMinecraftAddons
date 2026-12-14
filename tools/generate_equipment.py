@@ -1,499 +1,354 @@
-"""Farol equipment sprites, display poses and wearable armor. Run with python3 -B."""
-import json
+"""Bake the Farol garment UVs from parametric cloth, brass and leather panels.
+
+Run python3 -B tools/generate_equipment.py. For the inventory atlas use java tools/FarolAtlas.java.
+Coordinates in box() match CubeListBuilder.texOffs in ExpeditionOutfit and vanilla armor.
+"""
+from math import cos, hypot, sin
 from generate_expedition import CLEAR, ROOT, png, rgb, shade
 
-MODELS = ROOT.parent / "models/item/expedition"
-ICONS = ROOT / "item/expedition"
-ARMOR = ROOT / "models/armor"
-# Midnight enamel, verdigris, brass, canvas, coral and amethyst.
-PAL = {k: rgb(v) for k, v in {
-    "X": "151424", "n": "16233b", "b": "284865", "s": "537890", "l": "9cc5ce",
-    "d": "0c414e", "t": "10686f", "u": "15a1a0", "m": "46e6ce", "c": "b2fff1",
-    "B": "613129", "a": "a85328", "g": "df8a32", "y": "ffc85b", "w": "fff0a1",
-    "W": "fffced", "i": "f4dcbc", "p": "c2997b", "h": "855043",
-    "R": "8d233d", "r": "d63644", "f": "ff7452",
-    "v": "58298b", "V": "a052d8", "P": "ef9bff"
-}.items()}
+DEST = ROOT / 'models/armor'
+SCALE = 4
 
 
-def tile(rows):
-    lines = rows.strip().split()
-    assert len(lines) == 16 and all(len(row) == 16 for row in lines), lines
-    return [[PAL[ch] if ch != "." else CLEAR for ch in row] for row in lines]
+def ramp(hexes):
+    colors = [rgb(code) for code in hexes.split()]
+
+    def sample(n):
+        n = max(0, min(n, len(colors) - 1.001))
+        i = int(n)
+        return tuple(round(c + (b - c) * (n - i)) for c, b in zip(colors[i], colors[i+1]))
+
+    return sample
 
 
-# Broad silhouettes and a dark keyline keep each object distinct at GUI scale 1.
-ART = {
-    "espada": """
-        .............XXX
-        ...........XXWcX
-        ..........XWcmmX
-        .........XWcmtX.
-        ........XWcmttX.
-        ...XX..XWcmtuX..
-        ...XyXXWcmtuX...
-        ...XgyXcmtuX....
-        ....XggXtuX.....
-        ...XXydagXXXX...
-        ...XagmygggyX...
-        ..XtbXByXXXX....
-        .XmtX.XX........
-        XygX............
-        XwaX............
-        .XX.............
-    """,
-    "escudo": """
-        ......XXXX......
-        ...XXXwyygXXX...
-        .XXwyggggagggXX.
-        .XyndttwyttdnBX.
-        .XgnutfrRftdnBX.
-        .XynmgwwwygtnBX.
-        .XgnucWwWwcuXBX.
-        .XydttaaaattnBX.
-        ..XgntWirptnBX..
-        ..XyntirrptnBX..
-        ...XgnrrWpnBX...
-        ...XyuncWnuBX...
-        ....XgmmtugX....
-        .....XyyagX.....
-        ......XgaX......
-        .......XX.......
-    """,
-    "curativo": """
-        ................
-        .......XXXXX....
-        .....XXWWiiwX...
-        ...XXWiipppihX..
-        ..XWWiipWWiiphX.
-        .XWiipWiirriihX.
-        .XipWWiifrRiipX.
-        .XWWiiirrRrRpiX.
-        .XiipWffrrrRppX.
-        .XpiiWiirRppihX.
-        ..XpiiirrRpihX..
-        ..XhhpiippiihX..
-        ...XyhhhpphhX...
-        ....XXygghXX....
-        ......XXXX......
-        ................
-    """,
-    "bussola": """
-        ......XXXX......
-        .....XyXXgX.....
-        ....XXwyygXX....
-        ...XygannagyX...
-        ..XyanntmmnaBX..
-        .XyanuucrrrnnBX.
-        .XgnbucfrRudnbX.
-        .XgnuufrRtdunBX.
-        .XwwunwyantmwBX.
-        .XgnudlcnttunBX.
-        .XanbWlcdtudnBX.
-        ..XanllntdnngX..
-        ...XgnnutnngX...
-        ....XyyagggX....
-        .....XXXXXX.....
-        ................
-    """,
-    "pluma": """
-        ............XXX.
-        ..........XXcmX.
-        ........XXcmmuX.
-        .......XccmuuX..
-        ......XcmtmWtX..
-        ......XumtWmuX..
-        ....XXdmWmttX...
-        ...XccmWmuXX....
-        ...XmuWmuuX.....
-        ...XuWuttX......
-        ....XyttX.......
-        ...XggXX........
-        ..XwyX..........
-        .XygX...........
-        .XgX............
-        ..X.............
-    """,
-    "diario": """
-        ................
-        ......XXXXX.....
-        ...XXXyuutgXX...
-        .XXwyutddttggX..
-        .XgtddtmytdnaX..
-        .XatdtymwydnBX..
-        .XgtutwywutayX..
-        .XatdutygtgwaX..
-        .XgtddttaynnBX..
-        .XagttagnniipX..
-        .XgaagniiiiwhX..
-        .XaBBXWiprrpaX..
-        ..XgXiiiXrRXX...
-        ...XgaXX.RX.....
-        ....XX...R......
-        ................
-    """,
-    "elmo": """
-        ................
-        .....XXXXXX.....
-        ...XXmmuuutXX...
-        ..XcumtgygttdX..
-        ..XumtuywyutdX..
-        .XmmututgttdndX.
-        .XuygyyygyyygaX.
-        .XyabnnnnnnbaaX.
-        .XgtnXXXXXXntaX.
-        .XutX......XtdX.
-        .XmdX......XbdX.
-        .XygX......XgaX.
-        ..XaX......XBX..
-        ...X........X...
-        ................
-        ................
-    """,
-    "peitoral": """
-        ................
-        ..XXX......XXX..
-        .XwygXX..XXygbX.
-        XgmmtgyXXygtutdX
-        XmutttywygtttdnX
-        XgyXdtgmgutdXagX
-        .XXXumcWcmudXXX.
-        ...XtmwwyutdX...
-        ...XdufrRtddX...
-        ...XduWiyttdX...
-        ...XbmmummsnX...
-        ...XaaaygaaaX...
-        ...XuygwygtdX...
-        ...XutdnnnddX...
-        ....XXXXXXXX....
-        ................
-    """,
-    "calcas": """
-        ................
-        ..XXXXXXXXXXXX..
-        ..XygagwwgagaX..
-        ..XabbbggbbbaX..
-        ..XumuttuuttdX..
-        ..XutddddttdnX..
-        ..XmtddXXutdnX..
-        ..XbtbbXXbtbnX..
-        ..XyggaXXyggaX..
-        ..XummtXXummtX..
-        ..XuttdXXuttdX..
-        ..XdttnXXdttnX..
-        ..XgagaXXgagaX..
-        ..XXXXXXXXXXXX..
-        ................
-        ................
-    """,
-    "botas": """
-        ................
-        ................
-        ................
-        ..XXXXX..XXXXX..
-        ..XywgX..XywgX..
-        ..XmutX..XmutX..
-        ..XutdX..XutdX..
-        ..XganX..XganX..
-        ..XbtdX..XbtdX..
-        .XsttdX.XsttdX..
-        XumttdXXumttdX..
-        XyggaaXXyggaaX..
-        XbnnnnXXbnnnnX..
-        .XXXXX..XXXXX...
-        ................
-        ................
-    """,
-    "medalha": """
-        ..XXXXX..XXXXX..
-        ..XfrRX..XfrRX..
-        ..XfrRX..XfrRX..
-        ...XfrRXXrrRX...
-        ...XgrrXrrygX...
-        ....XyggggyX....
-        ....XXwyygXX....
-        ...XwygtuggaX...
-        ..XygutwymtgaX..
-        ..XygmwWWymgaX..
-        ..XyguywwytgaX..
-        ..XagtyuuytgaX..
-        ...XagyttygaX...
-        ....XaggggaX....
-        .....XXXXXX.....
-        ................
-    """,
-    "reliquia": """
-        ........X.......
-        .......XyX......
-        .....XXgwyXX....
-        ...XXwycmmuyXX..
-        ..XyggmcmuutgaX.
-        ..XgtcWccmuttgX.
-        ..XgmcccccmtngX.
-        .XgycmcWWmmdnygX
-        ..XgccmWmmudnaX.
-        ..XgummmmutdnaX.
-        ..XgtuuuutddnaX.
-        ...XgaudttddaX..
-        ....XagyttgaX...
-        .....XXgygXX....
-        .......XaX......
-        ........X.......
-    """,
-    "chave_caixa": """
-        .........XXXXX..
-        ........XwygagX.
-        .......XygnVpagX
-        .......XgVPWVVgX
-        .......XgvVPVvgX
-        ........XgVVvgX.
-        .......XyagagX..
-        ......XVPXXXX...
-        .....XyVX.......
-        ....XyVX........
-        ...XyVgX........
-        ..XyVXagX.......
-        .XyVgX.X........
-        .XgyygX.........
-        ..XXagX.........
-        ....XX..........
-    """,
-    "lente": """
-        ................
-        .....XXXXXX.....
-        ...XXwyygggXX...
-        ..XwygmmuutgaX..
-        ..XygcWccmutaX..
-        .XygmWcmttutagX.
-        .XgtccmgyytuugX.
-        .XgtmugWwyttuaX.
-        .XgtmugyygtduaX.
-        .XgtutgagtutdgX.
-        .XagtuttuutdnaX.
-        ..XgattttttdaX..
-        ...XaggggggaX...
-        ....XXyyagXX....
-        ......XXXX......
-        ................
-    """,
-    "tonico": """
-        ......XXXX......
-        .....XwygaX.....
-        .....XagaaX.....
-        ....XwyygagX....
-        .....XWbnsX.....
-        .....XcnbtX.....
-        ....XcWbbtlX....
-        ...XccmuuumlX...
-        ..XcWmwwyutdlX..
-        ..XcmuywyttdbX..
-        ..XlmwWWWytdbX..
-        ..XlmutyyttdbX..
-        ...XtumtttnbX...
-        ....XggyggaX....
-        .....XXXXXX.....
-        ................
-    """,
-    "provisoes": """
-        ................
-        ....XXXXXXXX....
-        ...XwygBBaygX...
-        ...XgnX..XgaX...
-        ..XXaXXXXXXaXX..
-        .XymmmuuuutugBX.
-        .XguttuygttdaBX.
-        .XgyggywyggagBX.
-        .XatrriWirrRBhX.
-        .XadrrWWWrrRBhX.
-        .XgdrrrWrrrRagX.
-        .XgnutttttddaBX.
-        .XgyggggggggaBX.
-        ..XXXXXXXXXXXX..
-        ................
-        ................
-    """,
-    "coroa": """
-        ................
-        .......XX.......
-        ..XX..XwyX..XX..
-        .XwyX.XygX.XygX.
-        .XgygXXygXXggaX.
-        .XagyygwyyggaaX.
-        ..XygagmugaggX..
-        ..XygamccmggaX..
-        ..XyggmcmuggaX..
-        ..XygagutaagaX..
-        ..XwggaaaagggX..
-        ..XggyywwyygaX..
-        ...XaaaggggaX...
-        ....XXXXXXXX....
-        ................
-        ................
-    """
-}
-
-def bow(draw):
-    img = [[CLEAR] * 16 for _ in range(16)]
-
-    def line(a, b, ink):
-        n = max(abs(a[0] - b[0]), abs(a[1] - b[1]), 1)
-        for i in range(n + 1):
-            x, y = [round(u + (v - u) * i / n) for u, v in zip(a, b)]
-            img[y][x] = PAL[ink]
-
-    limb = [(3, 1), (6, 2), (10, 3), (12, 5), (13, 9), (14, 12)]
-    center = 7 - draw * 2
-    for tip in (limb[0], limb[-1]):
-        line(tip, (center, 15 - center), "l")
-    if draw:
-        line((center, 15 - center), (14, 1), "i")
-        line((12, 1), (14, 1), "m")
-        line((14, 1), (14, 3), "c")
-    for size, tone in ((1, "X"), (0, "m")):
-        for i, (start, end) in enumerate(zip(limb, limb[1:])):
-            for off in range(-size, size + 1):
-                line((start[0] - off, start[1] + off), (end[0] - off, end[1] + off),
-                     tone if size else "ygumy"[i])
-    return img
+sea = ramp("080e1b 0c1a25 0d2831 10353e 13454c 19565a 22686a 347f7c 539b91 81b9a8 b2dbbb")
+hide = ramp("100d18 211621 311e22 472824 603429 80462d 9d5933 b67448 d9955b eab477 f8d29a")
+gold = ramp("271319 4e261c 6e391f 915326 b16d30 d18e3f eca748 ffc65f ffd981 ffe9a3 fffbd7")
+garnet = ramp("051622 062e3e 054254 046572 018491 13b8b4 2ae3cb 86f6db cdffed e2fffa ffffff")
+wool = ramp("0b0b17 171420 211e28 2c2830 39323a 483f42 584a49 695650 876d5c a58973 cab090")
 
 
-def pose(rotation, translation, scale):
-    return dict(rotation=rotation, translation=translation, scale=[scale] * 3)
+def box(image, u, v, w, h, d, material):
+    for face, s, t, width, height, light in (
+            ("top", d, 0, w, d, 4), ("bottom", d+w, 0, w, d, -10),
+            ("right", 0, d, d, h, -2), ("front", d, d, w, h, 1),
+            ("left", d+w, d, d, h, -3), ("back", d*2+w, d, w, h, 0)):
+        for y in range(height * SCALE):
+            for x in range(width * SCALE):
+                color = material(face, x, y, width * SCALE, height * SCALE)
+                if color is None:
+                    continue
+                row, col = (v+t)*SCALE+y, (u+s)*SCALE+x
+                assert image[row][col] == CLEAR, (material.__name__, face, row, col)
+                # Only a little weave. Broad highlights must survive the distant camera.
+                grain = ((13*x + 31*y + x*y*7) % 7) - 3
+                image[row][col] = shade(color, light + grain)
 
 
-def display(name):
-    if name.startswith("escudo"):
-        up = name == "escudo_erguido"
-        offset = [-2.2, 4.2, -2.2] if up else [0.28, 1.4, 0.28]
-        return {
-            "firstperson_righthand": pose([0, -63, 0 if up else 9], offset, 0.57 if up else 0.49),
-            "firstperson_lefthand": pose([0, 117, 0 if up else 9], offset, 0.57 if up else 0.49),
-            "thirdperson_righthand": pose([90, -25, 0], [2.8, 3, 1], 0.91),
-            "thirdperson_lefthand": pose([90, -25, 0], [2.8, 3, 1], 0.91)
-        }
-    if name == "espada":
-        return {
-            "firstperson_righthand": pose([0, -82, 22], [-1.1, 4, -1.1], 0.68),
-            "firstperson_lefthand": pose([0, 98, -22], [-1.1, 4, -1.1], 0.68),
-            "thirdperson_righthand": pose([0, -63, 55], [1, 4, 0.5], 0.85),
-            "thirdperson_lefthand": pose([0, 117, -55], [1, 4, 0.5], 0.85)
-        }
-    if name.startswith("arco"):
-        return {
-            "thirdperson_righthand": pose([-80, 260, -40], [-1, -2, 2], 0.9),
-            "thirdperson_lefthand": pose([-80, -280, 40], [-1, -2, 2], 0.9)
-        }
-    return {
-        "firstperson_righthand": pose([0, -70, 6], [-0.74, 4.5, -0.74], 0.42),
-        "firstperson_lefthand": pose([0, 110, -6], [-0.74, 4.5, -0.74], 0.42)
-    }
+def fold(x, y, width):
+    return (0.95 * sin(x*.46 + y*.09) + .45 * sin(x*.87 - y*.19)
+            + sin(x*.25 - y*.14)*.57 + .75*cos((x-width*.36)*.15) + .32*sin(y*.4))
 
 
-def sprite(name, art=None):
-    if art is not None:
-        # Give large hand-held sprites a bevel without blurring the 16px silhouettes.
-        edges = [[shade(pixel, (6, 0, 0, -8)[x % 2 + 2 * (y % 2)]) if pixel != CLEAR else CLEAR
-                  for x, pixel in enumerate([p for p in row for _ in range(2)])]
-                 for y, row in enumerate([r for r in art for _ in range(2)])]
-        png(ICONS / f"{name}.png", edges)
-    resource = "bigminecraftaddons:item/expedition/" + ("escudo" if art is None else name)
-    # Leather dyes affect only layer zero. Keep the brass on a separate, untinted layer.
-    if name in ("botas", "calcas", "peitoral", "elmo"):
-        textures = {"layer0": "bigminecraftaddons:item/expedition/transparente", "layer1": resource,
-                    "particle": resource}
-    else:
-        textures = {"layer0": resource}
-    parent = "handheld" if name == "espada" else "generated"
-    model = dict(parent="minecraft:item/" + parent, textures=textures, display=display(name))
-    (MODELS / f"{name}.json").write_text(json.dumps(model, indent=2) + "\n")
+def edge(x, w):
+    return min(x, w-1-x)
 
 
-def armor():
-    # Vanilla humanoid UV coordinates, upper layer for helmet, torso, arms and boots.
-    outer = [[CLEAR] * 64 for _ in range(32)]
-    inner = [[CLEAR] * 64 for _ in range(32)]
-    crown = [[CLEAR] * 64 for _ in range(32)]
+def glint(x, y):
+    return (1.5*sin(x*.32+y*.12) + .8*cos(x*.7-y*.43) + .9*sin(x*.14))
 
-    def box(canvas, u, v, width, height, depth, color):
-        for side, x, y, w, h, light in (
-            ("top", depth, 0, width, depth, 13), ("bottom", depth + width, 0, width, depth, -19),
-            ("right", 0, depth, depth, height, -11), ("front", depth, depth, width, height, 3),
-            ("left", depth + width, depth, depth, height, -5),
-            ("back", depth * 2 + width, depth, width, height, -8)):
-            for i in range(w):
-                for j in range(h):
-                    tone = color(side, i, j)
-                    if tone != ".":
-                        delta = light - (11 if i == w - 1 else 0) + (7 if i == 0 else 0)
-                        canvas[v+y+j][u+x+i] = shade(PAL[tone], delta)
 
-    def helm(side, x, y):
-        if side == "bottom":
-            return "."
-        if side == "top":
-            return "u" if x in (2, 5) else "tdduuddt"[x]
-        if side == "front":
-            return ("tuuttuut", "duygyyud", "gyymmyyg", "b......b", "t......t",
-                    "u......u", "g......g", "n......n")[y][x]
-        if side in ("left", "right") and x in (3, 4) and y in (4, 5):
-            return "y" if y == 4 else "a"
-        return "tugndtgn"[y]
+def stud(x, y, radius):
+    r = hypot(x, y)
+    if r > radius + 1:
+        return None
+    if r > radius:
+        return hide(.55)
+    if r > radius - .9:
+        return gold(6 - y * 1.8)
+    return gold(7.5 - (x+y)*2)
 
-    def body(side, x, y):
-        if side in ("top", "bottom"):
-            return "d"
-        if side == "front":
-            return ("ygtnntgy", "tygddgyt", "ttgyygtt", "dutwwtud", "dtmffmtd", "dtcWWctd",
-                    "dtfrWttd", "bmmuummb", "nnnddnnn", "haagyaah",
-                    "BBywwyBB", "bdtyytdb")[y][x]
-        if side == "back" and 2 <= x <= 5 and 2 <= y <= 7:
-            return ("tggt", "dwwd", "drid", "dird", "tiit", "ummu")[y-2][x-2]
-        return "gttdtddbnaBd"[y]
 
-    def arm(side, x, y):
-        if side == "top":
-            return "g"
-        if side == "bottom":
-            return "n"
-        return "uygndttngybn"[y]
+def buckle(x, y, width, height, under):
+    x, y = abs(x), abs(y)
+    dist = min(width-x, height-y, width+height-x-y-1)
+    if dist < -1:
+        return under
+    if dist < 0 or dist == 2:
+        return hide(.8)
+    if dist < 2:
+        return gold(6.7 + 2.1*cos(.68*x+.45*y) - .28*y + dist)
+    return gold(8-x) if y < 1 else hide(3.5 + .3*x - y*.4)
 
-    def leg(side, x, y):
-        if side in ("top", "bottom"):
-            return "n"
-        if side == "front" and y in (4, 5):
-            return ("agya", "bmtb")[y-4][x]
-        return "ntdbsbbndtdn"[y]
 
-    def boot(side, x, y):
-        if side in ("top", "bottom"):
-            return "n" if side == "bottom" else "."
-        return ".......gatgn"[y]
+def jewel(x, y, radius):
+    dist = radius - abs(x) - abs(y)
+    if dist < -1:
+        return None
+    if dist < 0:
+        return hide(1)
+    if dist < 2:
+        return gold(6.4 - y*.6 + x*.45)
+    if dist < 3:
+        return sea(.4)
+    return garnet(8 - (x+y)*.67 if x < -y else 3.5 + .9*y)
 
-    def king(side, x, y):
-        if side in ("top", "bottom"):
-            return "."
-        if side == "front":
-            return ("y..yy..y", "ggyyyygg", "gyammayg", "gaaccaag", "a......a",
-                    "........", "........", "........")[y][x]
-        return ("y" if x in (0, 3, 7) else ".") if y == 0 else "ygga...."[y]
 
-    box(outer, 0, 0, 8, 8, 8, helm)
-    box(outer, 16, 16, 8, 12, 4, body)
-    box(outer, 40, 16, 4, 12, 4, arm)
-    box(outer, 0, 16, 4, 12, 4, boot)
-    box(inner, 0, 16, 4, 12, 4, leg)
-    box(inner, 16, 16, 8, 12, 4, lambda s, x, y: "n" if s == "bottom" or y >= 9 else ".")
-    box(crown, 0, 0, 8, 8, 8, king)
-    for name, image in [("farol_1", outer), ("farol_2", inner), ("vigia", crown)]:
-        png(ARMOR / f"{name}.png", image)
+BEACON = (
+    ".......++.......", "......++++......", ".....++++++.....", ".....+****+.....",
+    ".+++.+****+.+++.", "....++++++++....", "......++++......", "......++++......",
+    "......+..+......", ".....++..++.....", ".....++++++.....", ".....++++++.....",
+    "....+++..+++....", "...++++..++++...", "................", ".+++..++++..+++.",
+    "....++....++....",
+)
+
+
+def hood(face, x, y, w, h):
+    if face == "bottom":
+        return None
+    d = abs(x - 15.5)
+    if face == "top":
+        seam = min(d, abs(d - 11 + y*.10))
+        return sea(5.6 + fold(x, y, w) - (1.8 if seam < 1 else 0) - y*.033)
+    val = 5.7 + fold(x, y, w) - .107*y
+    if face == "front":
+        # Cut the opening around the eyes. Both skin layers show through.
+        brim = int(8 + d*.26 + max(0, d-6)*.73 + max(0, d-10)*1.62)
+        band = brim-y
+        if y >= 26 - int(d*.32):
+            return sea(4.7 + fold(x, y, w) + 1.6*cos(y*1.42+x*.34))
+        if band < 0:
+            return sea(2.7 + fold(x, y, w)) if edge(x, w) < 3 else None
+        if band == 0 or band == 4:
+            return hide(1.2)
+        if band < 4:
+            return gold(3.5 + band*1.35 + glint(x, y))
+        return sea(val + (1.7 if band == 5 else 0) + 1.4*cos(.89*band))
+    if face == "back":
+        # A small embroidered lighthouse follows the seam on the rear hood.
+        if 11 <= y < 28 and 8 <= x < 24:
+            stitch = BEACON[y-11][x-8]
+            if stitch == "+":
+                return gold(6.6 + cos(x*.36) + sin(y*.34))
+            if stitch == "*":
+                return garnet(7.5)
+        seam = abs(d - (y*.46-2))
+        if seam < 1 and y > 5:
+            return sea(1.5)
+        return sea(val + 1.2*cos(y*.51 - d*.47) + (1 if seam < 2 else 0))
+    u = x if face == "left" else w-1-x
+    if u < 7 and y > 15:
+        return sea(3.2 + cos(y*.77 + u*.61) + 1.6*sin(u))
+    if y > 21 - u*.16:
+        val += 1.3*cos(y*.74-u*.31)
+    return sea(val + .87*cos(u*.62-y*.36))
+
+
+def tunic(face, x, y, w, h):
+    if face in ("top", "bottom"):
+        return sea(2.5)
+    shade_at = 4.8 + fold(x, y, w) - max(0, 11-y)*.28
+    if face not in ("front", "back"):
+        return sea(shade_at-1)
+    front = face == "front"
+    u = x if front else w-1-x
+    dx = abs(x-15.5)
+    # Piping on the double-breasted coat. Buttons and shadows are below the strap.
+    seam = abs(dx - (6.5 + max(0, y-37)*.23))
+    under = sea(shade_at + (1 if seam < 3 else 0))
+    if front:
+        if seam < 1:
+            under = gold(4.6 + glint(x, y))
+        if seam < 2 and seam >= 1:
+            under = sea(1.2)
+        if 11 <= y < 32:
+            under = stud(dx-3.5, (y-11) % 8-3, 1.5) or under
+    dist = u - .91*y + 2
+    if y < 39:
+        if abs(dist) < 6.5:
+            under = sea(1.1)
+        if abs(dist) < 5:
+            under = hide(5.8 + .66*sin(y*.4) - abs(dist)*.65)
+        if 3.1 < abs(dist) < 4.5:
+            under = hide(7.2 if (x+y) % 7 < 3 else 4.6)
+        if front:
+            under = buckle(round(dist*.71), round((u-11+y-14)*.71), 4, 4, under)
+    if y > 39 and not 5 < dx < 8:
+        under = sea(shade_at + sin(1.3*x) - max(0, y-45))
+    if y == 46:
+        return gold(5 + glint(x, y))
+    return under
+
+
+def sleeve(face, x, y, w, h):
+    if face == "top":
+        return sea(4)
+    if face == "bottom":
+        return None
+    if 42 <= y:
+        return None
+    if y < 25:
+        return sea(4.9 + .71*fold(x, y, w) + sin(y*.69-x*.23) - max(0, 17-y)*.28)
+    if y in (25, 27, 38, 41):
+        return hide(2)
+    if y in (26, 39, 40):
+        return hide(6.7 + glint(x, y)*.62)
+    if face in ("front", "back") and 3 <= x <= 12:
+        return stud(x-7.5, y-33, 2.4) or hide(3.7 + sin(x*.51) + (1 if x in (3, 12) else 0))
+    return hide(4.2 + cos(y*.65) - edge(x, w)*.17)
+
+
+def leg(face, x, y, w, h):
+    base = wool(3.8 + fold(x, y, w) + .6*cos(y*.8 - x*.34))
+    if face in ("top", "bottom"):
+        return wool(1)
+    if 15 <= y <= 21:
+        base = hide(3.7 + fold(x, y, w)*.55 - (1 if y in (15, 21) else 0))
+    if face == "front":
+        plate = max(abs(x-7.5), abs(y-19)*.9, (abs(x-7.5)+abs(y-19))*.71)
+        if plate < 6:
+            if plate > 5:
+                return hide(1)
+            crest = abs(x-7.5) + abs(y-19)
+            if crest < 3:
+                return gold(8.2 if x < 8 else 4.9)
+            if crest < 4:
+                return gold(2.8)
+            return gold(5.6 - .58*(y-19) + cos(x*.61) + (1.9 if plate > 4 else 0))
+    return shade(base, -min(21, max(0, x-11)*7))
+
+
+def boot(face, x, y, w, h):
+    color = leather_boot(face, x, y, w, h)
+    if color is None or face not in ("front", "back"):
+        return color
+    inward = x if face == "front" else w-1-x
+    return shade(color, -min(40, max(0, inward-10)*12) - max(0, 2-inward)*8)
+
+
+def leather_boot(face, x, y, w, h):
+    if face == "top" or (face != "bottom" and y < 25):
+        return None
+    if face == "bottom" or y > 45:
+        return hide(1.45 + sin(x))
+    val = 4 + .67*fold(x, y, w) + 1.26*cos(y*.41-x*.16)
+    if y == 45:
+        return hide(5.9)
+    if y <= 30:
+        return hide(2.1)
+    if 32 <= y < 39:
+        base = hide(4 + .8*cos(x*.21) - (1 if y in (32, 38) else 0))
+        if face == "front":
+            return buckle(x-5, y-35, 4, 3, base)
+        return base
+    if face == "front":
+        val += 1.6*cos(x*.29-1.2) + (1.6 if y == 41 else 0)
+    return hide(val)
+
+
+def crown(face, x, y, w, h):
+    if face in ("top", "bottom") or y > 12:
+        return None
+    dist = min(edge(x, w), abs(x-15.5))
+    cut = min(7, int(dist*1.75))
+    if y < cut:
+        return None
+    if y == cut or y == 12:
+        return hide(1)
+    if y in (10, 11):
+        return gold(7.7 + glint(x, y))
+    return jewel(x-15.5, y-6, 5.5) or stud(edge(x, w)-6, y-8, 1.3) or gold(
+        4.8 + glint(x, y) + (2.4 if y == cut+1 else 0))
+
+
+def scarf(face, x, y, w, h):
+    if face in ("top", "bottom"):
+        return sea(4.2+fold(x, y, w))
+    d = abs(x-(w-1)*.5)
+    dy = y + int(d*.34)
+    fabric = sea(4.8 + 1.74*sin(dy*1.02) + .68*fold(x, y, w) - .13*y)
+    if face == "front":
+        clasp = jewel(x-19.5, y-6, 5.7)
+        if clasp:
+            return clasp
+    if y == 11:
+        return sea(1.4)
+    if face in ("front", "back") and dy in (6, 7) and d >= 5:
+        return gold(5.6 + glint(x, y) + (1 if dy == 6 else 0))
+    return fabric
+
+
+def shoulder(face, x, y, w, h):
+    if face in ("top", "bottom"):
+        return sea((4.4 if face == "top" else 1.4) + fold(x, y, w))
+    # Mantle with a scalloped brass hem and small corner rivets.
+    dist = min(edge(x, w), 6)
+    fold_y = y - int(dist*.44)
+    if fold_y >= 10:
+        if fold_y == 10 or fold_y >= 13:
+            return sea(1.2)
+        return gold(7.6 + glint(x, y) - (fold_y-11)*1.5)
+    if edge(x, w) < 2:
+        return sea(2.8 + .8*sin(y*.38))
+    if face == "right":
+        gem = jewel(x-11.5, y-7, 5.5)
+        if gem:
+            return gem
+    return stud(edge(x, w)-4, y-8, 1.1) or sea(5.75 + fold(x, y, w) - .115*y)
+
+
+def belt(face, x, y, w, h):
+    if face in ("top", "bottom"):
+        return hide(2.1)
+    base = hide((2.4 if y in (0, 7) else 4.8) + .75*sin(x*.46) - .21*y)
+    if face == "front":
+        if abs(x-19.5) <= 6:
+            return buckle(x-19, y-4, 6, 4, base)
+        if edge(x, w) in (5, 6, 7):
+            return hide(6.5 - edge(x, w)%5)
+    return stud(x%9-3, y-3, 1.1) or base
+
+
+def satchel(face, x, y, w, h):
+    side = min(edge(x, w), edge(y, h))
+    if side == 0:
+        return hide(1)
+    if side == 1:
+        return hide(6.7 if (x+y)%4 < 3 else 4)
+    return hide(4.52 + .78*fold(x, y, w) - y*.073)
+
+
+def clasp(face, x, y, w, h):
+    if face == "back" and y in (3, 4) and x in (1, 2):
+        return hide(1)
+    return gold(7.6 - y*.51 + glint(x, y))
+
+
+def cuff(face, x, y, w, h):
+    if face in ("top", "bottom"):
+        return hide(2.5)
+    if y == 7:
+        return hide(1)
+    if y == 0:
+        return hide(7.22 + glint(x, y)*.53)
+    if (face == "front" and x > 16) or (face == "back" and x < 3):
+        return hide(1.4)
+    return stud(x%7-3, y-4, 1.4) or hide(4.95 - y*.16 + .73*fold(x, y, w))
+
+
+def bake(name, panels):
+    tex = [[CLEAR]*(64*SCALE) for _ in range(32*SCALE)]
+    for panel in panels:
+        box(tex, *panel)
+    png(DEST / (name + ".png"), tex)
 
 
 if __name__ == "__main__":
-    MODELS.mkdir(parents=True, exist_ok=True)
-    for key, rows in ART.items():
-        sprite(key, tile(rows))
-    for step in range(4):
-        sprite("arco" + (f"_{step}" if step else ""), bow(step))
-    sprite("escudo_erguido")
-    png(ICONS / "transparente.png", [[CLEAR] * 16 for _ in range(16)])
-    armor()
+    bake("farol_1", [(0, 0, 8, 8, 8, hood), (16, 16, 8, 12, 4, tunic),
+                     (40, 16, 4, 12, 4, sleeve), (0, 16, 4, 12, 4, boot)])
+    bake("farol_2", [(0, 16, 4, 12, 4, leg),
+                     (16, 16, 8, 12, 4, lambda _, x, y, w, h: wool(2) if y >= 35 else None)])
+    bake("farol_3", [(15, 0, 10, 3, 7, scarf), (0, 11, 10, 2, 6, belt),
+                     (0, 0, 5, 4, 2, satchel), (0, 7, 1, 2, 1, clasp), (25, 21, 5, 2, 1, satchel),
+                     (33, 11, 6, 4, 6, shoulder), (0, 21, 5, 2, 6, cuff)])
+    bake("vigia", [(0, 0, 8, 8, 8, crown)])

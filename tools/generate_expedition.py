@@ -59,63 +59,6 @@ def icons():
     png(ROOT / "gui/expedition.png", canvas)
 
 
-def lighthouse_key():
-    # Enamel lighthouse set into a brass key. The two notches face the lower right.
-    p = [[CLEAR] * 32 for _ in range(32)]
-    colors = dict(zip("XbagywntTmcrR", map(rgb, (
-        "221b31", "77392b", "c56d2e", "f6ae43", "ffdc79", "fff9cd", "10203b",
-        "135073", "1b99a4", "55e3d1", "daffff", "d73933", "ff7351"))))
-    stamp(p, 0, 16, [
-        "...........XwygabX",
-        "..........XwygabX.",
-        ".........XwygabX..",
-        "........XwygabX...",
-        ".......XwygabX....",
-        "......XwygabX.....",
-        ".....XwyyggaX.....",
-        "....XwygagyygX....",
-        "...XwygabaagyX....",
-        "..XwygabXXabX.....",
-        ".XwyygbX..XX......",
-        "XwygagygX.........",
-        "XygbaagygX........",
-        ".XbXXaagbX........",
-        "..X..XbbX.........",
-        "......XX.........."], colors)
-    stamp(p, 10, 12, [
-        "....XXX....",
-        "...XwygXX..",
-        "..XgXmmggX.",
-        ".XwXmcmXagX",
-        "XyXcmTTtXbX",
-        "XggXmTtXgX.",
-        ".XagXtXybX.",
-        "..XbgygbX..",
-        "...XXbbX...",
-        ".....XX...."], colors)
-    stamp(p, 13, 0, [
-        "......XXXXXX.......",
-        "....XXwwyyggXX.....",
-        "...XwwygggggggX....",
-        "..XwygaabXXbaagX...",
-        ".XwyabnttnttnbagX..",
-        ".XygbntttrtttnbgX..",
-        "XwyantttRrRtttnagX.",
-        "XygbnttRrrrRttnbgX.",
-        "XygbnttnywynntnbgX.",
-        "XyabncyywwyyycnbaX.",
-        "XyabnttnnnnnttnbaX.",
-        "XgabntttccwtttnbaX.",
-        ".XganntcRrrttnabX..",
-        ".XgaantRrrwnnagX...",
-        "..XggbmTmmTmabX....",
-        "...XggyaaaagbX.....",
-        "....XbagyyabX......",
-        ".....XXbbbXX.......",
-        ".......XXX........."], colors)
-    png(ROOT / "item/chave_do_farol.png", p)
-
-
 # Uniform, lit inlay, chest emblem. The emblems also identify roles without color.
 ROLES = {
     "normal": ("1b7475", "76f9df", ("..XX..", ".X..X.", "X.XX.X", ".X..X.", "..XX..")),
@@ -247,7 +190,6 @@ def uniform(species, role, variant):
 
 if __name__ == "__main__":
     icons()
-    lighthouse_key()
     for kind in ("drowned", "skeleton"):
         for job in ROLES:
             for i in range(3):

@@ -2,6 +2,7 @@ package com.pedrodalben.bigminecraftaddons.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionItems;
+import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionOutfit;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -42,6 +43,7 @@ abstract class ExpeditionArmorLayer {
         var texture = ExpeditionItems.worn(stack, slot);
         if (texture != null) {
             ArmorRenderer.renderPart(pose, buffers, light, stack, mesh, texture);
+            ExpeditionOutfit.render(pose, buffers, light, stack, mesh, slot);
             ci.cancel();
         }
     }

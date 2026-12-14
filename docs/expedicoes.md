@@ -1,6 +1,6 @@
 # Expedições do BigBangDungeon
 
-Instale o Big Minecraft Addons 0.3.2 nos dois lados do BigMonCraft e o BigBangDungeon 1.3.2 no servidor. Remova as versões antigas antes de reiniciar. As dependências normais do Addons, entre elas Cobblemon e owo-lib, continuam necessárias. A instalação independente do Dungeon continua funcionando sem o Addons.
+Instale o Big Minecraft Addons 0.3.3 nos dois lados do BigMonCraft e o BigBangDungeon 1.3.2 no servidor. Remova as versões antigas antes de reiniciar. As dependências normais do Addons, entre elas Cobblemon e owo-lib, continuam necessárias. A instalação independente do Dungeon continua funcionando sem o Addons.
 
 ## Chave do Farol
 
@@ -8,7 +8,7 @@ A chave de entrada tem um farol esmaltado e uma haste dourada. O cliente reconhe
 
 Desde a versão 1.3.1, o Dungeon também identifica as prévias de chave na Central com `bbd_key_icon`. Essa marca não concede entrada. Ganchos comuns, tíquetes, chaves de raid e chaves virtuais da caixa mantêm o próprio visual. O modelo se aplica a expedições que usam `minecraft:tripwire_hook` como `keyIcon`. Os demais itens configurados conservam seus modelos.
 
-Para personalizar a arte por pacote de recursos, substitua `assets/bigminecraftaddons/textures/item/chave_do_farol.png` (32 × 32, fundo transparente). O modelo fica em `assets/bigminecraftaddons/models/item/chave_do_farol.json`. O Addons acrescenta a condição ao modelo carregado pelo Fabric sem distribuir um arquivo de substituição do gancho vanilla.
+Para personalizar a arte por pacote de recursos, substitua `assets/bigminecraftaddons/textures/item/chave_do_farol.png` (128 × 128, fundo transparente). O modelo fica em `assets/bigminecraftaddons/models/item/chave_do_farol.json`. O Addons acrescenta a condição ao modelo carregado pelo Fabric sem distribuir um arquivo de substituição do gancho vanilla.
 
 ## Equipamento e lembranças
 
@@ -22,9 +22,17 @@ O cliente lê `bbd_visual` em `minecraft:custom_data` e escolhe um modelo local.
 | Saque | `medalha`, `reliquia`, `chave_caixa` |
 | Inimigos | `coroa`, `arco`, `arco_1`, `arco_2`, `arco_3` |
 
-Para criar um pacote de recursos, use a raiz `assets/bigminecraftaddons/`. Os ícones de 32 × 32 ficam em `textures/item/expedition/` e os modelos em `models/item/expedition/`. O modelo `escudo_erguido` reutiliza o desenho do escudo. A camada transparente reserva a primeira cor das peças de couro para o tingimento do Minecraft.
+Para criar um pacote de recursos, use a raiz `assets/bigminecraftaddons/`. Os ícones de 128 × 128 ficam em `textures/item/expedition/` e os modelos em `models/item/expedition/`. O modelo `escudo_erguido` reutiliza o desenho do escudo. A camada transparente reserva a primeira cor das peças de couro para o tingimento do Minecraft.
 
-As texturas de 64 × 32 em `textures/models/armor/` usam `farol_1.png` para elmo, peitoral e botas, `farol_2.png` para calças e `vigia.png` para a coroa. Para recriar os arquivos no projeto, rode `python3 -B tools/generate_equipment.py` e `./gradlew build`.
+As quatro texturas de 256 × 128 em `textures/models/armor/` dividem o traje em camadas. A primeira, `farol_1.png`, veste o capuz, a túnica, os braços e as botas. A segunda, `farol_2.png`, cobre as pernas. A terceira, `farol_3.png`, veste as peças em relevo da classe `ExpeditionOutfit`. A gola, as ombreiras, a bolsa e o cinto acompanham o peitoral. As dobras das botas acompanham os pés. A coroa do Vigia usa `vigia.png`.
+
+Para reproduzir a arte a partir da raiz do repositório, use os comandos abaixo. O primeiro compila a [matriz de ícones](../tools/art/farol.md), a chave e os quadros do arco. O segundo desenha as texturas do traje. Os arquivos gerados ficam versionados e o Gradle os inclui diretamente no JAR.
+
+```sh
+java tools/FarolAtlas.java
+python3 -B tools/generate_equipment.py
+./gradlew build
+```
 
 ## Painel
 
