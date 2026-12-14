@@ -2,7 +2,9 @@ package com.pedrodalben.bigminecraftaddons.dungeon;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.google.gson.JsonParser;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
@@ -11,6 +13,21 @@ import org.junit.jupiter.api.Test;
 
 class DungeonDisplayTest {
     private static final Path ART = Path.of(System.getProperty("expedition.art"));
+
+    @Test
+    void lighthouseKeyModelUsesOurTransparentItemTexture() throws IOException {
+        var model = ART.resolveSibling("models").resolve("item/chave_do_farol.json");
+        var json = JsonParser.parseString(Files.readString(model)).getAsJsonObject();
+        assertEquals("minecraft:item/generated", json.get("parent").getAsString());
+        var sprite = json.getAsJsonObject("textures").get("layer0").getAsString();
+        assertEquals("bigminecraftaddons:item/chave_do_farol", sprite);
+        var key = ImageIO.read(ART.resolve(sprite.split(":")[1] + ".png").toFile());
+        assertEquals(32, key.getWidth());
+        assertEquals(32, key.getHeight());
+        assertEquals(0, key.getRGB(0, 0) >>> 24);
+        assertEquals(255, key.getRGB(22, 9) >>> 24);
+        assertEquals(255, key.getRGB(5, 25) >>> 24);
+    }
 
     @Test
     void onlyRecognizedFamilyAndVariantKeysCanSelectATexture() {

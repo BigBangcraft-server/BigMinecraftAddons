@@ -1,6 +1,14 @@
 # Expedições do BigBangDungeon
 
-Instale o Big Minecraft Addons 0.3.0 nos dois lados do BigMonCraft e o BigBangDungeon 1.3.0 no servidor. Remova as versões antigas antes de reiniciar. As dependências normais do Addons, entre elas Cobblemon e owo-lib, continuam necessárias. A instalação independente do Dungeon continua funcionando sem o Addons.
+Instale o Big Minecraft Addons 0.3.1 nos dois lados do BigMonCraft e o BigBangDungeon 1.3.1 no servidor. Remova as versões antigas antes de reiniciar. As dependências normais do Addons, entre elas Cobblemon e owo-lib, continuam necessárias. A instalação independente do Dungeon continua funcionando sem o Addons.
+
+## Chave do Farol
+
+A chave de entrada tem um farol esmaltado e uma haste dourada. O cliente reconhece o código de emissão `bbd_key` que o Dungeon já grava no gancho. A mudança de visual inclui as chaves que o jogador já guardou. O pedestal continua conferindo proprietário, mapa, emissão e componentes da chave no servidor. Um gancho renomeado não serve para entrar.
+
+O Dungeon 1.3.1 também identifica as prévias de chave na Central com `bbd_key_icon`. Essa marca não concede entrada. Ganchos comuns, tíquetes, chaves de raid e chaves virtuais da caixa mantêm o próprio visual. O modelo se aplica a expedições que usam `minecraft:tripwire_hook` como `keyIcon`. Os demais itens configurados conservam seus modelos.
+
+Para personalizar a arte por pacote de recursos, substitua `assets/bigminecraftaddons/textures/item/chave_do_farol.png` (32 × 32, fundo transparente). O modelo fica em `assets/bigminecraftaddons/models/item/chave_do_farol.json`. O Addons acrescenta a condição ao modelo carregado pelo Fabric sem distribuir um arquivo de substituição do gancho vanilla.
 
 ## Painel
 
