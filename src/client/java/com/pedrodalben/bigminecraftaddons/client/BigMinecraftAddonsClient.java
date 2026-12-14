@@ -1,6 +1,8 @@
 package com.pedrodalben.bigminecraftaddons.client;
 
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
+import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionHud;
+import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionSkins;
 import com.pedrodalben.bigminecraftaddons.client.mission.MissionClient;
 import com.pedrodalben.bigminecraftaddons.client.mission.ObjectiveHud;
 import com.pedrodalben.bigminecraftaddons.client.screen.MenuFiles;
@@ -27,6 +29,8 @@ public final class BigMinecraftAddonsClient implements ClientModInitializer {
         }
 
         MissionClient.init();
+        ExpeditionSkins.init();
+        ExpeditionHud.init();
         ObjectiveHud.init();
         BoxRevealHud.init();
         MenuFiles.register();

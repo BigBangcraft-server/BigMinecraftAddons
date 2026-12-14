@@ -6,7 +6,10 @@
     "ItemInHandLayerMixin",
     "ItemInHandRendererMixin",
     "PlayerModelMixin",
-    "TrainerToastMixin"
+    "TrainerToastMixin",
+    "ExpeditionDrowned",
+    "ExpeditionDrownedLayer",
+    "ExpeditionSkeleton"
   ],
   "injectors": {
     "defaultRequire": 1

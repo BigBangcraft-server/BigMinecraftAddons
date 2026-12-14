@@ -2,6 +2,10 @@
 
 Mod Java de código aberto com extensões para o Cobblemon no Fabric.
 
+## Expedições do BigBangDungeon
+
+A versão 0.3.0 oferece a HUD das expedições e 48 texturas próprias. Use o mesmo JAR do Addons no cliente e no servidor, junto com o BigBangDungeon 1.3.0 apenas no servidor. Confira [como ativar a HUD e personalizar os inimigos](docs/expedicoes.md).
+
 ## Central do Treinador
 
 No mundo, pressione **J** para abrir a Central. A aba **Equipe** mostra os Pokémon que o Cobblemon sincroniza com o cliente, com nome, nível e posição de cada vaga livre. A tela inicial mostra a prévia 3D do seu personagem. Em **Chaves**, selecione o nível da raid para consultar seu saldo e conferir se a chave está na mão principal. Em **Jornada**, acompanhe a campanha de Além das Ruínas. A aba **Rede** abre os serviços disponíveis para seu personagem. A tecla pode ser alterada em **Opções → Controles → Atalhos**.

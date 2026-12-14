@@ -82,6 +82,10 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('test') {
     useJUnitPlatform()
     workingDir = layout.buildDirectory.dir("tmp/test").get().asFile
+    def art = file("src/client/resources/assets/bigminecraftaddons/textures")
+    inputs.dir(new File(art, "entity/expedition"))
+    inputs.file(new File(art, "gui/expedition.png"))
+    systemProperty "expedition.art", art.absolutePath
 }
 
 processResources {

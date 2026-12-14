@@ -2,6 +2,7 @@ package com.pedrodalben.bigminecraftaddons;
 
 import com.mojang.serialization.Codec;
 import com.pedrodalben.bigminecraftaddons.menu.ServiceMenu;
+import com.pedrodalben.bigminecraftaddons.dungeon.DungeonDisplay;
 import com.pedrodalben.bigminecraftaddons.effect.AppetiteControlEffect;
 import com.pedrodalben.bigminecraftaddons.hunt.WeeklyHunts;
 import com.pedrodalben.bigminecraftaddons.group.TrainerGroups;
@@ -55,6 +56,7 @@ public final class BigMinecraftAddons implements ModInitializer {
             RaidAccess.init();
         }
         ServiceMenu.register();
+        DungeonDisplay.register();
         Missions.init();
         TrainerProfiles.init();
         WeeklyHunts.init();

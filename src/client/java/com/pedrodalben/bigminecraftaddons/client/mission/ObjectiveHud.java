@@ -3,6 +3,7 @@ package com.pedrodalben.bigminecraftaddons.client.mission;
 import com.cobblemon.mod.common.client.CobblemonClient;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionHud;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets;
 import com.pedrodalben.bigminecraftaddons.mission.ObjectivePins;
 import java.io.IOException;
@@ -143,7 +144,7 @@ public final class ObjectiveHud {
 
     @SuppressWarnings("deprecation")
     private static void render(Minecraft client, GuiGraphics graphics) {
-        if (entries.isEmpty() || !settings.visible() || client.options.hideGui || client.screen != null
+        if (ExpeditionHud.active() || entries.isEmpty() || !settings.visible() || client.options.hideGui || client.screen != null
                 || client.getDebugOverlay().showDebugScreen()
                 || settings.hideInBattle() && CobblemonClient.INSTANCE.getBattle() != null) return;
         int width = Math.min(settings.width(), graphics.guiWidth() - 24);
