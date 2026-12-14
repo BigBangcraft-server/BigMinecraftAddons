@@ -1,14 +1,30 @@
 # Expedições do BigBangDungeon
 
-Instale o Big Minecraft Addons 0.3.1 nos dois lados do BigMonCraft e o BigBangDungeon 1.3.1 no servidor. Remova as versões antigas antes de reiniciar. As dependências normais do Addons, entre elas Cobblemon e owo-lib, continuam necessárias. A instalação independente do Dungeon continua funcionando sem o Addons.
+Instale o Big Minecraft Addons 0.3.2 nos dois lados do BigMonCraft e o BigBangDungeon 1.3.2 no servidor. Remova as versões antigas antes de reiniciar. As dependências normais do Addons, entre elas Cobblemon e owo-lib, continuam necessárias. A instalação independente do Dungeon continua funcionando sem o Addons.
 
 ## Chave do Farol
 
 A chave de entrada tem um farol esmaltado e uma haste dourada. O cliente reconhece o código de emissão `bbd_key` que o Dungeon já grava no gancho. A mudança de visual inclui as chaves que o jogador já guardou. O pedestal continua conferindo proprietário, mapa, emissão e componentes da chave no servidor. Um gancho renomeado não serve para entrar.
 
-O Dungeon 1.3.1 também identifica as prévias de chave na Central com `bbd_key_icon`. Essa marca não concede entrada. Ganchos comuns, tíquetes, chaves de raid e chaves virtuais da caixa mantêm o próprio visual. O modelo se aplica a expedições que usam `minecraft:tripwire_hook` como `keyIcon`. Os demais itens configurados conservam seus modelos.
+Desde a versão 1.3.1, o Dungeon também identifica as prévias de chave na Central com `bbd_key_icon`. Essa marca não concede entrada. Ganchos comuns, tíquetes, chaves de raid e chaves virtuais da caixa mantêm o próprio visual. O modelo se aplica a expedições que usam `minecraft:tripwire_hook` como `keyIcon`. Os demais itens configurados conservam seus modelos.
 
 Para personalizar a arte por pacote de recursos, substitua `assets/bigminecraftaddons/textures/item/chave_do_farol.png` (32 × 32, fundo transparente). O modelo fica em `assets/bigminecraftaddons/models/item/chave_do_farol.json`. O Addons acrescenta a condição ao modelo carregado pelo Fabric sem distribuir um arquivo de substituição do gancho vanilla.
+
+## Equipamento e lembranças
+
+O cliente lê `bbd_visual` em `minecraft:custom_data` e escolhe um modelo local. A peça acompanha sua função mesmo que o servidor mude o material ou o espaço do inventário. O Dungeon continua responsável por uso, atributos, consumo e devolução. Somente as pilhas marcadas recebem o visual. Recursos comuns e lembranças físicas antigas conservam a aparência anterior.
+
+| Uso | Nomes dos desenhos |
+| --- | --- |
+| Barra rápida e mão secundária | `espada`, `curativo`, `bussola`, `pluma`, `diario`, `escudo` |
+| Armadura | `elmo`, `peitoral`, `calcas`, `botas` |
+| Diário e provisões | `provisoes`, `tonico`, `lente` |
+| Saque | `medalha`, `reliquia`, `chave_caixa` |
+| Inimigos | `coroa`, `arco`, `arco_1`, `arco_2`, `arco_3` |
+
+Para criar um pacote de recursos, use a raiz `assets/bigminecraftaddons/`. Os ícones de 32 × 32 ficam em `textures/item/expedition/` e os modelos em `models/item/expedition/`. O modelo `escudo_erguido` reutiliza o desenho do escudo. A camada transparente reserva a primeira cor das peças de couro para o tingimento do Minecraft.
+
+As texturas de 64 × 32 em `textures/models/armor/` usam `farol_1.png` para elmo, peitoral e botas, `farol_2.png` para calças e `vigia.png` para a coroa. Para recriar os arquivos no projeto, rode `python3 -B tools/generate_equipment.py` e `./gradlew build`.
 
 ## Painel
 

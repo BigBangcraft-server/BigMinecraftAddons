@@ -9,7 +9,9 @@
     "TrainerToastMixin",
     "ExpeditionDrowned",
     "ExpeditionDrownedLayer",
-    "ExpeditionSkeleton"
+    "ExpeditionSkeleton",
+    "ExpeditionItemRenderer",
+    "ExpeditionArmorLayer"
   ],
   "injectors": {
     "defaultRequire": 1

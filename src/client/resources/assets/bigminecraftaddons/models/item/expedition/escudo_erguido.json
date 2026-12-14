@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bigminecraftaddons:item/expedition/escudo"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -63,
+        0
+      ],
+      "translation": [
+        -2.2,
+        4.2,
+        -2.2
+      ],
+      "scale": [
+        0.57,
+        0.57,
+        0.57
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        117,
+        0
+      ],
+      "translation": [
+        -2.2,
+        4.2,
+        -2.2
+      ],
+      "scale": [
+        0.57,
+        0.57,
+        0.57
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        90,
+        -25,
+        0
+      ],
+      "translation": [
+        2.8,
+        3,
+        1
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.91
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        90,
+        -25,
+        0
+      ],
+      "translation": [
+        2.8,
+        3,
+        1
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.91
+      ]
+    }
+  }
+}

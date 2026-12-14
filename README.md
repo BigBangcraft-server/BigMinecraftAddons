@@ -4,7 +4,7 @@ Mod Java de código aberto com extensões para o Cobblemon no Fabric.
 
 ## Expedições do BigBangDungeon
 
-A versão 0.3.1 oferece a Chave do Farol, a HUD das expedições e 48 texturas de inimigos. Use o mesmo JAR do Addons no cliente e no servidor, junto com o BigBangDungeon 1.3.1 apenas no servidor. Confira [como ativar a HUD e personalizar os inimigos](docs/expedicoes.md).
+A versão 0.3.2 inclui a Chave do Farol, os dez itens do kit, armadura vestível, provisões, lembranças, a HUD e 48 texturas de inimigos. Use o mesmo JAR do Addons no cliente e no servidor, junto com o BigBangDungeon 1.3.2 apenas no servidor. Confira [como ativar a HUD e personalizar os inimigos](docs/expedicoes.md).
 
 ## Central do Treinador
 

@@ -15,6 +15,37 @@ class DungeonDisplayTest {
     private static final Path ART = Path.of(System.getProperty("expedition.art"));
 
     @Test
+    void equipmentModelsHaveDistinctArtAndWearableLayers() throws IOException {
+        var sprites = new HashSet<String>();
+        var root = ART.resolveSibling("models").resolve("item/expedition");
+        for (var name : List.of("espada", "curativo", "bussola", "pluma", "diario", "escudo",
+                "elmo", "peitoral", "calcas", "botas", "medalha", "reliquia", "chave_caixa",
+                "lente", "tonico", "provisoes", "coroa", "arco", "arco_1", "arco_2", "arco_3")) {
+            var model = JsonParser.parseString(Files.readString(root.resolve(name + ".json"))).getAsJsonObject();
+            var textures = model.getAsJsonObject("textures");
+            String path = textures.get(textures.has("layer1") ? "layer1" : "layer0").getAsString();
+            assertEquals("bigminecraftaddons:item/expedition/" + name, path);
+            for (var texture : textures.entrySet()) {
+                assertTrue(Files.isRegularFile(ART.resolve(texture.getValue().getAsString().split(":")[1] + ".png")));
+            }
+            var image = ImageIO.read(ART.resolve(path.split(":")[1] + ".png").toFile());
+            assertEquals(32, image.getWidth());
+            assertEquals(32, image.getHeight());
+            int[] pixels = image.getRGB(0, 0, 32, 32, null, 0, 32);
+            long filled = java.util.Arrays.stream(pixels).filter(x -> x >>> 24 == 255).count();
+            assertTrue(filled > 100 && filled < 900, name);
+            assertTrue(sprites.add(java.util.Arrays.toString(pixels)), name);
+        }
+        assertNotEquals(Files.readString(root.resolve("escudo.json")), Files.readString(root.resolve("escudo_erguido.json")));
+        for (var layer : List.of("farol_1", "farol_2", "vigia")) {
+            var image = ImageIO.read(ART.resolve("models/armor/" + layer + ".png").toFile());
+            assertEquals(64, image.getWidth());
+            assertEquals(32, image.getHeight());
+            assertEquals(0, image.getRGB(12, 12) >>> 24, "Área do rosto deve ficar aberta");
+        }
+    }
+
+    @Test
     void lighthouseKeyModelUsesOurTransparentItemTexture() throws IOException {
         var model = ART.resolveSibling("models").resolve("item/chave_do_farol.json");
         var json = JsonParser.parseString(Files.readString(model)).getAsJsonObject();

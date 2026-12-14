@@ -2,6 +2,7 @@ package com.pedrodalben.bigminecraftaddons.client;
 
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionHud;
+import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionItems;
 import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionKey;
 import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionSkins;
 import com.pedrodalben.bigminecraftaddons.client.mission.MissionClient;
@@ -31,6 +32,7 @@ public final class BigMinecraftAddonsClient implements ClientModInitializer {
 
         MissionClient.init();
         ExpeditionKey.init();
+        ExpeditionItems.init();
         ExpeditionSkins.init();
         ExpeditionHud.init();
         ObjectiveHud.init();

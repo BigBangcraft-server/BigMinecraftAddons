@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bigminecraftaddons:item/expedition/transparente",
+    "layer1": "bigminecraftaddons:item/expedition/calcas",
+    "particle": "bigminecraftaddons:item/expedition/calcas"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -70,
+        6
+      ],
+      "translation": [
+        -0.74,
+        4.5,
+        -0.74
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        110,
+        -6
+      ],
+      "translation": [
+        -0.74,
+        4.5,
+        -0.74
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    }
+  }
+}
