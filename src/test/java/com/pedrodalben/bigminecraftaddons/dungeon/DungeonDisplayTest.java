@@ -15,6 +15,39 @@ class DungeonDisplayTest {
     private static final Path ART = Path.of(System.getProperty("expedition.art"));
 
     @Test
+    void lighthouseCreaturesHaveCuboidsAndFourIndependentLenses() throws IOException {
+        var root = ART.resolveSibling("models").resolve("item/expedition");
+        for (String name : List.of("pavio", "nacar")) {
+            var model = JsonParser.parseString(Files.readString(root.resolve(name + ".json"))).getAsJsonObject();
+            assertTrue(model.getAsJsonObject("display").has("head"));
+            var parts = model.getAsJsonArray("elements");
+            assertTrue(parts.size() > 30);
+            for (var part : parts) {
+                var box = part.getAsJsonObject();
+                for (int axis = 0; axis < 3; axis++) {
+                    float lo = box.getAsJsonArray("from").get(axis).getAsFloat();
+                    float hi = box.getAsJsonArray("to").get(axis).getAsFloat();
+                    assertTrue(-16 <= lo && lo < hi && hi <= 32);
+                }
+                var faces = box.getAsJsonObject("faces");
+                assertEquals(6, faces.size());
+                for (var face : faces.entrySet()) {
+                    String key = face.getValue().getAsJsonObject().get("texture").getAsString();
+                    assertTrue(model.getAsJsonObject("textures").has(key.substring(1)), key);
+                }
+            }
+        }
+        for (int lit = 0; lit <= 4; lit++) {
+            var model = JsonParser.parseString(Files.readString(root.resolve("nacar_" + lit + ".json"))).getAsJsonObject();
+            assertEquals("bigminecraftaddons:item/expedition/nacar", model.get("parent").getAsString());
+            for (int i = 0; i < 4; i++) {
+                assertEquals(i < lit ? "minecraft:block/glowstone" : "minecraft:block/deepslate",
+                        model.getAsJsonObject("textures").get("lens" + i).getAsString());
+            }
+        }
+    }
+
+    @Test
     void equipmentModelsHaveDistinctArtAndWearableLayers() throws IOException {
         var sprites = new HashSet<String>();
         var root = ART.resolveSibling("models").resolve("item/expedition");

@@ -19,7 +19,8 @@ public final class ExpeditionItems {
     private static final Map<String, ResourceLocation> MODELS = List.of(
             "espada", "curativo", "bussola", "pluma", "diario", "escudo", "escudo_erguido",
             "elmo", "peitoral", "calcas", "botas", "medalha", "reliquia", "chave_caixa",
-            "lente", "tonico", "provisoes", "coroa", "arco", "arco_1", "arco_2", "arco_3"
+            "lente", "tonico", "provisoes", "coroa", "arco", "arco_1", "arco_2", "arco_3",
+            "pavio", "nacar_0", "nacar_1", "nacar_2", "nacar_3", "nacar_4"
     ).stream().collect(Collectors.toUnmodifiableMap(name -> name,
             name -> BigMinecraftAddons.id("item/expedition/" + name)));
     private static final ResourceLocation OUTER = armor("farol_1");
