@@ -798,7 +798,7 @@
     },
     {
       "id": "farol_medio",
-      "title": "Ruínas do Farol  •  Médio",
+      "title": "Ruínas do Farol  •  Normal",
       "group": "extras",
       "hint": "Conclua a expedição nesse grau e reabra o Diário após recuperar o inventário.",
       "requires": [
