@@ -1,6 +1,6 @@
 # Missões
 
-O Diário abre com **J** ou **/jornada**. Há abas próprias para a campanha, o guia de serviços, pesquisas de Pokémon, desafios e as três diárias. O contador usa o relógio do servidor. Passe o cursor sobre ele para ver a data, a hora e o deslocamento do fuso. Consulte [a instalação da temporada](jornada.md) para configurar as provas, os NPCs e os ranks.
+O Diário abre com **U** ou **/jornada**. Há abas próprias para a campanha, o guia de serviços, pesquisas de Pokémon, desafios e as três diárias. O contador usa o relógio do servidor. Passe o cursor sobre ele para ver a data, a hora e o deslocamento do fuso. Consulte [a instalação da temporada](jornada.md) para configurar as provas, os NPCs e os ranks.
 
 ## Configurar no servidor
 
@@ -90,7 +90,7 @@ O [menu padrão](../src/client/resources/assets/bigminecraftaddons/menus/treinad
 }
 ```
 
-O bloco `missions` aceita `"filter": "all"` (padrão), `"filter": "daily"` `"filter": "fixed"`, `next`, `journey`, `guide`, `pokemon` ou `extras` como valores de `filter`. Isso permite criar abas separadas para cada grupo. Use **J** para abrir a Central ou `/bmamenu nome` para abrir outro menu que contenha o bloco. Salve e reabra o menu para aplicar alterações visuais.
+O bloco `missions` aceita `"filter": "all"` (padrão), `"filter": "daily"` `"filter": "fixed"`, `next`, `journey`, `guide`, `pokemon` ou `extras` como valores de `filter`. Isso permite criar abas separadas para cada grupo. Use **U** para abrir a Central ou `/bmamenu nome` para abrir outro menu que contenha o bloco. Salve e reabra o menu para aplicar alterações visuais.
 
 ## Diagnóstico
 

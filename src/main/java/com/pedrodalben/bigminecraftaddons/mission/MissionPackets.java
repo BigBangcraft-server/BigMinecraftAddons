@@ -17,7 +17,19 @@ public final class MissionPackets {
         PayloadTypeRegistry.playC2S().register(Watch.TYPE, Watch.CODEC);
         PayloadTypeRegistry.playC2S().register(Claim.TYPE, Claim.CODEC);
         PayloadTypeRegistry.playC2S().register(HudWatch.TYPE, HudWatch.CODEC);
+        PayloadTypeRegistry.playS2C().register(Trail.TYPE, Trail.CODEC);
         PayloadTypeRegistry.playS2C().register(Board.TYPE, Board.CODEC);
+    }
+
+    /** Optional server-driven route. Old clients still receive the normal mission board. */
+    public record Trail(boolean cardUnlocked, String status, String objective) implements CustomPacketPayload {
+        public static final Type<Trail> TYPE = new Type<>(BigMinecraftAddons.id("missions/trail_v1"));
+        static final StreamCodec<FriendlyByteBuf, Trail> CODEC = StreamCodec.of((buf, value) -> {
+            buf.writeBoolean(value.cardUnlocked);
+            buf.writeUtf(value.status, 180);
+            buf.writeUtf(value.objective, 48);
+        }, buf -> new Trail(buf.readBoolean(), buf.readUtf(180), buf.readUtf(48)));
+        @Override public Type<Trail> type() { return TYPE; }
     }
 
     public record Watch(boolean enabled) implements CustomPacketPayload {

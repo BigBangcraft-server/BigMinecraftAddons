@@ -51,7 +51,7 @@ class JourneyTest {
     }
 
     @Test
-    void firstBadgeRequiresVisitCaptureAndCorrectTrainerAndSurvivesRestart() {
+    void firstBadgeRequiresCaptureAndCorrectTrainerAndSurvivesRestart() {
         var player = empty();
         player = catalog.advance(player, Kind.OPEN_DIARY, mission -> true);
         player = catalog.advance(player, Kind.PARTY, mission -> true);
@@ -63,7 +63,7 @@ class JourneyTest {
         assertFalse(catalog.complete(player, "treino_lago"));
         assertFalse(catalog.complete(player, "rank_aprendiz"));
         player = catalog.advance(player, Kind.CAPTURE, mission -> mission.id().equals("primeira_captura"));
-        assertFalse(catalog.complete(player, "rank_aprendiz"));
+        assertTrue(catalog.complete(player, "rank_aprendiz"));
         player = signal(player, "visita_inicial");
         assertTrue(catalog.complete(player, "rank_aprendiz"));
         player = signal(player, "treino_lago");
@@ -80,16 +80,26 @@ class JourneyTest {
     }
 
     @Test
-    void leagueAndVeteranAreSeparateAndTwoDifferentMilestonesAreNeeded() {
+    void proofOrderAndPermanentAccessDoNotDependOnContractsOrClaims() {
         var player = catalog.advance(empty(), Kind.CAPTURE, mission -> mission.id().equals("primeira_captura"));
-        for (var id : List.of("visita_inicial", "treino_lago", "insignia_agua", "insignia_planta",
-                "insignia_rocha", "insignia_eletrico", "insignia_fantasma", "insignia_sombrio", "elite",
-                "campeao_liga", "exploracao", "exploracao")) player = signal(player, id);
-        assertTrue(catalog.complete(player, "campeao_liga"));
+        for (String id : List.of("treino_lago", "insignia_agua", "insignia_planta", "insignia_rocha",
+                "insignia_eletrico", "insignia_fantasma", "insignia_sombrio", "exploracao", "contrato",
+                "prova_patio", "prova_mare", "elite", "campeao_liga")) player = signal(player, id);
+        assertTrue(catalog.complete(player, "dois_marcos"));
         assertFalse(catalog.complete(player, "rank_veterano"));
-        assertFalse(catalog.complete(player, "rank_campeao"));
-        player = signal(player, "contrato");
+        assertFalse(catalog.complete(player, "elite"));
+        player = signal(signal(player, "treino_50"), "prova_mare");
+        assertFalse(catalog.complete(player, "rank_veterano"));
+        player = signal(player, "prova_patio");
         assertTrue(catalog.complete(player, "rank_veterano"));
+        assertFalse(catalog.complete(player, "rank_campeao"));
+        assertSame(player, signal(player, "treino_100"));
+        for (String id : List.of("elite", "campeao_liga", "mestre_bosque", "mestre_basalto",
+                "mestre_serra", "mestre_eclipse", "treino_100", "revanche_final")) {
+            player = signal(player, id);
+            assertTrue(catalog.complete(player, id), id);
+            assertSame(player, signal(player, id));
+        }
         assertTrue(catalog.complete(player, "rank_campeao"));
     }
 
@@ -158,7 +168,7 @@ class JourneyTest {
             assertEquals(board, decoded);
             assertTrue(decoded.missions().stream().filter(MissionPackets.Entry::canClaim).allMatch(MissionPackets.Entry::reading));
             assertTrue(decoded.missions().stream().filter(e -> e.id().equals("insignia_agua"))
-                    .findFirst().orElseThrow().lock().contains("vigia"));
+                    .findFirst().orElseThrow().lock().contains("Vigia"));
         } finally {
             buf.release();
         }

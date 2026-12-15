@@ -203,6 +203,54 @@ public final class Missions {
         return true;
     }
 
+    /** Server API for the installed RCT campaign. Never accept milestone IDs from clients. */
+    public static Set<String> journeyProgress(ServerPlayer player) {
+        Missions service = journeyService(player);
+        MissionState state = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        Set<String> result = new HashSet<>();
+        for (String id : state.fixed().keySet()) if (service.catalog.complete(state, id)) result.add(id);
+        return Set.copyOf(result);
+    }
+
+    public static void syncJourney(ServerPlayer player) {
+        Missions service = journeyService(player);
+        // Reevaluate derived milestones after a catalog change, without faking a capture or battle.
+        service.advance(player, Kind.SIGNAL, ignored -> false);
+        JourneyBridge.sync(player, service.catalog, player.getAttachedOrElse(PROGRESS, MissionState.EMPTY));
+    }
+
+    /** The Diary and the trail share the same, once-only starter reward. */
+    public static String starterSupplies(ServerPlayer player, boolean take) {
+        Missions service = journeyService(player);
+        if (JourneyBridge.inExpedition(player)) return "EXPEDITION";
+        if (Cobblemon.INSTANCE.getStorage().getParty(player).isEmpty()) return "INCOMPLETE";
+        var state = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        if (state.progress("parceiro", false).claimed()) return "ALREADY_CLAIMED";
+        if (!take) return "READY";
+        if (!service.catalog.complete(state, "parceiro")) service.advance(player, Kind.PARTY, mission -> true);
+        var result = service.claim(player, new MissionPackets.Claim("parceiro", false, 0, service.revision));
+        if (service.subscribed(player.getUUID())) service.queue(player.getUUID(), result);
+        return result.name();
+    }
+
+    public static boolean temporaryInventory(ServerPlayer player) { return JourneyBridge.inExpedition(player); }
+
+    public static void updateTrail(ServerPlayer player, boolean card, String status, String objective) {
+        Missions service = journeyService(player);
+        if (ServerPlayNetworking.canSend(player, MissionPackets.Trail.TYPE)) {
+            ServerPlayNetworking.send(player, new MissionPackets.Trail(card, status, objective));
+        }
+        if (service.subscribed(player.getUUID())) service.queue(player.getUUID(), MissionPackets.Notice.NONE);
+    }
+
+    private static Missions journeyService(ServerPlayer player) {
+        Missions service = active;
+        if (service == null || service.server != player.getServer() || !service.server.isSameThread()
+                || service.catalog == null || !service.catalog.fixedById.containsKey("prova_patio"))
+            throw new IllegalStateException("Instale o catálogo da Jornada de nível 100.");
+        return service;
+    }
+
     private void loadOnStart() {
         try {
             replaceConfig(MissionConfig.load());

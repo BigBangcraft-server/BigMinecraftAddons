@@ -77,7 +77,7 @@
         {
           "type": "service",
           "command": "rankup",
-          "label": "Confirmar promoção",
+          "label": "Ver ranks da Jornada",
           "icon": "minecraft:golden_helmet"
         }
       ]
@@ -164,7 +164,7 @@
         {
           "type": "service",
           "command": "rankup",
-          "label": "Promoção de treinador",
+          "label": "Ranks de treinador",
           "icon": "minecraft:golden_helmet"
         },
         {

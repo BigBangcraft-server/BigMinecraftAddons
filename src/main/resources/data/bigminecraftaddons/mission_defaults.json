@@ -4,9 +4,9 @@
   "fixed": [
     {
       "id": "boas_vindas",
-      "title": "01  O diário das ruínas",
+      "title": "Provisões de viagem",
       "group": "intro",
-      "hint": "Abra a Central com J. Resgate o lanche na aba Jornada e veja em Guia como proteger sua base.",
+      "hint": "Retire seu lanche. Na Jornada, siga o objetivo em destaque.",
       "objective": {
         "type": "open_diary",
         "count": 1
@@ -18,9 +18,9 @@
     },
     {
       "id": "parceiro",
-      "title": "02  Em boa companhia",
+      "title": "Escolha seu inicial",
       "group": "intro",
-      "hint": "Resgate seu lanche em Jornada. Escolha o inicial ou coloque um Pokémon na equipe e reabra o Diário.",
+      "hint": "Escolha o inicial para receber Poké Bolas. Procure selvagens na grama ao lado da ponte.",
       "objective": {
         "type": "party",
         "count": 1
@@ -32,9 +32,9 @@
     },
     {
       "id": "primeira_captura",
-      "title": "03  Primeira captura",
+      "title": "Capture um Pokémon selvagem",
       "group": "intro",
-      "hint": "Encontre um selvagem e capture com uma Poké Bola. Trocas e presentes não contam.",
+      "hint": "Siga as lanternas azuis até o Lago. Capture um selvagem com uma Poké Bola para receber o Card e virar Aprendiz. Inicial, ovo, compra e troca não contam.",
       "objective": {
         "type": "capture",
         "count": 1
@@ -45,26 +45,11 @@
       }
     },
     {
-      "id": "visita_inicial",
-      "title": "04  Recepção na cidade",
-      "group": "intro",
-      "hint": "Fale com o guia na praça. Localize a cura, o PC, o kit de chegada e a saída para o Lago.",
-      "objective": {
-        "type": "signal",
-        "count": 1
-      },
-      "reward": {
-        "item": "minecraft:compass",
-        "count": 1
-      }
-    },
-    {
       "id": "rank_aprendiz",
-      "title": "05  Aprendiz",
+      "title": "Aprendiz",
       "group": "intro",
-      "hint": "Após a visita e a captura, use Rede → Promoção para conferir o rank e os contratos.",
+      "hint": "Card desbloqueado. Se faltar espaço ou perder o Card, abra Minha trilha para retirar outra via.",
       "requires": [
-        "visita_inicial",
         "primeira_captura"
       ],
       "objective": {
@@ -78,9 +63,9 @@
     },
     {
       "id": "treino_lago",
-      "title": "06  O vigia do Lago",
+      "title": "Vença o Vigia da Ponte",
       "group": "intro",
-      "hint": "Vença o treinador preparatório na ponte. Teste seu time antes de desafiar o líder.",
+      "hint": "Leve o Card ao Lago. O Vigia usa Pokémon até o nível 8. A vitória libera o treino até 13.",
       "requires": [
         "rank_aprendiz"
       ],
@@ -95,9 +80,9 @@
     },
     {
       "id": "insignia_agua",
-      "title": "1/6  Lago  •  Água",
+      "title": "1/6  Marina do Lago · Nv. 13",
       "group": "league",
-      "hint": "Vença o líder oficial. Experimente ataques de Planta ou Elétrico. A insígnia abre o Farol em /dungeon.",
+      "hint": "Marina usa Água. Tente Planta ou Elétrico. A vitória libera o Farol e o treino até 20.",
       "requires": [
         "treino_lago"
       ],
@@ -114,7 +99,7 @@
       "id": "rank_desafiante",
       "title": "Desafiante",
       "group": "league",
-      "hint": "Confira a promoção em /rankup. Veja os ginásios comunitários em Rede. A chave do Farol fica na Dungeon.",
+      "hint": "A chave do Farol está na Dungeon. Continue pelas seis vilas. Criar um ginásio e jogar ranked exige as duas provas do nível 50.",
       "requires": [
         "insignia_agua"
       ],
@@ -129,9 +114,9 @@
     },
     {
       "id": "insignia_planta",
-      "title": "2/6  Bosque  •  Planta",
+      "title": "2/6  Iara do Bosque · Nv. 20",
       "group": "league",
-      "hint": "Vença o líder oficial. Colha frutas e apricorns pelo caminho. Prepare uma resposta para golpes de Planta.",
+      "hint": "Enfrente Iara na estufa. Prepare golpes contra Planta. A vitória libera treino até 27.",
       "requires": [
         "insignia_agua"
       ],
@@ -146,9 +131,9 @@
     },
     {
       "id": "insignia_rocha",
-      "title": "3/6  Trilha do Basalto  •  Rocha",
+      "title": "3/6  Bento do Basalto · Nv. 27",
       "group": "league",
-      "hint": "Vença o líder oficial. Procure aliados de Água ou Planta nas cavernas e volte pela trilha.",
+      "hint": "Bento usa Rocha. Leve Água ou Planta. A vitória libera treino até 34.",
       "requires": [
         "insignia_planta"
       ],
@@ -163,9 +148,9 @@
     },
     {
       "id": "insignia_eletrico",
-      "title": "4/6  Serra  •  Elétrico",
+      "title": "4/6  Faísca da Serra · Nv. 34",
       "group": "league",
-      "hint": "Vença o líder oficial. Teste um parceiro de Terra. Confira o nível dos cristais de raid antes de entrar.",
+      "hint": "Faísca usa ataques Elétricos. Leve um parceiro de Terra. A vitória libera treino até 41.",
       "requires": [
         "insignia_rocha"
       ],
@@ -180,9 +165,9 @@
     },
     {
       "id": "insignia_fantasma",
-      "title": "5/6  Brejo  •  Fantasma",
+      "title": "5/6  Nina do Brejo · Nv. 41",
       "group": "league",
-      "hint": "Vença o líder oficial. Explore o brejo ao anoitecer e leve golpes que atinjam Fantasma.",
+      "hint": "Nina usa Fantasma. Prepare golpes de tipo Sombrio. A vitória libera treino até 48.",
       "requires": [
         "insignia_eletrico"
       ],
@@ -197,9 +182,9 @@
     },
     {
       "id": "insignia_sombrio",
-      "title": "6/6  Passagem do Eclipse  •  Sombrio",
+      "title": "6/6  Noah do Eclipse · Nv. 48",
       "group": "league",
-      "hint": "Vença o líder oficial. Prepare uma resposta para Sombrio. A sexta insígnia abre a Liga.",
+      "hint": "Vença Noah para liberar treino até 50. Treine um parceiro até 50 para desafiar arenas comunitárias e iniciar as provas.",
       "requires": [
         "insignia_fantasma"
       ],
@@ -213,12 +198,82 @@
       }
     },
     {
-      "id": "elite",
-      "title": "Liga  •  A prova de elite",
+      "id": "treino_50",
+      "title": "Treine um parceiro até 50",
+      "hint": "Leve um Pokémon no nível 50 para desafiar ginásios de nível 50. Se já venceu a Liga antes desta temporada, veja as regras em Minha trilha.",
       "group": "league",
-      "hint": "Complete o circuito oficial de elite. A equipe da última prova exige uma estratégia própria.",
       "requires": [
         "insignia_sombrio"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:great_ball",
+        "count": 2
+      }
+    },
+    {
+      "id": "prova_mare",
+      "title": "Prova 1/2 · Maré Alta",
+      "hint": "Volte a Marina no Lago. Leve o Card e três espécies diferentes, uma no nível 50. Simples 3×3 sob chuva, sem bolsa. A vitória abre a segunda prova.",
+      "group": "league",
+      "requires": [
+        "treino_50"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:great_ball",
+        "count": 2
+      }
+    },
+    {
+      "id": "prova_patio",
+      "title": "Prova 2/2 · Guarda do Pátio",
+      "hint": "No Pátio da Elite, leve quatro espécies, uma no nível 50. Em duplas, você controla dois de cada vez. Sem bolsa. Perdeu? Repita apenas esta prova.",
+      "group": "league",
+      "requires": [
+        "prova_mare"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:great_ball",
+        "count": 2
+      }
+    },
+    {
+      "id": "rank_veterano",
+      "title": "Veterano",
+      "group": "league",
+      "hint": "Agora você pode criar um ginásio e disputar a ranked. Para treinar acima de 55, siga até o Guardião.",
+      "requires": [
+        "insignia_sombrio",
+        "prova_mare",
+        "prova_patio"
+      ],
+      "objective": {
+        "type": "milestone",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:great_ball",
+        "count": 6
+      }
+    },
+    {
+      "id": "elite",
+      "title": "Guardião da Liga · Nv. 55",
+      "group": "league",
+      "hint": "Vença o Guardião no Pátio da Elite para abrir o Observatório e treinar até 62.",
+      "requires": [
+        "prova_patio"
       ],
       "objective": {
         "type": "signal",
@@ -231,9 +286,9 @@
     },
     {
       "id": "campeao_liga",
-      "title": "Liga  •  Último duelo",
+      "title": "Campeã das Ruínas · Nv. 62",
       "group": "league",
-      "hint": "Vença o campeão da Liga. Seu Elo continua independente da campanha.",
+      "hint": "Vença a Campeã no Observatório para abrir as quatro revanches e treinar até 70.",
       "requires": [
         "elite"
       ],
@@ -244,6 +299,140 @@
       "reward": {
         "item": "minecraft:golden_apple",
         "count": 2
+      }
+    },
+    {
+      "id": "rank_campeao",
+      "title": "Campeão das ruínas",
+      "group": "league",
+      "hint": "Você venceu a Liga. Volte às vilas para o Caminho dos Mestres. O Elo é independente da campanha.",
+      "requires": [
+        "rank_veterano",
+        "campeao_liga"
+      ],
+      "objective": {
+        "type": "milestone",
+        "count": 1
+      },
+      "reward": {
+        "item": "bigminecraftaddons:raid_key_3",
+        "count": 1
+      }
+    },
+    {
+      "id": "mestre_bosque",
+      "title": "1/4  Copas · Nv. 70",
+      "hint": "Responda à cura e aos efeitos de estado de Iara. A vitória libera treino até 80.",
+      "group": "league",
+      "requires": [
+        "campeao_liga"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:ultra_ball",
+        "count": 2
+      }
+    },
+    {
+      "id": "mestre_basalto",
+      "title": "2/4  Ferraria · Nv. 80",
+      "hint": "Use trocas para superar a defesa de Bento. A vitória libera treino até 90.",
+      "group": "league",
+      "requires": [
+        "mestre_bosque"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:ultra_ball",
+        "count": 2
+      }
+    },
+    {
+      "id": "mestre_serra",
+      "title": "3/4  Para-raios · Nv. 90",
+      "hint": "Desafie Faísca em duplas. Leve ao menos dois parceiros aptos. A vitória libera treino até 95.",
+      "group": "league",
+      "requires": [
+        "mestre_basalto"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:ultra_ball",
+        "count": 2
+      }
+    },
+    {
+      "id": "mestre_eclipse",
+      "title": "4/4  Eclipse · Nv. 95",
+      "hint": "Enfrente a equipe final de Noah. A vitória libera treino até 100.",
+      "group": "league",
+      "requires": [
+        "mestre_serra"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:ultra_ball",
+        "count": 2
+      }
+    },
+    {
+      "id": "treino_100",
+      "title": "Treine um parceiro até 100",
+      "hint": "Você liberou o limite máximo. Ganhe XP em batalhas e traga seu primeiro parceiro de nível 100 na equipe.",
+      "group": "league",
+      "requires": [
+        "mestre_eclipse"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:ultra_ball",
+        "count": 2
+      }
+    },
+    {
+      "id": "revanche_final",
+      "title": "Bônus · A Campeã no nível 100",
+      "hint": "Volte ao Observatório para um último duelo opcional. Seu acesso aos ginásios, ao treino e à ranked já está garantido.",
+      "group": "extras",
+      "requires": [
+        "treino_100"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:ultra_ball",
+        "count": 2
+      }
+    },
+    {
+      "id": "visita_inicial",
+      "title": "Conheça Lia",
+      "group": "extras",
+      "hint": "Visite a guia no Porto dos Sinos para localizar o PC, a cura e a saída para o Lago.",
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "minecraft:compass",
+        "count": 1
       }
     },
     {
@@ -292,7 +481,7 @@
       "id": "colecao",
       "title": "Expedição de captura",
       "group": "pokemon",
-      "hint": "Capture 20 Pokémon em suas viagens. É um dos marcos para Veterano.",
+      "hint": "Capture 20 Pokémon em suas viagens. Atividade opcional da jornada.",
       "objective": {
         "type": "capture",
         "count": 20
@@ -699,7 +888,7 @@
       "id": "exploracao",
       "title": "Cartógrafo",
       "group": "extras",
-      "hint": "Visite o ponto de descoberta no alto da Serra. Vale um marco para Veterano.",
+      "hint": "Visite o ponto de descoberta no alto da Serra. Atividade opcional da jornada.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -713,7 +902,7 @@
       "id": "contrato",
       "title": "Trabalho bem feito",
       "group": "extras",
-      "hint": "Entregue um contrato de profissão no Essentials. Vale um marco para Veterano.",
+      "hint": "Entregue um contrato de profissão no Essentials. Atividade opcional da jornada.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -851,7 +1040,7 @@
       "id": "ranked",
       "title": "Primeira ranqueada",
       "group": "extras",
-      "hint": "Registre uma vitória ou derrota na ranqueada da temporada e reabra a Central.",
+      "hint": "Após as duas provas do nível 50, dispute uma partida em /ranked. Vitórias e derrotas contam.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -859,7 +1048,10 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 3
-      }
+      },
+      "requires": [
+        "prova_patio"
+      ]
     },
     {
       "id": "torneio",
@@ -962,8 +1154,8 @@
     {
       "id": "dois_marcos",
       "title": "Dois caminhos",
-      "group": "league",
-      "hint": "Conclua dois objetivos entre Cartógrafo, Expedição de captura e Trabalho bem feito.",
+      "group": "extras",
+      "hint": "Extra opcional. Combine duas atividades entre visita à Serra, 20 capturas e um contrato.",
       "requires": [
         "exploracao",
         "colecao",
@@ -980,46 +1172,10 @@
       }
     },
     {
-      "id": "rank_veterano",
-      "title": "Veterano",
-      "group": "league",
-      "hint": "Com as seis insígnias e dois marcos, consulte /rankup para confirmar a promoção.",
-      "requires": [
-        "insignia_sombrio",
-        "dois_marcos"
-      ],
-      "objective": {
-        "type": "milestone",
-        "count": 1
-      },
-      "reward": {
-        "item": "cobblemon:great_ball",
-        "count": 6
-      }
-    },
-    {
-      "id": "rank_campeao",
-      "title": "Campeão das ruínas",
-      "group": "league",
-      "hint": "Com a Liga concluída, confirme a promoção em Rede → Promoção.",
-      "requires": [
-        "rank_veterano",
-        "campeao_liga"
-      ],
-      "objective": {
-        "type": "milestone",
-        "count": 1
-      },
-      "reward": {
-        "item": "bigminecraftaddons:raid_key_3",
-        "count": 1
-      }
-    },
-    {
       "id": "guia_chegada",
       "title": "01  O primeiro dia",
       "group": "guide",
-      "hint": "Use J para abrir o Diário. Escolha o inicial, fale com o guia da praça e retire seu kit uma vez. Veja a próxima meta em Início.",
+      "hint": "Escolha o inicial e resgate Poké Bolas. Uma captura selvagem desbloqueia o Card e Aprendiz. Siga Minha trilha para ver cada destino.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1159,7 +1315,7 @@
       "id": "guia_campanha",
       "title": "11  Líderes e ranks",
       "group": "guide",
-      "hint": "Siga Lago, Bosque, Basalto, Serra, Brejo e Eclipse. Vença os líderes oficiais e consulte Rede → Promoção. A Liga começa após seis insígnias.",
+      "hint": "O Card mostra o teto de treino. A cada vitória oficial, confira o próximo adversário. Os ranks sobem automaticamente, sem precisar resgatar prêmios.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1229,7 +1385,7 @@
       "id": "guia_comunidade",
       "title": "16  Ginásios de jogadores",
       "group": "guide",
-      "hint": "Visite /ginasio e desafie um time local, inclusive pelo espelho quando disponível. Como Desafiante, confira as regras para criar seu próprio ginásio.",
+      "hint": "Após seis insígnias, treine até 50 para desafiar. Vença Maré Alta e Guarda do Pátio para criar. Proteja o centro no FTB Chunks e financie seu prêmio.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1243,7 +1399,7 @@
       "id": "guia_ranked",
       "title": "17  Ranqueada e campeonato",
       "group": "guide",
-      "hint": "Confira seu Elo e a fila em /ranked. Torneios têm inscrição própria. Vitória PvP não substitui o líder da rota.",
+      "hint": "Veterano libera a fila. Simples usa três Pokémon e duplas usa quatro. As cópias lutam no nível 50. Só a ranked altera o Elo.",
       "objective": {
         "type": "read",
         "count": 1

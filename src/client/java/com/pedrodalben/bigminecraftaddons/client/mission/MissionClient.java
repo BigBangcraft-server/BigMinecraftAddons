@@ -21,7 +21,20 @@ public final class MissionClient {
 
     private MissionClient() {}
 
+    private static MissionPackets.Trail trail;
+    public static MissionPackets.Trail trail() { return trail; }
+
     public static void init() {
+        ClientPlayNetworking.registerGlobalReceiver(MissionPackets.Trail.TYPE, (packet, context) -> trail = packet);
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
+            var stack = player.getItemInHand(hand);
+            if (level.isClientSide && trail != null && !trail.cardUnlocked()
+                    && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("rctmod:trainer_card")) {
+                player.displayClientMessage(Component.literal("Capture um selvagem para liberar seu Card • /jornada"), false);
+                return net.minecraft.world.InteractionResultHolder.fail(stack);
+            }
+            return net.minecraft.world.InteractionResultHolder.pass(stack);
+        });
         ClientPlayNetworking.registerGlobalReceiver(MissionPackets.Board.TYPE, (packet, context) -> {
             if (!watching && !hudWatching) {
                 return;
@@ -36,6 +49,7 @@ public final class MissionClient {
             }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            trail = null;
             watching = false;
             hudWatching = false;
             lastRequest = 0;

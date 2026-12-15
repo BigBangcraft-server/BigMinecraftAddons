@@ -307,8 +307,9 @@ final class MenuScreen extends TrainerScreen {
 
     private FlowLayout service(MenuDefinition.Service config) {
         var connection = minecraft.getConnection();
-        var node = connection == null ? null : connection.getCommands().getRoot().getChild(config.command());
-        String destination = config.command();
+        boolean trail = MissionClient.trail() != null && config.command().equals("rankup");
+        String destination = trail ? "trilha" : config.command();
+        var node = connection == null ? null : connection.getCommands().getRoot().getChild(destination);
         if (node != null && destination.equals("pokemarket") && node.getChild("browse") != null) {
             node = node.getChild("browse");
             destination += " browse";
@@ -317,9 +318,9 @@ final class MenuScreen extends TrainerScreen {
         String command = destination;
         FlowLayout card = row(Sizing.content());
         card.padding(Insets.of(5)).surface(theme.card);
-        var title = label(caption(config.label()), theme.colors.text());
+        var title = label(trail ? Component.literal("Minha trilha e ranks") : caption(config.label()), theme.colors.text());
         title.horizontalSizing(Sizing.expand());
-        var action = Components.button(enabled ? Component.literal("/" + config.command()) : text("offline"), button -> {
+        var action = Components.button(enabled ? Component.literal("/" + (trail ? "trilha" : config.command())) : text("offline"), button -> {
             if (connection != null && connection == minecraft.getConnection()) {
                 onClose();
                 connection.sendCommand(command);

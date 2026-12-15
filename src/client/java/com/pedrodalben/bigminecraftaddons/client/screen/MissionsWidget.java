@@ -37,6 +37,8 @@ final class MissionsWidget {
     private boolean supported;
     private boolean claiming;
     private boolean dailyExpired;
+    private MissionPackets.Trail trail;
+    private boolean previousStarter, previousTrail;
     private int pinRevision = -1;
 
     MissionsWidget(MenuDefinition.MissionFilter filter, MenuTheme theme, int accent, boolean compact) {
@@ -53,7 +55,8 @@ final class MissionsWidget {
     void update() {
         MissionPackets.Board board = MissionClient.board();
         boolean available = MissionClient.supported();
-        if (!initialized || supported != available || displayed != board) {
+        if (!initialized || supported != available || displayed != board || trail != MissionClient.trail()) {
+            trail = MissionClient.trail();
             initialized = true;
             supported = available;
             displayed = board;
@@ -88,14 +91,38 @@ final class MissionsWidget {
             return;
         }
         var filtered = board.missions().stream().filter(filter::accepts).toList();
+        boolean campaign = filter == MenuDefinition.MissionFilter.NEXT || filter == MenuDefinition.MissionFilter.JOURNEY;
+        if (trail != null && campaign) {
+            // Keep the next playable task in view even after many unclaimed rewards.
+            filtered = filtered.stream().sorted(java.util.Comparator.comparingInt(entry ->
+                    entry.id().equals(trail.objective()) ? 0 : entry.progress() < entry.goal()
+                            ? (entry.lock().isEmpty() ? 1 : 3) : entry.canClaim() ? 2 : 4)).toList();
+        }
         List<MissionPackets.Entry> entries = filtered;
         if (filter == MenuDefinition.MissionFilter.NEXT) {
             // Unclaimed rewards must not obscure the next actionable objective.
-            var next = filtered.stream().filter(entry -> entry.lock().isEmpty() && entry.progress() < entry.goal())
-                    .findFirst().or(() -> filtered.stream().filter(MissionPackets.Entry::canClaim).findFirst());
+            var candidates = filtered;
+            var next = candidates.stream().filter(entry -> entry.lock().isEmpty() && entry.progress() < entry.goal())
+                    .findFirst().or(() -> candidates.stream().filter(MissionPackets.Entry::canClaim).findFirst());
             entries = next.stream().toList();
         }
-        if (!hasSameCards(entries)) {
+        // The bonus battle lives in Desafios and never increases the campaign total.
+        if (campaign && trail != null && trail.objective().equals("revanche_final")) {
+            var bonus = board.missions().stream().filter(e -> e.id().equals("revanche_final") && !e.daily()).findFirst();
+            if (bonus.isPresent()) {
+                entries = filter == MenuDefinition.MissionFilter.NEXT ? List.of(bonus.get())
+                        : java.util.stream.Stream.concat(bonus.stream(), entries.stream()).toList();
+            }
+        }
+        if (campaign && trail != null && trail.objective().isEmpty()) {
+            var prizes = filtered.stream().filter(MissionPackets.Entry::canClaim);
+            entries = filter == MenuDefinition.MissionFilter.NEXT ? prizes.limit(1).toList() : filtered;
+        }
+        boolean showStarter = campaign && trail != null && trail.objective().equals("primeira_captura")
+                && board.missions().stream().anyMatch(e -> e.id().equals("parceiro") && e.progress() < e.goal());
+        if (previousStarter != showStarter || previousTrail != (campaign && trail != null) || !hasSameCards(entries)) {
+            previousStarter = showStarter;
+            previousTrail = campaign && trail != null;
             buildCards(entries);
         } else {
             for (int index = 0; index < entries.size(); index++) {
@@ -116,6 +143,7 @@ final class MissionsWidget {
             } else if (ready > 0) {
                 totals += "   •   " + text("ready", ready).getString();
             }
+            if (campaign && trail != null) totals = trail.status() + "\n" + totals;
             summary.text(Component.literal(totals));
         }
         if (resetTime != null) {
@@ -143,6 +171,30 @@ final class MissionsWidget {
         summary = null;
         List<io.wispforest.owo.ui.core.Component> children = new ArrayList<>();
         if (filter != MenuDefinition.MissionFilter.ALL && filter != MenuDefinition.MissionFilter.FIXED) {
+            if (trail != null && (filter == MenuDefinition.MissionFilter.JOURNEY || filter == MenuDefinition.MissionFilter.NEXT)) {
+                if (previousStarter) {
+                    var starter = Components.button(Component.literal("Escolher meu inicial"), button -> {
+                        var client = net.minecraft.client.Minecraft.getInstance();
+                        if (client.getConnection() != null) {
+                            client.setScreen(null);
+                            new com.cobblemon.mod.common.net.messages.server.starter.RequestStarterScreenPacket().sendToServer();
+                        }
+                    }).textShadow(false);
+                    starter.sizing(Sizing.fill(), Sizing.fixed(19));
+                    starter.renderer((context, widget, delta) -> theme.drawButton(context, widget, MenuTheme.ButtonRole.ACTION, accent));
+                    children.add(starter);
+                }
+                var route = Components.button(Component.literal("Minha trilha  •  Card e próximo destino"), button -> {
+                    var client = net.minecraft.client.Minecraft.getInstance();
+                    if (client.getConnection() != null) {
+                        client.setScreen(null);
+                        client.getConnection().sendCommand("trilha");
+                    }
+                }).textShadow(false);
+                route.sizing(Sizing.fill(), Sizing.fixed(19));
+                route.renderer((context, widget, delta) -> theme.drawButton(context, widget, MenuTheme.ButtonRole.ACTION, accent));
+                children.add(route);
+            }
             summary = MenuScreen.label(Component.empty(), accent);
             summary.horizontalSizing(Sizing.fill());
             children.add(summary);
@@ -174,7 +226,11 @@ final class MissionsWidget {
         heading.padding(Insets.horizontal(3));
         String name = filter == MenuDefinition.MissionFilter.ALL ? (daily ? "daily" : "fixed")
                 : filter.getSerializedName();
-        Component caption = text(name).copy().withStyle(ChatFormatting.BOLD);
+        boolean story = filter == MenuDefinition.MissionFilter.NEXT || filter == MenuDefinition.MissionFilter.JOURNEY;
+        Component caption = (story && trail != null && trail.objective().equals("revanche_final")
+                ? Component.literal("Nível 100 • desafio opcional")
+                : story && trail != null && trail.objective().isEmpty()
+                ? Component.literal("Trilha concluída • recompensas") : text(name).copy()).withStyle(ChatFormatting.BOLD);
         LabelComponent title = MenuScreen.label(caption, theme.colors.text());
         if (!compact) {
             title.horizontalSizing(Sizing.expand());
