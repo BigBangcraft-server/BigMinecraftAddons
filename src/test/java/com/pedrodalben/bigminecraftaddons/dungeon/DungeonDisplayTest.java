@@ -87,13 +87,29 @@ class DungeonDisplayTest {
     }
 
     @Test
+    void swordKeepsTheGripAtTheHandAndPointsOutward() throws IOException {
+        var path = ART.resolveSibling("models/item/expedition/espada.json");
+        var model = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+        assertEquals("minecraft:item/handheld", model.get("parent").getAsString());
+        for (String hand : List.of("lefthand", "righthand")) {
+            var transform = model.getAsJsonObject("display").getAsJsonObject("thirdperson_" + hand);
+            var rotation = transform.getAsJsonArray("rotation");
+            var offset = transform.getAsJsonArray("translation");
+            double yaw = Math.toRadians(rotation.get(1).getAsDouble());
+            double angle = Math.toRadians(45 + Math.abs(rotation.get(2).getAsDouble()));
+            double direction = hand.equals("righthand") ? 1 : -1;
+            double lateral = Math.cos(angle) * Math.cos(yaw) * direction;
+            assertTrue(lateral > 0);
+            assertEquals(0, offset.get(0).getAsDouble() - 6 * lateral, .6);
+            assertTrue(model.getAsJsonObject("display").has("firstperson_" + hand));
+        }
+    }
+
+    @Test
     void allRaisedDetailsCoverTheirModelFaces() throws IOException {
         var trim = ImageIO.read(ART.resolve("models/armor/farol_3.png").toFile());
         record Box(String part, int u, int v, int w, int h, int d) {}
-        for (var box : List.of(new Box("gola", 15, 0, 10, 3, 7),
-                new Box("cinto", 0, 11, 10, 2, 6), new Box("bolsa", 0, 0, 5, 4, 2),
-                new Box("fecho", 0, 7, 1, 2, 1), new Box("aba", 25, 21, 5, 2, 1),
-                new Box("ombreira", 33, 11, 6, 4, 6), new Box("bota", 0, 21, 5, 2, 6))) {
+        for (var box : List.of(new Box("cinto", 0, 11, 10, 1, 6))) {
             int x = box.u * 4;
             int y = box.v * 4;
             int[] sides = trim.getRGB(x, y + box.d * 4, (box.w + box.d) * 8, box.h * 4,

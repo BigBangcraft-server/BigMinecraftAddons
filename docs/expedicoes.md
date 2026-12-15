@@ -24,7 +24,7 @@ O cliente lê `bbd_visual` em `minecraft:custom_data` e escolhe um modelo local.
 
 Para criar um pacote de recursos, use a raiz `assets/bigminecraftaddons/`. Os ícones de 128 × 128 ficam em `textures/item/expedition/` e os modelos em `models/item/expedition/`. O modelo `escudo_erguido` reutiliza o desenho do escudo. A camada transparente reserva a primeira cor das peças de couro para o tingimento do Minecraft.
 
-As quatro texturas de 256 × 128 em `textures/models/armor/` dividem o traje em camadas. A primeira, `farol_1.png`, veste o capuz, a túnica, os braços e as botas. A segunda, `farol_2.png`, cobre as pernas. A terceira, `farol_3.png`, veste as peças em relevo da classe `ExpeditionOutfit`. A gola, as ombreiras, a bolsa e o cinto acompanham o peitoral. As dobras das botas acompanham os pés. A coroa do Vigia usa `vigia.png`.
+As quatro texturas de 256 × 128 em `textures/models/armor/` dividem o traje em camadas. A primeira, `farol_1.png`, veste o capuz, a túnica, os braços e as botas. A segunda, `farol_2.png`, cobre as pernas. A terceira, `farol_3.png`, cobre o cinto fino que acompanha o peitoral. Os punhos deixam as mãos livres. A coroa do Vigia usa `vigia.png`.
 
 Para reproduzir a arte a partir da raiz do repositório, use os comandos abaixo. O primeiro compila a [matriz de ícones](../tools/art/farol.md), a chave e os quadros do arco. O segundo desenha as texturas do traje. Os arquivos gerados ficam versionados e o Gradle os inclui diretamente no JAR.
 

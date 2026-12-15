@@ -8,7 +8,7 @@ O [radar no JourneyMap](docs/radar.md) identifica as espécies já vistas ou obt
 
 ## Expedições do BigBangDungeon
 
-A versão 0.4.0 integra a campanha do primeiro selvagem ao treino no nível 100 com o RCT e o BigBangGyms. A versão 0.3.3 veste o explorador com capuz, ombreiras e bolsa de couro. A Chave do Farol, o kit, as provisões e as lembranças usam ícones de 128 × 128. O Addons também inclui a HUD e 48 texturas de inimigos. Use o mesmo JAR do Addons no cliente e no servidor, junto com o BigBangDungeon 1.5.0 apenas no servidor. Confira [como personalizar o conjunto, a HUD e os inimigos](docs/expedicoes.md).
+A versão 0.4.0 integra a campanha do primeiro selvagem ao treino no nível 100 com o RCT e o BigBangGyms. O traje do Farol combina capuz, casaco azul-marinho e cinto de couro. A Chave do Farol, o kit, as provisões e as lembranças usam ícones de 128 × 128. O Addons também inclui a HUD e 48 texturas de inimigos. Use o mesmo JAR do Addons no cliente e no servidor, junto com o BigBangDungeon 1.5.0 apenas no servidor. Confira [como personalizar o conjunto, a HUD e os inimigos](docs/expedicoes.md).
 
 ## Central do Treinador
 
