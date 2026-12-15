@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bigminecraftaddons:item/celular_toque"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -6,
+        10,
+        4
+      ],
+      "translation": [
+        -2.9,
+        7.1,
+        0.45
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -6,
+        -10,
+        -4
+      ],
+      "translation": [
+        2.9,
+        7.1,
+        0.45
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    }
+  }
+}

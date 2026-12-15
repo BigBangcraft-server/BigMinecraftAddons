@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bigminecraftaddons:item/celular"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "bigminecraftaddons:phone_opening": 1
+      },
+      "model": "bigminecraftaddons:item/celular_acesso"
+    },
+    {
+      "predicate": {
+        "bigminecraftaddons:phone_opening": 2
+      },
+      "model": "bigminecraftaddons:item/celular_toque"
+    }
+  ],
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -6,
+        10,
+        13
+      ],
+      "translation": [
+        -1.2,
+        2.0,
+        0.0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -6,
+        -10,
+        -13
+      ],
+      "translation": [
+        1.2,
+        2.0,
+        0.0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

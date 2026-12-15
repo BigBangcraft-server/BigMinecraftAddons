@@ -12,6 +12,7 @@ import com.pedrodalben.bigminecraftaddons.trainer.TrainerProfiles;
 import com.pedrodalben.bigminecraftaddons.item.MounjaroItem;
 import com.pedrodalben.bigminecraftaddons.item.FieldItems;
 import com.pedrodalben.bigminecraftaddons.item.FieldTools;
+import com.pedrodalben.bigminecraftaddons.item.TrainerPhone;
 import com.pedrodalben.bigminecraftaddons.mission.Missions;
 import com.pedrodalben.bigminecraftaddons.notice.TrainerInbox;
 import com.pedrodalben.bigminecraftaddons.raid.RaidAccess;
@@ -52,6 +53,7 @@ public final class BigMinecraftAddons implements ModInitializer {
         RaidKeyItem.registerAll();
         FieldItems.register();
         FieldTools.init();
+        TrainerPhone.register();
         if (FabricLoader.getInstance().isModLoaded("cobblemonraiddens")) {
             RaidAccess.init();
         }
