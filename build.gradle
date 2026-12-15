@@ -23,6 +23,7 @@ repositories {
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
         content {
+            includeModule 'maven.modrinth', 'journeymap'
             includeModule 'maven.modrinth', 'cobblemon'
             includeModule 'maven.modrinth', 'cobblemonraiddens'
             includeModule 'maven.modrinth', 'asymmetric-battles-api'
@@ -39,7 +40,17 @@ repositories {
     }
 }
 
+// Compile against the exact API bundled by JourneyMap. Never package the API or the map.
+def mapArtifact = configurations.detachedConfiguration(
+        dependencies.create("maven.modrinth:journeymap:${journeymap_modrinth_version}"))
+mapArtifact.transitive = false
+def mapFile = providers.gradleProperty("journeymapJar").map { file(it) }.orNull
+def mapApi = zipTree(mapFile ?: mapArtifact.singleFile).matching {
+    include "META-INF/jars/journeymap-api-fabric-${journeymap_api_version}.jar"
+}.singleFile
+
 dependencies {
+    modCompileOnly files(mapApi)
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.officialMojangMappings()
 
@@ -80,7 +91,20 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
+// Only the source tree uses an archive. The installed mod exposes ordinary Fabric assets.
+def radarArt = file('src/client/radar/maxi-pixel-u11.zip')
+tasks.named('processClientResources') {
+    from(zipTree(radarArt)) {
+        include '**/*.png'
+        into 'assets/bigminecraftaddons/textures/radar/maxi'
+    }
+}
+
 tasks.named('test') {
+    dependsOn tasks.named('processClientResources')
+    def icons = layout.buildDirectory.dir('resources/client/assets/bigminecraftaddons/textures/radar/maxi')
+    inputs.dir(icons)
+    systemProperty 'radar.icons', icons.get().asFile.absolutePath
     useJUnitPlatform()
     workingDir = layout.buildDirectory.dir("tmp/test").get().asFile
     def art = file("src/client/resources/assets/bigminecraftaddons/textures")
@@ -131,7 +155,7 @@ tasks.register('journeyPack', Zip) {
     }
     from('docs') {
         into 'docs'
-        include 'jornada.md', 'missoes.md', 'menus-servicos.md'
+        include 'jornada.md', 'missoes.md', 'menus-servicos.md', 'radar.md'
         filteringCharset = 'UTF-8'
         filter { line -> line
                 .replace('../src/client/resources/assets/', '../modelos/cliente/config/')
