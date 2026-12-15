@@ -51,6 +51,23 @@ class JourneyTest {
     }
 
     @Test
+    void paidRaidWinIsDistinctFromAdmissionAndGenericResults() {
+        String id = "farol_raid_vitoria";
+        var entered = catalog.advance(empty(), Kind.RAID_ENTER, mission -> true);
+        assertTrue(catalog.complete(entered, "raid"));
+        assertFalse(catalog.complete(entered, id));
+        var ordinary = catalog.advance(signal(entered, id), Kind.BATTLE_WIN, mission -> true);
+        assertFalse(catalog.complete(ordinary, id));
+        var won = catalog.advance(ordinary, Kind.RAID_WIN, mission -> true);
+        assertTrue(catalog.complete(won, id));
+        var saved = MissionState.CODEC.encodeStart(NbtOps.INSTANCE, won.claim(id, false)).getOrThrow();
+        var loaded = MissionState.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        var repeated = catalog.advance(loaded, Kind.RAID_WIN, mission -> true);
+        assertTrue(repeated.progress(id, false).claimed());
+        assertEquals(loaded.progress(id, false), repeated.progress(id, false));
+    }
+
+    @Test
     void firstBadgeRequiresCaptureAndCorrectTrainerAndSurvivesRestart() {
         var player = empty();
         player = catalog.advance(player, Kind.OPEN_DIARY, mission -> true);

@@ -40,7 +40,7 @@ public final class BigMinecraftAddonsClient implements ClientModInitializer {
         TrainerPhoneClient.init();
         MenuFiles.register();
         KeyMapping openPanel = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.bigminecraftaddons.trainer_panel", GLFW.GLFW_KEY_U, "key.categories.bigminecraftaddons"));
+                "key.bigminecraftaddons.trainer_panel", GLFW.GLFW_KEY_B, "key.categories.bigminecraftaddons"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ObjectiveHud.tick(client);
             while (openPanel.consumeClick()) {

@@ -178,6 +178,7 @@ public final class TrainerProfiles {
 
     public static void raidWon(ServerPlayer player, UUID raid, int stars) {
         if (record(player, new TrainerActivity(TrainerActivity.Kind.RAID_WIN, raid, null, false))) {
+            Missions.wonPaidRaid(player);
             WeeklyHunts.raidWon(player, stars);
             SeasonProgression.raid(player);
         }

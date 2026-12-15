@@ -14,15 +14,15 @@ A versão 0.4.0 integra a campanha do primeiro selvagem ao treino no nível 100 
 
 O **Celular do Treinador** é entregue uma vez por jogador. Se o inventário estiver cheio, a entrega acontece assim que houver espaço. Com o celular na mão, dê um clique direito. A tela do item acende, registra o toque e abre a Central. Operadores podem fornecer outra unidade com `/give <jogador> bigminecraftaddons:celular`.
 
-No mundo, pressione **U** para abrir a Central. A aba **Equipe** mostra os Pokémon que o Cobblemon sincroniza com o cliente, com nome, nível e posição de cada vaga livre. A tela inicial mostra a prévia 3D do seu personagem. Em **Chaves**, selecione o nível da raid para consultar seu saldo e conferir se a chave está na mão principal. Em **Jornada**, acompanhe a campanha de Além das Ruínas. A aba **Rede** abre os serviços disponíveis para seu personagem. A tecla pode ser alterada em **Opções → Controles → Atalhos**.
+No mundo, pressione **B** para abrir a Central. A aba **Equipe** mostra os Pokémon que o Cobblemon sincroniza com o cliente, com nome, nível e posição de cada vaga livre. A tela inicial mostra a prévia 3D do seu personagem. Em **Chaves**, selecione o nível da raid para consultar seu saldo e conferir se a chave está na mão principal. Em **Jornada**, acompanhe a campanha de Além das Ruínas. A aba **Rede** abre os serviços disponíveis para seu personagem. Perfis existentes podem manter o atalho anterior. A tecla pode ser alterada em **Opções → Controles → Atalhos**.
 
 ### Dungeons, Ginásios e Ranked
 
-Em **U → Rede**, abra as expedições, os ginásios ou a ranqueada. A Central apresenta as páginas dos serviços com cartões, detalhes e paginação. Os mesmos menus abrem com `/dungeon`, `/ginasio` e `/ranked`. Consulte [instalação, modelos em JSON e integração de outros serviços](docs/menus-servicos.md).
+Em **B → Rede**, abra as expedições, os ginásios ou a ranqueada. A Central apresenta as páginas dos serviços com cartões, detalhes e paginação. Os mesmos menus abrem com `/dungeon`, `/ginasio` e `/ranked`. Consulte [instalação, modelos em JSON e integração de outros serviços](docs/menus-servicos.md).
 
 ### Criar e editar menus
 
-Ao abrir a Central pela primeira vez, o mod copia o [menu padrão](src/client/resources/assets/bigminecraftaddons/menus/treinador.json) para `config/bigminecraftaddons/menus/treinador.json` na pasta da instância do jogador. Edite o arquivo, salve e reabra com **U**. Para criar outro menu, salve o exemplo abaixo como `equipe.json` na mesma pasta e abra com `/bmamenu equipe`. O comando sugere os nomes dos arquivos disponíveis.
+Ao abrir a Central pela primeira vez, o mod copia o [menu padrão](src/client/resources/assets/bigminecraftaddons/menus/treinador.json) para `config/bigminecraftaddons/menus/treinador.json` na pasta da instância do jogador. Edite o arquivo, salve e reabra com **B**. Para criar outro menu, salve o exemplo abaixo como `equipe.json` na mesma pasta e abra com `/bmamenu equipe`. O comando sugere os nomes dos arquivos disponíveis.
 
 ```json
 {
@@ -53,7 +53,7 @@ O tema padrão é `"christmas"` e também vale para os menus existentes. Para vo
 
 ## Missões
 
-Use **U** ou **/jornada**. Em **Guia** há 21 lições. Em **Jornada**, **Pokémon** e **Desafios**, acompanhe 75 missões com recompensas. A aba **Diárias** recebe três objetivos por jogador, renovados à meia-noite de São Paulo. Os IDs dos arquivos existentes são preservados. O servidor gera `config/bigminecraftaddons/missions.json`. Aplique mudanças com `/bmamissions reload`.
+Use **B** ou **/jornada**. Em **Guia** há 21 lições. Em **Jornada**, **Pokémon** e **Desafios**, acompanhe 76 missões com recompensas. A aba **Diárias** recebe três objetivos por jogador, renovados à meia-noite de São Paulo. Os IDs dos arquivos existentes são preservados. O servidor gera `config/bigminecraftaddons/missions.json`. Aplique mudanças com `/bmamissions reload`.
 
 [Instalação da temporada, treinadores e integrações](docs/jornada.md) · [Formato das missões](docs/missoes.md) · [Arquivos da temporada](season/)
 
@@ -67,11 +67,11 @@ A desativação preserva os dados do jogador. Os itens continuam registrados par
 
 ## Perfil e pesquisas do treinador
 
-Use **U → Início** para consultar o perfil, a coleção de títulos e a rotação semanal. Fixe objetivos diretamente nos cartões de missão para acompanhar o progresso no HUD. Consulte o [guia do treinador](docs/treinador.md).
+Use **B → Início** para consultar o perfil, a coleção de títulos e a rotação semanal. Fixe objetivos diretamente nos cartões de missão para acompanhar o progresso no HUD. Consulte o [guia do treinador](docs/treinador.md).
 
 ## Calendário, avisos e grupos
 
-Consulte os horários de eventos, inscrições e resultados. Os avisos pessoais registram as conclusões e os convites. Jogadores podem anunciar grupos para raids e outras atividades em **U → Rede**. Veja [calendário e preferências](docs/calendario-e-avisos.md) e [grupos e requisitos](docs/grupos.md).
+Consulte os horários de eventos, inscrições e resultados. Os avisos pessoais registram as conclusões e os convites. Jogadores podem anunciar grupos para raids e outras atividades em **B → Rede**. Veja [calendário e preferências](docs/calendario-e-avisos.md) e [grupos e requisitos](docs/grupos.md).
 
 ## Temporadas e itens de campo
 

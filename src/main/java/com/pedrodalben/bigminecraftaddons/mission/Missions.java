@@ -190,6 +190,10 @@ public final class Missions {
         observe(player, Kind.RAID_ENTER);
     }
 
+    public static void wonPaidRaid(ServerPlayer player) {
+        observe(player, Kind.RAID_WIN);
+    }
+
     /** Only call after a verified server-side result. A retry is a no-op. */
     public static boolean recordMilestone(ServerPlayer player, String id) {
         Missions service = active;

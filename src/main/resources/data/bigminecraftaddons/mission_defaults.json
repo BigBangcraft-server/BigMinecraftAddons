@@ -969,6 +969,20 @@
       }
     },
     {
+      "id": "farol_raid_vitoria",
+      "title": "Vitória no cristal",
+      "group": "extras",
+      "hint": "Use uma chave para participar de uma raid e vença o chefe.",
+      "objective": {
+        "type": "raid_win",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:ultra_ball",
+        "count": 2
+      }
+    },
+    {
       "id": "farol_facil",
       "title": "Ruínas do Farol  •  Fácil",
       "group": "extras",

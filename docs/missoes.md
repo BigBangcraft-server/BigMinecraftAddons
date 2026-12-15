@@ -1,6 +1,8 @@
 # Missões
 
-O Diário abre com **U** ou **/jornada**. Há abas próprias para a campanha, o guia de serviços, pesquisas de Pokémon, desafios e as três diárias. O contador usa o relógio do servidor. Passe o cursor sobre ele para ver a data, a hora e o deslocamento do fuso. Consulte [a instalação da temporada](jornada.md) para configurar as provas, os NPCs e os ranks.
+Na versão 0.4.2, a missão fixa `farol_raid_vitoria` concede duas Ultra Balls pela primeira vitória em raid paga. O evento `raid_win` exige a confirmação de vitória pelo Raid Dens para o chefe da tentativa paga. Cada participante tem seu próprio recibo. A entrada conta apenas para `raid_enter`. O comando de marcos não concede esta vitória. Em instalações existentes, inclua a nova definição de `mission_defaults.json` em `fixed` no arquivo `missions.json` e use `/bmamissions reload`.
+
+O Diário abre com **B** ou **/jornada**. Há abas próprias para a campanha, o guia de serviços, pesquisas de Pokémon, desafios e as três diárias. O contador usa o relógio do servidor. Passe o cursor sobre ele para ver a data, a hora e o deslocamento do fuso. Consulte [a instalação da temporada](jornada.md) para configurar as provas, os NPCs e os ranks.
 
 ## Configurar no servidor
 
@@ -59,7 +61,7 @@ Este é um exemplo completo que pode substituir o conteúdo do arquivo:
 | `hint` | Instrução de até 240 caracteres. |
 | `requires` | Lista de até 16 IDs fixos distintos definidos antes deste. O objetivo libera quando os anteriores terminam, mesmo com prêmio pendente. Leituras não podem liberar outros objetivos. |
 | `minimum` | Se positivo, determina quantos dos pré-requisitos são necessários. Por padrão exige todos. |
-| `objective.type` | Eventos repetíveis aceitam `capture`, `battle_win`, `level_up`, `evolve`, `trade`, `hatch`, `fish`, `mega` e `raid_enter`. Só para fixas de contagem 1, use `open_diary`, `party`, `read`, `milestone` e `signal`. |
+| `objective.type` | Eventos repetíveis aceitam `capture`, `battle_win`, `level_up`, `evolve`, `trade`, `hatch`, `fish`, `mega`, `raid_enter` e `raid_win`. Só para fixas de contagem 1, use `open_diary`, `party`, `read`, `milestone` e `signal`. |
 | `objective.count` | Quantidade necessária, de 1 a 100000. |
 | `objective.species` | Filtro opcional de captura. Use o ID de uma espécie, como `cobblemon:eevee`. |
 | `objective.pokemon_type` | Filtro opcional de captura pelo tipo do Pokémon capturado, como `water` ou `electric`. Se houver espécie e tipo, ambos precisam corresponder. |
@@ -90,7 +92,7 @@ O [menu padrão](../src/client/resources/assets/bigminecraftaddons/menus/treinad
 }
 ```
 
-O bloco `missions` aceita `"filter": "all"` (padrão), `"filter": "daily"` `"filter": "fixed"`, `next`, `journey`, `guide`, `pokemon` ou `extras` como valores de `filter`. Isso permite criar abas separadas para cada grupo. Use **U** para abrir a Central ou `/bmamenu nome` para abrir outro menu que contenha o bloco. Salve e reabra o menu para aplicar alterações visuais.
+O bloco `missions` aceita `"filter": "all"` (padrão), `"filter": "daily"` `"filter": "fixed"`, `next`, `journey`, `guide`, `pokemon` ou `extras` como valores de `filter`. Isso permite criar abas separadas para cada grupo. Use **B** para abrir a Central ou `/bmamenu nome` para abrir outro menu que contenha o bloco. Salve e reabra o menu para aplicar alterações visuais.
 
 ## Diagnóstico
 

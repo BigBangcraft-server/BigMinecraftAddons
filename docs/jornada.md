@@ -1,6 +1,6 @@
 # Diário do Treinador · BigMonCraft — Além das Ruínas
 
-Pressione **U** para ver a próxima tarefa. O comando **/jornada** abre diretamente a campanha no cliente. Para receber itens, entre na categoria e clique em **Resgatar**. O próximo objetivo fica disponível assim que o anterior termina. Guardar o prêmio para mais tarde não bloqueia a rota.
+Pressione **B** para ver a próxima tarefa. O comando **/jornada** abre diretamente a campanha no cliente. Para receber itens, entre na categoria e clique em **Resgatar**. O próximo objetivo fica disponível assim que o anterior termina. Guardar o prêmio para mais tarde não bloqueia a rota.
 
 ## O que o jogador encontra
 

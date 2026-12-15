@@ -42,7 +42,7 @@ record MissionDefinition(String id, String title, Objective objective, Reward re
 
     enum Kind implements StringRepresentable {
         CAPTURE, BATTLE_WIN, EVOLVE, HATCH, TRADE, FISH, MEGA, LEVEL_UP, RAID_ENTER,
-        OPEN_DIARY, PARTY, READ, MILESTONE, SIGNAL;
+        OPEN_DIARY, PARTY, READ, MILESTONE, SIGNAL, RAID_WIN;
 
         @Override
         public String getSerializedName() {
