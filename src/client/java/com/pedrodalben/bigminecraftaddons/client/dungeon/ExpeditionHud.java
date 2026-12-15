@@ -22,6 +22,7 @@ public final class ExpeditionHud {
     private static final int WIDTH = 176;
     private static CompoundTag state;
     private static long received;
+    private static int receivedTick;
     private static String clock;
 
     private ExpeditionHud() {}
@@ -31,6 +32,8 @@ public final class ExpeditionHud {
         ClientPlayNetworking.registerGlobalReceiver(DungeonDisplay.Status.TYPE, (packet, context) -> {
             state = packet.data().isEmpty() ? null : packet.data();
             received = Util.getMillis();
+            var player = Minecraft.getInstance().player;
+            receivedTick = player == null ? 0 : player.tickCount;
             int seconds = packet.data().getInt("seconds");
             clock = String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
         });
@@ -40,6 +43,13 @@ public final class ExpeditionHud {
 
     public static boolean active() {
         return state != null && Util.getMillis() - received < 8000;
+    }
+
+    public static float bandageProgress(int tick, float partialTick) {
+        if (!active() || !state.contains("healing")) return 0;
+        int duration = Math.max(1, state.getInt("healDuration"));
+        float remaining = state.getInt("healing") - Math.max(0, tick - receivedTick + partialTick);
+        return Math.clamp(1 - remaining / duration, 0f, 1f);
     }
 
     private static void text(GuiGraphics g, Font font, String value, int left, int top, int width, int color) {
@@ -87,6 +97,13 @@ public final class ExpeditionHud {
         String phase = s.getString("phase");
         if (phase.equals("BATTLE")) return;
         Font f = client.font;
+        if (s.contains("healing")) {
+            float progress = bandageProgress(client.player.tickCount, 0);
+            int cx = g.guiWidth() / 2, y = g.guiHeight() / 2 + 18;
+            g.fill(cx - 40, y, cx + 40, y + 3, 0xcc091822);
+            g.fill(cx - 40, y, cx - 40 + Math.round(80 * progress), y + 3, TIDE);
+            g.drawCenteredString(f, "Aplicando curativo", cx, y + 6, WHITE);
+        }
         boolean partner = s.getInt("maxHp") > 0;
         int height = partner ? 112 : 92;
         // Keep clear of the party column on short displays and the minimap on the right.

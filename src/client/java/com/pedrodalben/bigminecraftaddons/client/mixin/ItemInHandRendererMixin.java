@@ -3,6 +3,8 @@ package com.pedrodalben.bigminecraftaddons.client.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import com.pedrodalben.bigminecraftaddons.client.MounjaroAnimation;
+import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionHud;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -25,6 +27,21 @@ abstract class ItemInHandRendererMixin {
     private void bigminecraftaddons$animateApplication(AbstractClientPlayer player, float partialTick, float pitch,
                                                        InteractionHand hand, float swing, ItemStack stack, float equip,
                                                        PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo callback) {
+        if (hand == InteractionHand.MAIN_HAND) {
+            float t = ExpeditionHud.bandageProgress(player.tickCount, partialTick);
+            if (t > 0 && t < 1) {
+                var data = stack.get(DataComponents.CUSTOM_DATA);
+                if (data != null && "curativo".equals(data.getUnsafe().getString("bbd_visual"))) {
+                    float side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+                    float reach = Mth.sin(t * Mth.PI);
+                    float turn = t * 4 * Mth.PI;
+                    pose.translate(side * reach * (-.42 + .09 * Mth.cos(turn)),
+                            reach * (.21 + .07 * Mth.sin(turn)), -.08 * reach);
+                    pose.mulPose(new Quaternionf().rotationZ(side * reach * (.72f + .4f * Mth.sin(turn))));
+                    return;
+                }
+            }
+        }
         if (!stack.is(BigMinecraftAddons.MOUNJARO) || !player.isUsingItem() || player.getUsedItemHand() != hand) {
             return;
         }
