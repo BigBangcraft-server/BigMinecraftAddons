@@ -27,12 +27,12 @@ abstract class ExpeditionChestRenderer {
         var vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         var pose = poses.last();
         // Coordinates address the original artwork directly, without placing it in the block atlas.
-        face(vertices, pose, light, new float[][]{{-.5f,-.5f,-.5f},{.5f,-.5f,-.5f},{.5f,.5f,-.5f},{-.5f,.5f,-.5f}}, 3.94f,5.18f,8.02f,9.30f, 0,0,-1);
-        face(vertices, pose, light, new float[][]{{.5f,-.5f,.5f},{-.5f,-.5f,.5f},{-.5f,.5f,.5f},{.5f,.5f,.5f}}, 10.08f,5.18f,14.11f,9.30f, 0,0,1);
-        face(vertices, pose, light, new float[][]{{-.5f,-.5f,.5f},{-.5f,-.5f,-.5f},{-.5f,.5f,-.5f},{-.5f,.5f,.5f}}, 8.25f,5.18f,9.90f,9.30f, -1,0,0);
-        face(vertices, pose, light, new float[][]{{.5f,-.5f,-.5f},{.5f,-.5f,.5f},{.5f,.5f,.5f},{.5f,.5f,-.5f}}, 14.15f,5.18f,15.85f,9.30f, 1,0,0);
-        face(vertices, pose, light, new float[][]{{-.5f,.5f,-.5f},{.5f,.5f,-.5f},{.5f,.5f,.5f},{-.5f,.5f,.5f}}, .12f,.12f,3.90f,4.88f, 0,1,0);
-        face(vertices, pose, light, new float[][]{{-.5f,-.5f,.5f},{.5f,-.5f,.5f},{.5f,-.5f,-.5f},{-.5f,-.5f,-.5f}}, .12f,5.18f,3.90f,9.30f, 0,-1,0);
+        face(vertices, pose, light, new float[][]{{-.57f,-.57f,-.57f},{.57f,-.57f,-.57f},{.57f,.57f,-.57f},{-.57f,.57f,-.57f}}, 3.94f,5.18f,8.02f,9.30f, 0,0,-1);
+        face(vertices, pose, light, new float[][]{{.57f,-.57f,.57f},{-.57f,-.57f,.57f},{-.57f,.57f,.57f},{.57f,.57f,.57f}}, 10.08f,5.18f,14.11f,9.30f, 0,0,1);
+        face(vertices, pose, light, new float[][]{{-.57f,-.57f,.57f},{-.57f,-.57f,-.57f},{-.57f,.57f,-.57f},{-.57f,.57f,.57f}}, 8.25f,5.18f,9.90f,9.30f, -1,0,0);
+        face(vertices, pose, light, new float[][]{{.57f,-.57f,-.57f},{.57f,-.57f,.57f},{.57f,.57f,.57f},{.57f,.57f,-.57f}}, 14.15f,5.18f,15.85f,9.30f, 1,0,0);
+        face(vertices, pose, light, new float[][]{{-.57f,.57f,-.57f},{.57f,.57f,-.57f},{.57f,.57f,.57f},{-.57f,.57f,.57f}}, .12f,.12f,3.90f,4.88f, 0,1,0);
+        face(vertices, pose, light, new float[][]{{-.57f,-.57f,.57f},{.57f,-.57f,.57f},{.57f,-.57f,-.57f},{-.57f,-.57f,-.57f}}, .12f,5.18f,3.90f,9.30f, 0,-1,0);
         ci.cancel();
     }
 
