@@ -96,6 +96,15 @@ record ServiceLayout(MenuDefinition.Caption title, ResourceLocation icon, MenuTh
             if (cached != null && cached.modified.equals(modified)) return cached.layout;
             try (var reader = Files.newBufferedReader(file)) {
                 var layout = read(reader);
+                // Supply new pages for existing installations without replacing local styling.
+                if (template != null) {
+                    try (var bundled = new InputStreamReader(template.openStream(), StandardCharsets.UTF_8)) {
+                        var defaults = read(bundled);
+                        var pages = new HashMap<>(defaults.pages());
+                        pages.putAll(layout.pages());
+                        layout = new ServiceLayout(layout.title(), layout.icon(), layout.theme(), layout.accent(), Map.copyOf(pages));
+                    }
+                }
                 CACHE.put(namespace, new Cached(modified, layout));
                 return layout;
             }
