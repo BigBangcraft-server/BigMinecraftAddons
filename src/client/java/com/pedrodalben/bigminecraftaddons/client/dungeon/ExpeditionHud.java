@@ -27,6 +27,7 @@ public final class ExpeditionHud {
     private ExpeditionHud() {}
 
     public static void init() {
+        ClientPlayNetworking.registerGlobalReceiver(DungeonDisplay.ChestCapability.TYPE, (packet, context) -> {});
         ClientPlayNetworking.registerGlobalReceiver(DungeonDisplay.Status.TYPE, (packet, context) -> {
             state = packet.data().isEmpty() ? null : packet.data();
             received = Util.getMillis();

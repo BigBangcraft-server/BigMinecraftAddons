@@ -30,6 +30,14 @@ public final class DungeonDisplay implements BiPredicate<ServerPlayer, CompoundT
         @Override public Type<Status> type() { return TYPE; }
     }
 
+    // Advertises support for the chest renderer independently of the optional HUD setting.
+    public record ChestCapability(CompoundTag data) implements CustomPacketPayload {
+        public static final Type<ChestCapability> TYPE = new Type<>(BigMinecraftAddons.id("dungeon_chest_v1"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, ChestCapability> CODEC =
+                ByteBufCodecs.COMPOUND_TAG.map(ChestCapability::new, ChestCapability::data).cast();
+        @Override public Type<ChestCapability> type() { return TYPE; }
+    }
+
     public record Appearance(UUID entity, String skin) implements CustomPacketPayload {
         public static final Type<Appearance> TYPE = new Type<>(BigMinecraftAddons.id("dungeon_skin_v1"));
         private static final StreamCodec<RegistryFriendlyByteBuf, Appearance> CODEC = StreamCodec.composite(
@@ -44,6 +52,7 @@ public final class DungeonDisplay implements BiPredicate<ServerPlayer, CompoundT
 
     public static void register() {
         PayloadTypeRegistry.playS2C().register(Status.TYPE, Status.CODEC);
+        PayloadTypeRegistry.playS2C().register(ChestCapability.TYPE, ChestCapability.CODEC);
         PayloadTypeRegistry.playS2C().register(Appearance.TYPE, Appearance.CODEC);
         EntityTrackingEvents.START_TRACKING.register((entity, player) -> {
             if (entity.getType() != EntityType.DROWNED && entity.getType() != EntityType.SKELETON) return;
