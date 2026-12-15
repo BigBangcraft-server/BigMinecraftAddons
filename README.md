@@ -2,6 +2,10 @@
 
 Mod Java de código aberto com extensões para o Cobblemon no Fabric.
 
+## Radar da Pokédex
+
+O [radar no JourneyMap](docs/radar.md) identifica as espécies já vistas ou obtidas e mostra uma interrogação para as demais. O Addons já inclui as imagens do Maxi. A equipe pode ocultar espécies temporariamente durante caças.
+
 ## Central do Treinador
 
 No mundo, pressione **J** para abrir a Central. A aba **Equipe** mostra os Pokémon que o Cobblemon sincroniza com o cliente, com nome, nível e posição de cada vaga livre. A tela inicial mostra a prévia 3D do seu personagem. Em **Chaves**, selecione o nível da raid para consultar seu saldo e conferir se a chave está na mão principal. Em **Jornada**, acompanhe a campanha de Além das Ruínas. A aba **Rede** abre os serviços disponíveis para seu personagem. A tecla pode ser alterada em **Opções → Controles → Atalhos**.

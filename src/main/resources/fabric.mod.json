@@ -12,8 +12,9 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.pedrodalben.bigminecraftaddons.BigMinecraftAddons"],
-    "client": ["com.pedrodalben.bigminecraftaddons.client.BigMinecraftAddonsClient"]
+    "main": ["com.pedrodalben.bigminecraftaddons.BigMinecraftAddons", "com.pedrodalben.bigminecraftaddons.radar.RadarServer"],
+    "client": ["com.pedrodalben.bigminecraftaddons.client.BigMinecraftAddonsClient", "com.pedrodalben.bigminecraftaddons.client.radar.RadarClient"],
+    "journeymap": ["com.pedrodalben.bigminecraftaddons.client.radar.JourneyRadar"]
   },
   "mixins": [
     "bigminecraftaddons.mixins.json",
@@ -23,6 +24,7 @@
     }
   ],
   "suggests": {
+    "journeymap": "1.21.1-6.0.11",
     "cobblemonraiddens": "=${raid_dens_version}"
   },
   "breaks": {

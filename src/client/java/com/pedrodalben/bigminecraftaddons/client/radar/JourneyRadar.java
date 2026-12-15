@@ -1,0 +1,146 @@
+package com.pedrodalben.bigminecraftaddons.client.radar;
+
+import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
+import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
+import com.pedrodalben.bigminecraftaddons.radar.RadarPolicy.Signal;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import journeymap.api.v2.client.IClientAPI;
+import journeymap.api.v2.client.IClientPlugin;
+import journeymap.api.v2.client.display.Context;
+import journeymap.api.v2.client.display.MarkerOverlay;
+import journeymap.api.v2.common.JourneyMapPlugin;
+import journeymap.api.v2.common.event.ClientEventRegistry;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
+import org.slf4j.LoggerFactory;
+
+@JourneyMapPlugin(apiVersion = "2.0.0")
+public final class JourneyRadar implements IClientPlugin {
+    // JourneyMap can refresh contacts several seconds apart. Never enumerate the world ourselves.
+    private static final long CONTACT_TTL = 4_500_000_000L;
+    private final Map<UUID, Contact> contacts = new HashMap<>();
+    private RadarIcons icons;
+    private IClientAPI api;
+    private boolean reportedError;
+
+    @Override public String getModId() { return BigMinecraftAddons.MOD_ID; }
+
+    @Override public void initialize(IClientAPI api) {
+        this.api = api;
+        ClientEventRegistry.ENTITY_RADAR_UPDATE_EVENT.subscribe(getModId(), event -> {
+            var wrapped = event.getWrappedEntity();
+            if (!(wrapped.getEntityRef().get() instanceof PokemonEntity pokemon)) return;
+            boolean blocked = event.isCancelled() || wrapped.isDisabled() || wrapped.isInvisible();
+            // Replacing only the texture would still leak species names on hover and via Insert.
+            wrapped.setDisable(true);
+            if (event.isCancellable()) event.cancel();
+            var client = Minecraft.getInstance();
+            client.execute(() -> {
+                if (pokemon.level() != client.level || pokemon.isRemoved()) return;
+                var id = pokemon.getUUID();
+                if (blocked) {
+                    var previous = contacts.remove(id);
+                    if (previous != null) previous.hide();
+                } else {
+                    var contact = contacts.computeIfAbsent(id, ignored -> new Contact());
+                    contact.entity = pokemon;
+                    contact.lastSeen = System.nanoTime();
+                }
+            });
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(
+                new SimpleSynchronousResourceReloadListener() {
+                    @Override public ResourceLocation getFabricId() { return BigMinecraftAddons.id("radar/icons"); }
+                    @Override public void onResourceManagerReload(ResourceManager manager) {
+                        clear();
+                        icons = null;
+                        reportedError = false;
+                    }
+                });
+    }
+
+    private void clear() {
+        contacts.values().forEach(Contact::hide);
+        contacts.clear();
+    }
+
+    private void tick(Minecraft client) {
+        if (client.level == null || client.player == null) {
+            clear();
+            return;
+        }
+        var now = System.nanoTime();
+        double scale = client.getWindow().getGuiScale();
+        contacts.values().removeIf(contact -> {
+            var pokemon = contact.entity;
+            if (pokemon.isRemoved() || pokemon.level() != client.level || now - contact.lastSeen > CONTACT_TTL
+                    || pokemon.isInvisibleTo(client.player)) {
+                contact.hide();
+                return true;
+            }
+            var signal = RadarClient.signal(pokemon);
+            if (signal == Signal.HIDDEN) {
+                contact.hide();
+                return false;
+            }
+            var sprite = RadarIcons.UNKNOWN;
+            if (signal == Signal.SPECIES) {
+                var species = pokemon.getPokemon().getSpecies();
+                if (species.getResourceIdentifier().getNamespace().equals("cobblemon")) {
+                    if (icons == null) icons = new RadarIcons(client.getResourceManager());
+                    sprite = icons.get(species.getNationalPokedexNumber());
+                }
+            }
+            contact.draw(sprite, scale);
+            return false;
+        });
+    }
+
+    private final class Contact {
+        private PokemonEntity entity;
+        private long lastSeen;
+        private MarkerOverlay marker;
+        private RadarIcons.Sprite icon;
+        private double scale;
+
+        void hide() {
+            if (marker != null) api.remove(marker);
+            marker = null;
+        }
+
+        // The bundled API still takes Context.UI in setActiveUIs.
+        @SuppressWarnings("deprecation")
+        void draw(RadarIcons.Sprite sprite, double guiScale) {
+            var position = entity.blockPosition();
+            if (marker != null && icon == sprite && scale == guiScale) {
+                if (!position.equals(marker.getPoint())) marker.setPoint(position);
+                return;
+            }
+            hide();
+            var next = new MarkerOverlay(getModId(), position, sprite.marker(guiScale));
+            next.setDimension(entity.level().dimension()).setActiveUIs(Context.UI.Minimap, Context.UI.Fullscreen);
+            try {
+                api.show(next);
+                marker = next;
+                scale = guiScale;
+                icon = sprite;
+            } catch (Exception ex) {
+                if (!reportedError) {
+                    reportedError = true;
+                    LoggerFactory.getLogger("bigminecraftaddons/radar").warn("Cannot display radar overlay", ex);
+                }
+                lastSeen = 0;
+            }
+        }
+    }
+}
