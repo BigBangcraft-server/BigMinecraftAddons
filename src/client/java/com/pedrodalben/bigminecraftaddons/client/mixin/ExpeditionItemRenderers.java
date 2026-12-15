@@ -43,7 +43,9 @@ abstract class ExpeditionArmorLayer {
         var texture = ExpeditionItems.worn(stack, slot);
         if (texture != null) {
             ArmorRenderer.renderPart(pose, buffers, light, stack, mesh, texture);
-            ExpeditionOutfit.render(pose, buffers, light, stack, mesh, slot);
+            if (ExpeditionItems.isTrainerLayer(texture)) {
+                ExpeditionOutfit.render(pose, buffers, light, stack, mesh, slot);
+            }
             ci.cancel();
         }
     }

@@ -4,7 +4,12 @@ import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import org.joml.Vector3f;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.component.DataComponents;
@@ -27,10 +32,33 @@ public final class ExpeditionItems {
     private static final ResourceLocation INNER = armor("farol_2");
     private static final ResourceLocation CROWN = armor("vigia");
 
+    private static final DustParticleOptions SPARK = new DustParticleOptions(new Vector3f(.18F, .96F, .88F), .55F);
+
     private ExpeditionItems() {}
 
     public static void init() {
         ModelLoadingPlugin.register(loader -> loader.addModels(MODELS.values()));
+        ClientTickEvents.END_CLIENT_TICK.register(ExpeditionItems::spark);
+    }
+
+    // One local flash when a swing starts or a shield reaches vanilla's blocking pose.
+    private static void spark(Minecraft client) {
+        var player = client.player;
+        if (player == null || client.isPaused() || !ExpeditionHud.active()) return;
+        boolean guard = player.isBlocking() && player.getTicksUsingItem() == 5
+                && style(player.getUseItem()).equals("escudo");
+        if (!guard && !(player.swinging && player.swingTime == 1
+                && player.swingingArm == InteractionHand.MAIN_HAND
+                && style(player.getMainHandItem()).equals("espada"))) return;
+        int side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+        if (guard && player.getUsedItemHand() == InteractionHand.OFF_HAND) side *= -1;
+        var forward = player.getViewVector(1);
+        var across = net.minecraft.world.phys.Vec3.directionFromRotation(0, player.getYRot() + 90);
+        var center = player.getEyePosition().add(forward.scale(guard ? .85 : 1.2)).add(0, -.32, 0);
+        for (int i = -2; i <= 2; i++) {
+            var point = center.add(across.scale(side * (.35 + i*.09))).add(0, guard ? -.04*i*i : .09*i, 0);
+            player.level().addParticle(SPARK, point.x, point.y, point.z, 0, .012, 0);
+        }
     }
 
     private static ResourceLocation armor(String name) {
@@ -59,6 +87,10 @@ public final class ExpeditionItems {
         var manager = Minecraft.getInstance().getModelManager();
         var model = manager.getModel(id);
         return model == manager.getMissingModel() ? null : model;
+    }
+
+    public static boolean isTrainerLayer(ResourceLocation texture) {
+        return OUTER.equals(texture);
     }
 
     public static ResourceLocation worn(ItemStack stack, EquipmentSlot slot) {

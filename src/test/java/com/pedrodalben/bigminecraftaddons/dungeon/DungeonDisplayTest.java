@@ -91,7 +91,8 @@ class DungeonDisplayTest {
         var root = ART.resolveSibling("models/item/expedition");
         var idle = JsonParser.parseString(Files.readString(root.resolve("escudo.json"))).getAsJsonObject();
         var guard = JsonParser.parseString(Files.readString(root.resolve("escudo_erguido.json"))).getAsJsonObject();
-        assertEquals(idle.get("textures"), guard.get("textures"));
+        assertEquals("bigminecraftaddons:item/expedition/escudo", guard.get("parent").getAsString());
+        assertFalse(guard.has("elements"));
         for (String hand : List.of("lefthand", "righthand")) {
             var first = "firstperson_" + hand;
             var third = "thirdperson_" + hand;
@@ -108,26 +109,65 @@ class DungeonDisplayTest {
     void swordKeepsTheGripAtTheHandAndPointsOutward() throws IOException {
         var path = ART.resolveSibling("models/item/expedition/espada.json");
         var model = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-        assertEquals("minecraft:item/handheld", model.get("parent").getAsString());
+        assertFalse(model.has("parent"));
         for (String hand : List.of("lefthand", "righthand")) {
             var transform = model.getAsJsonObject("display").getAsJsonObject("thirdperson_" + hand);
             var rotation = transform.getAsJsonArray("rotation");
             var offset = transform.getAsJsonArray("translation");
             double yaw = Math.toRadians(rotation.get(1).getAsDouble());
-            double angle = Math.toRadians(45 + Math.abs(rotation.get(2).getAsDouble()));
-            double direction = hand.equals("righthand") ? 1 : -1;
-            double lateral = Math.cos(angle) * Math.cos(yaw) * direction;
+            // The grip is on the Y axis, seven units below the model centre.
+            // Vanilla mirrors both the offset and the rotation on the left.
+            double roll = Math.toRadians(rotation.get(2).getAsDouble());
+            double reach = 7 * transform.getAsJsonArray("scale").get(1).getAsDouble();
+            double lateral = -Math.sin(roll) * Math.cos(yaw);
             assertTrue(lateral > 0);
-            assertEquals(0, offset.get(0).getAsDouble() - 6 * lateral, .6);
+            assertEquals(reach * lateral, offset.get(0).getAsDouble(), .05);
+            assertEquals(reach * Math.cos(roll), offset.get(1).getAsDouble(), .05);
+            assertEquals(reach * Math.sin(roll) * Math.sin(yaw), offset.get(2).getAsDouble(), .05);
             assertTrue(model.getAsJsonObject("display").has("firstperson_" + hand));
         }
+    }
+
+    @Test
+    void trainerItemsHaveSolidGeometryAndAnimatedCores() throws IOException {
+        var root = ART.resolveSibling("models/item/expedition");
+        for (String name : List.of("espada", "escudo")) {
+            var model = JsonParser.parseString(Files.readString(root.resolve(name + ".json"))).getAsJsonObject();
+            var depths = new HashSet<Double>();
+            boolean pulse = false;
+            for (var part : model.getAsJsonArray("elements")) {
+                var box = part.getAsJsonObject();
+                for (int axis = 0; axis < 3; axis++) {
+                    double low = box.getAsJsonArray("from").get(axis).getAsDouble();
+                    double high = box.getAsJsonArray("to").get(axis).getAsDouble();
+                    assertTrue(-16 <= low && low < high && high <= 32, name);
+                    if (axis == 2) depths.add(high - low);
+                }
+                var faces = box.getAsJsonObject("faces");
+                assertEquals(6, faces.size());
+                for (var face : faces.entrySet()) {
+                    String ref = face.getValue().getAsJsonObject().get("texture").getAsString();
+                    assertTrue(model.getAsJsonObject("textures").has(ref.substring(1)), ref);
+                    pulse |= ref.equals("#pulse");
+                }
+            }
+            assertTrue(depths.size() >= 3 && pulse, name);
+        }
+        var pulse = ART.resolve("item/expedition/pulso.png");
+        var image = ImageIO.read(pulse.toFile());
+        assertEquals(8 * image.getWidth(), image.getHeight());
+        assertTrue(Files.exists(Path.of(pulse + ".mcmeta")));
     }
 
     @Test
     void allRaisedDetailsCoverTheirModelFaces() throws IOException {
         var trim = ImageIO.read(ART.resolve("models/armor/farol_3.png").toFile());
         record Box(String part, int u, int v, int w, int h, int d) {}
-        for (var box : List.of(new Box("cinto", 0, 11, 10, 1, 6))) {
+        for (var box : List.of(new Box("cinto", 0, 11, 10, 1, 6),
+                new Box("aba", 0, 0, 8, 1, 3), new Box("antena", 24, 0, 1, 3, 1),
+                new Box("ponta", 24, 6, 1, 1, 1), new Box("cápsula", 30, 0, 2, 2, 2),
+                new Box("asa interna", 40, 0, 2, 6, 1), new Box("asa central", 48, 0, 2, 5, 1),
+                new Box("asa externa", 56, 0, 2, 3, 1))) {
             int x = box.u * 4;
             int y = box.v * 4;
             int[] sides = trim.getRGB(x, y + box.d * 4, (box.w + box.d) * 8, box.h * 4,

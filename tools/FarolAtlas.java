@@ -12,17 +12,13 @@ class FarolAtlas {
     static final Path ITEMS = Path.of("src/client/resources/assets/bigminecraftaddons/textures/item");
     static final int SIZE = 128;
 
-    // Bounds in tools/art/farol.png. The lantern, sword and shield cells are unused.
+    // Bounds in tools/art/farol.png. Trainer gear is baked separately by generate_equipment.py.
     record Cell(String name, int x, int y, int width, int height) {}
     static final Cell[] CELLS = {
         new Cell("curativo", 579, 36, 249, 220),
         new Cell("bussola", 866, 9, 221, 262),
         new Cell("pluma", 1150, 12, 235, 258),
         new Cell("diario", 16, 297, 249, 250),
-        new Cell("elmo", 301, 291, 232, 256),
-        new Cell("peitoral", 574, 297, 251, 249),
-        new Cell("calcas", 879, 297, 194, 248),
-        new Cell("botas", 1133, 299, 251, 247),
         new Cell("medalha", 44, 573, 201, 259),
         new Cell("reliquia", 314, 570, 208, 261),
         new Cell("chave_caixa", 574, 579, 239, 241),
