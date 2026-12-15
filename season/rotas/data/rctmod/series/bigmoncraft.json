@@ -1,0 +1,13 @@
+{
+  "title": {
+    "text": "BigMonCraft | Além das Ruínas"
+  },
+  "description": {
+    "text": "Capture um selvagem, conquiste seis insígnias e vença as provas no nível 50. A Liga e quatro revanches liberam o treino até 100."
+  },
+  "difficulty": 5,
+  "initialLevelCap": 10,
+  "relativeLevelCap": 0,
+  "hideTrainerIdentities": false,
+  "requiredSeries": []
+}

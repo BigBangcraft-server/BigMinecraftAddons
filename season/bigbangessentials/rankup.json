@@ -41,7 +41,7 @@
       "enabled": true,
       "display-name": "&6Aprendiz",
       "description": [
-        "Visite o guia e capture seu primeiro Pokémon."
+        "Capture um Pokémon selvagem e receba seu Card."
       ],
       "icon": {
         "item": "minecraft:compass"
@@ -60,7 +60,7 @@
             "id": "jornada_aprendiz",
             "display-name": "&eAprendiz",
             "description": [
-              "Visite o guia e capture seu primeiro Pokémon."
+              "Capture um Pokémon selvagem e receba seu Card."
             ],
             "type": "advancement",
             "target": 1,
@@ -125,7 +125,7 @@
       "enabled": true,
       "display-name": "&6Veterano",
       "description": [
-        "Obtenha seis insígnias e conclua dois marcos distintos."
+        "Conquiste seis insígnias e vença Maré Alta e Guarda do Pátio no nível 50."
       ],
       "icon": {
         "item": "minecraft:spyglass"
@@ -144,7 +144,7 @@
             "id": "jornada_veterano",
             "display-name": "&eVeterano",
             "description": [
-              "Obtenha seis insígnias e conclua dois marcos distintos."
+              "Conquiste seis insígnias e vença Maré Alta e Guarda do Pátio no nível 50."
             ],
             "type": "advancement",
             "target": 1,

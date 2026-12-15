@@ -1,0 +1,129 @@
+{
+  "name": "Campeã • Além das Ruínas",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "maxSelectMargin": 0.1
+    }
+  },
+  "battleFormat": "GEN_9_SINGLES",
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "team": [
+    {
+      "species": "metagross",
+      "level": 100,
+      "ability": "clearbody",
+      "moveset": [
+        "meteormash",
+        "zenheadbutt",
+        "bulletpunch",
+        "earthquake"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "arcanine",
+      "level": 100,
+      "ability": "intimidate",
+      "moveset": [
+        "extremespeed",
+        "flareblitz",
+        "morningsun",
+        "playrough"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "gyarados",
+      "level": 100,
+      "ability": "moxie",
+      "moveset": [
+        "waterfall",
+        "dragondance",
+        "crunch",
+        "icefang"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "roserade",
+      "level": 100,
+      "ability": "naturalcure",
+      "moveset": [
+        "sludgebomb",
+        "gigadrain",
+        "sleeppowder",
+        "dazzlinggleam"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "garchomp",
+      "level": 100,
+      "ability": "roughskin",
+      "moveset": [
+        "earthquake",
+        "dragonclaw",
+        "swordsdance",
+        "stoneedge"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "gengar",
+      "level": 100,
+      "ability": "cursedbody",
+      "moveset": [
+        "shadowball",
+        "sludgebomb",
+        "thunderbolt",
+        "focusblast"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    }
+  ]
+}

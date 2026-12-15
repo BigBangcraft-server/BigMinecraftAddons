@@ -1,0 +1,110 @@
+{
+  "name": "Iara • Jardim antigo",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "maxSelectMargin": 0.1
+    }
+  },
+  "battleFormat": "GEN_9_SINGLES",
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "team": [
+    {
+      "species": "roserade",
+      "level": 70,
+      "ability": "naturalcure",
+      "moveset": [
+        "toxicspikes",
+        "sludgebomb",
+        "gigadrain",
+        "leechseed"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "trevenant",
+      "level": 70,
+      "ability": "harvest",
+      "moveset": [
+        "hornleech",
+        "phantomforce",
+        "willowisp",
+        "leechseed"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "breloom",
+      "level": 70,
+      "ability": "technician",
+      "moveset": [
+        "machpunch",
+        "bulletseed",
+        "spore",
+        "rocktomb"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "vileplume",
+      "level": 70,
+      "ability": "chlorophyll",
+      "moveset": [
+        "moonblast",
+        "sludgebomb",
+        "gigadrain",
+        "sleeppowder"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "serperior",
+      "level": 70,
+      "ability": "contrary",
+      "moveset": [
+        "leafstorm",
+        "dragonpulse",
+        "glare",
+        "synthesis"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    }
+  ]
+}

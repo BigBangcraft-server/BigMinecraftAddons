@@ -1,0 +1,129 @@
+{
+  "name": "Bento • Fortaleza",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "maxSelectMargin": 0.1
+    }
+  },
+  "battleFormat": "GEN_9_SINGLES",
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "team": [
+    {
+      "species": "tyranitar",
+      "level": 80,
+      "ability": "sandstream",
+      "moveset": [
+        "stoneedge",
+        "crunch",
+        "earthquake",
+        "stealthrock"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "skarmory",
+      "level": 80,
+      "ability": "sturdy",
+      "moveset": [
+        "spikes",
+        "roost",
+        "whirlwind",
+        "bravebird"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "gastrodon",
+      "level": 80,
+      "ability": "stormdrain",
+      "moveset": [
+        "earthpower",
+        "icebeam",
+        "recover",
+        "surf"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "scizor",
+      "level": 80,
+      "ability": "technician",
+      "moveset": [
+        "bulletpunch",
+        "uturn",
+        "swordsdance",
+        "closecombat"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "gliscor",
+      "level": 80,
+      "ability": "hypercutter",
+      "moveset": [
+        "earthquake",
+        "icefang",
+        "knockoff",
+        "acrobatics"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    },
+    {
+      "species": "excadrill",
+      "level": 80,
+      "ability": "sandrush",
+      "moveset": [
+        "earthquake",
+        "ironhead",
+        "rockslide",
+        "swordsdance"
+      ],
+      "ivs": {
+        "hp": 27,
+        "atk": 27,
+        "def": 27,
+        "spa": 27,
+        "spd": 27,
+        "spe": 27
+      }
+    }
+  ]
+}

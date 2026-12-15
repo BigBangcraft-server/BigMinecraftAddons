@@ -1,0 +1,16 @@
+{
+  "criteria": {
+    "vitoria": {
+      "trigger": "rctmod:defeat_count",
+      "conditions": {
+        "count": 1,
+        "trainer_ids": [
+          "bma_prova_patio"
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "bigminecraftaddons:rota/prova_patio"
+  }
+}

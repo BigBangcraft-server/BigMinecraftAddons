@@ -1,7 +1,10 @@
-# Mesclar na seção Players de config/rctmod-server.toml.
-# Para jogadores novos a Jornada define a ordem da campanha e o RCT permite treino livre.
+# Mesclar nas seções correspondentes do perfil da Jornada.
 [Players]
-initialSeries = "freeroam"
-freeroamRequiresCompletedSeries = false
-initialLevelCap = 100
+initialSeries = "bigmoncraft"
+freeroamRequiresCompletedSeries = true
+initialLevelCap = 10
+relativeLevelCap = 0
 allowOverLeveling = false
+
+[Spawning]
+spawningRequiresTrainerCard = true

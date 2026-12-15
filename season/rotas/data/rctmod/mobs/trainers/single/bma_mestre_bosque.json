@@ -1,0 +1,17 @@
+{
+  "type": "leader",
+  "battleCooldownTicks": 100,
+  "maxTrainerDefeats": -1,
+  "maxTrainerWins": -1,
+  "spawnWeightFactor": 0.0,
+  "optional": false,
+  "forceBattleOnSight": false,
+  "requiredDefeats": [
+    [
+      "bma_campeao"
+    ]
+  ],
+  "series": [
+    "bigmoncraft"
+  ]
+}

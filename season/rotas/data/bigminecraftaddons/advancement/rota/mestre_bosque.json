@@ -1,0 +1,16 @@
+{
+  "criteria": {
+    "vitoria": {
+      "trigger": "rctmod:defeat_count",
+      "conditions": {
+        "count": 1,
+        "trainer_ids": [
+          "bma_mestre_bosque"
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "bigminecraftaddons:rota/mestre_bosque"
+  }
+}

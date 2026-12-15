@@ -2,5 +2,13 @@
   "pack": {
     "pack_format": 48,
     "description": "BigMonCraft • Além das Ruínas | Treinadores e provas oficiais"
+  },
+  "filter": {
+    "block": [
+      {
+        "namespace": "rctmod",
+        "path": "recipe/trainer_card[.]json"
+      }
+    ]
   }
 }
