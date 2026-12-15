@@ -12,11 +12,9 @@ class FarolAtlas {
     static final Path ITEMS = Path.of("src/client/resources/assets/bigminecraftaddons/textures/item");
     static final int SIZE = 128;
 
-    // Bounds in tools/art/farol.png. The lantern is a spare design.
+    // Bounds in tools/art/farol.png. The lantern, sword and shield cells are unused.
     record Cell(String name, int x, int y, int width, int height) {}
     static final Cell[] CELLS = {
-        new Cell("espada", 20, 15, 259, 255),
-        new Cell("escudo", 340, 13, 196, 258),
         new Cell("curativo", 579, 36, 249, 220),
         new Cell("bussola", 866, 9, 221, 262),
         new Cell("pluma", 1150, 12, 235, 258),

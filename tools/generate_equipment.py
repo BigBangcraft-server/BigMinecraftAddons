@@ -82,60 +82,68 @@ def jewel(x, y, radius):
     return garnet(8 - (x+y)*.67 if x < -y else 3.5 + .9*y)
 
 
-BEACON = (
-    ".......++.......", "......++++......", ".....++++++.....", ".....+****+.....",
-    ".+++.+****+.+++.", "....++++++++....", "......++++......", "......++++......",
-    "......+..+......", ".....++..++.....", ".....++++++.....", ".....++++++.....",
-    "....+++..+++....", "...++++..++++...", "................", ".+++..++++..+++.",
-    "....++....++....",
-)
-
-
 # A sailor's coat. Only the narrow belt projects beyond the vanilla silhouette.
 navy = ramp("0c1220 152031 1b2d43 243c54 30516a 43657d 597c90")
 linen = ramp("847b6e b8ae94 ddd0ad f9edca")
 
 
+# The compass rose is centred on half pixels across the coat and buckler.
+def rose(x, y, r):
+    u, v = abs(x)/r, abs(y)/r
+    if max(u, v) + 3*min(u, v) <= 1:
+        return gold(9 if (x*y < 0) == (u < v) else 5.6)
+
+
 def hood(face, x, y, w, h):
-    d = abs(x - 15.5)
-    if face == "bottom":
+    # Short watch cap, leaving the sides of the face and hair visible.
+    if face == "bottom" or (face != "top" and y > 7):
         return None
-    if face == "front":
-        brim = 5 + int(max(0, d - 8) * .76)
-        if y > brim and d < 13:
-            return None
-        if y == brim or (d == 13.5 and y > brim):
-            return sea(7)
-    if face == "back" and 11 <= y < 28 and 8 <= x < 24:
-        stitch = BEACON[y-11][x-8]
-        if stitch != ".":
-            return gold(6) if stitch == "*" else linen(2)
-    return navy(3.4 + .36*fold(x, y, w) - .045*y)
+    if face == "front" and abs(x-15.5) + abs(y-4) < 4:
+        return gold(8 if y < 5 else 5)
+    if face != "top" and y >= 5:
+        return navy(1 if y == 7 else 2.6)
+    return sea(4.6 + .55*fold(x, y, w))
 
 
 def tunic(face, x, y, w, h):
-    d = abs(x - 15.5)
-    if face in ("top", "bottom"):
-        return navy(2)
-    if y >= 45:
-        return sea(5)
+    d = abs(x-15.5)
+    if face == "top":
+        return linen(2)
+    if face == "bottom":
+        return navy(1)
+    if face == "front" and y < 11 - d*.58:
+        return gold(3.8 + .26*y + .65*sin(y*.98 + d*.38))
+    if face == "back" and y < 7:
+        return gold(5.4 - .37*y)
+    hem = 11 + (int(d*.52) if face == "front" else 0)
+    if y < hem:
+        return linen(2.4 + .35*fold(x, y, w) - .075*y)
+    if y == hem:
+        return navy(1)
+    if face == "back":
+        mark = rose(x-15.5, y-22, 10)
+        if mark:
+            return mark
     if face == "front":
-        if y < 14 - d:
-            return linen(2 - y*.09) if y < 11 - d else sea(6)
         if d < 1:
             return navy(1)
-        if y == 15 or y == 16:
-            if d < 2:
-                return gold(7)
-    return navy(3.6 + .43*fold(x, y, w) - .033*y - .14*max(0, 5-edge(x, w)))
+        if d < 3 and y in (19, 20, 26, 27):
+            return gold(7)
+    if y >= 43:
+        return navy(1.8)
+    return sea(5.4 + .46*fold(x, y, w) - .055*y - .2*max(0, 4-edge(x,w)))
 
 
 def sleeve(face, x, y, w, h):
-    if face == "bottom" or (face != "top" and y >= 39):
+    if face == "bottom" or (face != "top" and y >= 38):
         return None
-    if face != "top" and y >= 32:
-        return linen(2) if y in (33, 34) else sea(4.8)
-    return navy(3.3 + .42*fold(x, y, w) - .036*y)
+    if face == "top" or y < 11:
+        return linen(2.5 - .08*y + .3*fold(x,y,w))
+    if y in (11, 12, 29, 30):
+        return navy(1)
+    if y >= 31:
+        return gold(6) if y == 32 else hide(3.4 + .5*fold(x,y,w))
+    return sea(5.1 + .5*fold(x,y,w) - .055*y)
 
 
 def leg(face, x, y, w, h):
@@ -175,6 +183,57 @@ def belt(face, x, y, w, h):
     return hide(3.8 - y*.5 + .25*sin(x*.46))
 
 
+def buckler(x, y):
+    r = hypot(x, y)
+    light = -(x+y)/40
+    if r > 58:
+        return CLEAR
+    if r > 55 or 46 < r <= 48:
+        return navy(.4)
+    if r > 48:
+        return gold(5 + light + (2 if r > 53 else -1 if r < 50 else 0))
+    if r < 10:
+        return jewel(x, y, 9) or navy(.6)
+    if r < 42:
+        mark = rose(x, y, 43) or rose((x+y)*.707, (x-y)*.707, 25)
+        if mark:
+            return mark
+    if 30 < r < 33:
+        return linen(1.6 + light)
+    return sea(5.8 - .055*r + light + .35*cos(x*.5))
+
+
+def blade(x, y):
+    # Diagonal blade. Grip centred at (-40,40), aligned to the hand transform.
+    t, s = (x-y)*.707, (x+y)*.707
+    d = abs(s)
+    if abs(t+36) + d < 12:
+        return jewel(s, t+36, 10) or navy(.5)
+    if d < 25 and abs(t+36-.016*d*d) < 5:
+        return gold(6.5-.67*(t+36-.016*d*d)) if d < 23 else navy(.6)
+    if hypot(t+73, s) < 8:
+        return gold(5.8 - .38*(s+t+73))
+    if -71 < t < -34 and d < 6:
+        return hide(2 + (t+s*.55)%7*.42) if d < 5 else navy(.4)
+    width = min(11, (80-t)*.43, 9+.025*(t+30))
+    if t > -35 and d < width:
+        if d > width-2:
+            return navy(.6)
+        if d > width-4:
+            return linen(3) if s < 0 else garnet(7)
+        return garnet((7 if s < 0 else 3.8) + .8*cos(t*.15) - d*.14)
+    return CLEAR
+
+
+def item(name, paint):
+    pixels = [[paint(x-63.5, y-63.5) for x in range(128)] for y in range(128)]
+    for y, row in enumerate(pixels):
+        for x, color in enumerate(row):
+            if color != CLEAR:
+                row[x] = shade(color, (x*3+y*5)%9-4)
+    png(ROOT / "item/expedition" / (name + ".png"), pixels)
+
+
 def bake(name, panels):
     tex = [[CLEAR]*(64*SCALE) for _ in range(32*SCALE)]
     for panel in panels:
@@ -189,3 +248,5 @@ if __name__ == "__main__":
                      (16, 16, 8, 12, 4, lambda _, x, y, w, h: wool(2) if y >= 35 else None)])
     bake("farol_3", [(0, 11, 10, 1, 6, belt)])
     bake("vigia", [(0, 0, 8, 8, 8, crown)])
+    item("espada", blade)
+    item("escudo", buckler)

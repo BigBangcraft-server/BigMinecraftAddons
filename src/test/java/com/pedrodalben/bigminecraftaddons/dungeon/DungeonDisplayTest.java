@@ -87,6 +87,24 @@ class DungeonDisplayTest {
     }
 
     @Test
+    void bucklerMovesIntoGuardOnBothSides() throws IOException {
+        var root = ART.resolveSibling("models/item/expedition");
+        var idle = JsonParser.parseString(Files.readString(root.resolve("escudo.json"))).getAsJsonObject();
+        var guard = JsonParser.parseString(Files.readString(root.resolve("escudo_erguido.json"))).getAsJsonObject();
+        assertEquals(idle.get("textures"), guard.get("textures"));
+        for (String hand : List.of("lefthand", "righthand")) {
+            var first = "firstperson_" + hand;
+            var third = "thirdperson_" + hand;
+            var rest = idle.getAsJsonObject("display");
+            var raised = guard.getAsJsonObject("display");
+            assertTrue(raised.getAsJsonObject(first).getAsJsonArray("translation").get(1).getAsDouble()
+                    > rest.getAsJsonObject(first).getAsJsonArray("translation").get(1).getAsDouble());
+            assertTrue(raised.getAsJsonObject(third).getAsJsonArray("translation").get(0).getAsDouble()
+                    < rest.getAsJsonObject(third).getAsJsonArray("translation").get(0).getAsDouble());
+        }
+    }
+
+    @Test
     void swordKeepsTheGripAtTheHandAndPointsOutward() throws IOException {
         var path = ART.resolveSibling("models/item/expedition/espada.json");
         var model = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
