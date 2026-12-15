@@ -12,6 +12,7 @@
     "ExpeditionSkeleton",
     "ExpeditionItemRenderer",
     "ExpeditionChestRenderer",
+    "ExpeditionChestBlockRenderer",
     "ExpeditionArmorLayer"
   ],
   "injectors": {
