@@ -1,0 +1,85 @@
+{
+  "textures": {
+    "skin": "bigminecraftaddons:item/expedition/bau_farol",
+    "particle": "bigminecraftaddons:item/expedition/bau_farol"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.94,
+            5.18,
+            8.02,
+            9.3
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            10.08,
+            5.18,
+            14.11,
+            9.3
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            5.18,
+            9.9,
+            9.3
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            14.15,
+            5.18,
+            15.85,
+            9.3
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            0.12,
+            0.12,
+            3.9,
+            4.88
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            0.12,
+            5.18,
+            3.9,
+            9.3
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ],
+  "display": {
+    "fixed": {
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}
