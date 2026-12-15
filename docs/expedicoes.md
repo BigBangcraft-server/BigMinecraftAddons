@@ -1,6 +1,6 @@
 # Expedições do BigBangDungeon
 
-Instale o Big Minecraft Addons 0.3.3 nos dois lados do BigMonCraft e o BigBangDungeon 1.3.2 no servidor. Remova as versões antigas antes de reiniciar. As dependências normais do Addons, entre elas Cobblemon e owo-lib, continuam necessárias. A instalação independente do Dungeon continua funcionando sem o Addons.
+Instale o Big Minecraft Addons 0.4.2 nos dois lados do BigMonCraft e o BigBangDungeon 1.6.0 no servidor. Remova as versões antigas antes de reiniciar. As dependências normais do Addons, entre elas Cobblemon e owo-lib, continuam necessárias. A instalação independente do Dungeon continua funcionando sem o Addons.
 
 ## Chave do Farol
 
@@ -24,15 +24,28 @@ O cliente lê `bbd_visual` em `minecraft:custom_data` e escolhe um modelo local.
 
 Para criar um pacote de recursos, use a raiz `assets/bigminecraftaddons/`. Os ícones de 128 × 128 ficam em `textures/item/expedition/` e os modelos em `models/item/expedition/`. O modelo `escudo_erguido` reutiliza o desenho do escudo. A camada transparente reserva a primeira cor das peças de couro para o tingimento do Minecraft.
 
-As quatro texturas de 256 × 128 em `textures/models/armor/` dividem o traje em camadas. A primeira, `farol_1.png`, veste o gorro, o casaco, os braços e as botas. A segunda, `farol_2.png`, cobre as pernas. A terceira, `farol_3.png`, cobre o cinto fino que acompanha o peitoral. Os punhos deixam as mãos livres. A coroa do Vigia usa `vigia.png`.
+As quatro texturas de 256 × 128 em `textures/models/armor/` dividem o traje em camadas. A primeira, `farol_1.png`, veste o boné, a jaqueta, os braços e os tênis. A segunda, `farol_2.png`, cobre as pernas. A terceira, `farol_3.png`, cobre as peças em relevo. A aba do boné e as antenas acompanham a cabeça. As asas e o cinto com cápsulas acompanham o tronco. Os punhos deixam as mãos livres. A coroa do Vigia usa `vigia.png`.
 
-Para reproduzir a arte a partir da raiz do repositório, use os comandos abaixo. O primeiro compila a [matriz de ícones](../tools/art/farol.md), a chave e os quadros do arco. O segundo desenha as texturas do traje, da espada e do escudo. A rosa dos ventos nas costas se repete no escudo redondo, que sobe e se aproxima do centro ao defender. Os arquivos gerados ficam versionados e o Gradle os inclui diretamente no JAR.
+A espada e o escudo usam modelos de cubos do Minecraft. O arquivo `draco.png` contém as cores dos materiais e `pulso.png` anima os dois núcleos em oito quadros. O escudo sobe ao defender e volta à lateral ao soltar. No cliente do treinador, um breve arco de partículas acompanha o início do golpe ou do bloqueio durante a expedição. As mudanças são visuais e preservam os atributos do kit nas quatro dificuldades.
+
+Para reproduzir a arte a partir da raiz do repositório, use os comandos abaixo. O primeiro compila a [matriz de ícones](../tools/art/farol.md), a chave e os quadros do arco. O segundo desenha o traje e seus ícones e chama [dragon_kit.py](../tools/dragon_kit.py) para gerar os modelos, as poses e as texturas dos materiais. Os arquivos gerados ficam versionados e o Gradle os inclui diretamente no JAR.
 
 ```sh
 java tools/FarolAtlas.java
 python3 -B tools/generate_equipment.py
 ./gradlew build
 ```
+
+### Capturas do conjunto
+
+Em 15/12/2026, o cliente e o servidor isolados do BigMonCraft usaram o mesmo JAR do Addons no Minecraft 1.21.1. As capturas mostram o kit na primeira sala do Farol após a primeira horda do Fácil.
+
+| Câmera | Em repouso | Em defesa |
+| --- | --- | --- |
+| Primeira pessoa | [Espada e escudo](visual/farol-clean.png) | [Escudo erguido](visual/farol-up.png) |
+| Terceira pessoa | [Traje completo](visual/farol-front.png) | [Postura de bloqueio](visual/farol-block.png) |
+
+Confira também [as asas nas costas](visual/farol-back.png) e [os ícones no inventário](visual/farol-inv.png).
 
 ## Painel
 
