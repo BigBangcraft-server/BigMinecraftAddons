@@ -26,10 +26,10 @@
   ],
   "suggests": {
     "journeymap": "1.21.1-6.0.11",
-    "cobblemonraiddens": "=${raid_dens_version}"
+    "cobblemonraiddens": ">=0.14.6 <=0.14.7"
   },
   "breaks": {
-    "cobblemonraiddens": ["<${raid_dens_version}", ">${raid_dens_version}"]
+    "cobblemonraiddens": ["<0.14.6", ">0.14.7"]
   },
   "depends": {
     "fabricloader": ">=0.17.2",
