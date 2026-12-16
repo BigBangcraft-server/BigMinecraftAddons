@@ -46,6 +46,7 @@ public final class BigMinecraftAddonsClient implements ClientModInitializer {
             while (openPanel.consumeClick()) {
                 if (client.player != null && client.screen == null) {
                     MenuFiles.openDefault(client);
+                    if (client.screen != null) MissionClient.orientation("central");
                 }
             }
         });

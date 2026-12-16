@@ -4,9 +4,9 @@
     "mission": "treino_lago",
     "name": "Vigia da ponte",
     "place": "Ponte do Lago",
-    "x": -5,
-    "y": 80,
-    "z": -118,
+    "x": 2176,
+    "y": 116,
+    "z": -2522,
     "level": 8
   },
   {
@@ -14,9 +14,9 @@
     "mission": "insignia_agua",
     "name": "Marina do Lago",
     "place": "Água Serena",
-    "x": 5,
-    "y": 80,
-    "z": -118,
+    "x": 2171,
+    "y": 100,
+    "z": -2584,
     "level": 13
   },
   {
@@ -24,9 +24,9 @@
     "mission": "insignia_planta",
     "name": "Iara do Bosque",
     "place": "Copas",
-    "x": 112,
-    "y": 80,
-    "z": -118,
+    "x": 2315,
+    "y": 76,
+    "z": -2584,
     "level": 20
   },
   {
@@ -34,9 +34,9 @@
     "mission": "insignia_rocha",
     "name": "Bento do Basalto",
     "place": "Ferraria",
-    "x": 224,
-    "y": 80,
-    "z": -118,
+    "x": 2465,
+    "y": 65,
+    "z": -2584,
     "level": 27
   },
   {
@@ -44,9 +44,9 @@
     "mission": "insignia_eletrico",
     "name": "Faísca da Serra",
     "place": "Para-raios",
-    "x": 224,
-    "y": 80,
-    "z": -6,
+    "x": 2465,
+    "y": 81,
+    "z": -2457,
     "level": 34
   },
   {
@@ -54,9 +54,9 @@
     "mission": "insignia_fantasma",
     "name": "Nina do Brejo",
     "place": "Névoa",
-    "x": 224,
-    "y": 80,
-    "z": 106,
+    "x": 2470,
+    "y": 66,
+    "z": -2284,
     "level": 41
   },
   {
@@ -64,9 +64,9 @@
     "mission": "insignia_sombrio",
     "name": "Noah do Eclipse",
     "place": "Eclipse",
-    "x": 112,
-    "y": 80,
-    "z": 106,
+    "x": 2315,
+    "y": 82,
+    "z": -2284,
     "level": 48
   },
   {
@@ -74,9 +74,9 @@
     "mission": "prova_mare",
     "name": "Marina • Maré Alta",
     "place": "Água Serena",
-    "x": 0,
-    "y": 80,
-    "z": -118,
+    "x": 2181,
+    "y": 100,
+    "z": -2584,
     "level": 50
   },
   {
@@ -84,9 +84,9 @@
     "mission": "prova_patio",
     "name": "Examinadora Lia • Guarda do Pátio",
     "place": "Pátio da Elite",
-    "x": -5,
-    "y": 80,
-    "z": 106,
+    "x": 2171,
+    "y": 95,
+    "z": -2278,
     "level": 50
   },
   {
@@ -94,9 +94,9 @@
     "mission": "elite",
     "name": "Guardião da Liga",
     "place": "Pátio da Elite",
-    "x": 0,
-    "y": 80,
-    "z": 106,
+    "x": 2181,
+    "y": 95,
+    "z": -2278,
     "level": 55
   },
   {
@@ -104,9 +104,9 @@
     "mission": "campeao_liga",
     "name": "Campeã das Ruínas",
     "place": "Observatório",
-    "x": -112,
-    "y": 80,
-    "z": 106,
+    "x": 1998,
+    "y": 69,
+    "z": -2273,
     "level": 62
   },
   {
@@ -114,9 +114,9 @@
     "mission": "mestre_bosque",
     "name": "Iara • Jardim antigo",
     "place": "Copas",
-    "x": 117,
-    "y": 80,
-    "z": -118,
+    "x": 2325,
+    "y": 76,
+    "z": -2584,
     "level": 70
   },
   {
@@ -124,9 +124,9 @@
     "mission": "mestre_basalto",
     "name": "Bento • Fortaleza",
     "place": "Ferraria",
-    "x": 229,
-    "y": 80,
-    "z": -118,
+    "x": 2475,
+    "y": 65,
+    "z": -2584,
     "level": 80
   },
   {
@@ -134,9 +134,9 @@
     "mission": "mestre_serra",
     "name": "Faísca • Tempestade",
     "place": "Para-raios",
-    "x": 229,
-    "y": 80,
-    "z": -6,
+    "x": 2475,
+    "y": 81,
+    "z": -2457,
     "level": 90
   },
   {
@@ -144,9 +144,9 @@
     "mission": "mestre_eclipse",
     "name": "Noah • Eclipse total",
     "place": "Eclipse",
-    "x": 117,
-    "y": 80,
-    "z": 106,
+    "x": 2325,
+    "y": 82,
+    "z": -2284,
     "level": 95
   },
   {
@@ -154,9 +154,9 @@
     "mission": "revanche_final",
     "name": "Campeã • Além das Ruínas",
     "place": "Observatório",
-    "x": -107,
-    "y": 80,
-    "z": 106,
+    "x": 2008,
+    "y": 69,
+    "z": -2273,
     "level": 100
   }
 ]

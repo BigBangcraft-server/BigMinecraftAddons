@@ -6,7 +6,7 @@
       "id": "boas_vindas",
       "title": "Provisões de viagem",
       "group": "intro",
-      "hint": "Retire seu lanche. Na Jornada, siga o objetivo em destaque.",
+      "hint": "Abra a Central com B. Na aba Jornada, clique em Resgatar para receber pães antes de sair do Porto. Ao concluir, use B → Jornada → Resgatar.",
       "objective": {
         "type": "open_diary",
         "count": 1
@@ -20,7 +20,7 @@
       "id": "parceiro",
       "title": "Escolha seu inicial",
       "group": "intro",
-      "hint": "Escolha o inicial para receber Poké Bolas. Procure selvagens na grama ao lado da ponte.",
+      "hint": "Pressione M e escolha seu primeiro Pokémon. Depois, abra B → Jornada e resgate as Poké Bolas para a primeira captura. Ao concluir, use B → Jornada → Resgatar.",
       "objective": {
         "type": "party",
         "count": 1
@@ -32,9 +32,9 @@
     },
     {
       "id": "primeira_captura",
-      "title": "Capture um Pokémon selvagem",
+      "title": "Sua primeira captura selvagem",
       "group": "intro",
-      "hint": "Siga as lanternas azuis até o Lago. Capture um selvagem com uma Poké Bola para receber o Cartão de Treinador e virar Aprendiz. Inicial, ovo, compra e troca não contam.",
+      "hint": "Siga a trilha azul do Porto até a ponte. Enfraqueça um Pokémon selvagem e lance uma Poké Bola. Após a captura, aperte B → Jornada → Resgatar onde estiver. A graduação de Aprendiz é automática.",
       "objective": {
         "type": "capture",
         "count": 1
@@ -48,7 +48,7 @@
       "id": "rank_aprendiz",
       "title": "Aprendiz",
       "group": "intro",
-      "hint": "Cartão de Treinador desbloqueado. Se faltar espaço ou perder o Cartão de Treinador, abra Minha trilha para retirar outra via.",
+      "hint": "Sua primeira captura libera o Cartão de Treinador. Abra Minha trilha para retirar uma segunda via se precisar. Leve o cartão ao Vigia da Ponte. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "primeira_captura"
       ],
@@ -63,9 +63,9 @@
     },
     {
       "id": "treino_lago",
-      "title": "Vença o Vigia da Ponte",
+      "title": "Vença o Vigia da Ponte · Nv. 8",
       "group": "intro",
-      "hint": "Leve o Cartão de Treinador ao Lago. O Vigia usa Pokémon até o nível 8. A vitória libera o treino até 13.",
+      "hint": "O Vigia é o treinador no meio da ponte do Lago. Leve o Cartão de Treinador e interaja com ele para batalhar. O Pokémon mais forte dele está no nível 8. Vença para treinar até o nível 13. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "rank_aprendiz"
       ],
@@ -80,9 +80,9 @@
     },
     {
       "id": "insignia_agua",
-      "title": "1/6  Marina do Lago · Nv. 13",
+      "title": "1/6 · Desafie Marina no Lago · Nv. 13",
       "group": "league",
-      "hint": "Marina usa Água. Tente Planta ou Elétrico. A vitória libera o Farol e o treino até 20.",
+      "hint": "Atravesse a ponte e entre no Ginásio de Água. Desafie Marina com golpes do tipo Planta ou Elétrico, eficazes contra Água. A primeira insígnia libera o Farol e o treino até o nível 20. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "treino_lago"
       ],
@@ -99,7 +99,7 @@
       "id": "rank_desafiante",
       "title": "Desafiante",
       "group": "league",
-      "hint": "A chave do Farol está na expedição. Continue pelas seis vilas. Criar um ginásio e jogar na ranqueada exige as duas provas do nível 50.",
+      "hint": "Você recebe a graduação de Desafiante ao vencer Marina. Confira sua chave em B → Chaves. Para continuar a campanha, procure Iara no ginásio de Planta. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "insignia_agua"
       ],
@@ -116,7 +116,7 @@
       "id": "insignia_planta",
       "title": "2/6  Iara do Bosque · Nv. 20",
       "group": "league",
-      "hint": "Enfrente Iara na estufa. Prepare golpes contra Planta. A vitória libera treino até 27.",
+      "hint": "Encontre Iara na estufa da vila das Copas. Use golpes de Fogo ou Voador contra os Pokémon de Planta. A segunda insígnia permite treinar até o nível 27. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "insignia_agua"
       ],
@@ -133,7 +133,7 @@
       "id": "insignia_rocha",
       "title": "3/6  Bento do Basalto · Nv. 27",
       "group": "league",
-      "hint": "Bento usa Rocha. Leve Água ou Planta. A vitória libera treino até 34.",
+      "hint": "Procure Bento no ginásio da Ferraria. Golpes de Água ou Planta ajudam a vencer os Pokémon de Rocha. A terceira insígnia libera o treino até o nível 34. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "insignia_planta"
       ],
@@ -150,7 +150,7 @@
       "id": "insignia_eletrico",
       "title": "4/6  Faísca da Serra · Nv. 34",
       "group": "league",
-      "hint": "Faísca usa ataques Elétricos. Leve um parceiro de Terra. A vitória libera treino até 41.",
+      "hint": "Suba a Serra e desafie Faísca no ginásio Elétrico. Um Pokémon do tipo Terra é imune a ataques elétricos comuns. Vença para treinar até o nível 41. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "insignia_rocha"
       ],
@@ -167,7 +167,7 @@
       "id": "insignia_fantasma",
       "title": "5/6  Nina do Brejo · Nv. 41",
       "group": "league",
-      "hint": "Nina usa Fantasma. Prepare golpes de tipo Sombrio. A vitória libera treino até 48.",
+      "hint": "Procure Nina no ginásio do Brejo. Golpes normais não atingem fantasmas. Experimente ataques do tipo Sombrio para conquistar a quinta insígnia e treinar até o nível 48. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "insignia_eletrico"
       ],
@@ -184,7 +184,7 @@
       "id": "insignia_sombrio",
       "title": "6/6  Noah do Eclipse · Nv. 48",
       "group": "league",
-      "hint": "Vença Noah para liberar treino até 50. Treine um parceiro até 50 para desafiar arenas comunitárias e iniciar as provas.",
+      "hint": "No ginásio do Eclipse, desafie Noah. Use golpes de Fada ou Lutador contra os Pokémon do tipo Sombrio. Com a sexta insígnia, você pode treinar até o nível 50. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "insignia_fantasma"
       ],
@@ -200,7 +200,7 @@
     {
       "id": "treino_50",
       "title": "Treine um parceiro até 50",
-      "hint": "Leve um Pokémon no nível 50 para desafiar ginásios de nível 50. Se já venceu a Liga antes desta temporada, veja as regras em Minha trilha.",
+      "hint": "Após a sexta insígnia, mantenha um parceiro na equipe e ganhe experiência em batalhas até ele alcançar o nível 50. Consulte Minha trilha para começar as provas. Ao concluir, use B → Jornada → Resgatar.",
       "group": "league",
       "requires": [
         "insignia_sombrio"
@@ -217,7 +217,7 @@
     {
       "id": "prova_mare",
       "title": "Prova 1/2 · Maré Alta",
-      "hint": "Volte a Marina no Lago. Leve o Cartão de Treinador e três espécies diferentes, uma no nível 50. Simples 3×3 sob chuva, sem bolsa. A vitória abre a segunda prova.",
+      "hint": "Volte ao ginásio do Lago com o Cartão de Treinador. Desafie Marina na prova de chuva com três espécies diferentes, pelo menos uma no nível 50. A batalha é individual, sem itens da bolsa. Ao concluir, use B → Jornada → Resgatar.",
       "group": "league",
       "requires": [
         "treino_50"
@@ -234,7 +234,7 @@
     {
       "id": "prova_patio",
       "title": "Prova 2/2 · Guarda do Pátio",
-      "hint": "No Pátio da Elite, leve quatro espécies, uma no nível 50. Em duplas, você controla dois de cada vez. Sem bolsa. Perdeu? Repita apenas esta prova.",
+      "hint": "Procure a Guarda no Pátio da Elite. Leve quatro espécies diferentes, uma delas no nível 50. Você controla dois Pokémon por vez e não pode usar a bolsa. Se perder, repita apenas esta prova. Ao concluir, use B → Jornada → Resgatar.",
       "group": "league",
       "requires": [
         "prova_mare"
@@ -252,7 +252,7 @@
       "id": "rank_veterano",
       "title": "Veterano",
       "group": "league",
-      "hint": "Agora você pode criar um ginásio e disputar a ranqueada. Para treinar acima de 55, siga até o Guardião.",
+      "hint": "Vença as duas provas do nível 50 para se tornar Veterano. A partir daí, use /ginasio para criar seu ginásio ou /ranked para disputar partidas. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "insignia_sombrio",
         "prova_mare",
@@ -271,7 +271,7 @@
       "id": "elite",
       "title": "Guardião da Liga · Nv. 55",
       "group": "league",
-      "hint": "Vença o Guardião no Pátio da Elite para abrir o Observatório e treinar até 62.",
+      "hint": "Volte ao Pátio da Elite e procure o Guardião da Liga. Vença a equipe dele para entrar no Observatório e treinar até o nível 62. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "prova_patio"
       ],
@@ -288,7 +288,7 @@
       "id": "campeao_liga",
       "title": "Campeã das Ruínas · Nv. 62",
       "group": "league",
-      "hint": "Vença a Campeã no Observatório para abrir as quatro revanches e treinar até 70.",
+      "hint": "Entre no Observatório e desafie a Campeã das Ruínas. A vitória libera o treino até o nível 70 e a primeira revanche do Caminho dos Mestres. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "elite"
       ],
@@ -305,7 +305,7 @@
       "id": "rank_campeao",
       "title": "Campeão das ruínas",
       "group": "league",
-      "hint": "Você venceu a Liga. Volte às vilas para o Caminho dos Mestres. O Elo é independente da campanha.",
+      "hint": "Ao vencer a Liga como Veterano, você conquista o título de Campeão. Volte à vila das Copas para reencontrar Iara. Seu Elo depende das partidas ranqueadas. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
         "rank_veterano",
         "campeao_liga"
@@ -322,7 +322,7 @@
     {
       "id": "mestre_bosque",
       "title": "1/4  Copas · Nv. 70",
-      "hint": "Responda à cura e aos efeitos de estado de Iara. A vitória libera treino até 80.",
+      "hint": "Volte à estufa das Copas e escolha a revanche com Iara. Prepare respostas para cura e efeitos de estado. Vença para treinar até o nível 80. Ao concluir, use B → Jornada → Resgatar.",
       "group": "league",
       "requires": [
         "campeao_liga"
@@ -339,7 +339,7 @@
     {
       "id": "mestre_basalto",
       "title": "2/4  Ferraria · Nv. 80",
-      "hint": "Use trocas para superar a defesa de Bento. A vitória libera treino até 90.",
+      "hint": "Procure Bento na Ferraria para a segunda revanche. Alterne os Pokémon para superar a defesa dele e liberar o treino até o nível 90. Ao concluir, use B → Jornada → Resgatar.",
       "group": "league",
       "requires": [
         "mestre_bosque"
@@ -356,7 +356,7 @@
     {
       "id": "mestre_serra",
       "title": "3/4  Para-raios · Nv. 90",
-      "hint": "Desafie Faísca em duplas. Leve ao menos dois parceiros aptos. A vitória libera treino até 95.",
+      "hint": "Volte à Serra para uma batalha em duplas contra Faísca. Leve pelo menos dois Pokémon em condições de lutar. A vitória libera o treino até o nível 95. Ao concluir, use B → Jornada → Resgatar.",
       "group": "league",
       "requires": [
         "mestre_basalto"
@@ -373,7 +373,7 @@
     {
       "id": "mestre_eclipse",
       "title": "4/4  Eclipse · Nv. 95",
-      "hint": "Enfrente a equipe final de Noah. A vitória libera treino até 100.",
+      "hint": "Desafie a equipe final de Noah no Eclipse. Vença a última revanche do Caminho dos Mestres para liberar o treino até o nível 100. Ao concluir, use B → Jornada → Resgatar.",
       "group": "league",
       "requires": [
         "mestre_serra"
@@ -390,7 +390,7 @@
     {
       "id": "treino_100",
       "title": "Treine um parceiro até 100",
-      "hint": "Você liberou o limite máximo. Ganhe XP em batalhas e traga seu primeiro parceiro de nível 100 na equipe.",
+      "hint": "Ganhe experiência até um parceiro chegar ao nível 100. Mantenha esse Pokémon na equipe para registrar o objetivo e liberar o duelo opcional. Ao concluir, use B → Jornada → Resgatar.",
       "group": "league",
       "requires": [
         "mestre_eclipse"
@@ -407,7 +407,7 @@
     {
       "id": "revanche_final",
       "title": "Bônus · A Campeã no nível 100",
-      "hint": "Volte ao Observatório para um último duelo opcional. Seu acesso aos ginásios, ao treino e à ranqueada já está garantido.",
+      "hint": "Volte ao Observatório com sua equipe preparada para enfrentar a Campeã no nível 100. Esse duelo é opcional e não altera os acessos que você já conquistou. Ao concluir, use B → Desafios → Resgatar.",
       "group": "extras",
       "requires": [
         "treino_100"
@@ -423,9 +423,9 @@
     },
     {
       "id": "visita_inicial",
-      "title": "Conheça Lia",
+      "title": "Registre sua chegada",
       "group": "extras",
-      "hint": "Visite a guia no Porto dos Sinos para localizar o PC, a cura e a saída para o Lago.",
+      "hint": "Use /spawn. Na praça, clique com o botão direito no Marco de chegada, sobre a lanterna junto à escada. Procure a placa que diz “Clique para registrar a visita”. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -439,7 +439,7 @@
       "id": "primeiras_vitorias",
       "title": "Vença 3 batalhas",
       "group": "pokemon",
-      "hint": "Capturar durante a luta conta como captura, não como vitória.",
+      "hint": "Vença três batalhas Pokémon. Derrote o último adversário em cada uma. Encerrar a luta com uma captura não soma uma vitória. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "battle_win",
         "count": 3
@@ -453,7 +453,7 @@
       "id": "aprendizado",
       "title": "Primeiro treino",
       "group": "pokemon",
-      "hint": "Faça um Pokémon da equipe subir de nível.",
+      "hint": "Escolha um parceiro da equipe e ganhe experiência em batalhas até ele subir um nível. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "level_up",
         "count": 1
@@ -467,7 +467,7 @@
       "id": "linha_lago",
       "title": "Isca na água",
       "group": "pokemon",
-      "hint": "Pesque um encontro Pokémon com a vara do Cobblemon.",
+      "hint": "Equipe uma vara do Cobblemon e pesque até surgir um Pokémon. Pescar apenas itens não conclui a missão. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "fish",
         "count": 1
@@ -481,7 +481,7 @@
       "id": "colecao",
       "title": "Expedição de captura",
       "group": "pokemon",
-      "hint": "Capture 20 Pokémon em suas viagens. Atividade opcional da jornada.",
+      "hint": "Capture 20 Pokémon selvagens ao longo das suas viagens. Confira o contador para saber quantos faltam. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 20
@@ -495,7 +495,7 @@
       "id": "evolucao",
       "title": "Uma nova forma",
       "group": "pokemon",
-      "hint": "Conclua uma evolução. Confira as condições de cada espécie.",
+      "hint": "Confira as condições de evolução de um parceiro. Quando ele estiver pronto, abra os dados dele e conclua a evolução. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "evolve",
         "count": 1
@@ -509,7 +509,7 @@
       "id": "novos_lacos",
       "title": "Novos laços",
       "group": "pokemon",
-      "hint": "Conclua uma troca direta com outro treinador no Cobblemon.",
+      "hint": "Encontre outro treinador e finalize uma troca direta de Pokémon pelo Cobblemon. Uma compra no mercado não conta como troca. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "trade",
         "count": 1
@@ -523,7 +523,7 @@
       "id": "ovo",
       "title": "Berçário",
       "group": "pokemon",
-      "hint": "Choque um ovo de Pokémon.",
+      "hint": "Mantenha um ovo de Pokémon com você e caminhe até ele chocar. O objetivo conta quando o filhote nasce. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "hatch",
         "count": 1
@@ -537,7 +537,7 @@
       "id": "treinadores",
       "title": "Rivais de estrada",
       "group": "pokemon",
-      "hint": "Vença 5 batalhas contra NPCs reconhecidos pelo Cobblemon.",
+      "hint": "Desafie treinadores controlados pelo jogo e vença cinco batalhas Pokémon. Combates contra selvagens não entram nessa contagem. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "battle_win",
         "count": 5,
@@ -552,7 +552,7 @@
       "id": "magikarp",
       "title": "O salto do Lago",
       "group": "pokemon",
-      "hint": "Capture um Magikarp selvagem.",
+      "hint": "Procure um Magikarp na água e capture-o com uma Poké Bola. Ele precisa ser selvagem. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 1,
@@ -567,7 +567,7 @@
       "id": "eevee",
       "title": "Muitos caminhos",
       "group": "pokemon",
-      "hint": "Capture um Eevee e escolha como treiná-lo.",
+      "hint": "Encontre um Eevee selvagem e capture-o. Você pode escolher a evolução mais tarde. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 1,
@@ -582,7 +582,7 @@
       "id": "estudo_water",
       "title": "Pesquisa  •  Água",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Água. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Água. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -597,7 +597,7 @@
       "id": "estudo_grass",
       "title": "Pesquisa  •  Planta",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Planta. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Planta. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -612,7 +612,7 @@
       "id": "estudo_rock",
       "title": "Pesquisa  •  Rocha",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Rocha. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Rocha. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -627,7 +627,7 @@
       "id": "estudo_electric",
       "title": "Pesquisa  •  Elétrico",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Elétrico. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Elétrico. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -642,7 +642,7 @@
       "id": "estudo_ghost",
       "title": "Pesquisa  •  Fantasma",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Fantasma. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Fantasma. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -657,7 +657,7 @@
       "id": "estudo_dark",
       "title": "Pesquisa  •  Sombrio",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Sombrio. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Sombrio. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -672,7 +672,7 @@
       "id": "estudo_normal",
       "title": "Pesquisa  •  Normal",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Normal. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Normal. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -687,7 +687,7 @@
       "id": "estudo_bug",
       "title": "Pesquisa  •  Inseto",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Inseto. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Inseto. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -702,7 +702,7 @@
       "id": "estudo_flying",
       "title": "Pesquisa  •  Voador",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Voador. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Voador. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -717,7 +717,7 @@
       "id": "estudo_fire",
       "title": "Pesquisa  •  Fogo",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Fogo. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Fogo. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -732,7 +732,7 @@
       "id": "estudo_ground",
       "title": "Pesquisa  •  Terra",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Terra. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Terra. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -747,7 +747,7 @@
       "id": "estudo_poison",
       "title": "Pesquisa  •  Veneno",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Veneno. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Veneno. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -762,7 +762,7 @@
       "id": "estudo_fighting",
       "title": "Pesquisa  •  Lutador",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Lutador. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Lutador. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -777,7 +777,7 @@
       "id": "estudo_psychic",
       "title": "Pesquisa  •  Psíquico",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Psíquico. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Psíquico. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -792,7 +792,7 @@
       "id": "estudo_ice",
       "title": "Pesquisa  •  Gelo",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Gelo. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Gelo. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -807,7 +807,7 @@
       "id": "estudo_dragon",
       "title": "Pesquisa  •  Dragão",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Dragão. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Dragão. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -822,7 +822,7 @@
       "id": "estudo_fairy",
       "title": "Pesquisa  •  Fada",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Fada. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Fada. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -837,7 +837,7 @@
       "id": "estudo_steel",
       "title": "Pesquisa  •  Aço",
       "group": "pokemon",
-      "hint": "Capture 2 Pokémon do tipo Aço. Um segundo tipo também conta.",
+      "hint": "Capture dois Pokémon que tenham o tipo Aço. Ele pode ser o primeiro ou o segundo tipo da espécie. Ao concluir, use B → Pokémon → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -852,7 +852,7 @@
       "id": "pesquisador",
       "title": "Pesquisador das ruínas",
       "group": "pokemon",
-      "hint": "Complete as pesquisas dos seis tipos da campanha.",
+      "hint": "Conclua as seis pesquisas de captura da campanha. Procure Pokémon dos tipos Água, Planta, Rocha, Elétrico, Fantasma e Sombrio. Ao concluir, use B → Pokémon → Resgatar.",
       "requires": [
         "estudo_water",
         "estudo_grass",
@@ -874,7 +874,7 @@
       "id": "base",
       "title": "Um lugar para voltar",
       "group": "extras",
-      "hint": "Reabra a Central quando você ou sua equipe tiver um terreno protegido no FTB Chunks.",
+      "hint": "Abra o mapa do FTB Chunks e proteja o terreno da sua base. Se a equipe já tem uma área protegida, basta reabrir a Central com B. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -888,7 +888,7 @@
       "id": "exploracao",
       "title": "Cartógrafo",
       "group": "extras",
-      "hint": "Visite o ponto de descoberta no alto da Serra. Atividade opcional da jornada.",
+      "hint": "Suba até o ginásio Elétrico e clique no Marco da Serra. A placa identifica o ponto onde sua visita é registrada. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -902,7 +902,7 @@
       "id": "cambio",
       "title": "Primeiro câmbio",
       "group": "extras",
-      "hint": "Conclua uma conversão de CobbleDollars para moedas no banco.",
+      "hint": "Use /warp banco e entre no banco. Clique no atendente, confira a cotação e confirme uma conversão de CobbleDollars em coins. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -916,7 +916,7 @@
       "id": "mercado",
       "title": "Feira da cidade",
       "group": "extras",
-      "hint": "Finalize uma compra de Pokémon no PokéMarket.",
+      "hint": "Use /warp lojas e clique no lojista. Escolha um Pokémon no PokéMarket, confira o preço e finalize a compra. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -930,7 +930,7 @@
       "id": "medalha_local",
       "title": "Visitante de honra",
       "group": "extras",
-      "hint": "Ganhe uma medalha em um ginásio de jogador e reabra a Central. Ela não substitui as oficiais.",
+      "hint": "Use /ginasio para escolher um ginásio de jogador. Vença o desafio e reabra a Central com B para registrar a medalha da comunidade. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -944,7 +944,7 @@
       "id": "raid",
       "title": "Dentro do cristal",
       "group": "extras",
-      "hint": "Entre em uma raid aceita usando a chave do nível correto. Confira o saldo em Chaves.",
+      "hint": "Veja o nível da chave em B → Chaves. Segure a chave correspondente na mão principal, clique no cristal e entre na raid. O objetivo conta quando a entrada é aceita. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "raid_enter",
         "count": 1
@@ -956,9 +956,9 @@
     },
     {
       "id": "farol_raid_vitoria",
-      "title": "Vitória no cristal",
+      "title": "Do outro lado do cristal",
       "group": "extras",
-      "hint": "Use uma chave para participar de uma raid e vença o chefe.",
+      "hint": "Entre em uma raid usando a chave do cristal e ajude a derrotar o chefe antes do fim da batalha. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "raid_win",
         "count": 1
@@ -972,7 +972,7 @@
       "id": "farol_facil",
       "title": "Ruínas do Farol  •  Fácil",
       "group": "extras",
-      "hint": "Conclua a expedição nesse grau e reabra o Diário após recuperar o inventário.",
+      "hint": "Use /warp dungeon e clique no pedestal com a chave. Selecione Fácil, vença o chefe final e reabra a Central com B após recuperar o inventário. Ao concluir, use B → Desafios → Resgatar.",
       "requires": [
         "insignia_agua"
       ],
@@ -987,9 +987,9 @@
     },
     {
       "id": "farol_medio",
-      "title": "Ruínas do Farol  •  Normal",
+      "title": "Ruínas do Farol  •  Médio",
       "group": "extras",
-      "hint": "Conclua a expedição nesse grau e reabra o Diário após recuperar o inventário.",
+      "hint": "Use /warp dungeon e clique no pedestal com a chave. Selecione Médio, vença o chefe final e reabra a Central com B após recuperar o inventário. Ao concluir, use B → Desafios → Resgatar.",
       "requires": [
         "farol_facil"
       ],
@@ -1006,7 +1006,7 @@
       "id": "farol_dificil",
       "title": "Ruínas do Farol  •  Difícil",
       "group": "extras",
-      "hint": "Conclua a expedição nesse grau e reabra o Diário após recuperar o inventário.",
+      "hint": "Use /warp dungeon e clique no pedestal com a chave. Selecione Difícil, vença o chefe final e reabra a Central com B após recuperar o inventário. Ao concluir, use B → Desafios → Resgatar.",
       "requires": [
         "farol_medio"
       ],
@@ -1023,7 +1023,7 @@
       "id": "farol_impossivel",
       "title": "Ruínas do Farol  •  Impossível",
       "group": "extras",
-      "hint": "Conclua a expedição nesse grau e reabra o Diário após recuperar o inventário.",
+      "hint": "Use /warp dungeon e clique no pedestal com a chave. Selecione Impossível, vença o chefe final e reabra a Central com B após recuperar o inventário. Ao concluir, use B → Desafios → Resgatar.",
       "requires": [
         "farol_dificil"
       ],
@@ -1040,7 +1040,7 @@
       "id": "ranked",
       "title": "Primeira ranqueada",
       "group": "extras",
-      "hint": "Após as duas provas do nível 50, dispute uma partida em /ranked. Vitórias e derrotas contam.",
+      "hint": "Após conquistar a graduação de Veterano, use /ranked e termine uma partida. Tanto a vitória quanto a derrota contam. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1057,7 +1057,7 @@
       "id": "torneio",
       "title": "Dia de torneio",
       "group": "extras",
-      "hint": "Conclua um confronto no campeonato da rede.",
+      "hint": "Confira a agenda em /eventos. Durante as inscrições, use /torneio participar e dispute um confronto até o fim. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1071,7 +1071,7 @@
       "id": "safari",
       "title": "Safári",
       "group": "extras",
-      "hint": "Capture um Pokémon dentro da área e do horário do evento.",
+      "hint": "Vá até /warp safari e clique na recepção. Escolha uma região e capture um Pokémon dentro da área antes que o tempo termine. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1085,7 +1085,7 @@
       "id": "chefe",
       "title": "Esforço coletivo",
       "group": "extras",
-      "hint": "Participe da vitória contra o chefe mundial.",
+      "hint": "Veja em /eventos quando o chefe mundial aparecerá. Participe da batalha e ajude o grupo a derrotá-lo. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1099,7 +1099,7 @@
       "id": "torre",
       "title": "Desafio da Torre",
       "group": "extras",
-      "hint": "Alcance uma sequência de 3 vitórias na Battle Tower e reabra o Diário.",
+      "hint": "Vença três batalhas seguidas na Battle Tower. Depois da terceira vitória, abra a Central com B para registrar a sequência. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1113,7 +1113,7 @@
       "id": "monumento",
       "title": "Memória das ruínas",
       "group": "extras",
-      "hint": "Abra a Central enquanto estiver dentro de uma estrutura de Legendary Monuments.",
+      "hint": "Entre em uma estrutura de Legendary Monuments e abra a Central com B enquanto ainda estiver dentro dela. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1127,7 +1127,7 @@
       "id": "cartas",
       "title": "Primeiro álbum",
       "group": "extras",
-      "hint": "Antes de abrir, mostre um pacote de cartas no inventário ao reabrir o Diário.",
+      "hint": "Guarde um pacote fechado de cartas no inventário. Abra a Central com B para registrar o pacote antes de abri-lo. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1141,7 +1141,7 @@
       "id": "mega",
       "title": "Além da evolução",
       "group": "extras",
-      "hint": "Use uma Mega Evolução em uma batalha permitida.",
+      "hint": "Em uma batalha que permita Mega Evolução, escolha um parceiro compatível e ative a transformação durante o combate. Ao concluir, use B → Desafios → Resgatar.",
       "objective": {
         "type": "mega",
         "count": 1
@@ -1155,7 +1155,7 @@
       "id": "dois_marcos",
       "title": "Dois caminhos",
       "group": "extras",
-      "hint": "Visite a Serra e capture 20 Pokémon durante a jornada.",
+      "hint": "Registre sua visita no Marco da Serra e complete a missão de capturar 20 Pokémon. Você pode cumprir as etapas em qualquer ordem. Ao concluir, use B → Desafios → Resgatar.",
       "requires": [
         "exploracao",
         "colecao"
@@ -1174,7 +1174,7 @@
       "id": "guia_chegada",
       "title": "01  O primeiro dia",
       "group": "guide",
-      "hint": "Escolha o inicial e resgate Poké Bolas. Uma captura selvagem desbloqueia o Cartão de Treinador e Aprendiz. Siga Minha trilha para ver cada destino.",
+      "hint": "Escolha seu inicial com M e retire as Poké Bolas em B → Jornada. Capture um Pokémon selvagem para obter o Cartão de Treinador. Siga a trilha azul até o Vigia da Ponte.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1188,7 +1188,7 @@
       "id": "guia_equipe",
       "title": "02  Equipe, PC e cura",
       "group": "guide",
-      "hint": "Confira os seis espaços em Equipe. Guarde os reservas no PC e use a máquina de cura da cidade antes de voltar à rota.",
+      "hint": "Abra B → Equipe para ver seus seis parceiros. Em /warp centro, use o PC para trocar os reservas e a máquina de cura para recuperar a equipe.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1202,7 +1202,7 @@
       "id": "guia_capturar",
       "title": "03  Captura e Pokédex",
       "group": "guide",
-      "hint": "Leve Poké Bolas, enfraqueça o selvagem e faça a captura. Use a Pokédex para planejar a pesquisa dos tipos em Pokémon.",
+      "hint": "Aproxime-se de um selvagem, reduza a vida dele sem derrubá-lo e lance uma Poké Bola. Consulte a Pokédex para decidir qual espécie procurar em seguida.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1214,9 +1214,9 @@
     },
     {
       "id": "guia_base",
-      "title": "04  Sobrevivência e proteção",
+      "title": "04  Survival e proteção",
       "group": "guide",
-      "hint": "Abra o mapa do FTB Chunks, reivindique o terreno da base e revise aliados no FTB Teams antes de compartilhar baús.",
+      "hint": "Abra o mapa do FTB Chunks e reivindique os terrenos da base. Confira quem faz parte da sua equipe no FTB Teams antes de guardar itens de valor.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1230,7 +1230,7 @@
       "id": "guia_rotas",
       "title": "05  Viagens e retorno",
       "group": "guide",
-      "hint": "Explore a pé para descobrir destinos. Marque sua base como ponto de retorno e verifique quais destinos a rede liberou antes de viajar.",
+      "hint": "Converse com os guias das vilas para liberar o retorno por /warp. Digite /bmcguia para consultar os destinos e /spawn para voltar ao Porto.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1244,7 +1244,7 @@
       "id": "guia_recursos",
       "title": "06  Receitas e cultivo",
       "group": "guide",
-      "hint": "Consulte as receitas no JEI e os blocos pelo Jade. Cultive frutas e bolotas para manter o estoque de suprimentos.",
+      "hint": "Pesquise o item no JEI para ver a receita. Aponte para um bloco e consulte o Jade para identificá-lo. Cultive apricorns para fabricar mais bolas.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1258,7 +1258,7 @@
       "id": "guia_pesca",
       "title": "07  Pescaria e ovos",
       "group": "guide",
-      "hint": "Use a vara do Cobblemon para atrair Pokémon. No pasto, confira os parceiros compatíveis e leve o ovo até ele chocar.",
+      "hint": "Pesque com uma vara do Cobblemon para encontrar Pokémon. Para criar filhotes, verifique a compatibilidade dos parceiros no pasto e caminhe com o ovo até ele chocar.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1272,7 +1272,7 @@
       "id": "guia_tarefas",
       "title": "08  Missões diárias",
       "group": "guide",
-      "hint": "Confira as três diárias e resgate suas recompensas antes da renovação indicada.",
+      "hint": "Abra B → Diárias para ver os três objetivos e o tempo restante. Clique em Resgatar em cada tarefa concluída antes da renovação.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1286,7 +1286,7 @@
       "id": "guia_banco",
       "title": "09  Duas moedas",
       "group": "guide",
-      "hint": "As atividades Pokémon rendem CobbleDollars. No banco, confira a cotação e o limite antes de converter para moedas. A troca é de mão única.",
+      "hint": "Use /warp banco para trocar CobbleDollars por coins. Confira a cotação, o limite e o total que vai receber antes de confirmar.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1300,7 +1300,7 @@
       "id": "guia_mercado",
       "title": "10  Lojas, GTS e trocas",
       "group": "guide",
-      "hint": "Use moedas na loja e no PokéMarket. Confira o Pokémon e o preço antes de aceitar. Trocas diretas entre treinadores são outra atividade.",
+      "hint": "Em /warp lojas, compare os Pokémon e preços no PokéMarket. Para trocar parceiros sem usar coins, combine uma troca direta com outro treinador.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1312,9 +1312,9 @@
     },
     {
       "id": "guia_campanha",
-      "title": "11  Líderes e graduações",
+      "title": "11  Líderes e ranks",
       "group": "guide",
-      "hint": "O Cartão de Treinador mostra o teto de treino. A cada vitória oficial, confira o próximo adversário. As graduações sobem automaticamente, sem precisar resgatar prêmios.",
+      "hint": "Consulte o Cartão de Treinador para ver o limite de nível. Abra B → Jornada e fixe o próximo duelo para encontrar o adversário.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1326,9 +1326,9 @@
     },
     {
       "id": "guia_farol",
-      "title": "12  A primeira expedição",
+      "title": "12  A primeira dungeon",
       "group": "guide",
-      "hint": "Após a Água, consulte /dungeon e use a Chave do Farol no pedestal. O equipamento é temporário. Seu nível de expedição fica salvo.",
+      "hint": "Vença Marina e use /warp dungeon. Segure a Chave do Farol e clique no pedestal no centro do altar. A expedição fornece equipamento temporário.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1342,7 +1342,7 @@
       "id": "guia_hordas",
       "title": "13  Do Fácil ao Impossível",
       "group": "guide",
-      "hint": "Derrote a horda com seu parceiro, abra o baú e prepare o time para o chefe. Cada vitória libera o grau seguinte.",
+      "hint": "Derrote todos os inimigos da horda e abra o baú para avançar. Guarde forças para o chefe final. Termine cada dificuldade para liberar a próxima.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1356,7 +1356,7 @@
       "id": "guia_raid",
       "title": "14  Raids e chefes",
       "group": "guide",
-      "hint": "Em Chaves, confira o nível e o saldo. Clique no cristal com a chave certa na mão principal e mantenha-a até o aceite. Cada participante gasta uma.",
+      "hint": "Confira suas chaves em B → Chaves. Aproxime-se do cristal com a chave do nível correspondente na mão principal e clique nele para entrar.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1370,7 +1370,7 @@
       "id": "guia_caixas",
       "title": "15  Identifique a chave",
       "group": "guide",
-      "hint": "A chave física do Farol abre uma expedição. Chaves de raid abrem cristais. As chaves virtuais da Jornada e Expedição abrem caixas no Essentials.",
+      "hint": "A Chave do Farol abre a dungeon. As chaves de raid servem nos cristais. Em /warp caixas você pode consultar os prêmios das caixas antes de abrir uma.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1384,7 +1384,7 @@
       "id": "guia_comunidade",
       "title": "16  Ginásios de jogadores",
       "group": "guide",
-      "hint": "Após seis insígnias, treine até 50 para desafiar. Vença Maré Alta e Guarda do Pátio para criar. Proteja o centro no FTB Chunks e financie seu prêmio.",
+      "hint": "Conquiste seis insígnias e treine um aliado até o nível 50 para desafiar ginásios de jogadores. Vença as duas provas para criar seu próprio ginásio.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1398,7 +1398,7 @@
       "id": "guia_ranked",
       "title": "17  Ranqueada e campeonato",
       "group": "guide",
-      "hint": "Veterano libera a fila. Simples usa três Pokémon e duplas usa quatro. As cópias lutam no nível 50. Só a ranqueada altera o Elo.",
+      "hint": "Quando virar Veterano, abra /ranked. Escolha três Pokémon para batalhas individuais ou quatro para duplas. As cópias lutam no nível 50.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1412,7 +1412,7 @@
       "id": "guia_safari",
       "title": "18  Safári e eventos",
       "group": "guide",
-      "hint": "Confira o anúncio do evento e os limites da área. No Safári, capture durante a janela indicada. Contra chefes, participe até o resultado.",
+      "hint": "Use /warp safari e clique na recepção. Antes de escolher a região, confira o ingresso, o tempo de permanência e o limite de bolas.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1426,7 +1426,7 @@
       "id": "guia_torre",
       "title": "19  Torre e Mega Evolução",
       "group": "guide",
-      "hint": "Na Torre de Batalha, acumule pontos de batalha (BP) e confira os prêmios. Antes do duelo, verifique se Mega, Tera, Z ou Dynamax estão liberados para o formato.",
+      "hint": "Na Battle Tower, vença batalhas para acumular BP e consultar os prêmios. Confira quais transformações são permitidas antes de escolher a equipe.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1440,7 +1440,7 @@
       "id": "guia_colecao",
       "title": "20  Monumentos e cartas",
       "group": "guide",
-      "hint": "Investigue pistas dos monumentos, reúna materiais e procure pacotes de cartas. Consulte os desafios de coleção no Diário.",
+      "hint": "Procure as pistas de Legendary Monuments. Se encontrar um pacote de cartas, abra a Central antes de abrir o pacote para registrar a descoberta.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1454,7 +1454,7 @@
       "id": "guia_voz",
       "title": "21  Comunidade e voz",
       "group": "guide",
-      "hint": "A voz por proximidade é opcional. Confira o microfone e os atalhos nos controles. Use o chat se preferir jogar sem voz.",
+      "hint": "A voz por proximidade é opcional. Confira o microfone e a tecla de voz nos controles do jogo. Use o chat para falar com jogadores distantes.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1476,7 +1476,8 @@
       "reward": {
         "item": "cobblemon:poke_ball",
         "count": 8
-      }
+      },
+      "hint": "Capture 3 Pokémon. Use Poké Bolas em encontros selvagens. Espécies com dois tipos também podem contar. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "capturas_agua",
@@ -1489,7 +1490,8 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 3
-      }
+      },
+      "hint": "Capture 2 Pokémon de Água. Use Poké Bolas em encontros selvagens. Espécies com dois tipos também podem contar. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "capturas_normal",
@@ -1502,7 +1504,8 @@
       "reward": {
         "item": "cobblemon:oran_berry",
         "count": 4
-      }
+      },
+      "hint": "Capture 2 Pokémon do tipo Normal. Use Poké Bolas em encontros selvagens. Espécies com dois tipos também podem contar. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "vitorias_selvagens",
@@ -1515,7 +1518,8 @@
       "reward": {
         "item": "cobblemon:poke_ball",
         "count": 6
-      }
+      },
+      "hint": "Vença 2 batalhas selvagens. Derrote o último Pokémon do adversário. Capturar ou fugir encerra a luta sem somar vitória. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "vitoria_rapida",
@@ -1527,7 +1531,8 @@
       "reward": {
         "item": "cobblemon:oran_berry",
         "count": 3
-      }
+      },
+      "hint": "Vença uma batalha. Derrote o último Pokémon do adversário. Capturar ou fugir encerra a luta sem somar vitória. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "sequencia_de_vitorias",
@@ -1539,7 +1544,8 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 4
-      }
+      },
+      "hint": "Vença 3 batalhas no dia. Derrote o último Pokémon do adversário. Capturar ou fugir encerra a luta sem somar vitória. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "dia_bug",
@@ -1552,7 +1558,8 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 2
-      }
+      },
+      "hint": "Capture um Pokémon do tipo Inseto. Use Poké Bolas em encontros selvagens. Espécies com dois tipos também podem contar. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "dia_flying",
@@ -1565,7 +1572,8 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 2
-      }
+      },
+      "hint": "Capture um Pokémon do tipo Voador. Use Poké Bolas em encontros selvagens. Espécies com dois tipos também podem contar. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "dia_grass",
@@ -1578,7 +1586,8 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 2
-      }
+      },
+      "hint": "Capture um Pokémon do tipo Planta. Use Poké Bolas em encontros selvagens. Espécies com dois tipos também podem contar. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "dia_ground",
@@ -1591,7 +1600,8 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 2
-      }
+      },
+      "hint": "Capture um Pokémon do tipo Terra. Use Poké Bolas em encontros selvagens. Espécies com dois tipos também podem contar. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "dia_poison",
@@ -1604,7 +1614,8 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 2
-      }
+      },
+      "hint": "Capture um Pokémon do tipo Veneno. Use Poké Bolas em encontros selvagens. Espécies com dois tipos também podem contar. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "dia_campo",
@@ -1617,7 +1628,8 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 3
-      }
+      },
+      "hint": "Vença 5 batalhas selvagens. Derrote o último Pokémon do adversário. Capturar ou fugir encerra a luta sem somar vitória. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "dia_trilha",
@@ -1630,12 +1642,13 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 3
-      }
+      },
+      "hint": "Vença 4 batalhas selvagens. Derrote o último Pokémon do adversário. Capturar ou fugir encerra a luta sem somar vitória. Antes da renovação, use B → Diárias → Resgatar."
     },
     {
       "id": "dia_treino_1",
       "title": "Treine sua equipe",
-      "hint": "Cada ocasião em que um parceiro sobe de nível conta uma vez.",
+      "hint": "Ganhe experiência em batalhas até os Pokémon da equipe subirem 1 nível. Antes da renovação, use B → Diárias → Resgatar.",
       "objective": {
         "type": "level_up",
         "count": 1
@@ -1648,7 +1661,7 @@
     {
       "id": "dia_treino_2",
       "title": "Treine sua equipe 2 vezes",
-      "hint": "Cada ocasião em que um parceiro sobe de nível conta uma vez.",
+      "hint": "Ganhe experiência em batalhas até os Pokémon da equipe subirem 2 níveis no total. Antes da renovação, use B → Diárias → Resgatar.",
       "objective": {
         "type": "level_up",
         "count": 2
@@ -1661,7 +1674,7 @@
     {
       "id": "dia_treino_3",
       "title": "Treine sua equipe 3 vezes",
-      "hint": "Cada ocasião em que um parceiro sobe de nível conta uma vez.",
+      "hint": "Ganhe experiência em batalhas até os Pokémon da equipe subirem 3 níveis no total. Antes da renovação, use B → Diárias → Resgatar.",
       "objective": {
         "type": "level_up",
         "count": 3
@@ -1674,7 +1687,7 @@
     {
       "id": "dia_treino_4",
       "title": "Treine sua equipe 4 vezes",
-      "hint": "Cada ocasião em que um parceiro sobe de nível conta uma vez.",
+      "hint": "Ganhe experiência em batalhas até os Pokémon da equipe subirem 4 níveis no total. Antes da renovação, use B → Diárias → Resgatar.",
       "objective": {
         "type": "level_up",
         "count": 4
@@ -1687,7 +1700,7 @@
     {
       "id": "dia_pesca",
       "title": "Pescaria do dia",
-      "hint": "Atraia um Pokémon usando a vara do Cobblemon.",
+      "hint": "Use a vara do Cobblemon para encontrar Pokémon na água. Encontros necessários hoje: 1. Antes da renovação, use B → Diárias → Resgatar.",
       "objective": {
         "type": "fish",
         "count": 1

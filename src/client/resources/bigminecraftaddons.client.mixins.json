@@ -3,6 +3,7 @@
   "package": "com.pedrodalben.bigminecraftaddons.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "MissionGlow",
     "ItemInHandLayerMixin",
     "ItemInHandRendererMixin",
     "PlayerModelMixin",

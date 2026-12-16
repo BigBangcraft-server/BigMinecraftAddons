@@ -40,6 +40,7 @@ final class MenuScreen extends TrainerScreen {
     private ScrollContainer<FlowLayout> tabScroll;
     private PartySnapshot party;
     private int ticksSinceRefresh;
+    private boolean journeyVisited;
 
     MenuScreen(MenuDefinition menu) {
         this(menu, menu.tabs().getFirst());
@@ -218,6 +219,10 @@ final class MenuScreen extends TrainerScreen {
             page.child(columns);
         }
         MissionClient.watch(!missionWidgets.isEmpty());
+        if (!journeyVisited && selectedTab.id().equals("jornada") && !missionWidgets.isEmpty()) {
+            journeyVisited = true;
+            MissionClient.orientation("jornada");
+        }
         missionWidgets.forEach(MissionsWidget::update);
     }
 

@@ -35,6 +35,8 @@ public final class ObjectiveHud {
     private static MissionPackets.Board displayed;
     private static boolean expired;
     private static int revision;
+    private static CampaignGuide guide = new CampaignGuide();
+    private static MissionPackets.Entry target;
 
     private ObjectiveHud() {}
 
@@ -56,6 +58,9 @@ public final class ObjectiveHud {
                     return 1;
                 })));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            MissionTrail.reset();
+            guide = new CampaignGuide();
+            target = null;
             settings = ObjectivePins.DEFAULT;
             file = null;
             displayed = null;
@@ -85,20 +90,36 @@ public final class ObjectiveHud {
             if (displayed == null) {
                 progress = null;
                 entries = List.of();
+                target = null;
+                MissionTrail.reset();
                 return;
             }
             progress = ServerScoreboard.Progress.from(displayed);
-            var retained = settings.retain(displayed, dailyExpired);
+            var retained = CampaignGuide.clean(settings, displayed, dailyExpired);
             if (retained != settings) apply(retained);
             else refreshEntries();
         }
+        MissionTrail.tick(client, settings.visible() ? target : null);
     }
 
     private static void refreshEntries() {
-        entries = displayed == null ? List.of() : settings.pins().stream()
+        if (displayed == null) {
+            entries = List.of();
+            target = null;
+            return;
+        }
+        var manualPins = settings.pins().stream()
                 .flatMap(pin -> displayed.missions().stream()
                         .filter(entry -> pin.equals(ObjectivePins.Pin.of(entry, displayed.day()))).limit(1))
                 .toList();
+        var previous = entries;
+        entries = guide.visible(displayed, manualPins);
+        if (!entries.equals(previous)) revision++;
+        if (CampaignGuide.supported(displayed)) {
+            target = guide.target(entries);
+        } else {
+            target = entries.stream().filter(CampaignGuide::pending).reduce((a,b) -> b).orElse(null);
+        }
     }
 
     private static void load(Minecraft client) {
@@ -153,11 +174,15 @@ public final class ObjectiveHud {
 
     public static boolean pinned(MissionPackets.Entry entry) {
         var board = MissionClient.board();
-        return board != null && settings.pins().contains(ObjectivePins.Pin.of(entry, board.day()));
+        return board != null && entries.stream().anyMatch(e -> e.id().equals(entry.id()) && e.daily() == entry.daily());
     }
 
     public static boolean canToggle(MissionPackets.Entry entry) {
-        return MissionClient.hudSupported() && MissionClient.board() != null
+        var board = MissionClient.board();
+        if (board != null && CampaignGuide.supported(board) && CampaignGuide.story(entry)) {
+            return MissionClient.hudSupported() && entry.equals(CampaignGuide.objective(board));
+        }
+        return MissionClient.hudSupported() && board != null
                 && (pinned(entry) || !entry.reading() && !entry.claimed()
                 && entry.lock().isEmpty() && (!entry.daily() || MissionClient.secondsUntilReset() > 0)
                 && settings.pins().size() < ObjectivePins.MAX_PINS);
@@ -169,6 +194,16 @@ public final class ObjectiveHud {
         boolean adding = !pinned(entry);
         displayed = board;
         progress = ServerScoreboard.Progress.from(board);
+        if (adding) MissionClient.orientation("fixar " + entry.id());
+        if (CampaignGuide.supported(board) && CampaignGuide.story(entry)) {
+            guide.toggleStory();
+            revision++;
+            if (adding && !settings.visible()) apply(settings.withVisibility(true));
+            else refreshEntries();
+            MissionClient.watchHud(settings.visible());
+            return;
+        }
+        guide.prefer(adding && MissionTrail.hasDestination(entry) ? entry.id() : "");
         var next = settings.toggle(ObjectivePins.Pin.of(entry, board.day()));
         apply(adding && !next.visible() ? next.withVisibility(true) : next);
         MissionClient.watchHud(settings.visible());

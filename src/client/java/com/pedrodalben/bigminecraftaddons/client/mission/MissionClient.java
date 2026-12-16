@@ -65,6 +65,17 @@ public final class MissionClient {
             if (!watching && !hudWatching) {
                 return;
             }
+            if (board != null && board.revision() == packet.revision() && context.client().player != null) {
+                for (var e : packet.missions()) {
+                    if (e.reading() || !e.canClaim() || (e.daily() && board.day()!=packet.day())) continue;
+                    if (board.missions().stream().anyMatch(old -> old.id().equals(e.id())
+                            && old.daily()==e.daily() && old.progress()<old.goal())) {
+                        context.client().player.displayClientMessage(Component.literal(
+                                "Objetivo concluído • " + catalogText(e.title()) + "  |  " + MissionTrail.claim(e))
+                                .withStyle(net.minecraft.ChatFormatting.GREEN),false);
+                    }
+                }
+            }
             board = packet;
             receivedAt = System.nanoTime();
             if (packet.notice() != MissionPackets.Notice.NONE) {
@@ -83,6 +94,16 @@ public final class MissionClient {
             board = null;
             serverStatus = null;
         });
+    }
+
+    /** Optional tutorial telemetry, never grants progress or items on the client. */
+    public static void orientation(String action) {
+        var connection = Minecraft.getInstance().getConnection();
+        if (connection == null || !action.matches("central|jornada|fixar [a-z0-9_-]{1,48}")) return;
+        var node = connection.getCommands().getRoot().getChild("orientacao");
+        if (node != null && node.getChild(action.split(" ")[0]) != null) {
+            connection.sendCommand("orientacao " + action);
+        }
     }
 
     public static boolean supported() {

@@ -14,6 +14,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.scores.DisplaySlot;
 
 final class ServerScoreboard {
@@ -27,7 +29,7 @@ final class ServerScoreboard {
     private static final int STATS_TOP = 24;
     private static final int PIN_GAP = 5;
     private static final int PIN_HEADING = 11;
-    private static final int PIN_HEIGHT = 15;
+    private static final int PIN_BAR_SPACE = 5;
 
     private ServerScoreboard() {}
 
@@ -93,76 +95,127 @@ final class ServerScoreboard {
             }
         }
 
-        int height = STATS_TOP + rows.size() * ROW;
-        if (!pins.isEmpty()) height += PIN_GAP + PIN_HEADING + pins.size() * PIN_HEIGHT;
-        if (height + 56 > graphics.guiHeight()) {
-            // Keep pinned progress readable on small windows. Omit secondary statistics first.
-            int maxRows = Math.max(1, rows.size() - (height + 56 - graphics.guiHeight() + ROW - 1) / ROW);
-            height -= (rows.size() - maxRows) * ROW;
-            rows.subList(maxRows, rows.size()).clear();
-        }
-        if (height + 36 > graphics.guiHeight()) return;
+        int screenHeight = graphics.guiHeight();
+        int halfWidth = graphics.guiWidth() / 2;
         int left = MARGIN;
+        int width = Math.min(settings.width(), halfWidth - MARGIN - left);
+        if (width < 96 || screenHeight <= 36) return;
+        var layout = measure(font, pins, width, screenHeight, rows.size());
         boolean right = settings.corner().endsWith("right") && client.player.level().getScoreboard()
                 .getDisplayObjective(DisplaySlot.SIDEBAR) == null;
-        int bottom = Math.max(MARGIN, graphics.guiHeight() - height - 48);
+        boolean reserveMinimap = settings.corner().equals("middle_right") && minimapVisible.getAsBoolean();
+        // The modpack's upper-right map needs space for its labels below the frame.
+        int belowMinimap = screenHeight / 3 + 24;
+        if (reserveMinimap && (!right || belowMinimap > screenHeight - layout.height() - 48)) {
+            right = false;
+            left += 44;
+            int leftWidth = Math.min(width, halfWidth - MARGIN - left);
+            if (leftWidth < 96) return;
+            if (leftWidth != width) {
+                width = leftWidth;
+                layout = measure(font, pins, width, screenHeight, rows.size());
+            }
+        }
+        float scale = Math.min(1f, (screenHeight - 36f) / layout.height());
+        int height = Mth.ceil(layout.height() * scale);
+        int bottom = Math.max(MARGIN, screenHeight - height - 48);
         int y = switch (settings.corner()) {
-            case "middle_right" -> Math.max(MARGIN, (graphics.guiHeight() - height) / 2);
+            case "middle_right" -> Math.max(MARGIN, (screenHeight - height) / 2);
             case "bottom_left", "bottom_right" -> bottom;
             default -> MARGIN;
         };
-        if (settings.corner().equals("middle_right") && minimapVisible.getAsBoolean()) {
-            // The modpack's upper-right map needs space for its labels below the frame.
-            int belowMinimap = graphics.guiHeight() / 3 + 24;
-            if (right && belowMinimap <= bottom) {
-                y = Math.max(y, belowMinimap);
-            } else {
-                right = false;
-                left += 44;
-            }
-        }
-        int width = Math.min(settings.width(), graphics.guiWidth() / 2 - MARGIN - left);
-        if (width < 96) return;
-        int x = right ? graphics.guiWidth() - width - MARGIN : left;
+        if (reserveMinimap && right) y = Math.max(y, belowMinimap);
+        int x = right ? graphics.guiWidth() - Mth.ceil(width * scale) - MARGIN : left;
         String server = status == null || status.title().isBlank() ? text("hud_server").getString()
                 : ChatFormatting.stripFormatting(status.title());
         var names = server.split("\\s*\\|\\s*", 2);
-        var title = Component.literal(fit(font, names[0], width - 8))
-                .withStyle(ChatFormatting.BOLD);
-        graphics.drawString(font, title, x, y, GOLD, true);
         String subtitle = names.length > 1 ? names[1] : client.player.getGameProfile().getName();
-        graphics.drawString(font, fit(font, subtitle, width), x, y + ROW, MUTED, true);
 
-        int lineY = y + STATS_TOP;
-        for (var row : rows) {
+        var pose = graphics.pose();
+        pose.pushPose();
+        try {
+            pose.translate(x, y, 0);
+            pose.scale(scale, scale, 1f);
+            int trackColor = (settings.opacity() * 255 / 100 << 24) | TRACK;
+            drawContents(graphics, font, names[0], subtitle, rows, layout, width, trackColor);
+        } finally {
+            pose.popPose();
+        }
+    }
+
+    private static String instruction(MissionPackets.Entry entry) {
+        if (entry.canClaim()) return "\n" + MissionTrail.claim(entry);
+        if (!CampaignGuide.story(entry)) return "";
+        return switch (entry.id()) {
+            case "boas_vindas" -> "\nAperte B → Jornada";
+            case "parceiro" -> "\nM • Escolha o inicial";
+            case "visita_inicial" -> "\nBotão direito na guia";
+            case "primeira_captura" -> "\nUse uma Poké Bola";
+            case "treino_lago" -> "\nClique no Vigia";
+            case "treino_50", "treino_100" -> "\nTreine sua equipe";
+            default -> entry.id().startsWith("porto_") ? "\nBotão direito no NPC" : "\nDesafie o treinador";
+        };
+    }
+
+    private static Layout measure(Font font, List<MissionPackets.Entry> pins, int width, int screenHeight, int rowCount) {
+        var missions = new ArrayList<PinnedMission>(pins.size());
+        int fixedHeight = STATS_TOP;
+        if (!pins.isEmpty()) fixedHeight += PIN_GAP + PIN_HEADING;
+        for (var entry : pins) {
+            String count = entry.progress() + "/" + entry.goal();
+            int countWidth = font.width(count);
+            var lines = font.split(Component.literal(MissionClient.catalogText(entry.title()) + instruction(entry)), width);
+            int countRow = Math.max(0, lines.size() - 1);
+            if (!lines.isEmpty() && font.width(lines.getLast()) + countWidth + 6 > width) countRow++;
+            var pin = new PinnedMission(entry, lines, count, countWidth, countRow);
+            missions.add(pin);
+            fixedHeight += pin.height();
+        }
+        // Keep pinned titles intact. Drop secondary statistics before scaling on short windows.
+        int visibleRows = Math.clamp((screenHeight - 56 - fixedHeight) / ROW, 1, rowCount);
+        return new Layout(fixedHeight + visibleRows * ROW, visibleRows, missions);
+    }
+
+    private static void drawContents(GuiGraphics graphics, Font font, String server, String subtitle,
+                                     List<Info> rows, Layout layout, int width, int trackColor) {
+        var title = Component.literal(fit(font, server, width - 8)).withStyle(ChatFormatting.BOLD);
+        graphics.drawString(font, title, 0, 0, GOLD, true);
+        graphics.drawString(font, fit(font, subtitle, width), 0, ROW, MUTED, true);
+
+        int lineY = STATS_TOP;
+        for (var row : rows.subList(0, layout.visibleRows())) {
             String value = fit(font, row.value(), width / 2);
             int valueWidth = font.width(value);
-            graphics.drawString(font, fit(font, row.label(), width - valueWidth - 4), x, lineY, MUTED, true);
-            graphics.drawString(font, value, x + width - valueWidth, lineY, CREAM, true);
+            graphics.drawString(font, fit(font, row.label(), width - valueWidth - 4), 0, lineY, MUTED, true);
+            graphics.drawString(font, value, width - valueWidth, lineY, CREAM, true);
             lineY += ROW;
         }
-        if (!pins.isEmpty()) {
+        if (!layout.pins().isEmpty()) {
             lineY += PIN_GAP;
-            graphics.drawString(font, fit(font, text("hud_pins").getString(), width), x, lineY, GOLD, true);
+            graphics.drawString(font, fit(font, text("hud_pins").getString(), width), 0, lineY, GOLD, true);
             lineY += PIN_HEADING;
-            int trackColor = (settings.opacity() * 255 / 100 << 24) | TRACK;
-            for (var entry : pins) {
-                drawPin(graphics, font, entry, x, lineY, width, trackColor);
-                lineY += PIN_HEIGHT;
+            for (var pin : layout.pins()) {
+                drawPin(graphics, font, pin, lineY, width, trackColor);
+                lineY += pin.height();
             }
         }
     }
 
-    private static void drawPin(GuiGraphics graphics, Font font, MissionPackets.Entry entry, int x, int y, int width,
+    private static void drawPin(GuiGraphics graphics, Font font, PinnedMission pin, int y, int width,
                                 int trackColor) {
-        var count = entry.progress() + "/" + entry.goal();
-        int countWidth = font.width(count);
+        var entry = pin.entry();
         int color = entry.progress() >= entry.goal() ? GREEN : GOLD;
-        graphics.drawString(font, fit(font, MissionClient.catalogText(entry.title()), width - countWidth - 6), x, y, CREAM, true);
-        graphics.drawString(font, count, x + width - countWidth, y, color, true);
+        int titleY = y;
+        for (var line : pin.lines()) {
+            graphics.drawString(font, line, 0, titleY, CREAM, true);
+            titleY += ROW;
+        }
+        int countY = y + pin.countRow() * ROW;
+        graphics.drawString(font, pin.count(), width - pin.countWidth(), countY, color, true);
         int fill = Math.clamp((int) ((long) width * entry.progress() / Math.max(1, entry.goal())), 0, width);
-        graphics.fill(x, y + 11, x + width, y + 12, trackColor);
-        if (fill > 0) graphics.fill(x, y + 11, x + fill, y + 12, color);
+        int barY = countY + ROW + 1;
+        graphics.fill(0, barY, width, barY + 1, trackColor);
+        if (fill > 0) graphics.fill(0, barY, fill, barY + 1, color);
     }
 
     private static String fit(Font font, String text, int width) {
@@ -171,4 +224,13 @@ final class ServerScoreboard {
     }
 
     private record Info(String label, String value) {}
+
+    private record Layout(int height, int visibleRows, List<PinnedMission> pins) {}
+
+    private record PinnedMission(MissionPackets.Entry entry, List<FormattedCharSequence> lines, String count,
+                                 int countWidth, int countRow) {
+        int height() {
+            return (countRow + 1) * ROW + PIN_BAR_SPACE;
+        }
+    }
 }

@@ -149,12 +149,12 @@ tasks.register('journeyPack', Zip) {
     archiveFileName = "BigMonCraft-Jornada-${project.version}.zip"
     destinationDirectory = layout.buildDirectory.dir('distributions')
     from(tasks.named('remapJar')) { into 'mods' }
-    from('season') { into 'season' }
+    from('season') { into 'season'; exclude '**/__pycache__/**' }
     from('src/client/resources/assets/bigminecraftaddons/menus') {
         include 'treinador.json', 'services/*.json'
         into 'modelos/cliente/config/bigminecraftaddons/menus'
     }
-    from('src/main/resources/data/bigminecraftaddons/mission_defaults.json') {
+    from('season/porto/missions.json') {
         into 'modelos/servidor/config/bigminecraftaddons'
         rename { 'missions.json' }
     }
@@ -169,4 +169,12 @@ tasks.register('journeyPack', Zip) {
                 .replace('../README.md#compatibilidade', 'jornada.md') }
     }
     from('LICENSE')
+}
+
+processClientResources {
+    from('season/porto/porto.tsv') { into 'assets/bigminecraftaddons' }
+}
+
+processTestResources {
+    from('season/porto/missions.json') { into 'porto' }
 }

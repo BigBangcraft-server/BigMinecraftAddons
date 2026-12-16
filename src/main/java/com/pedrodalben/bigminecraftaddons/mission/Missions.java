@@ -142,6 +142,12 @@ public final class Missions {
                             }
                         }))));
 
+        CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) ->
+                dispatcher.register(Commands.literal("orientacao")
+                        .then(Commands.literal("central").executes(c -> orientation(c.getSource().getPlayerOrException(),"central","")))
+                        .then(Commands.literal("jornada").executes(c -> orientation(c.getSource().getPlayerOrException(),"jornada","")))
+                        .then(Commands.literal("fixar").then(Commands.argument("id",StringArgumentType.word())
+                                .executes(c -> orientation(c.getSource().getPlayerOrException(),"fixar",StringArgumentType.getString(c,"id")))))));
         CobblemonEvents.POKEMON_CAPTURED.subscribe(event -> {
             Missions service = active;
             if (service != null && event.getPlayer().getServer() == service.server) {
@@ -208,12 +214,53 @@ public final class Missions {
         return true;
     }
 
+    // UI telemetry cannot grant NPC visits, battle victories or captures.
+    private static int orientation(ServerPlayer player, String action, String id) {
+        Missions service=active;
+        if(service==null || !Porto.enabled(service.catalog) || service.server!=player.getServer()) return 0;
+        if(action.equals("fixar") && !service.catalog.fixedById.containsKey(id)
+                && service.catalog.config.daily().stream().noneMatch(m -> m.id().equals(id))) return 0;
+        player.addTag("bma_ui_"+action);
+        if(action.equals("jornada") && service.viewers.contains(player.getUUID())
+                && !JourneyBridge.inExpedition(player)) service.advance(player,Kind.OPEN_DIARY,m -> true);
+        return 1;
+    }
+
+    /** Called by BigMonNPCs after checking the actual entity interaction and distance. */
+    public static boolean visitNpc(ServerPlayer player,String npc) {
+        Missions service=active;
+        if(service==null || !Porto.enabled(service.catalog) || service.server!=player.getServer()
+                || !service.server.isSameThread() || Porto.dialogue(npc).isEmpty()) return false;
+        var state=player.getAttachedOrElse(PROGRESS,MissionState.EMPTY);
+        String goal=Porto.next(service.catalog,state);
+        if(goal.isEmpty()) return false;
+        String step=Porto.visit(npc);
+        if(service.catalog.complete(state,step)) return false;
+        if (!step.equals(goal)) {
+            player.sendSystemMessage(Component.literal("§eAntes desta visita • §f"+service.catalog.fixedById.get(goal).hint()));
+            return true;
+        }
+        if (JourneyBridge.inExpedition(player)) return true;
+        player.sendSystemMessage(Component.literal("§b"+Porto.dialogue(npc)));
+        service.advance(player,Kind.SIGNAL,m->m.id().equals(step));
+        return true;
+    }
+
+    private void deliverWelcome(ServerPlayer player,MissionDefinition mission) {
+        var result=claim(player,new MissionPackets.Claim(mission.id(),false,0,revision));
+        if(result==MissionPackets.Notice.CLAIMED) {
+            var item=BuiltInRegistries.ITEM.get(mission.reward().item());
+            player.sendSystemMessage(Component.literal("§aRecebeu "+mission.reward().count()+" × ").append(item.getDescription()));
+        } else player.sendSystemMessage(Component.literal("§ePrêmio guardado. Libere espaço e use B → Jornada → Resgatar."));
+    }
+
     /** Server API for the installed RCT campaign. Never accept milestone IDs from clients. */
     public static Set<String> journeyProgress(ServerPlayer player) {
         Missions service = journeyService(player);
         MissionState state = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
         Set<String> result = new HashSet<>();
         for (String id : state.fixed().keySet()) if (service.catalog.complete(state, id)) result.add(id);
+        if (Porto.enabled(service.catalog)) result.add("porto_ativo");
         return Set.copyOf(result);
     }
 
@@ -231,8 +278,10 @@ public final class Missions {
         if (Cobblemon.INSTANCE.getStorage().getParty(player).isEmpty()) return "INCOMPLETE";
         var state = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
         if (state.progress("parceiro", false).claimed()) return "ALREADY_CLAIMED";
+        if (!service.catalog.unlocked(state,service.catalog.fixedById.get("parceiro"))) return "INCOMPLETE";
         if (!take) return "READY";
         if (!service.catalog.complete(state, "parceiro")) service.advance(player, Kind.PARTY, mission -> true);
+        if (player.getAttachedOrElse(PROGRESS,MissionState.EMPTY).progress("parceiro",false).claimed()) return "CLAIMED";
         var result = service.claim(player, new MissionPackets.Claim("parceiro", false, 0, service.revision));
         if (service.subscribed(player.getUUID())) service.queue(player.getUUID(), result);
         return result.name();
@@ -280,6 +329,9 @@ public final class Missions {
 
     private void capture(ServerPlayer player, Pokemon pokemon) {
         if (!TrainerProfiles.capture(player, pokemon)) return;
+        String goal=Porto.next(catalog,player.getAttachedOrElse(PROGRESS,MissionState.EMPTY));
+        if (!goal.isEmpty() && !goal.equals("primeira_captura"))
+            player.sendSystemMessage(Component.literal("§ePokémon capturado! Para a campanha, termine o passeio antes de capturar outro. Próximo passo: "+catalog.fixedById.get(goal).title()));
         var species = pokemon.getSpecies().getResourceIdentifier();
         advance(player, MissionDefinition.Kind.CAPTURE, mission -> {
             var objective = mission.objective();
@@ -351,6 +403,7 @@ public final class Missions {
         if (mission.objective().type() != Kind.READ && before.progress(mission.id(), daily).count() < required
                 && after.progress(mission.id(), daily).count() >= required) {
             String cycle = daily ? Long.toString(after.daily().orElseThrow().day()) : "fixed";
+            if (!daily && Porto.enabled(catalog) && Porto.TOUR.contains(mission.id())) deliverWelcome(player,mission);
             TrainerInbox.post(player, "mission", cycle + "/" + mission.id(), mission.title());
             SeasonProgression.mission(player);
         }
@@ -364,6 +417,7 @@ public final class Missions {
     }
 
     private MissionState currentState(ServerPlayer player, MissionState stored, MissionCycle cycle) {
+        stored=Porto.migrate(catalog,stored);
         if (stored.daily().isPresent() && stored.daily().get().day() >= cycle.day()) {
             return stored;
         }
@@ -478,7 +532,7 @@ public final class Missions {
             int tick = server.getTickCount();
             if (viewers.add(id) && catalog != null && tick - nextInspection.getOrDefault(id, tick) >= 0) {
                 nextInspection.put(id, tick + 20);
-                advance(player, Kind.OPEN_DIARY, mission -> true);
+                if (!Porto.enabled(catalog)) advance(player, Kind.OPEN_DIARY, mission -> true);
                 if (!Cobblemon.INSTANCE.getStorage().getParty(player).isEmpty()) {
                     advance(player, Kind.PARTY, mission -> true);
                 }
@@ -517,6 +571,13 @@ public final class Missions {
 
     private void flush() {
         int tick = server.getTickCount();
+        if (tick%20==0 && Porto.enabled(catalog)) {
+            for (var p : server.getPlayerList().getPlayers()) {
+                var state=p.getAttachedOrElse(PROGRESS,MissionState.EMPTY);
+                if ("parceiro".equals(Porto.next(catalog,state)) && !JourneyBridge.inExpedition(p)
+                        && !Cobblemon.INSTANCE.getStorage().getParty(p).isEmpty()) advance(p,Kind.PARTY,m -> true);
+            }
+        }
         if (!hudViewers.isEmpty() && tick % 20 == 0) {
             var status = serverStatus();
             if (!status.equals(lastStatus)) {

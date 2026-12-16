@@ -236,7 +236,7 @@
   "screen.bigminecraftaddons.missions.choose_starter": "Escolher meu inicial",
   "screen.bigminecraftaddons.missions.my_trail": "Minha trilha · Cartão e próximo destino",
   "screen.bigminecraftaddons.missions.trainer_card_locked": "Capture um Pokémon selvagem para liberar seu Cartão de Treinador. Abra a Jornada com /jornada.",
-  "screen.bigminecraftaddons.missions.pin_hint": "Mostra esta missão e seu progresso no placar.",
+  "screen.bigminecraftaddons.missions.pin_hint": "Se houver destino, siga a trilha e o ícone de exclamação no mapa. A última rota fixada tem prioridade.",
   "screen.bigminecraftaddons.missions.unpin_hint": "Remove esta missão do placar.",
   "screen.bigminecraftaddons.trainer_panel.my_trail": "Minha trilha",
   "screen.bigminecraftaddons.missions.pin": "Fixar",

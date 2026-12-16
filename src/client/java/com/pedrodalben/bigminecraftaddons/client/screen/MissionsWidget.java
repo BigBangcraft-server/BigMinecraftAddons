@@ -2,6 +2,7 @@ package com.pedrodalben.bigminecraftaddons.client.screen;
 
 import static com.pedrodalben.bigminecraftaddons.client.mission.MissionClient.text;
 
+import com.pedrodalben.bigminecraftaddons.client.mission.CampaignGuide;
 import com.pedrodalben.bigminecraftaddons.client.mission.MissionClient;
 import com.pedrodalben.bigminecraftaddons.client.mission.ObjectiveHud;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets;
@@ -38,6 +39,7 @@ final class MissionsWidget {
     private boolean claiming;
     private boolean dailyExpired;
     private MissionPackets.Trail trail;
+    private String objective = "";
     private boolean previousStarter, previousTrail;
     private int pinRevision = -1;
 
@@ -92,11 +94,18 @@ final class MissionsWidget {
         }
         var filtered = board.missions().stream().filter(filter::accepts).toList();
         boolean campaign = filter == MenuDefinition.MissionFilter.NEXT || filter == MenuDefinition.MissionFilter.JOURNEY;
-        if (trail != null && campaign) {
+        var guided = campaign && CampaignGuide.supported(board);
+        var current = guided ? CampaignGuide.objective(board) : null;
+        objective = guided ? (current == null ? "" : current.id()) : (trail == null ? "" : trail.objective());
+        if (campaign && (guided || trail != null)) {
             // Keep the next playable task in view even after many unclaimed rewards.
             filtered = filtered.stream().sorted(java.util.Comparator.comparingInt(entry ->
-                    entry.id().equals(trail.objective()) ? 0 : entry.progress() < entry.goal()
-                            ? (entry.lock().isEmpty() ? 1 : 3) : entry.canClaim() ? 2 : 4)).toList();
+                    entry.id().equals(objective) ? 0 : entry.canClaim() ? 1 : entry.progress() < entry.goal()
+                            ? (entry.lock().isEmpty() ? 2 : 3) : 4)).toList();
+        }
+        if (!campaign && filter != MenuDefinition.MissionFilter.ALL) {
+            filtered = filtered.stream().sorted(java.util.Comparator.comparingInt(e ->
+                    e.canClaim() && !e.reading() ? 0 : e.claimed() ? 2 : 1)).toList();
         }
         List<MissionPackets.Entry> entries = filtered;
         if (filter == MenuDefinition.MissionFilter.NEXT) {
@@ -107,19 +116,20 @@ final class MissionsWidget {
             entries = next.stream().toList();
         }
         // The bonus battle lives in Desafios and never increases the campaign total.
-        if (campaign && trail != null && trail.objective().equals("revanche_final")) {
+        if (campaign && objective.equals("revanche_final")) {
             var bonus = board.missions().stream().filter(e -> e.id().equals("revanche_final") && !e.daily()).findFirst();
             if (bonus.isPresent()) {
                 entries = filter == MenuDefinition.MissionFilter.NEXT ? List.of(bonus.get())
                         : java.util.stream.Stream.concat(bonus.stream(), entries.stream()).toList();
             }
         }
-        if (campaign && trail != null && trail.objective().isEmpty()) {
+        if (campaign && (guided || trail != null) && objective.isEmpty()) {
             var prizes = filtered.stream().filter(MissionPackets.Entry::canClaim);
             entries = filter == MenuDefinition.MissionFilter.NEXT ? prizes.limit(1).toList() : filtered;
         }
-        boolean showStarter = campaign && trail != null && trail.objective().equals("primeira_captura")
-                && board.missions().stream().anyMatch(e -> e.id().equals("parceiro") && e.progress() < e.goal());
+        if (current != null && filter == MenuDefinition.MissionFilter.NEXT) entries = List.of(current);
+        boolean showStarter = campaign && (objective.equals("parceiro") || !guided && objective.equals("primeira_captura"))
+                && board.missions().stream().anyMatch(e -> e.id().equals("parceiro") && CampaignGuide.pending(e));
         if (previousStarter != showStarter || previousTrail != (campaign && trail != null) || !hasSameCards(entries)) {
             previousStarter = showStarter;
             previousTrail = campaign && trail != null;
@@ -143,7 +153,13 @@ final class MissionsWidget {
             } else if (ready > 0) {
                 totals += "   •   " + text("ready", ready).getString();
             }
-            if (campaign && trail != null) totals = MissionClient.catalogText(trail.status()) + "\n" + totals;
+            if (current != null && CampaignGuide.onboard(current)) {
+                totals = current.canClaim()
+                        ? "Libere espaço e resgate os suprimentos em Jornada.\n" + totals
+                        : "B → Jornada • A missão em destaque avança sozinha.\n" + totals;
+            } else if (campaign && trail != null && (!guided || objective.equals(trail.objective()))) {
+                totals = MissionClient.catalogText(trail.status()) + "\n" + totals;
+            }
             summary.text(Component.literal(totals));
         }
         if (resetTime != null) {
@@ -171,7 +187,7 @@ final class MissionsWidget {
         summary = null;
         List<io.wispforest.owo.ui.core.Component> children = new ArrayList<>();
         if (filter != MenuDefinition.MissionFilter.ALL && filter != MenuDefinition.MissionFilter.FIXED) {
-            if (trail != null && (filter == MenuDefinition.MissionFilter.JOURNEY || filter == MenuDefinition.MissionFilter.NEXT)) {
+            if ((trail != null || previousStarter) && (filter == MenuDefinition.MissionFilter.JOURNEY || filter == MenuDefinition.MissionFilter.NEXT)) {
                 if (previousStarter) {
                     var starter = Components.button(text("choose_starter"), button -> {
                         var client = net.minecraft.client.Minecraft.getInstance();
@@ -193,7 +209,7 @@ final class MissionsWidget {
                 }).textShadow(false);
                 route.sizing(Sizing.fill(), Sizing.fixed(19));
                 route.renderer((context, widget, delta) -> theme.drawButton(context, widget, MenuTheme.ButtonRole.ACTION, accent));
-                children.add(route);
+                if (trail != null) children.add(route);
             }
             summary = MenuScreen.label(Component.empty(), accent);
             summary.horizontalSizing(Sizing.fill());
@@ -227,9 +243,9 @@ final class MissionsWidget {
         String name = filter == MenuDefinition.MissionFilter.ALL ? (daily ? "daily" : "fixed")
                 : filter.getSerializedName();
         boolean story = filter == MenuDefinition.MissionFilter.NEXT || filter == MenuDefinition.MissionFilter.JOURNEY;
-        Component caption = (story && trail != null && trail.objective().equals("revanche_final")
+        Component caption = (story && objective.equals("revanche_final")
                 ? Component.literal("Nível 100 • desafio opcional")
-                : story && trail != null && trail.objective().isEmpty()
+                : story && trail != null && objective.isEmpty()
                 ? Component.literal("Trilha concluída • recompensas") : text(name).copy()).withStyle(ChatFormatting.BOLD);
         LabelComponent title = MenuScreen.label(caption, theme.colors.text());
         if (!compact) {
@@ -325,7 +341,9 @@ final class MissionsWidget {
         }
 
         void updateProgress() {
-            details.text(text("progress_reward", entry.progress(), entry.goal(), entry.rewardCount(), rewardName));
+            details.text(entry.canClaim() && !entry.reading()
+                    ? Component.literal("Concluída! Clique em Resgatar • " + entry.rewardCount() + "× " + rewardName.getString())
+                    : text("progress_reward", entry.progress(), entry.goal(), entry.rewardCount(), rewardName));
             int percent = Math.min(100, entry.progress() * 100 / Math.max(1, entry.goal()));
             progress.horizontalSizing(Sizing.fill(percent));
             claim.setMessage(text(!entry.lock().isEmpty() ? "locked"
@@ -339,7 +357,9 @@ final class MissionsWidget {
             claim.active(entry.canClaim() && !MissionClient.claiming() && !expired);
             boolean pinned = ObjectiveHud.pinned(entry);
             pin.setMessage(text(pinned ? "unpin" : "pin"));
-            pin.tooltip(text(pinned ? "unpin_hint" : "pin_hint"));
+            pin.tooltip(pinned && CampaignGuide.story(entry) && CampaignGuide.supported(displayed)
+                    ? Component.literal("Pausar esta etapa. A próxima será fixada automaticamente.")
+                    : text(pinned ? "unpin_hint" : "pin_hint"));
             pin.active(ObjectiveHud.canToggle(entry));
         }
     }

@@ -17,7 +17,7 @@ Pressione **B** para ver a próxima tarefa. O comando **/jornada** abre diretame
 
 ### Como se joga
 
-1. Digite **/jornada** e escolha o inicial. Retire o kit em **/trilha** ou na missão do inicial. Se acabar, há uma reposição de três Poké Bolas antes da primeira captura. A visita a Lia é opcional.
+1. Fale com Lia na chegada e abra **B → Jornada**. Visite a praça e o laboratório. Escolha o inicial com **M**. Siga as indicações até terminar o passeio no banco. Você recebe 16 Poké Bolas no percurso. Se acabar, há uma reposição antes da primeira captura em **/trilha**.
 2. Capture um selvagem. O Diário registra Aprendiz e o servidor entrega o Card do RCT. O inicial, ovos, presentes e trocas não completam a captura. Se a mochila estiver cheia, libere espaço. Pode recuperar um Card perdido em **/trilha** após cinco minutos da última emissão.
 3. Leve o Card, vença o Vigia e depois Marina para receber Desafiante e liberar a chave do Farol. Siga as outras cinco insígnias. O teto do Card limita o XP. O nível dos seus Pokémon depende do treino. Guarde os que passam do teto no PC.
 4. Depois do Eclipse, treine um parceiro até 50. Já pode enfrentar ginásios comunitários de nível 50. Para abrir o seu e entrar na ranked, vença **Maré Alta** com três espécies diferentes e a **Guarda do Pátio** com quatro em duplas. Nas duas provas todos devem estar aptos, ao menos um no nível 50 e nenhum acima. Derrotas mantêm o avanço e há cura entre tentativas.
@@ -57,28 +57,28 @@ Configure as arenas, os eventos e a zona de pesca no servidor de testes. Os resu
 
 ### Montagem do mapa
 
-Posicione o guia da cidade e o marco da Serra em entidades que aceitem interação e sejam permitidas pela proteção e pela lista de mobs. Atribua as tags `bma_guia` e `bma_serra_marco`, respectivamente, a uma única entidade de cada ponto. Use o UUID da entidade correta com `/tag <uuid> add bma_guia`. A interação deve completar o avanço `minecraft:player_interacted_with_entity`. Se o NPC interceptar o clique, use a ação de servidor documentada abaixo. A visita ao guia é obrigatória para Aprendiz.
+A chegada do Porto usa o clique no NPC virtual de Lia, com BigMonNPCs 1.2.0 e o [catálogo do Porto](../season/porto/README.md). Remova as antigas entidades bma_guia e bma_guia_txt. Preserve o marco bma_serra_marco para a exploração da Serra.
 
 Os treinadores têm equipes próprias e IDs exclusivos para a temporada. Para instalar um treinador no local escolhido, use `/rctmod trainer summon_persistent bma_lago <x> <y> <z>` com as coordenadas da arena. Confira se ele já existe antes de repetir o comando. O pacote permite revanches e usa `requiredDefeats` para ordenar o circuito. Cada avanço de vitória chama uma função da Jornada, que valida os pré-requisitos e rejeita repetições. As medalhas locais nunca geram insígnias oficiais.
 
 | Treinador | XYZ | ID do RCT | Nível | Limite após vencer | Marco |
 |---|---|---|---:|---:|---|
-| Vigia da ponte | `-5 80 -118` | `bma_vigia` | 8 | 13 | `treino_lago` |
-| Marina do Lago | `5 80 -118` | `bma_lago` | 13 | 20 | `insignia_agua` |
-| Iara do Bosque | `112 80 -118` | `bma_bosque` | 20 | 27 | `insignia_planta` |
-| Bento do Basalto | `224 80 -118` | `bma_basalto` | 27 | 34 | `insignia_rocha` |
-| Faísca da Serra | `224 80 -6` | `bma_serra` | 34 | 41 | `insignia_eletrico` |
-| Nina do Brejo | `224 80 106` | `bma_brejo` | 41 | 48 | `insignia_fantasma` |
-| Noah do Eclipse | `112 80 106` | `bma_eclipse` | 48 | 50 | `insignia_sombrio` |
-| Marina • Maré Alta | `0 80 -118` | `bma_prova_mare` | 50 | 50 | `prova_mare` |
-| Examinadora Lia • Guarda do Pátio | `-5 80 106` | `bma_prova_patio` | 50 | 55 | `prova_patio` |
-| Guardião da Liga | `0 80 106` | `bma_elite` | 55 | 62 | `elite` |
-| Campeã das Ruínas | `-112 80 106` | `bma_campeao` | 62 | 70 | `campeao_liga` |
-| Iara • Jardim antigo | `117 80 -118` | `bma_mestre_bosque` | 70 | 80 | `mestre_bosque` |
-| Bento • Fortaleza | `229 80 -118` | `bma_mestre_basalto` | 80 | 90 | `mestre_basalto` |
-| Faísca • Tempestade | `229 80 -6` | `bma_mestre_serra` | 90 | 95 | `mestre_serra` |
-| Noah • Eclipse total | `117 80 106` | `bma_mestre_eclipse` | 95 | 100 | `mestre_eclipse` |
-| Campeã • Além das Ruínas | `-107 80 106` | `bma_final` | 100 | 100 | `revanche_final` |
+| Vigia da ponte | `2176 116 -2522` | `bma_vigia` | 8 | 13 | `treino_lago` |
+| Marina do Lago | `2171 100 -2584` | `bma_lago` | 13 | 20 | `insignia_agua` |
+| Iara do Bosque | `2315 76 -2584` | `bma_bosque` | 20 | 27 | `insignia_planta` |
+| Bento do Basalto | `2465 65 -2584` | `bma_basalto` | 27 | 34 | `insignia_rocha` |
+| Faísca da Serra | `2465 81 -2457` | `bma_serra` | 34 | 41 | `insignia_eletrico` |
+| Nina do Brejo | `2470 66 -2284` | `bma_brejo` | 41 | 48 | `insignia_fantasma` |
+| Noah do Eclipse | `2315 82 -2284` | `bma_eclipse` | 48 | 50 | `insignia_sombrio` |
+| Marina • Maré Alta | `2181 100 -2584` | `bma_prova_mare` | 50 | 50 | `prova_mare` |
+| Examinadora Lia • Guarda do Pátio | `2171 95 -2278` | `bma_prova_patio` | 50 | 55 | `prova_patio` |
+| Guardião da Liga | `2181 95 -2278` | `bma_elite` | 55 | 62 | `elite` |
+| Campeã das Ruínas | `1998 69 -2273` | `bma_campeao` | 62 | 70 | `campeao_liga` |
+| Iara • Jardim antigo | `2325 76 -2584` | `bma_mestre_bosque` | 70 | 80 | `mestre_bosque` |
+| Bento • Fortaleza | `2475 65 -2584` | `bma_mestre_basalto` | 80 | 90 | `mestre_basalto` |
+| Faísca • Tempestade | `2475 81 -2457` | `bma_mestre_serra` | 90 | 95 | `mestre_serra` |
+| Noah • Eclipse total | `2325 82 -2284` | `bma_mestre_eclipse` | 95 | 100 | `mestre_eclipse` |
+| Campeã • Além das Ruínas | `2008 69 -2273` | `bma_final` | 100 | 100 | `revanche_final` |
 
 ## Integrações e limites
 
@@ -103,7 +103,7 @@ A API `com.pedrodalben.bigminecraftaddons.mission.Missions.recordMilestone(Serve
 | `torneio` | O organizador confirmou o resultado de um confronto. |
 | `safari` | O servidor validou espécie, área, ingresso e horário da captura. |
 | `chefe` | O evento confirmou a vitória e a participação válida do jogador. |
-| `visita_inicial`, `exploracao` | Alternativa para o NPC autorizado, se o clique não passar pelo avanço vanilla. |
+| `exploracao` | Alternativa para o marco da Serra se o clique não passar pelo avanço vanilla. |
 
 ## Verificações da temporada
 

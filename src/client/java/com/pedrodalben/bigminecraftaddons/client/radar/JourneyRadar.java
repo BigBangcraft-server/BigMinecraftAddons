@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import com.pedrodalben.bigminecraftaddons.client.mission.ObjectiveHud;
 import com.pedrodalben.bigminecraftaddons.radar.RadarPolicy.Signal;
+import com.pedrodalben.bigminecraftaddons.client.mission.MissionTrail;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -71,7 +72,31 @@ public final class JourneyRadar implements IClientPlugin {
                 });
     }
 
+    private MissionTrail.Focus tracked;
+    private MarkerOverlay destination;
+    @SuppressWarnings("deprecation")
+    private void updateGoal(MissionTrail.Focus goal) {
+        if (java.util.Objects.equals(tracked,goal)) return;
+        if (destination!=null) api.remove(destination);
+        destination=null;
+        tracked=goal;
+        if (goal==null) return;
+        int[] pixels=new int[24*24];
+        for(int y=0;y<24;y++) for(int x=0;x<24;x++) {
+            int d=Math.abs(x-11)+Math.abs(y-11);
+            if (d<=11) pixels[y*24+x]=d>=10?0xff191928:0xff39caff;
+            if (x>=10 && x<=12 && (y>=5 && y<=12 || y>=15 && y<=17)) pixels[y*24+x]=0xff191928;
+        }
+        var sprite=new RadarIcons.Sprite(pixels,24,24,12,12,16);
+        var marker=new MarkerOverlay(getModId(),goal.pos(),sprite.marker(Minecraft.getInstance().getWindow().getGuiScale()));
+        marker.setDimension(net.minecraft.world.level.Level.OVERWORLD)
+                .setActiveUIs(Context.UI.Minimap,Context.UI.Fullscreen).setTitle(goal.title());
+        try { api.show(marker); destination=marker; }
+        catch(Exception ex) { LoggerFactory.getLogger("MissionTrail").warn("Marcador indisponível",ex); }
+    }
+
     private void clear() {
+        updateGoal(null);
         contacts.values().forEach(Contact::hide);
         contacts.clear();
     }
@@ -81,6 +106,7 @@ public final class JourneyRadar implements IClientPlugin {
             clear();
             return;
         }
+        updateGoal(MissionTrail.focus());
         var now = System.nanoTime();
         double scale = client.getWindow().getGuiScale();
         contacts.values().removeIf(contact -> {

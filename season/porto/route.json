@@ -1,0 +1,162 @@
+[
+  {
+    "id": "bma_vigia",
+    "mission": "treino_lago",
+    "name": "Vigia da ponte",
+    "place": "Ponte do Lago",
+    "x": 2176,
+    "y": 116,
+    "z": -2522,
+    "level": 8
+  },
+  {
+    "id": "bma_lago",
+    "mission": "insignia_agua",
+    "name": "Marina do Lago",
+    "place": "Água Serena",
+    "x": 2171,
+    "y": 100,
+    "z": -2584,
+    "level": 13
+  },
+  {
+    "id": "bma_bosque",
+    "mission": "insignia_planta",
+    "name": "Iara do Bosque",
+    "place": "Copas",
+    "x": 2315,
+    "y": 76,
+    "z": -2584,
+    "level": 20
+  },
+  {
+    "id": "bma_basalto",
+    "mission": "insignia_rocha",
+    "name": "Bento do Basalto",
+    "place": "Ferraria",
+    "x": 2465,
+    "y": 65,
+    "z": -2584,
+    "level": 27
+  },
+  {
+    "id": "bma_serra",
+    "mission": "insignia_eletrico",
+    "name": "Faísca da Serra",
+    "place": "Para-raios",
+    "x": 2465,
+    "y": 81,
+    "z": -2457,
+    "level": 34
+  },
+  {
+    "id": "bma_brejo",
+    "mission": "insignia_fantasma",
+    "name": "Nina do Brejo",
+    "place": "Névoa",
+    "x": 2470,
+    "y": 66,
+    "z": -2284,
+    "level": 41
+  },
+  {
+    "id": "bma_eclipse",
+    "mission": "insignia_sombrio",
+    "name": "Noah do Eclipse",
+    "place": "Eclipse",
+    "x": 2315,
+    "y": 82,
+    "z": -2284,
+    "level": 48
+  },
+  {
+    "id": "bma_prova_mare",
+    "mission": "prova_mare",
+    "name": "Marina • Maré Alta",
+    "place": "Água Serena",
+    "x": 2181,
+    "y": 100,
+    "z": -2584,
+    "level": 50
+  },
+  {
+    "id": "bma_prova_patio",
+    "mission": "prova_patio",
+    "name": "Examinadora Lia • Guarda do Pátio",
+    "place": "Pátio da Elite",
+    "x": 2171,
+    "y": 95,
+    "z": -2278,
+    "level": 50
+  },
+  {
+    "id": "bma_elite",
+    "mission": "elite",
+    "name": "Guardião da Liga",
+    "place": "Pátio da Elite",
+    "x": 2181,
+    "y": 95,
+    "z": -2278,
+    "level": 55
+  },
+  {
+    "id": "bma_campeao",
+    "mission": "campeao_liga",
+    "name": "Campeã das Ruínas",
+    "place": "Observatório",
+    "x": 1998,
+    "y": 69,
+    "z": -2273,
+    "level": 62
+  },
+  {
+    "id": "bma_mestre_bosque",
+    "mission": "mestre_bosque",
+    "name": "Iara • Jardim antigo",
+    "place": "Copas",
+    "x": 2325,
+    "y": 76,
+    "z": -2584,
+    "level": 70
+  },
+  {
+    "id": "bma_mestre_basalto",
+    "mission": "mestre_basalto",
+    "name": "Bento • Fortaleza",
+    "place": "Ferraria",
+    "x": 2475,
+    "y": 65,
+    "z": -2584,
+    "level": 80
+  },
+  {
+    "id": "bma_mestre_serra",
+    "mission": "mestre_serra",
+    "name": "Faísca • Tempestade",
+    "place": "Para-raios",
+    "x": 2475,
+    "y": 81,
+    "z": -2457,
+    "level": 90
+  },
+  {
+    "id": "bma_mestre_eclipse",
+    "mission": "mestre_eclipse",
+    "name": "Noah • Eclipse total",
+    "place": "Eclipse",
+    "x": 2325,
+    "y": 82,
+    "z": -2284,
+    "level": 95
+  },
+  {
+    "id": "bma_final",
+    "mission": "revanche_final",
+    "name": "Campeã • Além das Ruínas",
+    "place": "Observatório",
+    "x": 2008,
+    "y": 69,
+    "z": -2273,
+    "level": 100
+  }
+]
