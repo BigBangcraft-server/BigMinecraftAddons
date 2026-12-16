@@ -6,7 +6,7 @@
       "id": "visita_inicial",
       "title": "Fale com a guia do Porto",
       "group": "intro",
-      "hint": "Na chegada, procure a guia destacada junto à escada da praça. Aproxime-se e clique nela com o botão direito. Ela entrega comida e explica como abrir a Jornada.",
+      "hint": "Fale com a guia na escada de /spawn. Explore o Porto, capture parceiros e vença Marina e Iara. Depois, volte ao laboratório para liberar o mundo aberto.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -239,9 +239,9 @@
     },
     {
       "id": "treino_lago",
-      "title": "Vença o Vigia da Ponte · Nv. 8",
+      "title": "Vença o Vigia da Ponte · Nv. 6",
       "group": "intro",
-      "hint": "Leve o Cartão de Treinador ao Vigia no meio da ponte. Vença para treinar até o nível 13. Resgate as duas Great Balls em B → Jornada e abra “Doces para o seu inicial” para receber 5 Doces de EXP XS.",
+      "hint": "Leve o Cartão ao Vigia na ponte. Ele usa um Bidoof de nível 6. A vitória libera o treino até 13. Resgate as Great Balls e os doces em B → Jornada.",
       "requires": [
         "rank_aprendiz"
       ],
@@ -274,8 +274,8 @@
     {
       "id": "preparo_lago",
       "title": "Opcional · Prepare a equipe para Marina do Lago",
-      "group": "league",
-      "hint": "Reúna 3 Pokémon de nível até 13 na equipe, com pelo menos um no nível 12 ou 13. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
+      "group": "pokemon",
+      "hint": "Explore a grama junto à ponte e as margens do lago. Reúna 3 parceiros de nível até 13, um deles no nível 10 ou mais. Resgate em B → Jornada. A preparação é opcional.",
       "requires": [
         "treino_lago"
       ],
@@ -290,9 +290,9 @@
     },
     {
       "id": "insignia_agua",
-      "title": "1/6 · Desafie Marina no Lago · Nv. 13",
+      "title": "1/6 · Marina do Lago · Nv. 11",
       "group": "league",
-      "hint": "Desafie Marina no Ginásio de Água. Ataques de Planta ou Elétrico são eficazes contra Água. Vença para liberar o Farol, treinar até o nível 20 e seguir até Iara no Bosque. Resgate em B → Jornada.",
+      "hint": "Marina usa Psyduck e Poliwag. Treine nos jardins e na ponte. Golpes de Planta e Elétrico ajudam. Vença para liberar o Farol e o treino até 20. Resgate em B → Jornada e siga para o Bosque.",
       "requires": [
         "treino_lago"
       ],
@@ -325,8 +325,8 @@
     {
       "id": "preparo_bosque",
       "title": "Opcional · Prepare a equipe para Iara do Bosque",
-      "group": "league",
-      "hint": "Reúna 3 Pokémon de nível até 20 na equipe, com pelo menos um no nível 19 ou 20. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
+      "group": "pokemon",
+      "hint": "Explore a grama entre o Lago e o Bosque. Reúna 3 parceiros até o nível 20, um deles no nível 15 ou mais. Resgate em B → Jornada. Você pode desafiar Iara sem concluir a preparação.",
       "requires": [
         "insignia_agua"
       ],
@@ -341,9 +341,9 @@
     },
     {
       "id": "insignia_planta",
-      "title": "2/6  Iara do Bosque · Nv. 20",
+      "title": "2/6 · Iara do Bosque · Nv. 16",
       "group": "league",
-      "hint": "Encontre Iara na estufa da vila das Copas. Use golpes de Fogo ou Voador contra os Pokémon de Planta. A segunda insígnia permite treinar até o nível 27. Ao concluir, use B → Jornada → Resgatar.",
+      "hint": "Desafie Iara na estufa das Copas. Tente golpes de Fogo ou Voador. A vitória libera o treino até 27. Resgate em B → Jornada e volte à pesquisadora em /warp laboratorio para receber a licença.",
       "requires": [
         "insignia_agua"
       ],
@@ -357,12 +357,29 @@
       }
     },
     {
-      "id": "preparo_basalto",
-      "title": "Opcional · Prepare a equipe para Bento do Basalto",
+      "id": "licenca_porto",
+      "title": "Receba a Licença de Explorador",
       "group": "league",
-      "hint": "Reúna 3 Pokémon de nível até 27 na equipe, com pelo menos um no nível 26 ou 27. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
+      "hint": "Use /warp laboratorio. Fale com a pesquisadora no balcão com 7 espaços livres para receber o kit. A licença libera /rtp, construção no survival e proteção de terrenos. Resgate em B → Jornada se necessário.",
       "requires": [
         "insignia_planta"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "minecraft:bread",
+        "count": 16
+      }
+    },
+    {
+      "id": "preparo_basalto",
+      "title": "Opcional · Prepare a equipe para Bento do Basalto",
+      "group": "pokemon",
+      "hint": "Reúna 3 Pokémon de nível até 27 na equipe, com pelo menos um no nível 26 ou 27. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
+      "requires": [
+        "licenca_porto"
       ],
       "objective": {
         "type": "signal",
@@ -379,7 +396,7 @@
       "group": "league",
       "hint": "Procure Bento no ginásio da Ferraria. Golpes de Água ou Planta ajudam a vencer os Pokémon de Rocha. A terceira insígnia libera o treino até o nível 34. Ao concluir, use B → Jornada → Resgatar.",
       "requires": [
-        "insignia_planta"
+        "licenca_porto"
       ],
       "objective": {
         "type": "signal",
@@ -393,7 +410,7 @@
     {
       "id": "preparo_serra",
       "title": "Opcional · Prepare a equipe para Faísca da Serra",
-      "group": "league",
+      "group": "pokemon",
       "hint": "Reúna 4 Pokémon de nível até 34 na equipe, com pelo menos um no nível 33 ou 34. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
       "requires": [
         "insignia_rocha"
@@ -427,7 +444,7 @@
     {
       "id": "preparo_brejo",
       "title": "Opcional · Prepare a equipe para Nina do Brejo",
-      "group": "league",
+      "group": "pokemon",
       "hint": "Reúna 4 Pokémon de nível até 41 na equipe, com pelo menos um no nível 40 ou 41. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
       "requires": [
         "insignia_eletrico"
@@ -461,7 +478,7 @@
     {
       "id": "preparo_eclipse",
       "title": "Opcional · Prepare a equipe para Noah do Eclipse",
-      "group": "league",
+      "group": "pokemon",
       "hint": "Reúna 5 Pokémon de nível até 48 na equipe, com pelo menos um no nível 47 ou 48. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
       "requires": [
         "insignia_fantasma"
@@ -1163,7 +1180,10 @@
       "reward": {
         "item": "minecraft:torch",
         "count": 12
-      }
+      },
+      "requires": [
+        "licenca_porto"
+      ]
     },
     {
       "id": "exploracao",
@@ -1177,7 +1197,10 @@
       "reward": {
         "item": "minecraft:spyglass",
         "count": 1
-      }
+      },
+      "requires": [
+        "licenca_porto"
+      ]
     },
     {
       "id": "cambio",
@@ -1483,7 +1506,7 @@
       "id": "guia_base",
       "title": "04  Survival e proteção",
       "group": "guide",
-      "hint": "Abra o mapa do FTB Chunks e reivindique os terrenos da base. Confira quem faz parte da sua equipe no FTB Teams antes de guardar itens de valor.",
+      "hint": "Vença Marina e Iara e volte à pesquisadora do laboratório para receber a licença. Use /rtp para explorar. Fora do Porto, construa sua base e proteja os terrenos no mapa do FTB Chunks. Confira os membros da equipe no FTB Teams.",
       "objective": {
         "type": "read",
         "count": 1

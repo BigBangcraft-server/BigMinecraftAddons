@@ -46,6 +46,7 @@ public final class MissionTrail {
                 && e.getName().getString().contains("Mestre das Expedições");
         String profile=switch(id) {
             case "visita_inicial" -> "Guia_SPAWN";
+            case "licenca_porto" -> "Guia_P02";
             case "porto_p01","porto_p02","porto_p03","porto_p04","porto_p05","porto_p06",
                  "porto_p07","porto_p08","porto_p09" -> "Guia_" + id.substring(6).toUpperCase(Locale.ROOT);
             case "safari" -> "Guia_S01";

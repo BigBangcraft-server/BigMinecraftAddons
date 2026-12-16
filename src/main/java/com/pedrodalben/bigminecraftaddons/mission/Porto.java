@@ -30,7 +30,7 @@ final class Porto {
     }
     static String dialogue(String npc) {
         return switch (npc) {
-            case "spawn" -> "Bem-vindo ao Porto! Sou Lia. Leve estes pães e abra a Central com B. Clique em Jornada para ver sua primeira visita.";
+            case "spawn" -> "Bem-vindo ao Porto! Sou Lia. Leve estes pães e abra a Central com B. Abra Jornada. Explore o Porto até vencer Marina e Iara. Depois, volte ao laboratório para liberar o mundo aberto.";
             case "p01" -> "Sou o sineiro. As vitórias nos ginásios liberam novos níveis de treino. Guarde estas bolas até terminar a visita. O laboratório fica a oeste.";
             case "p02" -> "As frutas ajudam seu parceiro a recuperar a vida. Escolha seu inicial com M. Se já escolheu, siga para a Casa das Caixas.";
             case "p06" -> "Aqui você pode ver os prêmios das caixas antes de abrir uma. A chave do Farol é diferente. O comandante da estação vai explicar.";

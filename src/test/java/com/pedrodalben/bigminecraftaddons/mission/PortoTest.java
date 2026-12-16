@@ -62,6 +62,12 @@ class PortoTest {
         assertSame(state,signal(state,"insignia_agua"));
         assertFalse(catalog.complete(state,"insignia_planta"));
         assertTrue(catalog.unlocked(state,catalog.fixedById.get("insignia_planta")));
+        assertSame(state, signal(state,"licenca_porto"));
+        var won=signal(state,"insignia_planta");
+        assertFalse(catalog.unlocked(won,catalog.fixedById.get("insignia_rocha")));
+        var licensed=signal(won,"licenca_porto");
+        assertTrue(catalog.unlocked(licensed,catalog.fixedById.get("insignia_rocha")));
+        assertSame(licensed,signal(licensed,"licenca_porto"));
         for (var m:catalog.config.fixed()) {
             if (m.id().equals("insignia_planta") || (catalog.complete(state,"insignia_planta")
                     && (m.group().equals("league") || m.id().equals("revanche_final")))) {

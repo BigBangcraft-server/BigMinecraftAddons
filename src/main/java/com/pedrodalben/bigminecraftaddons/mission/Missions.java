@@ -43,6 +43,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -232,6 +233,27 @@ public final class Missions {
         if(service==null || !Porto.enabled(service.catalog) || service.server!=player.getServer()
                 || !service.server.isSameThread() || Porto.dialogue(npc).isEmpty()) return false;
         var state=player.getAttachedOrElse(PROGRESS,MissionState.EMPTY);
+        if (npc.equals("p02") && service.catalog.fixedById.containsKey("licenca_porto")
+                && service.catalog.complete(state,"insignia_planta") && !service.catalog.complete(state,"licenca_porto")) {
+            if (JourneyBridge.inExpedition(player)) return true;
+            if (player.getInventory().items.stream().filter(ItemStack::isEmpty).count()<7) {
+                player.sendSystemMessage(Component.literal("§eLibere 7 espaços na mochila e fale comigo para receber sua licença e o kit de exploração."));
+                return true;
+            }
+            if (!recordMilestone(player,"licenca_porto")) return true;
+            for (var item : List.of(new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE),
+                    new ItemStack(net.minecraft.world.item.Items.IRON_AXE), new ItemStack(net.minecraft.world.item.Items.IRON_SHOVEL),
+                    new ItemStack(net.minecraft.world.item.Items.WHITE_BED),
+                    new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("cobblemon:poke_ball")),8),
+                    new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("cobblemon:potion")),3)))
+                player.getInventory().placeItemBackInInventory(item);
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal("§bLicença de Explorador • /rtp")));
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal("§6Mundo aberto desbloqueado!")));
+            player.playNotifySound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS,1,1);
+            player.serverLevel().sendParticles(player,net.minecraft.core.particles.ParticleTypes.FIREWORK,true,player.getX(),player.getY()+1,player.getZ(),32,.6,.6,.6,.08);
+            player.sendSystemMessage(Component.literal("§bPesquisadora §f• Duas insígnias! Você está pronto para explorar além das ruínas. Use /rtp, construa sua base e proteja o terreno pelo FTB Chunks. Volte com /spawn. A próxima parada é a Ferraria de Bento."));
+            return true;
+        }
         String goal=Porto.next(service.catalog,state);
         if(goal.isEmpty()) return false;
         String step=Porto.visit(npc);
@@ -403,7 +425,7 @@ public final class Missions {
         if (mission.objective().type() != Kind.READ && before.progress(mission.id(), daily).count() < required
                 && after.progress(mission.id(), daily).count() >= required) {
             String cycle = daily ? Long.toString(after.daily().orElseThrow().day()) : "fixed";
-            if (!daily && Porto.enabled(catalog) && Porto.TOUR.contains(mission.id())) deliverWelcome(player,mission);
+            if (!daily && Porto.enabled(catalog) && (Porto.TOUR.contains(mission.id()) || mission.id().equals("licenca_porto"))) deliverWelcome(player,mission);
             TrainerInbox.post(player, "mission", cycle + "/" + mission.id(), mission.title());
             SeasonProgression.mission(player);
         }

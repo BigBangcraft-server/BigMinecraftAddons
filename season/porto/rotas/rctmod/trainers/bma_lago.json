@@ -1,0 +1,13 @@
+{
+  "name": "Marina do Lago",
+  "team": [
+    {
+      "species": "psyduck",
+      "level": 9
+    },
+    {
+      "species": "poliwag",
+      "level": 11
+    }
+  ]
+}

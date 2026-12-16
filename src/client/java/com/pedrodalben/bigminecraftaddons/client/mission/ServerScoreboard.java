@@ -151,6 +151,7 @@ final class ServerScoreboard {
             case "parceiro" -> "\nM • Escolha o inicial";
             case "visita_inicial" -> "\nBotão direito na guia";
             case "primeira_captura" -> "\nUse uma Poké Bola";
+            case "licenca_porto" -> "\n/warp laboratorio";
             case "treino_lago" -> "\nClique no Vigia";
             case "treino_50", "treino_100" -> "\nTreine sua equipe";
             default -> entry.id().startsWith("porto_") ? "\nBotão direito no NPC" : "\nDesafie o treinador";

@@ -1,0 +1,14 @@
+{
+  "type": "normal",
+  "battleCooldownTicks": 240,
+  "maxTrainerDefeats": -1,
+  "maxTrainerWins": -1,
+  "optional": false,
+  "spawnWeightFactor": 0.0,
+  "requiredDefeats": [],
+  "forceBattleOnSight": false,
+  "series": [
+    "bigmoncraft"
+  ],
+  "relativeLevelCap": 0
+}

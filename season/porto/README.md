@@ -20,3 +20,13 @@ O JAR inclui porto.tsv. Uma cópia em config/bigminecraftaddons/porto.tsv com os
 Use `python3 season/porto/validar.py` para verificar os 42 destinos, textos e 27 trechos. Veja [a auditoria](AUDITORIA.md) para atualizar a malha quando o mundo mudar. O Mestre das Expedições na estação é separado do comandante. mestre.console registra sua criação.
 
 Os testes PortoTest usam o catálogo da temporada, com persistência, migração, ordenação, bloqueios e tamanho do pacote. Os testes CampaignGuideTest cobrem a seleção do destino. Confira no jogo o clique fora de ordem, as revisitas, as teclas B e M, a troca do alvo após a captura e a vitória em cada ginásio.
+
+## Licença de Explorador
+
+A primeira captura vem depois da visita ao banco. O Vigia usa Bidoof 6, Marina usa Psyduck 9 e Poliwag 11 e Iara usa Oddish 13, Deerling 15 e Ivysaur 16. Os limites do jogador são 10, 13, 20 e 27. Os bônus de preparação aparecem na seção Pokémon e são opcionais.
+
+Depois da segunda insígnia, use `/warp laboratorio` e fale com a pesquisadora P02 com sete espaços livres. A conclusão de `licenca_porto` libera o mundo aberto. O kit inclui pão, ferramentas de ferro, cama, Poké Bolas e poções. O Farol permanece disponível a partir da primeira insígnia.
+
+Para instalar, use o catálogo em `config/bigminecraftaddons/missions.json`. Copie `route.json` e `porto.json` para `datapacks/rotas/data/bigminecraftaddons/journey/` e aplique `rotas/rctmod/` em `datapacks/rotas/data/rctmod/`. Publique junto com os mods Gyms, NPCs e Addons da mesma revisão da temporada. O cliente recebe somente o Addons. Execute `python3 validar.py` e `python3 limites.py` antes de publicar.
+
+A fronteira vale para sobrevivência e aventura. Criativo e espectador ficam livres para vistoria. As instâncias do Safári e das expedições mantêm suas próprias regras. Os pontos de retorno usam piso sólido, com a praça como alternativa. As áreas de captura usam grama com céu aberto em chunks carregados. Para cada área, o servidor registra a primeira geração bem-sucedida após iniciar.

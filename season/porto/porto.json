@@ -1,0 +1,129 @@
+{
+  "border": [
+    [
+      2090,
+      -2638
+    ],
+    [
+      2355,
+      -2638
+    ],
+    [
+      2380,
+      -2580
+    ],
+    [
+      2380,
+      -2515
+    ],
+    [
+      2285,
+      -2470
+    ],
+    [
+      2285,
+      -2360
+    ],
+    [
+      2200,
+      -2328
+    ],
+    [
+      2110,
+      -2328
+    ],
+    [
+      2100,
+      -2289
+    ],
+    [
+      2027,
+      -2289
+    ],
+    [
+      2027,
+      -2355
+    ],
+    [
+      2090,
+      -2400
+    ]
+  ],
+  "zones": [
+    {
+      "name": "Jardins",
+      "x": 2176,
+      "z": -2450,
+      "rx": 72,
+      "rz": 54,
+      "min": 3,
+      "max": 6,
+      "species": [
+        "rattata",
+        "pidgey",
+        "caterpie",
+        "budew"
+      ]
+    },
+    {
+      "name": "Ponte",
+      "x": 2176,
+      "z": -2524,
+      "rx": 52,
+      "rz": 20,
+      "min": 4,
+      "max": 8,
+      "species": [
+        "bidoof",
+        "starly",
+        "sentret",
+        "pidgey"
+      ]
+    },
+    {
+      "name": "Lago",
+      "x": 2176,
+      "z": -2580,
+      "rx": 64,
+      "rz": 36,
+      "min": 6,
+      "max": 10,
+      "species": [
+        "psyduck",
+        "wooper",
+        "pawmi",
+        "shinx"
+      ]
+    },
+    {
+      "name": "Bosque",
+      "x": 2318,
+      "z": -2580,
+      "rx": 54,
+      "rz": 44,
+      "min": 8,
+      "max": 14,
+      "species": [
+        "oddish",
+        "bellsprout",
+        "caterpie",
+        "weedle"
+      ]
+    },
+    {
+      "name": "Colinas",
+      "x": 2254,
+      "z": -2525,
+      "rx": 25,
+      "rz": 22,
+      "min": 10,
+      "max": 16,
+      "species": [
+        "geodude",
+        "sandshrew",
+        "vulpix",
+        "growlithe"
+      ]
+    }
+  ]
+}
