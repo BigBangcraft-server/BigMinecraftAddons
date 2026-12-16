@@ -255,6 +255,23 @@
       }
     },
     {
+      "id": "preparo_lago",
+      "title": "Opcional · Prepare a equipe para Marina do Lago",
+      "group": "league",
+      "hint": "Reúna 3 Pokémon de nível até 13 na equipe, com pelo menos um no nível 12 ou 13. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
+      "requires": [
+        "treino_lago"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:poke_ball",
+        "count": 8
+      }
+    },
+    {
       "id": "insignia_agua",
       "title": "1/6 · Desafie Marina no Lago · Nv. 13",
       "group": "league",
@@ -289,6 +306,23 @@
       }
     },
     {
+      "id": "preparo_bosque",
+      "title": "Opcional · Prepare a equipe para Iara do Bosque",
+      "group": "league",
+      "hint": "Reúna 3 Pokémon de nível até 20 na equipe, com pelo menos um no nível 19 ou 20. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
+      "requires": [
+        "insignia_agua"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:potion",
+        "count": 3
+      }
+    },
+    {
       "id": "insignia_planta",
       "title": "2/6  Iara do Bosque · Nv. 20",
       "group": "league",
@@ -303,6 +337,23 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 3
+      }
+    },
+    {
+      "id": "preparo_basalto",
+      "title": "Opcional · Prepare a equipe para Bento do Basalto",
+      "group": "league",
+      "hint": "Reúna 3 Pokémon de nível até 27 na equipe, com pelo menos um no nível 26 ou 27. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
+      "requires": [
+        "insignia_planta"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:exp_candy_s",
+        "count": 2
       }
     },
     {
@@ -323,6 +374,23 @@
       }
     },
     {
+      "id": "preparo_serra",
+      "title": "Opcional · Prepare a equipe para Faísca da Serra",
+      "group": "league",
+      "hint": "Reúna 4 Pokémon de nível até 34 na equipe, com pelo menos um no nível 33 ou 34. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
+      "requires": [
+        "insignia_rocha"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:great_ball",
+        "count": 5
+      }
+    },
+    {
       "id": "insignia_eletrico",
       "title": "4/6  Faísca da Serra · Nv. 34",
       "group": "league",
@@ -340,6 +408,23 @@
       }
     },
     {
+      "id": "preparo_brejo",
+      "title": "Opcional · Prepare a equipe para Nina do Brejo",
+      "group": "league",
+      "hint": "Reúna 4 Pokémon de nível até 41 na equipe, com pelo menos um no nível 40 ou 41. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
+      "requires": [
+        "insignia_eletrico"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:potion",
+        "count": 4
+      }
+    },
+    {
       "id": "insignia_fantasma",
       "title": "5/6  Nina do Brejo · Nv. 41",
       "group": "league",
@@ -354,6 +439,23 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 6
+      }
+    },
+    {
+      "id": "preparo_eclipse",
+      "title": "Opcional · Prepare a equipe para Noah do Eclipse",
+      "group": "league",
+      "hint": "Reúna 5 Pokémon de nível até 48 na equipe, com pelo menos um no nível 47 ou 48. Use /rtp para explorar e treinar. Volte com /spawn e siga /trilha. Resgate em B → Jornada. Você pode desafiar o líder sem concluir esta tarefa.",
+      "requires": [
+        "insignia_fantasma"
+      ],
+      "objective": {
+        "type": "signal",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:exp_candy_s",
+        "count": 2
       }
     },
     {
