@@ -1,5 +1,7 @@
 # Big Minecraft Addons
 
+Na versão 0.4.3 do BigMonCraft, a Central do Treinador abre a loja pelo comando `/easyvip comprar`. A missão que dependia de profissões foi retirada. Para concluir Dois Marcos, visite a Serra e registre 20 capturas. Os contratos das expedições continuam independentes. Atualize o JAR do cliente e do servidor em conjunto e revise missões personalizadas já instaladas.
+
 Mod Java de código aberto com extensões para o Cobblemon no Fabric.
 
 ## Radar da Pokédex

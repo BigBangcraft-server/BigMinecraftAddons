@@ -100,8 +100,12 @@ class JourneyTest {
     void proofOrderAndPermanentAccessDoNotDependOnContractsOrClaims() {
         var player = catalog.advance(empty(), Kind.CAPTURE, mission -> mission.id().equals("primeira_captura"));
         for (String id : List.of("treino_lago", "insignia_agua", "insignia_planta", "insignia_rocha",
-                "insignia_eletrico", "insignia_fantasma", "insignia_sombrio", "exploracao", "contrato",
+                "insignia_eletrico", "insignia_fantasma", "insignia_sombrio", "exploracao",
                 "prova_patio", "prova_mare", "elite", "campeao_liga")) player = signal(player, id);
+        assertFalse(catalog.complete(player, "dois_marcos"));
+        for (int i = 0; i < 20; i++) {
+            player = catalog.advance(player, Kind.CAPTURE, mission -> mission.id().equals("colecao"));
+        }
         assertTrue(catalog.complete(player, "dois_marcos"));
         assertFalse(catalog.complete(player, "rank_veterano"));
         assertFalse(catalog.complete(player, "elite"));

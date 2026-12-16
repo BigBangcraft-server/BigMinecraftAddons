@@ -310,6 +310,10 @@ final class MenuScreen extends TrainerScreen {
         boolean trail = MissionClient.trail() != null && config.command().equals("rankup");
         String destination = trail ? "trilha" : config.command();
         var node = connection == null ? null : connection.getCommands().getRoot().getChild(destination);
+        if (node != null && destination.equals("easyvip")) {
+            // EasyVip aceita a ação pelo argumento dinâmico shop_action.
+            destination += " comprar";
+        }
         if (node != null && destination.equals("pokemarket") && node.getChild("browse") != null) {
             node = node.getChild("browse");
             destination += " browse";

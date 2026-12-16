@@ -163,9 +163,9 @@
         },
         {
           "type": "service",
-          "command": "jobs",
-          "label": "Profissões e contratos",
-          "icon": "minecraft:iron_pickaxe"
+          "command": "easyvip",
+          "label": "VIPs da temporada",
+          "icon": "minecraft:amethyst_shard"
         },
         {
           "type": "service",

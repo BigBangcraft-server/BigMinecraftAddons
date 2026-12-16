@@ -899,20 +899,6 @@
       }
     },
     {
-      "id": "contrato",
-      "title": "Trabalho bem feito",
-      "group": "extras",
-      "hint": "Entregue um contrato de profissão no Essentials. Atividade opcional da jornada.",
-      "objective": {
-        "type": "signal",
-        "count": 1
-      },
-      "reward": {
-        "item": "cobblemon:oran_berry",
-        "count": 4
-      }
-    },
-    {
       "id": "cambio",
       "title": "Primeiro câmbio",
       "group": "extras",
@@ -1169,11 +1155,10 @@
       "id": "dois_marcos",
       "title": "Dois caminhos",
       "group": "extras",
-      "hint": "Extra opcional. Combine duas atividades entre visita à Serra, 20 capturas e um contrato.",
+      "hint": "Visite a Serra e capture 20 Pokémon durante a jornada.",
       "requires": [
         "exploracao",
-        "colecao",
-        "contrato"
+        "colecao"
       ],
       "minimum": 2,
       "objective": {
@@ -1285,9 +1270,9 @@
     },
     {
       "id": "guia_tarefas",
-      "title": "08  Diárias e contratos",
+      "title": "08  Missões diárias",
       "group": "guide",
-      "hint": "Confira as três diárias e resgate antes da renovação indicada. Os contratos de profissão ficam em Rede → Profissões.",
+      "hint": "Confira as três diárias e resgate suas recompensas antes da renovação indicada.",
       "objective": {
         "type": "read",
         "count": 1

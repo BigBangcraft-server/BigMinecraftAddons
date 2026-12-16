@@ -10,7 +10,6 @@
     "raid.RaidCrystalBlockMixin",
     "raid.RaidJoinMixin",
     "raid.RaidRequestMixin",
-    "journey.ContractMixin",
     "journey.MarketMixin"
   ],
   "injectors": {
