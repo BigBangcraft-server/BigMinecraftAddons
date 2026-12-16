@@ -134,9 +134,9 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             long t=Math.max(0,privateView.expires/1000-lastSecond);
             qrCountdown.text(Component.literal("    Expira em %02d:%02d:%02d".formatted(t/3600,t/60%60,t%60)));
         }
-        if (privateView!=null && privateView.links.containsKey(1) && privateView.expires>0 && privateView.expires<=menu.serverClock()) {
-            privateView.links.remove(1);
-            privateView.items.remove(1);
+        if (privateView!=null && !privateView.links.isEmpty() && privateView.expires>0 && privateView.expires<=menu.serverClock()) {
+            privateView.links.keySet().forEach(privateView.items::remove);
+            privateView.links.clear();
             redraw();
         }
         if (qr != null && privateView.expires <= menu.serverClock()) {
@@ -210,10 +210,12 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
                 || minecraft.screen != this || minecraft.gameMode == null || !menu.allows(logical, button)) return;
         if (!menu.ticket.isEmpty() && privateView == null) return;
         pending = true;
-        if (privateView != null) {
-            if (privateView.input && logical == 1 && email != null) {
+        if (menu.vip) {
+            String token = privateView == null ? menu.vipButton(logical) : privateView.buttons.get(logical);
+            if (token == null || token.isEmpty()) { closeMenu(); return; }
+            if (privateView != null && logical == privateView.inputSlot && email != null) {
                 VipPrivateView.fetch(menu.ticket,email.getValue().strip()).whenCompleteAsync((data,error)->{
-                    if (minecraft.screen != this) return;
+                    if (minecraft.screen != this || minecraft.player == null || minecraft.player.containerMenu != menu) return;
                     if (error != null || !data.has("contact")) {
                         pending = false;
                         email.setValue("");
@@ -221,9 +223,9 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
                         return;
                     }
                     email.setValue("");
-                    privateView.reply(logical,data.get("contact").getAsString());
+                    VipPrivateView.reply(token,data.get("contact").getAsString());
                 },minecraft);
-            } else privateView.reply(logical,"");
+            } else VipPrivateView.reply(token,"");
             return;
         }
         minecraft.gameMode.handleInventoryMouseClick(menu.containerId, menu.position(logical), button,

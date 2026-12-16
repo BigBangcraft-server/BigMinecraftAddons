@@ -37,6 +37,7 @@ public final class ServiceMenu extends ChestMenu {
     public final long previewMask;
     private final long highlighted;
     private final ServiceSlots actions;
+    private final String[] vipButtons;
     private int revision;
     private final long openedAtNanos = System.nanoTime();
     private final long serverTime;
@@ -53,6 +54,10 @@ public final class ServiceMenu extends ChestMenu {
         ticket = vip ? data.getString("vip_ticket") : "";
         previewMask = vip ? data.getLong("vip_items") : 0;
         actions = new ServiceSlots(size, data.getIntArray("slots"), data.getLong("primary"), data.getLong("secondary"));
+        vipButtons = vip && ticket.isEmpty() ? new String[size] : null;
+        if (vipButtons != null) {
+            for (int i = 0; i < size; i++) vipButtons[i] = data.getString("vip_button_" + i);
+        }
         back = data.contains("back") ? data.getInt("back") : -1;
         close = data.contains("close") ? data.getInt("close") : -1;
         pagination = data.getBoolean("pagination");
@@ -60,6 +65,10 @@ public final class ServiceMenu extends ChestMenu {
         serverTime = data.getLong("server_time");
         frame = data.getInt("frame") & 0xFFFFFF;
         backdrop = data.getInt("backdrop") & 0xFFFFFF;
+    }
+
+    public String vipButton(int logical) {
+        return vipButtons == null || !allows(logical, 0) ? "" : vipButtons[position(logical)];
     }
 
     public int position(int logical) {

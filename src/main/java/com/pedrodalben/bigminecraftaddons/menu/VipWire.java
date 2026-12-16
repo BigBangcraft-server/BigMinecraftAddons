@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Optional EasyVip bridge. No contact, checkout URL or QR in cleartext on the game channel. */
 public record VipWire(String value) implements CustomPacketPayload {
-    public static final Type<VipWire> TYPE = new Type<>(BigMinecraftAddons.id("vip_action_v1"));
+    public static final Type<VipWire> TYPE = new Type<>(BigMinecraftAddons.id("vip_action_v2"));
     private static BiConsumer<ServerPlayer,String> receiver;
 
     public static void register() {
@@ -20,6 +20,7 @@ public record VipWire(String value) implements CustomPacketPayload {
         });
     }
 
-    public static void listen(BiConsumer<ServerPlayer,String> consumer) { receiver = consumer; }
+    public static void listenV2(BiConsumer<ServerPlayer,String> consumer) { receiver = consumer; }
+    @Override public String toString() { return "VipWire[redacted]"; }
     @Override public Type<VipWire> type() { return TYPE; }
 }

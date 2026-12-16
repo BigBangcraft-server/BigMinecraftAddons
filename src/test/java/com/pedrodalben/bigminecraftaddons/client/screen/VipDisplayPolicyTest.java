@@ -5,6 +5,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class VipDisplayPolicyTest {
+    @Test void repliesCarryOnlyTheOpaqueButtonAndOptionalSealedContact() {
+        var button = java.util.UUID.randomUUID().toString();
+        assertEquals(button, VipDisplayPolicy.reply(button, ""));
+        assertEquals(button + ":sealed", VipDisplayPolicy.reply(button, "sealed"));
+    }
+
     @Test void zoomIsAnIntegerMultipleOfTheBitmap() {
         assertEquals(640,VipDisplayPolicy.zoomPixels(1280,720));
         assertEquals(1024,VipDisplayPolicy.zoomPixels(1920,1080));

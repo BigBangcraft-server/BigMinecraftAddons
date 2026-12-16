@@ -35,7 +35,9 @@ final class VipNavigation {
         if (connection==null) return;
         var root=connection.getCommands().getRoot().getChild("easyvip");
         if (root==null) return;
-        boolean central=root.getChild("central")!=null;
+        boolean central=root.getChild("central")!=null &&
+                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(
+                        com.pedrodalben.bigminecraftaddons.menu.VipWire.TYPE);
         origin=central?from:null;
         from.onClose();
         connection.sendCommand(central?"easyvip central":"easyvip comprar");

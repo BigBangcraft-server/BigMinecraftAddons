@@ -57,15 +57,17 @@ final class VipPrivateView {
 
     final Map<Integer,ItemStack> items=new HashMap<>();
     final Map<Integer,URI> links=new HashMap<>();
-    final String action, amount;
+    final Map<Integer,String> buttons=new HashMap<>();
+    final String amount;
+    final int inputSlot;
     final boolean input;
     final byte[] bits;
     final long expires;
 
     VipPrivateView(JsonObject data) {
-        action=UUID.fromString(data.get("action").getAsString()).toString();
         amount=data.has("amount") ? data.get("amount").getAsString() : "";
         input=data.has("input") && data.get("input").getAsBoolean();
+        inputSlot=input ? data.get("input_slot").getAsInt() : -1;
         bits=data.has("bits")?Base64.getDecoder().decode(data.get("bits").getAsString()):null;
         expires=data.has("expires")?data.get("expires").getAsLong():0;
         if(bits!=null && bits.length!=2048) throw new IllegalArgumentException();
@@ -79,16 +81,18 @@ final class VipPrivateView {
             for(var line:card.getAsJsonArray("lines")) lines.add(Component.literal(line.getAsString()));
             stack.set(DataComponents.LORE,new ItemLore(lines));
             items.put(slot,stack);
+            if (card.has("button")) buttons.put(slot,card.get("button").getAsString());
             if(data.has("url"+slot)) links.put(slot,VipDisplayPolicy.checkedUrl(data.get("url"+slot).getAsString()));
         }
     }
 
-    void reply(int slot,String sealed) {
-        ClientPlayNetworking.send(new VipWire(action+":"+slot+":"+sealed));
+    static void reply(String button, String sealed) {
+        ClientPlayNetworking.send(new VipWire(VipDisplayPolicy.reply(button, sealed)));
     }
 
     void clear() {
         if (bits!=null) Arrays.fill(bits,(byte)0);
+        buttons.clear();
         items.clear();
         links.clear();
     }

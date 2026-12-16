@@ -6,6 +6,11 @@ import java.util.Set;
 final class VipDisplayPolicy {
     private VipDisplayPolicy() {}
 
+    // Echo the opaque button value. Its meaning and lifetime belong to the server.
+    static String reply(String button, String sealed) {
+        return sealed.isEmpty() ? button : button + ":" + sealed;
+    }
+
     static int zoomPixels(int width, int height) {
         return Math.max(1, (Math.min(width, height) - 32) / 128) * 128;
     }
