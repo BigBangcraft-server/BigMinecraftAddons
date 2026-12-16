@@ -45,9 +45,15 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     private int bodyWidth, revision;
     private int detail = -1;
     private long contentVisibleAt = -1;
-    private boolean pending;
+    private boolean pending, fetching, failed, enlarged;
+    private VipPrivateView privateView;
+    private VipQr qr;
+    private io.wispforest.owo.ui.component.TextBoxComponent email;
+    private io.wispforest.owo.ui.component.LabelComponent qrCountdown;
+    private long lastSecond = -1;
 
     static void register() {
+        VipPrivateView.register();
         MenuScreens.register(ServiceMenu.TYPE, ServiceScreen::new);
     }
 
@@ -64,6 +70,11 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         return menu;
     }
 
+    private void closeMenu() {
+        if (menu.vip) VipNavigation.clear();
+        onClose();
+    }
+
     @Override public void onClose() {
         if (minecraft.screen != this) return;
         if (minecraft.player != null && minecraft.player.containerMenu == menu) {
@@ -74,6 +85,9 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     }
 
     @Override public void removed() {
+        if (qr != null) { qr.close(); qr = null; }
+        if (privateView != null) { privateView.clear(); privateView = null; }
+        if (email != null) email.setValue("");
         if (minecraft.player != null) menu.removed(minecraft.player);
         super.removed();
     }
@@ -82,7 +96,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         root.surface(theme.overlay);
         root.horizontalAlignment(HorizontalAlignment.CENTER);
         root.verticalAlignment(VerticalAlignment.CENTER);
-        int panelWidth = panelWidth();
+        int panelWidth = menu.vip ? Math.min(width - 16, Math.clamp(width * 93 / 100, 304, 600)) : panelWidth();
         bodyWidth = panelWidth - 25;
         panel = Containers.verticalFlow(Sizing.fixed(panelWidth), Sizing.fixed(90)).gap(7);
         panel.padding(Insets.of(10));
@@ -98,6 +112,39 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             onClose();
             return;
         }
+        if (!menu.ticket.isEmpty() && privateView == null && !fetching && !failed) {
+            fetching = true;
+            VipPrivateView.fetch(menu.ticket,null).whenCompleteAsync((data,error)->{
+                if (minecraft.screen != this) return;
+                fetching = false;
+                try {
+                    if (error != null) throw new IllegalStateException();
+                    privateView = new VipPrivateView(data);
+                    if (privateView.bits != null) qr = new VipQr(privateView.bits);
+                } catch (RuntimeException unavailable) { failed = true; }
+                redraw();
+            },minecraft);
+        }
+        if (privateView != null && contentVisibleAt>=0 && net.minecraft.Util.getMillis()-contentVisibleAt>180_000) {
+            closeMenu();
+            return;
+        }
+        if (qr != null && qrCountdown != null && lastSecond != menu.serverClock()/1000) {
+            lastSecond=menu.serverClock()/1000;
+            long t=Math.max(0,privateView.expires/1000-lastSecond);
+            qrCountdown.text(Component.literal("    Expira em %02d:%02d:%02d".formatted(t/3600,t/60%60,t%60)));
+        }
+        if (privateView!=null && privateView.links.containsKey(1) && privateView.expires>0 && privateView.expires<=menu.serverClock()) {
+            privateView.links.remove(1);
+            privateView.items.remove(1);
+            redraw();
+        }
+        if (qr != null && privateView.expires <= menu.serverClock()) {
+            qr.close();
+            qr = null;
+            enlarged = false;
+            redraw();
+        }
         if (!invalid && revision != menu.revision()) {
             pending = false;
             redraw();
@@ -109,11 +156,42 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             inspect(-1);
             return true;
         }
+        if (menu.vip && keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            if (enlarged) enlarged=false;
+            else if (menu.allows(menu.back,0) && !failed) send(menu.back,0);
+            else { onClose(); VipNavigation.back(minecraft,false); }
+            return true;
+        }
+        if (enlarged) return true;
+        if (email != null && email.isFocused()) return super.keyPressed(keyCode,scanCode,modifiers);
         if (minecraft.options.keyInventory.matches(keyCode, scanCode)) {
-            onClose();
+            closeMenu();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        if (!enlarged || qr==null || menu.serverClock()>=privateView.expires) {
+            super.render(graphics,mouseX,mouseY,delta);
+            return;
+        }
+        var window=minecraft.getWindow();
+        int w=window.getWidth(), h=window.getHeight();
+        int pixels=VipDisplayPolicy.zoomPixels(w,h);
+        graphics.fill(0,0,width,height,0xF510191B);
+        graphics.pose().pushPose();
+        float scale=(float)(1.0/window.getGuiScale());
+        graphics.pose().scale(scale,scale,1);
+        qr.draw(graphics,(w-pixels)/2,(h-pixels)/2,pixels);
+        graphics.pose().popPose();
+    }
+
+    @Override public boolean mouseClicked(double x,double y,int button) {
+        if (enlarged) { enlarged=false; return true; }
+        // A second click on the old card must not activate a new page underneath it.
+        if (menu.vip && contentVisibleAt>=0 && net.minecraft.Util.getMillis()-contentVisibleAt<350) return true;
+        return super.mouseClicked(x,y,button);
     }
 
     private void inspect(int slot) {
@@ -122,14 +200,38 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     }
 
     private void send(int logical, int button) {
+        if (privateView != null && privateView.links.containsKey(logical)) {
+            if (!pending && minecraft.screen==this && minecraft.player!=null && minecraft.player.containerMenu==menu
+                    && (privateView.expires==0 || privateView.expires>menu.serverClock()))
+                net.minecraft.Util.getPlatform().openUri(privateView.links.get(logical));
+            return;
+        }
         if (pending || minecraft.player == null || minecraft.player.containerMenu != menu
                 || minecraft.screen != this || minecraft.gameMode == null || !menu.allows(logical, button)) return;
+        if (!menu.ticket.isEmpty() && privateView == null) return;
         pending = true;
+        if (privateView != null) {
+            if (privateView.input && logical == 1 && email != null) {
+                VipPrivateView.fetch(menu.ticket,email.getValue().strip()).whenCompleteAsync((data,error)->{
+                    if (minecraft.screen != this) return;
+                    if (error != null || !data.has("contact")) {
+                        pending = false;
+                        email.setValue("");
+                        email.setHint(Component.literal("Confira o e-mail ou reabra a tela"));
+                        return;
+                    }
+                    email.setValue("");
+                    privateView.reply(logical,data.get("contact").getAsString());
+                },minecraft);
+            } else privateView.reply(logical,"");
+            return;
+        }
         minecraft.gameMode.handleInventoryMouseClick(menu.containerId, menu.position(logical), button,
                 ClickType.PICKUP, minecraft.player);
     }
 
     private ItemStack item(int logical) {
+        if (privateView != null) return privateView.items.getOrDefault(logical, ItemStack.EMPTY);
         return menu.getSlot(menu.position(logical)).getItem();
     }
 
@@ -147,7 +249,11 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         panel.clearChildren();
         if (detail >= 0 && item(detail).isEmpty()) detail = -1;
         panel.child(header());
-        if (revision == 0) return;
+        if (failed || (!menu.ticket.isEmpty() && privateView == null)) {
+            panel.child(label(Component.literal(failed ? "Tela privada indisponível. Reabra a Central." : "Abrindo tela privada…"), theme.colors.text()));
+            return;
+        }
+        if (revision == 0 && privateView == null) return;
         if (contentVisibleAt < 0) contentVisibleAt = net.minecraft.Util.getMillis();
 
         var body = Containers.verticalFlow(Sizing.fill(), Sizing.content()).gap(GAP);
@@ -155,6 +261,35 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         scroll.padding(Insets.right(5));
         scroll.scrollbarThiccness(3);
         panel.child(scroll);
+        if (privateView != null && privateView.input) {
+            String value = email == null ? "" : email.getValue();
+            email = Components.textBox(Sizing.fill());
+            email.setMaxLength(254);
+            email.setValue(value);
+            email.setHint(Component.literal("E-mail para a confirmação"));
+            body.child(email);
+        }
+        if (qr != null) {
+            int size=128;
+            var box = row(Sizing.fixed(size));
+            box.horizontalAlignment(HorizontalAlignment.CENTER);
+            var image = new ButtonComponent(Component.literal("Pix"), ignored -> {}) {
+                @Override public void renderWidget(GuiGraphics context, int mx,int my,float delta) {
+                    if (qr != null && privateView.expires > menu.serverClock()) qr.draw(context,getX(),getY(),size);
+                }
+            };
+            image.sizing(Sizing.fixed(size),Sizing.fixed(size));
+            box.child(image);
+            body.child(box);
+            var controls=row(Sizing.fixed(22));
+            controls.child(button(Component.literal("Ampliar QR"),84,()->enlarged=true,false));
+            var countdown=label(Component.empty(),accent);
+            controls.child(countdown);
+            body.child(controls);
+            qrCountdown = countdown;
+            lastSecond=-1;
+        } else if (privateView != null && privateView.bits != null)
+            body.child(label(Component.literal("Pix expirado. Confira a situação do pedido."),accent));
         if (detail >= 0) details(body);
         else overview(body);
 
@@ -162,6 +297,10 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         body.inflate(Size.of(bodyWidth, height));
         int footer = panel.children().size() > 2 ? 29 : 0;
         int desired = 56 + body.height() + footer;
+        if (menu.vip) {
+            panel.verticalSizing(Sizing.fixed(Math.clamp(desired,114,Math.min(height-16,Math.max(panelHeight(),height*9/10)))));
+            return;
+        }
         panel.verticalSizing(Sizing.fixed(Math.clamp(desired, 114, panelHeight())));
     }
 
@@ -233,23 +372,27 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         var breadcrumb = label(Component.literal(fit(path, available)), accent);
         breadcrumb.tooltip(layout.title().component());
         headings.child(breadcrumb);
-        var caption = label(Component.literal(fit(title.getString(), available - 12)).withStyle(ChatFormatting.BOLD),
+        String heading = title.getString();
+        if (privateView != null && !privateView.amount.isEmpty()) heading = "Pix · " + privateView.amount;
+        var caption = label(Component.literal(fit(heading, available - 12)).withStyle(ChatFormatting.BOLD),
                 theme.colors.text());
         caption.tooltip(Component.literal(title.getString()));
         headings.child(caption);
         header.child(badge).child(headings);
         if (back) {
-            Component text = detail >= 0 ? text("back") : Component.literal(fit(name(menu.back), 49));
+            Component text = detail >= 0 || menu.vip ? text("back") : Component.literal(fit(name(menu.back), 49));
             header.child(button(text, 57, () -> {
                 if (detail >= 0) inspect(-1);
+                else if (failed || !menu.ticket.isEmpty() && privateView==null) { onClose(); VipNavigation.back(minecraft,true); }
                 else send(menu.back, 0);
             }, false));
         }
-        header.child(button(text("network"), 43, () -> {
+        header.child(button(menu.vip ? Component.literal("Central") : text("network"), 43, () -> {
             onClose();
-            MenuFiles.openServices(minecraft);
+            if (menu.vip) VipNavigation.back(minecraft,true);
+            else MenuFiles.openServices(minecraft);
         }, false));
-        return header.child(button(MenuFiles.text("close"), 48, this::onClose, false));
+        return header.child(button(MenuFiles.text("close"), 48, this::closeMenu, false));
     }
 
     private ButtonComponent button(Component caption, int width, Runnable action, boolean highlight) {
@@ -266,7 +409,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     }
 
     private void cards(FlowLayout body, List<Integer> slots, int preferred, int lines, boolean highlight) {
-        int columns = Math.clamp(bodyWidth / 106, 1, preferred);
+        int columns = Math.clamp(bodyWidth / (menu.vip ? 136 : 106), 1, preferred);
         int w = (bodyWidth - GAP * (columns - 1)) / columns;
         for (int i = 0; i < slots.size(); i += columns) {
             int h = 0;
@@ -298,7 +441,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             paragraph.horizontalSizing(Sizing.fill());
             body.child(paragraph);
         }
-        if (menu.allows(detail, 0)) {
+        if (menu.allows(detail, 0) || privateView != null && privateView.links.containsKey(detail)) {
             var actions = row(Sizing.fixed(22));
             boolean secondary = menu.allows(detail, 1);
             int primaryWidth = secondary ? bodyWidth - 88 : bodyWidth;
@@ -320,6 +463,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     }
 
     private final class Card extends ButtonComponent {
+        private int cardAccent = accent;
         private final int slot;
         private final boolean primary, secondary, highlight, inspectable;
         private final List<String> lines;
@@ -332,18 +476,23 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         Card(int slot, int width, int maxLines, boolean highlight) {
             super(Component.literal(name(slot)), ignored -> {});
             this.slot = slot;
-            primary = menu.allows(slot, 0);
+            primary = menu.allows(slot, 0) || privateView != null && privateView.links.containsKey(slot);
             secondary = menu.allows(slot, 1);
             this.highlight = highlight || Boolean.TRUE.equals(item(slot).get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE))
                     && !item(slot).getItem().components().has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
             textWidth = width - 51;
             var custom = item(slot).get(DataComponents.CUSTOM_DATA);
+            if (menu.vip && custom != null && custom.copyTag().contains("bma_accent"))
+                cardAccent = 0xFF000000 | custom.copyTag().getInt("bma_accent");
+            if ((menu.previewMask & (1L << slot)) != 0) {
+                tooltip(net.minecraft.client.gui.screens.Screen.getTooltipFromItem(minecraft,item(slot)));
+            }
             deadline = custom == null || menu.serverClock() == 0 ? 0 : custom.copyTag().getLong("bma_deadline_ms");
             caption = fit(name(slot), textWidth);
             String description = lore(slot).stream().map(Component::getString)
                     .filter(line -> !line.isBlank()).collect(Collectors.joining("  •  "));
             var wrapped = font.getSplitter().splitLines(Component.literal(description), textWidth, Style.EMPTY);
-            inspectable = secondary || !caption.equals(name(slot)) || wrapped.size() > maxLines;
+            inspectable = menu.vip && (menu.previewMask & (1L << slot)) != 0 || secondary || !caption.equals(name(slot)) || wrapped.size() > maxLines;
             lines = new ArrayList<>(maxLines);
             for (int i = 0; i < Math.min(maxLines, wrapped.size()); i++) {
                 String line = wrapped.get(i).getString().strip();
@@ -387,7 +536,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             int fill = highlight ? (over ? palette.emphasizedHover() : palette.emphasizedButton())
                     : over ? palette.buttonHover() : primary ? palette.card() : palette.emptySlot();
             context.fill(x, y, right, y + h, fill);
-            context.renderOutline(x, y, getWidth(), h, over || highlight ? accent : palette.border());
+            context.renderOutline(x, y, getWidth(), h, over || highlight ? cardAccent : palette.border());
             if (menu.highlighted(slot)) {
                 long age = net.minecraft.Util.getMillis() - contentVisibleAt;
                 if (age >= 0 && age < UNLOCK_FADE_MS) {
@@ -399,9 +548,12 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             }
             int center = y + h / 2;
             context.fill(x + 5, center - 11, x + 27, center + 11, palette.track());
+            if (menu.vip && cardAccent != accent) context.fill(x, y, x+2, y+h, cardAccent);
             context.renderItem(item(slot), x + 8, center - 8);
+            if ((menu.previewMask & (1L << slot)) != 0)
+                context.renderItemDecorations(font,item(slot), x+8,center-8,String.valueOf(item(slot).getCount()));
             int top = center - (8 + (lines.size() + (deadline == 0 ? 0 : 1)) * 11) / 2;
-            context.drawString(font, caption, x + 31, top, highlight ? accent : palette.text(), false);
+            context.drawString(font, caption, x + 31, top, highlight || cardAccent != accent ? cardAccent : palette.text(), false);
             for (var line : lines) {
                 top += 11;
                 context.drawString(font, line, x + 31, top, highlight ? palette.text() : palette.muted(), false);

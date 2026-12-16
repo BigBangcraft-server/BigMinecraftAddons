@@ -151,7 +151,7 @@ record MenuDefinition(Caption title, ResourceLocation icon, int accent, MenuThem
     record Service(String command, Caption label, ResourceLocation icon) implements Widget {
         // Only expose known navigation roots. Never accept console input or arguments.
         static final MapCodec<Service> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ID.validate(id -> List.of("trilha", "rankup", "ginasio", "ranked", "dungeon", "pokemarket", "easyvip",
+                ID.xmap(id -> id.equals("jobs") ? "easyvip" : id, id -> id).validate(id -> List.of("trilha", "rankup", "ginasio", "ranked", "dungeon", "pokemarket", "easyvip",
                         "banco", "warps", "kits", "crates", "safari", "torneio", "perfil", "conquistas", "pesquisas", "avisos", "eventos", "grupos", "comunidade", "passe").contains(id)
                         ? DataResult.success(id) : DataResult.error(() -> "Unknown service " + id))
                         .fieldOf("command").forGetter(Service::command),

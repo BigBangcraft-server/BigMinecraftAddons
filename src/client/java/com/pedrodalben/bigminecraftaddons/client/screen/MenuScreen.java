@@ -47,9 +47,9 @@ final class MenuScreen extends TrainerScreen {
 
     MenuScreen(MenuDefinition menu, MenuDefinition.Tab initial) {
         super(menu.title().component());
-        this.menu = menu;
+        this.menu = VipNavigation.withTab(menu);
         this.theme = menu.theme();
-        this.selectedTab = initial;
+        this.selectedTab = this.menu.tab(initial.id());
     }
 
     @Override
@@ -179,6 +179,10 @@ final class MenuScreen extends TrainerScreen {
     }
 
     private void selectTab(MenuDefinition.Tab tab) {
+        if (VipNavigation.isEntry(tab)) {
+            VipNavigation.open(this, minecraft);
+            return;
+        }
         if (tab == selectedTab) {
             return;
         }
@@ -311,8 +315,7 @@ final class MenuScreen extends TrainerScreen {
         String destination = trail ? "trilha" : config.command();
         var node = connection == null ? null : connection.getCommands().getRoot().getChild(destination);
         if (node != null && destination.equals("easyvip")) {
-            // EasyVip aceita a ação pelo argumento dinâmico shop_action.
-            destination += " comprar";
+            destination += node.getChild("central") != null ? " central" : " comprar";
         }
         if (node != null && destination.equals("pokemarket") && node.getChild("browse") != null) {
             node = node.getChild("browse");
@@ -326,6 +329,10 @@ final class MenuScreen extends TrainerScreen {
         title.horizontalSizing(Sizing.expand());
         var action = Components.button(enabled ? Component.literal("/" + (trail ? "trilha" : config.command())) : text("offline"), button -> {
             if (connection != null && connection == minecraft.getConnection()) {
+                if (command.equals("easyvip central")) {
+                    VipNavigation.open(this, minecraft);
+                    return;
+                }
                 onClose();
                 connection.sendCommand(command);
             }

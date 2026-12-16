@@ -24,6 +24,7 @@ public final class ServiceMenu extends ChestMenu {
             new ExtendedScreenHandlerType<>(ServiceMenu::new, ByteBufCodecs.COMPOUND_TAG);
 
     public static void register() {
+        VipWire.register();
         Registry.register(BuiltInRegistries.MENU, BigMinecraftAddons.id("service_v1"), TYPE);
     }
 
@@ -31,6 +32,9 @@ public final class ServiceMenu extends ChestMenu {
     public final int size, back, close;
     public final int frame, backdrop;
     public final boolean pagination;
+    public final boolean vip;
+    public final String ticket;
+    public final long previewMask;
     private final long highlighted;
     private final ServiceSlots actions;
     private int revision;
@@ -45,6 +49,9 @@ public final class ServiceMenu extends ChestMenu {
         super(TYPE, id, inventory, new SimpleContainer(rows * 9), rows);
         size = rows * 9;
         page = ResourceLocation.parse(data.getString("page"));
+        vip = page.getNamespace().equals("easyvip");
+        ticket = vip ? data.getString("vip_ticket") : "";
+        previewMask = vip ? data.getLong("vip_items") : 0;
         actions = new ServiceSlots(size, data.getIntArray("slots"), data.getLong("primary"), data.getLong("secondary"));
         back = data.contains("back") ? data.getInt("back") : -1;
         close = data.contains("close") ? data.getInt("close") : -1;
