@@ -107,14 +107,15 @@ final class ServerScoreboard {
                 .getDisplayObjective(DisplaySlot.SIDEBAR) == null;
         int bottom = Math.max(MARGIN, graphics.guiHeight() - height - 48);
         int y = switch (settings.corner()) {
-            case "middle_right" -> Math.max(MARGIN, (graphics.guiHeight() - height - 18) / 2);
+            case "middle_right" -> Math.max(MARGIN, (graphics.guiHeight() - height) / 2);
             case "bottom_left", "bottom_right" -> bottom;
             default -> MARGIN;
         };
         if (settings.corner().equals("middle_right") && minimapVisible.getAsBoolean()) {
-            // Leave room for the modpack's upper-right minimap and the party HUD on the left.
-            if (right && bottom >= graphics.guiHeight() / 3 + MARGIN) {
-                y = bottom;
+            // The modpack's upper-right map needs space for its labels below the frame.
+            int belowMinimap = graphics.guiHeight() / 3 + 24;
+            if (right && belowMinimap <= bottom) {
+                y = Math.max(y, belowMinimap);
             } else {
                 right = false;
                 left += 44;
