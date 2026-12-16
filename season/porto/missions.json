@@ -241,7 +241,7 @@
       "id": "treino_lago",
       "title": "Vença o Vigia da Ponte · Nv. 8",
       "group": "intro",
-      "hint": "Com o Cartão de Treinador na mochila, desafie o Vigia no meio da ponte. Ele usa Pokémon até o nível 8. Vença para treinar até o nível 13. Resgate em B → Jornada e siga até Marina.",
+      "hint": "Leve o Cartão de Treinador ao Vigia no meio da ponte. Vença para treinar até o nível 13. Resgate as duas Great Balls em B → Jornada e abra “Doces para o seu inicial” para receber 5 Doces de EXP XS.",
       "requires": [
         "rank_aprendiz"
       ],
@@ -252,6 +252,23 @@
       "reward": {
         "item": "cobblemon:great_ball",
         "count": 2
+      }
+    },
+    {
+      "id": "doces_ponte",
+      "title": "Doces para o seu inicial",
+      "group": "intro",
+      "hint": "O Vigia deixou 5 Doces de EXP XS para ajudar contra Marina. Resgate aqui, segure um doce e clique com o botão direito no ar. Escolha seu Pokémon inicial. Use um por vez e guarde os que sobrarem ao chegar ao nível 13.",
+      "requires": [
+        "treino_lago"
+      ],
+      "objective": {
+        "type": "milestone",
+        "count": 1
+      },
+      "reward": {
+        "item": "cobblemon:exp_candy_xs",
+        "count": 5
       }
     },
     {

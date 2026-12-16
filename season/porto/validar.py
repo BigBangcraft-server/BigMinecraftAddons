@@ -9,7 +9,7 @@ route = json.loads((ROOT/'route.json').read_text())
 missions = json.loads((ROOT/'missions.json').read_text())
 all_missions = missions['fixed'] + missions['daily']
 entries = {m['id']: m for m in all_missions}
-assert len(entries) == len(all_missions) == 138
+assert len(entries) == len(all_missions) == 139
 intro = 'visita_inicial boas_vindas porto_p01 porto_p02 parceiro porto_p06 porto_p08 porto_p07 porto_p03 porto_p09 porto_p05 porto_p04'.split()
 assert [m['id'] for m in missions['fixed'][:len(intro)]] == intro
 for m in entries.values():
