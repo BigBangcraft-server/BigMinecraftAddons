@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/clay_ball"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 731201
+      },
+      "model": "bigminecraftaddons:item/safari/floresta"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731202
+      },
+      "model": "bigminecraftaddons:item/safari/deserto"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731203
+      },
+      "model": "bigminecraftaddons:item/safari/oceano"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731204
+      },
+      "model": "bigminecraftaddons:item/safari/vale"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731205
+      },
+      "model": "bigminecraftaddons:item/safari/ruinas"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731206
+      },
+      "model": "bigminecraftaddons:item/safari/draconico"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731207
+      },
+      "model": "bigminecraftaddons:item/safari/clay"
+    }
+  ]
+}
