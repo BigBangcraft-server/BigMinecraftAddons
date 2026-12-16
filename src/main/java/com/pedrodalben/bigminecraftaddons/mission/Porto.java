@@ -35,7 +35,7 @@ final class Porto {
             case "p02" -> "As frutas ajudam seu parceiro a recuperar a vida. Escolha seu inicial com M. Se já escolheu, siga para a Casa das Caixas.";
             case "p06" -> "Aqui você pode ver os prêmios das caixas antes de abrir uma. A chave do Farol é diferente. O comandante da estação vai explicar.";
             case "p08" -> "A primeira insígnia libera o Farol. Quando tiver a chave, use-a no altar de /warp dungeon. Agora procure a Casa dos Contratos.";
-            case "p07" -> "Abra B → Diárias para ver os três desafios do dia. Resgate os prêmios antes da renovação. Sua próxima parada é o Centro Pokémon.";
+            case "p07" -> "Aqui na Casa dos Contratos, você recebe três desafios por dia. Eles já estão ativos!\n§fSe a meta for capturar três Pokémon, cada captura conta automaticamente.\n§eAbra B → Diárias §fpara acompanhar cada meta e clicar em §aResgatar§f quando terminar. Os contratos mudam à meia-noite (Brasília).\n§bPela visita, leve três Mounjaros. Agora siga até o Centro Pokémon.";
             case "p03" -> "Use a máquina para curar sua equipe e o PC para trocar reservas. A seguir, conheça a loja dos treinadores.";
             case "p09" -> "No PokéMarket, o preço é definido pelos jogadores. Confira a espécie antes de comprar. Vá ao mercado municipal para conhecer a loja oficial.";
             case "p05" -> "Aqui você compra suprimentos na loja oficial. Não precisa gastar nada agora. Visite o banco para terminar o passeio.";

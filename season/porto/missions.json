@@ -120,9 +120,9 @@
     },
     {
       "id": "porto_p07",
-      "title": "Aprenda a acompanhar contratos",
+      "title": "Conheça a Casa dos Contratos",
       "group": "intro",
-      "hint": "Entre na Casa dos Contratos e clique na responsável pelo balcão. Ela explica onde ver as diárias e entrega três Mounjaros.",
+      "hint": "Fale com a escrivã no balcão para concluir a visita. Os três contratos diários já estão ativos. Abra B → Diárias para ver as metas. Ao cumprir cada uma, clique em Resgatar antes da meia-noite (Brasília).",
       "objective": {
         "type": "signal",
         "count": 1
