@@ -2,11 +2,12 @@
 
 ## Jogar
 
-- Abra **J → Início → Meu perfil** ou use `/perfil`. O perfil começa privado. Use **Visibilidade** para permitir a consulta por outros jogadores conectados com `/perfil <treinador>`. Também é possível consultar um perfil público clicando no treinador com a mão principal vazia enquanto agacha. A página exibe o personagem 3D, título, insígnias disponíveis, estatísticas registradas, Pokémon favorito e histórico de temporadas. As molduras e os fundos da coleção aparecem no mesmo perfil.
+- Abra **B → Início → Meu perfil** ou use `/perfil`. O perfil começa privado. Use **Visibilidade** para permitir a consulta por outros jogadores conectados com `/perfil <treinador>`. Também é possível consultar um perfil público clicando no treinador com a mão principal vazia enquanto agacha. A página exibe o personagem 3D, título, insígnias disponíveis, estatísticas registradas, Pokémon favorito e histórico de temporadas. As molduras e os fundos da coleção aparecem no mesmo perfil.
 - Escolha o favorito entre os Pokémon no time. Depois da escolha, ele também aparece quando estiver no PC. O perfil deixa de exibir um Pokémon que o jogador perdeu ou trocou.
 - Abra **Conquistas e títulos** no perfil ou use `/conquistas`. Abra uma conquista concluída para equipar ou remover o título e resgatar o prêmio, se houver.
-- Clique em **Fixar** num cartão de missão disponível. Até três objetivos aparecem no HUD de jogo. Clique em **Desafixar** no mesmo cartão para trocar o objetivo. Missões resgatadas e diárias vencidas saem automaticamente.
-- Abra **J → Início → Pesquisas semanais** ou use `/pesquisas`. Clique numa pesquisa concluída para resgatar. O próximo ciclo começa às segundas-feiras à meia-noite, no horário de São Paulo.
+- O placar lateral mostra jogadores conectados, latência, diárias e insígnias. O limite de treino, a graduação, as medalhas e o Elo aparecem quando a integração correspondente está disponível.
+- Clique em **Fixar** num cartão de missão disponível e volte ao jogo para ver seu progresso no placar. Você pode acompanhar até três objetivos. Clique em **Desafixar** para retirar um objetivo. Missões resgatadas e diárias vencidas saem automaticamente. Use `/placar` para alternar a visibilidade.
+- Abra **B → Início → Pesquisas semanais** ou use `/pesquisas`. Clique numa pesquisa concluída para resgatar. O próximo ciclo começa às segundas-feiras à meia-noite, no horário de São Paulo.
 
 ## Configurar
 
@@ -19,7 +20,7 @@ No servidor, a primeira execução cria `config/bigminecraftaddons/achievements.
 | Layout dos novos menus | Edite `config/bigminecraftaddons/menus/services/bigminecraftaddons.json` no cliente. `player_preview_slot` indica o cartão com o perfil do personagem. |
 | Preferências do HUD | Edite os arquivos criados em `config/bigminecraftaddons/hud/` com o jogo fechado. Cada arquivo corresponde a um jogador num servidor ou mundo. |
 
-O HUD aceita `visible`, `hide_in_battle`, `corner` com `top_left`, `top_right`, `bottom_left` ou `bottom_right`, `width` de 110 a 220 e `opacity` de 15 a 100. Quando Cobblemon abre uma batalha, o HUD fica oculto por padrão.
+O placar aceita `visible`, `hide_in_battle`, `corner` com `middle_right` (padrão), `top_left`, `top_right`, `bottom_left` ou `bottom_right` e `width` de 110 a 220 (padrão de 132). O campo `opacity` ajusta o trilho das barras de progresso entre 15 e 100. O placar fica no centro vertical da lateral direita por padrão e ajusta a posição quando precisa liberar espaço para o minimapa. Durante batalhas do Cobblemon, o placar fica oculto por padrão.
 
 Um `treinador.json` padrão da versão anterior ganha os atalhos em memória após a atualização. Se a sua Central já é personalizada, adicione os widgets `service` com os comandos `perfil` e `pesquisas` na aba desejada. O caminho e os slots dos cartões seguem o [guia de menus de serviços](menus-servicos.md).
 

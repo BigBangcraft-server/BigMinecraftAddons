@@ -130,6 +130,11 @@ processResources {
     filesMatching('fabric.mod.json') {
         expand(metadata)
     }
+    // Minecraft always loads en_us first. Keep the addon's default text in Brazilian Portuguese.
+    from('src/main/resources/assets/bigminecraftaddons/lang/pt_br.json') {
+        into 'assets/bigminecraftaddons/lang'
+        rename { 'en_us.json' }
+    }
 }
 
 jar {

@@ -1,5 +1,5 @@
 {
-  "schema_version": 5,
+  "schema_version": 6,
   "title": "BigMonCraft  •  Além das Ruínas",
   "icon": "minecraft:compass",
   "theme": "christmas",
@@ -46,7 +46,7 @@
         {
           "type": "link",
           "tab": "guia",
-          "description": "Conheça o servidor"
+          "description": "Mecânicas, atividades e dicas da temporada"
         },
         {
           "type": "link",
@@ -56,7 +56,7 @@
         {
           "type": "link",
           "tab": "servicos",
-          "description": "Atalhos da rede"
+          "description": "Atalhos agrupados por atividade"
         }
       ],
       "sidebar": [
@@ -77,19 +77,8 @@
         {
           "type": "service",
           "command": "rankup",
-          "label": "Ver ranks da Jornada",
+          "label": "Minha trilha",
           "icon": "minecraft:golden_helmet"
-        }
-      ]
-    },
-    {
-      "id": "guia",
-      "label": "Guia",
-      "icon": "minecraft:book",
-      "widgets": [
-        {
-          "type": "missions",
-          "filter": "guide"
         }
       ]
     },
@@ -127,50 +116,40 @@
       ]
     },
     {
-      "id": "equipe",
-      "label": {
-        "translate": "screen.bigminecraftaddons.trainer_panel.team"
-      },
-      "icon": "cobblemon:poke_ball",
+      "id": "guia",
+      "label": "Guias",
+      "icon": "minecraft:book",
       "widgets": [
-        {
-          "type": "party"
-        }
-      ]
-    },
-    {
-      "id": "chaves",
-      "label": {
-        "translate": "screen.bigminecraftaddons.raid_keys.tab"
-      },
-      "icon": "bigminecraftaddons:raid_key_7",
-      "widgets": [
-        {
-          "type": "raid_keys"
-        },
         {
           "type": "text",
-          "text": {
-            "translate": "screen.bigminecraftaddons.raid_keys.instructions"
-          }
+          "text": "Leia sobre as mecânicas da temporada. Para abrir serviços, use a aba Comandos."
+        },
+        {
+          "type": "missions",
+          "filter": "guide"
         }
       ]
     },
     {
       "id": "servicos",
-      "label": "Rede",
-      "icon": "minecraft:nether_star",
+      "label": "Comandos",
+      "icon": "minecraft:command_block",
       "widgets": [
+        {
+          "type": "text",
+          "text": "Jornada e batalhas",
+          "bold": true
+        },
         {
           "type": "service",
           "command": "rankup",
-          "label": "Ranks de treinador",
+          "label": "Minha trilha",
           "icon": "minecraft:golden_helmet"
         },
         {
           "type": "service",
           "command": "dungeon",
-          "label": "Expedições e Chave do Farol",
+          "label": "Expedições do Farol",
           "icon": "minecraft:sea_lantern"
         },
         {
@@ -182,14 +161,19 @@
         {
           "type": "service",
           "command": "ranked",
-          "label": "Ranqueada e Elo",
+          "label": "Batalhas ranqueadas",
           "icon": "minecraft:golden_sword"
         },
         {
+          "type": "text",
+          "text": "Economia e recompensas",
+          "bold": true
+        },
+        {
           "type": "service",
-          "command": "easyvip",
-          "label": "VIPs da temporada",
-          "icon": "minecraft:amethyst_shard"
+          "command": "banco",
+          "label": "Banco e câmbio",
+          "icon": "minecraft:gold_ingot"
         },
         {
           "type": "service",
@@ -199,21 +183,9 @@
         },
         {
           "type": "service",
-          "command": "banco",
-          "label": "Câmbio de CobbleDollars",
-          "icon": "minecraft:gold_ingot"
-        },
-        {
-          "type": "service",
           "command": "kits",
           "label": "Kits da rede",
           "icon": "minecraft:chest"
-        },
-        {
-          "type": "service",
-          "command": "warps",
-          "label": "Destinos de viagem",
-          "icon": "minecraft:compass"
         },
         {
           "type": "service",
@@ -223,15 +195,26 @@
         },
         {
           "type": "service",
-          "command": "safari",
-          "label": "Safári",
-          "icon": "minecraft:oak_sapling"
+          "command": "easyvip",
+          "label": "Loja de VIPs e benefícios",
+          "icon": "minecraft:amethyst_shard"
+        },
+        {
+          "type": "text",
+          "text": "Viagens e eventos",
+          "bold": true
         },
         {
           "type": "service",
-          "command": "comunidade",
-          "label": {"translate": "screen.bigminecraftaddons.season.community"},
-          "icon": "minecraft:bell"
+          "command": "warps",
+          "label": "Destinos de viagem",
+          "icon": "minecraft:compass"
+        },
+        {
+          "type": "service",
+          "command": "safari",
+          "label": "Safári",
+          "icon": "minecraft:oak_sapling"
         },
         {
           "type": "service",
@@ -241,15 +224,50 @@
         },
         {
           "type": "service",
+          "command": "torneio",
+          "label": "Torneios",
+          "icon": "minecraft:bell"
+        },
+        {
+          "type": "text",
+          "text": "Comunidade",
+          "bold": true
+        },
+        {
+          "type": "service",
           "command": "grupos",
           "label": {"translate": "screen.bigminecraftaddons.groups.title"},
           "icon": "minecraft:compass"
         },
         {
           "type": "service",
-          "command": "torneio",
-          "label": "Torneios",
+          "command": "comunidade",
+          "label": {"translate": "screen.bigminecraftaddons.season.community"},
           "icon": "minecraft:bell"
+        }
+      ]
+    },
+    {
+      "id": "equipe",
+      "label": {"translate": "screen.bigminecraftaddons.trainer_panel.team"},
+      "icon": "cobblemon:poke_ball",
+      "widgets": [
+        {
+          "type": "party"
+        }
+      ]
+    },
+    {
+      "id": "chaves",
+      "label": {"translate": "screen.bigminecraftaddons.raid_keys.tab"},
+      "icon": "bigminecraftaddons:raid_key_7",
+      "widgets": [
+        {
+          "type": "raid_keys"
+        },
+        {
+          "type": "text",
+          "text": {"translate": "screen.bigminecraftaddons.raid_keys.instructions"}
         }
       ]
     }

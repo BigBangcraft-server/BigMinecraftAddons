@@ -143,7 +143,7 @@ final class MissionsWidget {
             } else if (ready > 0) {
                 totals += "   •   " + text("ready", ready).getString();
             }
-            if (campaign && trail != null) totals = trail.status() + "\n" + totals;
+            if (campaign && trail != null) totals = MissionClient.catalogText(trail.status()) + "\n" + totals;
             summary.text(Component.literal(totals));
         }
         if (resetTime != null) {
@@ -173,7 +173,7 @@ final class MissionsWidget {
         if (filter != MenuDefinition.MissionFilter.ALL && filter != MenuDefinition.MissionFilter.FIXED) {
             if (trail != null && (filter == MenuDefinition.MissionFilter.JOURNEY || filter == MenuDefinition.MissionFilter.NEXT)) {
                 if (previousStarter) {
-                    var starter = Components.button(Component.literal("Escolher meu inicial"), button -> {
+                    var starter = Components.button(text("choose_starter"), button -> {
                         var client = net.minecraft.client.Minecraft.getInstance();
                         if (client.getConnection() != null) {
                             client.setScreen(null);
@@ -184,7 +184,7 @@ final class MissionsWidget {
                     starter.renderer((context, widget, delta) -> theme.drawButton(context, widget, MenuTheme.ButtonRole.ACTION, accent));
                     children.add(starter);
                 }
-                var route = Components.button(Component.literal("Minha trilha  •  Card e próximo destino"), button -> {
+                var route = Components.button(text("my_trail"), button -> {
                     var client = net.minecraft.client.Minecraft.getInstance();
                     if (client.getConnection() != null) {
                         client.setScreen(null);
@@ -255,23 +255,23 @@ final class MissionsWidget {
         Card(MissionPackets.Entry entry) {
             this.entry = entry;
             var reward = new ItemStack(BuiltInRegistries.ITEM.get(entry.rewardItem()));
-            rewardName = reward.getHoverName();
+            rewardName = MissionClient.rewardName(reward);
             root.padding(Insets.both(5, 4));
             root.surface(theme.card);
 
-            LabelComponent title = MenuScreen.label(Component.literal(entry.title()).withStyle(ChatFormatting.BOLD),
+            LabelComponent title = MenuScreen.label(Component.literal(MissionClient.catalogText(entry.title())).withStyle(ChatFormatting.BOLD),
                     theme.colors.text());
             title.horizontalSizing(Sizing.fill());
             details.horizontalSizing(Sizing.fill());
             var labels = Containers.verticalFlow(compact ? Sizing.fill() : Sizing.expand(), Sizing.content()).gap(3);
             labels.child(title);
             if (!entry.hint().isBlank()) {
-                var hint = MenuScreen.label(Component.literal(entry.hint()), theme.colors.muted());
+                var hint = MenuScreen.label(Component.literal(MissionClient.catalogText(entry.hint())), theme.colors.muted());
                 hint.horizontalSizing(Sizing.fill());
                 labels.child(hint);
             }
             if (!entry.lock().isEmpty()) {
-                var lock = MenuScreen.label(Component.literal(entry.lock()), accent);
+                var lock = MenuScreen.label(Component.literal(MissionClient.catalogText(entry.lock())), accent);
                 lock.horizontalSizing(Sizing.fill());
                 labels.child(lock);
             }
@@ -293,7 +293,8 @@ final class MissionsWidget {
             pin = Components.button(text("pin"), button -> ObjectiveHud.toggle(this.entry)).textShadow(false);
             pin.sizing(Sizing.fixed(64), Sizing.fixed(14));
             pin.renderer((context, widget, delta) ->
-                    theme.drawButton(context, widget, MenuTheme.ButtonRole.STANDARD, accent));
+                    theme.drawButton(context, widget, ObjectiveHud.pinned(this.entry)
+                            ? MenuTheme.ButtonRole.ACTION : MenuTheme.ButtonRole.STANDARD, accent));
             if (!entry.reading()) {
                 var pinRow = Containers.horizontalFlow(Sizing.fill(), Sizing.content());
                 pinRow.horizontalAlignment(io.wispforest.owo.ui.core.HorizontalAlignment.RIGHT);
@@ -305,7 +306,7 @@ final class MissionsWidget {
             track.surface(theme.track);
             progress = Components.box(Sizing.fill(), Sizing.fill()).color(Color.ofArgb(accent)).fill(true);
             track.child(progress);
-            root.child(track);
+            if (!entry.reading()) root.child(track);
             updateProgress();
         }
 
@@ -336,7 +337,9 @@ final class MissionsWidget {
         void updateButton() {
             boolean expired = entry.daily() && MissionClient.secondsUntilReset() == 0;
             claim.active(entry.canClaim() && !MissionClient.claiming() && !expired);
-            pin.setMessage(text(ObjectiveHud.pinned(entry) ? "unpin" : "pin"));
+            boolean pinned = ObjectiveHud.pinned(entry);
+            pin.setMessage(text(pinned ? "unpin" : "pin"));
+            pin.tooltip(text(pinned ? "unpin_hint" : "pin_hint"));
             pin.active(ObjectiveHud.canToggle(entry));
         }
     }

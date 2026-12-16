@@ -8,8 +8,8 @@ Instale o mesmo JAR do Big Minecraft Addons no cliente e no servidor, junto com 
 
 | Mod | Versão de referência |
 | --- | --- |
-| [Cobblemon Raid Dens](https://www.curseforge.com/minecraft/mc-mods/cobblemonraiddens) | [0.14.6+1.21.1](https://modrinth.com/mod/cobblemonraiddens/version/UGFLiA31) |
-| [Asymmetric Battles API](https://modrinth.com/mod/asymmetric-battles-api/version/oYaau824) | 1.5.5+1.21.1 |
+| [Cobblemon Raid Dens](https://www.curseforge.com/minecraft/mc-mods/cobblemonraiddens) | [0.14.7+1.21.1](https://modrinth.com/mod/cobblemonraiddens/version/oXoTfJXD) |
+| [Asymmetric Battles API](https://modrinth.com/mod/asymmetric-battles-api/version/vOMETpIt) | 1.5.6+1.21.1 |
 | [GeckoLib](https://modrinth.com/mod/geckolib/version/RqHzSFlo) | 4.9.6 |
 
 O Raid Dens inclui o Cloth Config. Com o Raid Dens instalado, a cobrança é automática. O addon substitui tanto a exigência genérica `requires_key` quanto a chave específica `key` dos chefes, inclusive Raidita e requisitos personalizados de datapacks. Revise essa regra antes de instalar num servidor que já usa custos personalizados. O evento de itens especiais no cristal continua disponível, por exemplo para a Wishing Piece.

@@ -19,6 +19,20 @@ public final class MissionPackets {
         PayloadTypeRegistry.playC2S().register(HudWatch.TYPE, HudWatch.CODEC);
         PayloadTypeRegistry.playS2C().register(Trail.TYPE, Trail.CODEC);
         PayloadTypeRegistry.playS2C().register(Board.TYPE, Board.CODEC);
+        PayloadTypeRegistry.playS2C().register(ServerStatus.TYPE, ServerStatus.CODEC);
+    }
+
+    public record ServerStatus(String title, int online, int capacity) implements CustomPacketPayload {
+        public static final Type<ServerStatus> TYPE = new Type<>(BigMinecraftAddons.id("missions/server_status_v1"));
+        static final StreamCodec<FriendlyByteBuf, ServerStatus> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(120), ServerStatus::title,
+                ByteBufCodecs.VAR_INT, ServerStatus::online,
+                ByteBufCodecs.VAR_INT, ServerStatus::capacity, ServerStatus::new);
+
+        @Override
+        public Type<ServerStatus> type() {
+            return TYPE;
+        }
     }
 
     /** Optional server-driven route. Old clients still receive the normal mission board. */

@@ -2,6 +2,7 @@ package com.pedrodalben.bigminecraftaddons.client.radar;
 
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
+import com.pedrodalben.bigminecraftaddons.client.mission.ObjectiveHud;
 import com.pedrodalben.bigminecraftaddons.radar.RadarPolicy.Signal;
 import java.util.HashMap;
 import java.util.Map;
@@ -35,6 +36,7 @@ public final class JourneyRadar implements IClientPlugin {
 
     @Override public void initialize(IClientAPI api) {
         this.api = api;
+        ObjectiveHud.setMinimapVisibility(api::minimapEnabled);
         ClientEventRegistry.ENTITY_RADAR_UPDATE_EVENT.subscribe(getModId(), event -> {
             var wrapped = event.getWrappedEntity();
             if (!(wrapped.getEntityRef().get() instanceof PokemonEntity pokemon)) return;

@@ -34,7 +34,7 @@
       "id": "primeira_captura",
       "title": "Capture um Pokémon selvagem",
       "group": "intro",
-      "hint": "Siga as lanternas azuis até o Lago. Capture um selvagem com uma Poké Bola para receber o Card e virar Aprendiz. Inicial, ovo, compra e troca não contam.",
+      "hint": "Siga as lanternas azuis até o Lago. Capture um selvagem com uma Poké Bola para receber o Cartão de Treinador e virar Aprendiz. Inicial, ovo, compra e troca não contam.",
       "objective": {
         "type": "capture",
         "count": 1
@@ -48,7 +48,7 @@
       "id": "rank_aprendiz",
       "title": "Aprendiz",
       "group": "intro",
-      "hint": "Card desbloqueado. Se faltar espaço ou perder o Card, abra Minha trilha para retirar outra via.",
+      "hint": "Cartão de Treinador desbloqueado. Se faltar espaço ou perder o Cartão de Treinador, abra Minha trilha para retirar outra via.",
       "requires": [
         "primeira_captura"
       ],
@@ -65,7 +65,7 @@
       "id": "treino_lago",
       "title": "Vença o Vigia da Ponte",
       "group": "intro",
-      "hint": "Leve o Card ao Lago. O Vigia usa Pokémon até o nível 8. A vitória libera o treino até 13.",
+      "hint": "Leve o Cartão de Treinador ao Lago. O Vigia usa Pokémon até o nível 8. A vitória libera o treino até 13.",
       "requires": [
         "rank_aprendiz"
       ],
@@ -99,7 +99,7 @@
       "id": "rank_desafiante",
       "title": "Desafiante",
       "group": "league",
-      "hint": "A chave do Farol está na Dungeon. Continue pelas seis vilas. Criar um ginásio e jogar ranked exige as duas provas do nível 50.",
+      "hint": "A chave do Farol está na expedição. Continue pelas seis vilas. Criar um ginásio e jogar na ranqueada exige as duas provas do nível 50.",
       "requires": [
         "insignia_agua"
       ],
@@ -217,7 +217,7 @@
     {
       "id": "prova_mare",
       "title": "Prova 1/2 · Maré Alta",
-      "hint": "Volte a Marina no Lago. Leve o Card e três espécies diferentes, uma no nível 50. Simples 3×3 sob chuva, sem bolsa. A vitória abre a segunda prova.",
+      "hint": "Volte a Marina no Lago. Leve o Cartão de Treinador e três espécies diferentes, uma no nível 50. Simples 3×3 sob chuva, sem bolsa. A vitória abre a segunda prova.",
       "group": "league",
       "requires": [
         "treino_50"
@@ -252,7 +252,7 @@
       "id": "rank_veterano",
       "title": "Veterano",
       "group": "league",
-      "hint": "Agora você pode criar um ginásio e disputar a ranked. Para treinar acima de 55, siga até o Guardião.",
+      "hint": "Agora você pode criar um ginásio e disputar a ranqueada. Para treinar acima de 55, siga até o Guardião.",
       "requires": [
         "insignia_sombrio",
         "prova_mare",
@@ -407,7 +407,7 @@
     {
       "id": "revanche_final",
       "title": "Bônus · A Campeã no nível 100",
-      "hint": "Volte ao Observatório para um último duelo opcional. Seu acesso aos ginásios, ao treino e à ranked já está garantido.",
+      "hint": "Volte ao Observatório para um último duelo opcional. Seu acesso aos ginásios, ao treino e à ranqueada já está garantido.",
       "group": "extras",
       "requires": [
         "treino_100"
@@ -902,7 +902,7 @@
       "id": "cambio",
       "title": "Primeiro câmbio",
       "group": "extras",
-      "hint": "Conclua uma conversão de CobbleDollars para coins no banco.",
+      "hint": "Conclua uma conversão de CobbleDollars para moedas no banco.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1174,7 +1174,7 @@
       "id": "guia_chegada",
       "title": "01  O primeiro dia",
       "group": "guide",
-      "hint": "Escolha o inicial e resgate Poké Bolas. Uma captura selvagem desbloqueia o Card e Aprendiz. Siga Minha trilha para ver cada destino.",
+      "hint": "Escolha o inicial e resgate Poké Bolas. Uma captura selvagem desbloqueia o Cartão de Treinador e Aprendiz. Siga Minha trilha para ver cada destino.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1214,7 +1214,7 @@
     },
     {
       "id": "guia_base",
-      "title": "04  Survival e proteção",
+      "title": "04  Sobrevivência e proteção",
       "group": "guide",
       "hint": "Abra o mapa do FTB Chunks, reivindique o terreno da base e revise aliados no FTB Teams antes de compartilhar baús.",
       "objective": {
@@ -1230,7 +1230,7 @@
       "id": "guia_rotas",
       "title": "05  Viagens e retorno",
       "group": "guide",
-      "hint": "Explore a pé para descobrir destinos. Marque sua base como home e verifique quais warps a rede liberou antes de viajar.",
+      "hint": "Explore a pé para descobrir destinos. Marque sua base como ponto de retorno e verifique quais destinos a rede liberou antes de viajar.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1244,7 +1244,7 @@
       "id": "guia_recursos",
       "title": "06  Receitas e cultivo",
       "group": "guide",
-      "hint": "Consulte as receitas no JEI e os blocos pelo Jade. Cultive frutas e apricorns para manter o estoque de suprimentos.",
+      "hint": "Consulte as receitas no JEI e os blocos pelo Jade. Cultive frutas e bolotas para manter o estoque de suprimentos.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1286,7 +1286,7 @@
       "id": "guia_banco",
       "title": "09  Duas moedas",
       "group": "guide",
-      "hint": "As atividades Pokémon rendem CobbleDollars. No banco, confira a cotação e o limite antes de converter para coins. A troca é de mão única.",
+      "hint": "As atividades Pokémon rendem CobbleDollars. No banco, confira a cotação e o limite antes de converter para moedas. A troca é de mão única.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1300,7 +1300,7 @@
       "id": "guia_mercado",
       "title": "10  Lojas, GTS e trocas",
       "group": "guide",
-      "hint": "Use coins na loja e no PokéMarket. Confira o Pokémon e o preço antes de aceitar. Trocas diretas entre treinadores são outra atividade.",
+      "hint": "Use moedas na loja e no PokéMarket. Confira o Pokémon e o preço antes de aceitar. Trocas diretas entre treinadores são outra atividade.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1312,9 +1312,9 @@
     },
     {
       "id": "guia_campanha",
-      "title": "11  Líderes e ranks",
+      "title": "11  Líderes e graduações",
       "group": "guide",
-      "hint": "O Card mostra o teto de treino. A cada vitória oficial, confira o próximo adversário. Os ranks sobem automaticamente, sem precisar resgatar prêmios.",
+      "hint": "O Cartão de Treinador mostra o teto de treino. A cada vitória oficial, confira o próximo adversário. As graduações sobem automaticamente, sem precisar resgatar prêmios.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1326,7 +1326,7 @@
     },
     {
       "id": "guia_farol",
-      "title": "12  A primeira dungeon",
+      "title": "12  A primeira expedição",
       "group": "guide",
       "hint": "Após a Água, consulte /dungeon e use a Chave do Farol no pedestal. O equipamento é temporário. Seu nível de expedição fica salvo.",
       "objective": {
@@ -1398,7 +1398,7 @@
       "id": "guia_ranked",
       "title": "17  Ranqueada e campeonato",
       "group": "guide",
-      "hint": "Veterano libera a fila. Simples usa três Pokémon e duplas usa quatro. As cópias lutam no nível 50. Só a ranked altera o Elo.",
+      "hint": "Veterano libera a fila. Simples usa três Pokémon e duplas usa quatro. As cópias lutam no nível 50. Só a ranqueada altera o Elo.",
       "objective": {
         "type": "read",
         "count": 1
@@ -1426,7 +1426,7 @@
       "id": "guia_torre",
       "title": "19  Torre e Mega Evolução",
       "group": "guide",
-      "hint": "Na Battle Tower, acumule BP e confira os prêmios. Antes do duelo, verifique se Mega, Tera, Z ou Dynamax estão liberados para o formato.",
+      "hint": "Na Torre de Batalha, acumule pontos de batalha (BP) e confira os prêmios. Antes do duelo, verifique se Mega, Tera, Z ou Dynamax estão liberados para o formato.",
       "objective": {
         "type": "read",
         "count": 1

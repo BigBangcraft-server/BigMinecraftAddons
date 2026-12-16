@@ -3,7 +3,7 @@
   "id": "bigminecraftaddons",
   "version": "${version}",
   "name": "Big Minecraft Addons",
-  "description": "A Fabric mod for extensions to Cobblemon.",
+  "description": "Extensões para Cobblemon no Fabric.",
   "authors": ["Pedro Dalben"],
   "contact": {
     "sources": "https://github.com/BigBangcraft-server/BigMinecraftAddons",

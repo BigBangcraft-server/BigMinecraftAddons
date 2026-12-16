@@ -1,6 +1,8 @@
 # Big Minecraft Addons
 
-Na versão 0.4.3 do BigMonCraft, a Central do Treinador abre a loja pelo comando `/easyvip comprar`. A missão que dependia de profissões foi retirada. Para concluir Dois Marcos, visite a Serra e registre 20 capturas. Os contratos das expedições continuam independentes. Atualize o JAR do cliente e do servidor em conjunto e revise missões personalizadas já instaladas.
+No BigMonCraft, abra **B → VIPs** ou use `/vips` para ver os planos, conferir as prévias, retirar kits e consultar suas compras. A [Central VIP](docs/menus-servicos.md#central-vip) recebe do servidor o conteúdo de cada tela.
+
+A missão que dependia de profissões foi retirada. Para concluir Dois Marcos, visite a Serra e registre 20 capturas. Os contratos das expedições continuam independentes. Atualize o JAR do cliente e do servidor em conjunto e revise missões personalizadas já instaladas.
 
 Mod Java de código aberto com extensões para o Cobblemon no Fabric.
 
@@ -20,7 +22,7 @@ No mundo, pressione **B** para abrir a Central. A aba **Equipe** mostra os Poké
 
 ### Dungeons, Ginásios e Ranked
 
-Em **B → Rede**, abra as expedições, os ginásios ou a ranqueada. A Central apresenta as páginas dos serviços com cartões, detalhes e paginação. Os mesmos menus abrem com `/dungeon`, `/ginasio` e `/ranked`. Consulte [instalação, modelos em JSON e integração de outros serviços](docs/menus-servicos.md).
+Em **B → Guias**, leia sobre a temporada. Em **B → Comandos**, abra os serviços agrupados por atividade, como expedições, ginásios e batalhas ranqueadas. Os mesmos serviços abrem com `/dungeon`, `/ginasio` e `/ranked`. Consulte [instalação, modelos em JSON e integração de outros serviços](docs/menus-servicos.md).
 
 ### Criar e editar menus
 
@@ -69,11 +71,11 @@ A desativação preserva os dados do jogador. Os itens continuam registrados par
 
 ## Perfil e pesquisas do treinador
 
-Use **B → Início** para consultar o perfil, a coleção de títulos e a rotação semanal. Fixe objetivos diretamente nos cartões de missão para acompanhar o progresso no HUD. Consulte o [guia do treinador](docs/treinador.md).
+Use **B → Início** para consultar o perfil, a coleção de títulos e a rotação semanal. Clique em **Fixar** num cartão de missão para acompanhar o progresso no placar lateral. Use `/placar` para ocultá-lo ou exibi-lo. Consulte o [guia do treinador](docs/treinador.md).
 
 ## Calendário, avisos e grupos
 
-Consulte os horários de eventos, inscrições e resultados. Os avisos pessoais registram as conclusões e os convites. Jogadores podem anunciar grupos para raids e outras atividades em **B → Rede**. Veja [calendário e preferências](docs/calendario-e-avisos.md) e [grupos e requisitos](docs/grupos.md).
+Consulte os horários de eventos, inscrições e resultados. Os avisos pessoais registram as conclusões e os convites. Jogadores podem anunciar grupos para raids e outras atividades em **B → Comandos → Comunidade**. Veja [calendário e preferências](docs/calendario-e-avisos.md) e [grupos e requisitos](docs/grupos.md).
 
 ## Temporadas e itens de campo
 
@@ -81,7 +83,7 @@ Consulte as [metas coletivas e o passe](docs/temporadas.md) para configurar as r
 
 ## Chaves de raid
 
-Com o [Cobblemon Raid Dens 0.14.6](https://modrinth.com/mod/cobblemonraiddens/version/UGFLiA31) instalado, cada treinador precisa **clicar com o botão direito no cristal com a chave do nível exato na mão principal** e mantê-la equipada até o aceite. Uma chave guardada ou na mão secundária não libera a entrada. Use `/give @s bigminecraftaddons:raid_key_1 1` e troque o nível de 1 a 7. As chaves são entregues por comando e substituem o custo nativo dos cristais, inclusive a Raidita. O servidor consome uma unidade por entrada aceita. Sair, desconectar ou perder não devolve a chave.
+Com o [Cobblemon Raid Dens 0.14.7](https://modrinth.com/mod/cobblemonraiddens/version/oXoTfJXD) instalado, cada treinador precisa **clicar com o botão direito no cristal com a chave do nível exato na mão principal** e mantê-la equipada até o aceite. Uma chave guardada ou na mão secundária não libera a entrada. Use `/give @s bigminecraftaddons:raid_key_1 1` e troque o nível de 1 a 7. As chaves são entregues por comando e substituem o custo nativo dos cristais, inclusive a Raidita. O servidor consome uma unidade por entrada aceita. Sair, desconectar ou perder não devolve a chave.
 
 [Instalação, comandos e testes das chaves](docs/chaves-de-raid.md)
 

@@ -12,19 +12,21 @@ import java.util.Optional;
 public record ObjectivePins(List<Pin> pins, boolean visible, boolean hideInBattle,
                             String corner, int width, int opacity) {
     public static final int MAX_PINS = 3;
+    private static final String DEFAULT_CORNER = "middle_right";
+    private static final int DEFAULT_WIDTH = 132;
     private static final Codec<String> CORNER = Codec.STRING.validate(value -> switch (value) {
-        case "top_left", "top_right", "bottom_left", "bottom_right" -> DataResult.success(value);
+        case "top_left", "top_right", "bottom_left", "bottom_right", DEFAULT_CORNER -> DataResult.success(value);
         default -> DataResult.error(() -> "Invalid HUD corner");
     });
-    public static final ObjectivePins DEFAULT = new ObjectivePins(List.of(), true, true, "top_left", 170, 80);
+    public static final ObjectivePins DEFAULT = new ObjectivePins(List.of(), true, true, DEFAULT_CORNER, DEFAULT_WIDTH, 80);
     public static final Codec<ObjectivePins> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Pin.CODEC.listOf(0, MAX_PINS).validate(values -> new HashSet<>(values).size() == values.size()
                     ? DataResult.success(values) : DataResult.error(() -> "Duplicate objective pins"))
                     .optionalFieldOf("pins", List.of()).forGetter(ObjectivePins::pins),
             Codec.BOOL.optionalFieldOf("visible", true).forGetter(ObjectivePins::visible),
             Codec.BOOL.optionalFieldOf("hide_in_battle", true).forGetter(ObjectivePins::hideInBattle),
-            CORNER.optionalFieldOf("corner", "top_left").forGetter(ObjectivePins::corner),
-            Codec.intRange(110, 220).optionalFieldOf("width", 170).forGetter(ObjectivePins::width),
+            CORNER.optionalFieldOf("corner", DEFAULT_CORNER).forGetter(ObjectivePins::corner),
+            Codec.intRange(110, 220).optionalFieldOf("width", DEFAULT_WIDTH).forGetter(ObjectivePins::width),
             Codec.intRange(15, 100).optionalFieldOf("opacity", 80).forGetter(ObjectivePins::opacity)
     ).apply(instance, ObjectivePins::new));
 
@@ -52,6 +54,10 @@ public record ObjectivePins(List<Pin> pins, boolean visible, boolean hideInBattl
             next.add(pin);
         }
         return replace(next);
+    }
+
+    public ObjectivePins withVisibility(boolean visible) {
+        return new ObjectivePins(pins, visible, hideInBattle, corner, width, opacity);
     }
 
     public ObjectivePins retain(MissionPackets.Board board, boolean expired) {

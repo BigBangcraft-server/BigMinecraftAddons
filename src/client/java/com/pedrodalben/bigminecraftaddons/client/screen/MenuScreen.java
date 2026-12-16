@@ -325,9 +325,10 @@ final class MenuScreen extends TrainerScreen {
         String command = destination;
         FlowLayout card = row(Sizing.content());
         card.padding(Insets.of(5)).surface(theme.card);
-        var title = label(trail ? Component.literal("Minha trilha e ranks") : caption(config.label()), theme.colors.text());
+        var title = label(trail ? text("my_trail") : caption(config.label()), theme.colors.text());
         title.horizontalSizing(Sizing.expand());
-        var action = Components.button(enabled ? Component.literal("/" + (trail ? "trilha" : config.command())) : text("offline"), button -> {
+        Component commandLabel = enabled ? Component.literal("/" + command) : text("offline");
+        var action = Components.button(fit(commandLabel, 94), button -> {
             if (connection != null && connection == minecraft.getConnection()) {
                 if (command.equals("easyvip central")) {
                     VipNavigation.open(this, minecraft);
@@ -338,7 +339,8 @@ final class MenuScreen extends TrainerScreen {
             }
         }).textShadow(false).renderer((context, widget, delta) ->
                 theme.drawButton(context, widget, MenuTheme.ButtonRole.ACTION, menu.accent()));
-        action.sizing(Sizing.fixed(91), Sizing.fixed(19));
+        action.sizing(Sizing.fixed(102), Sizing.fixed(19));
+        action.tooltip(commandLabel);
         action.active(enabled);
         return card.child(itemBadge(config.icon(), 24)).child(title).child(action);
     }

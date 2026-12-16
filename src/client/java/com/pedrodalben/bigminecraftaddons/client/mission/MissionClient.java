@@ -1,17 +1,30 @@
 package com.pedrodalben.bigminecraftaddons.client.mission;
 
+import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.item.ItemStack;
 
 public final class MissionClient {
     private static final SystemToast.SystemToastId CLAIM_TOAST = new SystemToast.SystemToastId(3000);
+    private static final Pattern LEGACY_CARD = Pattern.compile("\\bCard\\b");
     private static MissionPackets.Board board;
+    private static MissionPackets.ServerStatus serverStatus;
+    private static ClientLanguage rewardLanguage;
     private static boolean watching;
     private static boolean hudWatching;
     private static boolean claiming;
@@ -25,12 +38,25 @@ public final class MissionClient {
     public static MissionPackets.Trail trail() { return trail; }
 
     public static void init() {
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
+            @Override
+            public ResourceLocation getFabricId() {
+                return BigMinecraftAddons.id("mission_reward_language");
+            }
+
+            @Override
+            public void onResourceManagerReload(ResourceManager resources) {
+                rewardLanguage = ClientLanguage.loadFrom(resources, List.of("pt_br"), false);
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(MissionPackets.Trail.TYPE, (packet, context) -> trail = packet);
+        ClientPlayNetworking.registerGlobalReceiver(MissionPackets.ServerStatus.TYPE,
+                (packet, context) -> serverStatus = packet);
         net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
             var stack = player.getItemInHand(hand);
             if (level.isClientSide && trail != null && !trail.cardUnlocked()
                     && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("rctmod:trainer_card")) {
-                player.displayClientMessage(Component.literal("Capture um selvagem para liberar seu Card • /jornada"), false);
+                player.displayClientMessage(text("trainer_card_locked"), false);
                 return net.minecraft.world.InteractionResultHolder.fail(stack);
             }
             return net.minecraft.world.InteractionResultHolder.pass(stack);
@@ -55,11 +81,16 @@ public final class MissionClient {
             lastRequest = 0;
             claiming = false;
             board = null;
+            serverStatus = null;
         });
     }
 
     public static boolean supported() {
         return Minecraft.getInstance().getConnection() != null && ClientPlayNetworking.canSend(MissionPackets.Watch.TYPE);
+    }
+
+    public static boolean hudSupported() {
+        return Minecraft.getInstance().getConnection() != null && ClientPlayNetworking.canSend(MissionPackets.HudWatch.TYPE);
     }
 
     public static void watch(boolean enabled) {
@@ -87,11 +118,12 @@ public final class MissionClient {
     }
 
     public static void watchHud(boolean enabled) {
-        enabled &= ClientPlayNetworking.canSend(MissionPackets.HudWatch.TYPE);
+        boolean supported = hudSupported();
+        enabled &= supported;
         if (enabled == hudWatching) return;
         hudWatching = enabled;
         if (!watching && !hudWatching) board = null;
-        if (ClientPlayNetworking.canSend(MissionPackets.HudWatch.TYPE)) sendHudWatch(enabled);
+        if (supported) sendHudWatch(enabled);
     }
 
     private static void sendHudWatch(boolean enabled) {
@@ -106,6 +138,10 @@ public final class MissionClient {
 
     public static MissionPackets.Board board() {
         return board;
+    }
+
+    static MissionPackets.ServerStatus serverStatus() {
+        return serverStatus;
     }
 
     public static long secondsUntilReset() {
@@ -131,5 +167,15 @@ public final class MissionClient {
 
     public static Component text(String key, Object... arguments) {
         return Component.translatable("screen.bigminecraftaddons.missions." + key, arguments);
+    }
+
+    public static Component rewardName(ItemStack reward) {
+        String key = reward.getDescriptionId();
+        return rewardLanguage != null && rewardLanguage.has(key)
+                ? Component.literal(rewardLanguage.getOrDefault(key)) : reward.getHoverName();
+    }
+
+    public static String catalogText(String text) {
+        return LEGACY_CARD.matcher(text).replaceAll("Cartão de Treinador");
     }
 }

@@ -63,6 +63,7 @@ public final class Missions {
     private final Map<UUID, MissionPackets.Notice> pending = new HashMap<>();
     private MissionCatalog catalog;
     private MissionCycle cachedCycle;
+    private MissionPackets.ServerStatus lastStatus;
     private int revision;
 
     private Missions(MinecraftServer server) {
@@ -497,7 +498,7 @@ public final class Missions {
     private void watchHud(ServerPlayer player, boolean enabled) {
         UUID id = player.getUUID();
         if (enabled && ServerPlayNetworking.canSend(player, MissionPackets.Board.TYPE)) {
-            hudViewers.add(id);
+            if (hudViewers.add(id)) sendStatus(player, serverStatus());
             queue(id, MissionPackets.Notice.NONE);
         } else {
             hudViewers.remove(id);
@@ -515,11 +516,20 @@ public final class Missions {
     }
 
     private void flush() {
+        int tick = server.getTickCount();
+        if (!hudViewers.isEmpty() && tick % 20 == 0) {
+            var status = serverStatus();
+            if (!status.equals(lastStatus)) {
+                lastStatus = status;
+                for (UUID id : hudViewers) {
+                    sendStatus(server.getPlayerList().getPlayer(id), status);
+                }
+            }
+        }
         if (pending.isEmpty()) {
             return;
         }
         Instant now = Instant.now();
-        int tick = server.getTickCount();
         var iterator = pending.entrySet().iterator();
         while (iterator.hasNext()) {
             var update = iterator.next();
@@ -531,6 +541,19 @@ public final class Missions {
                 nextSync.put(id, tick + 5);
                 ServerPlayNetworking.send(player, boardFor(player, now, update.getValue()));
             }
+        }
+    }
+
+    private MissionPackets.ServerStatus serverStatus() {
+        String title = server.getMotd().lines().findFirst().orElse("").strip();
+        int end = title.offsetByCodePoints(0, Math.min(60, title.codePointCount(0, title.length())));
+        var players = server.getPlayerList();
+        return new MissionPackets.ServerStatus(title.substring(0, end), players.getPlayerCount(), players.getMaxPlayers());
+    }
+
+    private static void sendStatus(ServerPlayer player, MissionPackets.ServerStatus status) {
+        if (player != null && ServerPlayNetworking.canSend(player, MissionPackets.ServerStatus.TYPE)) {
+            ServerPlayNetworking.send(player, status);
         }
     }
 

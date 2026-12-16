@@ -1,6 +1,14 @@
 # Menus de serviços da Central
 
-**J → Rede** reúne os atalhos. A edição atual do BigBangDungeon abre expedições com `/dungeon`. A do BigBangGyms abre ginásios com `/ginasio` e competição com `/ranked`. Abrir por comando, diário, portal ou atalho passa pelo mesmo menu do servidor quando a página pertence a um desses dois mods.
+**B → Comandos** reúne os atalhos por atividade. A edição atual do BigBangDungeon abre expedições com `/dungeon`. A do BigBangGyms abre ginásios com `/ginasio` e competição com `/ranked`. Abrir por comando, diário, portal ou atalho passa pelo mesmo menu do servidor quando a página pertence a um desses dois mods.
+
+## Central VIP
+
+No BigMonCraft, use **B → VIPs** ou `/vips`. Em **Meus kits**, clique no nome para ver os itens e em **Resgatar agora** para confirmar a retirada. Quem tem Maré e Aurora ativos pode retirar os quatro kits, cada um com seu próprio prazo. **Minhas compras** reúne os pedidos vinculados ao jogador. O QR do Pix aparece no próprio menu.
+
+Instale a mesma versão do Addons no cliente e no servidor. O EasyVip 1.6.0 e o BigBangEssentials 1.0.2.6+build.1567 ficam no servidor. O EasyVip envia a aba, o layout e as ações disponíveis. Ele verifica a sessão e as permissões novamente antes de entregar o kit.
+
+Para editar a Central VIP, altere `config/easyvip/vip-menus.json` no servidor, execute `/easyvip menus validate` e depois `/easyvip menus reload`. Reabra o painel na mesma conexão. Os modelos locais descritos abaixo se aplicam aos outros serviços.
 
 ## Tela e controles
 

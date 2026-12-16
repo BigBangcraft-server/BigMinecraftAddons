@@ -1,8 +1,11 @@
 package com.pedrodalben.bigminecraftaddons.client.screen;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.JsonOps;
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
@@ -28,9 +31,14 @@ import org.slf4j.LoggerFactory;
 public final class MenuFiles {
     private static final Logger LOGGER = LoggerFactory.getLogger(BigMinecraftAddons.MOD_ID);
     private static final String DEFAULT = "treinador";
+    private static final JsonPrimitive SERVICE = new JsonPrimitive("service");
+    private static final JsonPrimitive JOBS = new JsonPrimitive("jobs");
+    private static final JsonPrimitive RANKUP = new JsonPrimitive("rankup");
+    private static final List<JsonPrimitive> LEGACY_RANK_LABELS = Stream.of("Confirmar promoção", "Promoção de treinador",
+            "Ver ranks da Jornada", "Ranks de treinador").map(JsonPrimitive::new).toList();
     static final Path DIRECTORY = FabricLoader.getInstance().getConfigDir()
             .resolve(BigMinecraftAddons.MOD_ID).resolve("menus");
-    private static final String TEMPLATE = "/assets/" + BigMinecraftAddons.MOD_ID + "/menus/" + DEFAULT + ".json";
+    private static final String TEMPLATE = "/assets/" + BigMinecraftAddons.MOD_ID + "/menus/%s.json";
 
     private MenuFiles() {}
 
@@ -89,85 +97,110 @@ public final class MenuFiles {
             }
             try (Reader source = Files.newBufferedReader(file)) {
                 JsonElement document = JsonParser.parseReader(source);
-                MenuDefinition menu = decode(document);
-                if (DEFAULT.equals(name)) {
-                    menu = upgradeLegacyDefault(menu, document.getAsJsonObject().get("schema_version"));
-                }
+                MenuDefinition menu = DEFAULT.equals(name) ? decodeDefault(document) : decode(document);
                 if (initialTab != null) {
-                    if (menu.tabs().stream().noneMatch(tab -> tab.id().equals(initialTab))) menu = bundled();
-                    client.setScreen(new MenuScreen(menu, menu.tab(initialTab)));
-                } else {
-                    client.setScreen(new MenuScreen(menu));
+                    if (menu.tabs().stream().noneMatch(tab -> tab.id().equals(initialTab))) menu = bundled(DEFAULT);
                 }
+                show(client, menu, initialTab);
             }
         } catch (IOException | IllegalArgumentException | JsonParseException error) {
             LOGGER.warn("Error loading menu {}: {}", file, error.getMessage());
             client.player.displayClientMessage(text("invalid_menu", file.getFileName()), false);
             if (DEFAULT.equals(name)) {
-                openBundled(client);
+                openBundled(client, initialTab);
             }
         }
     }
 
     private static void createDefault(Path file) throws IOException {
         Files.createDirectories(DIRECTORY);
-        try (InputStream template = template()) {
+        try (InputStream template = template(DEFAULT)) {
             Files.copy(template, file);
         } catch (FileAlreadyExistsException ignored) {
             // Keep the existing file if it was created after the presence check.
         }
     }
 
-    private static void openBundled(Minecraft client) {
-        try (Reader source = new InputStreamReader(template(), StandardCharsets.UTF_8)) {
-            client.setScreen(new MenuScreen(decode(JsonParser.parseReader(source))));
+    private static void openBundled(Minecraft client, String initialTab) {
+        try {
+            show(client, bundled(DEFAULT), initialTab);
         } catch (IOException | IllegalArgumentException | JsonParseException error) {
             LOGGER.error("Could not load bundled trainer menu", error);
         }
     }
 
-    private static InputStream template() throws IOException {
-        InputStream source = MenuFiles.class.getResourceAsStream(TEMPLATE);
+    private static void show(Minecraft client, MenuDefinition menu, String initialTab) {
+        client.setScreen(initialTab == null ? new MenuScreen(menu) : new MenuScreen(menu, menu.tab(initialTab)));
+    }
+
+    private static InputStream template(String name) throws IOException {
+        String path = TEMPLATE.formatted(name);
+        InputStream source = MenuFiles.class.getResourceAsStream(path);
         if (source == null) {
-            throw new IOException("Missing bundled menu " + TEMPLATE);
+            throw new IOException("Missing bundled menu " + path);
         }
         return source;
     }
 
-    private static MenuDefinition bundled() throws IOException {
-        try (Reader source = new InputStreamReader(template(), StandardCharsets.UTF_8)) {
-            return decode(JsonParser.parseReader(source));
+    private static MenuDefinition bundled(String name) throws IOException {
+        try (Reader source = new InputStreamReader(template(name), StandardCharsets.UTF_8)) {
+            var document = JsonParser.parseReader(source).getAsJsonObject();
+            return decode(normalizeLegacyServices(document));
         }
     }
 
-    private static MenuDefinition upgradeLegacyDefault(MenuDefinition menu, JsonElement version) throws IOException {
-        if (version != null && version.isJsonPrimitive() && version.getAsString().equals("4")) {
-            try (var source = MenuFiles.class.getResourceAsStream(
-                    "/assets/bigminecraftaddons/menus/treinador_v4.json")) {
-                var original = decode(JsonParser.parseReader(new InputStreamReader(source, StandardCharsets.UTF_8)));
-                if (original.tabs().equals(menu.tabs())) {
-                    var season = bundled();
-                    return new MenuDefinition(menu.title(), menu.icon(), menu.accent(), menu.theme(), season.tabs());
-                }
+    private static MenuDefinition decodeDefault(JsonElement document) throws IOException {
+        if (!(document instanceof JsonObject root)) return decode(document);
+        var menu = decode(normalizeLegacyServices(root));
+        JsonElement schema = root.get("schema_version");
+        String version = schema == null ? "1" : schema.isJsonPrimitive() ? schema.getAsString() : "";
+        String template = switch (version) {
+            case "1", "2", "3" -> "treinador_v3";
+            case "4", "5" -> "treinador_v" + version;
+            default -> null;
+        };
+        if (template == null) return menu;
+
+        var original = bundled(template);
+        var legacyTabs = original.tabs().stream()
+                .filter(tab -> !List.of("1", "2").contains(version) || !tab.id().equals("chaves"))
+                .filter(tab -> !version.equals("1") || !tab.id().equals("missoes"))
+                .toList();
+        if (!legacyTabs.equals(menu.tabs())) return menu;
+
+        // Update the stock tabs in memory and keep the player's file and visual preferences.
+        var season = bundled(DEFAULT);
+        boolean earlyLayout = template.equals("treinador_v3");
+        return new MenuDefinition(earlyLayout && original.title().equals(menu.title()) ? season.title() : menu.title(),
+                earlyLayout && original.icon().equals(menu.icon()) ? season.icon() : menu.icon(),
+                menu.accent(), menu.theme(), season.tabs());
+    }
+
+    private static JsonObject normalizeLegacyServices(JsonObject document) {
+        var normalized = document.deepCopy();
+        if (normalized.get("tabs") instanceof JsonArray tabs) {
+            for (var element : tabs) {
+                if (!(element instanceof JsonObject tab)) continue;
+                normalizeLegacyServicesIn(tab.get("widgets"));
+                normalizeLegacyServicesIn(tab.get("sidebar"));
             }
-            return menu;
         }
-        if (version != null && (!version.isJsonPrimitive() || !List.of("2", "3").contains(version.getAsString()))) {
-            return menu;
-        }
-        try (Reader source = new InputStreamReader(MenuFiles.class.getResourceAsStream(
-                "/assets/bigminecraftaddons/menus/treinador_v3.json"), StandardCharsets.UTF_8)) {
-            MenuDefinition bundled = decode(JsonParser.parseReader(source));
-            // Only augment the original tab layout in memory. Keep the user's file and styling intact.
-            var legacyTabs = bundled.tabs().stream()
-                    .filter(tab -> version != null && version.getAsString().equals("3") || !tab.id().equals("chaves"))
-                    .filter(tab -> version != null || !tab.id().equals("missoes"))
-                    .toList();
-            if (!legacyTabs.equals(menu.tabs())) return menu;
-            MenuDefinition season = bundled();
-            return new MenuDefinition(menu.title().equals(bundled.title()) ? season.title() : menu.title(),
-                    menu.icon().equals(bundled.icon()) ? season.icon() : menu.icon(),
-                    menu.accent(), menu.theme(), season.tabs());
+        return normalized;
+    }
+
+    private static void normalizeLegacyServicesIn(JsonElement widgets) {
+        if (!(widgets instanceof JsonArray list)) return;
+        for (var element : list) {
+            if (!(element instanceof JsonObject widget) || !SERVICE.equals(widget.get("type"))) continue;
+            var command = widget.get("command");
+            if (JOBS.equals(command)) {
+                widget.addProperty("command", "easyvip");
+                widget.addProperty("label", "VIPs da temporada");
+                widget.addProperty("icon", "minecraft:amethyst_shard");
+            } else if (RANKUP.equals(command) && LEGACY_RANK_LABELS.contains(widget.get("label"))) {
+                // Stock v5 shipped with both promotion labels and rank labels.
+                widget.addProperty("label", "Graduações da Jornada");
+            }
         }
     }
 

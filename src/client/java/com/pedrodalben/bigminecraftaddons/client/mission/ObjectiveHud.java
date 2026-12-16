@@ -1,6 +1,5 @@
 package com.pedrodalben.bigminecraftaddons.client.mission;
 
-import com.cobblemon.mod.common.client.CobblemonClient;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionHud;
@@ -15,11 +14,13 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.LoggerFactory;
 
@@ -29,6 +30,8 @@ public final class ObjectiveHud {
     private static Path file;
     private static ObjectivePins settings = ObjectivePins.DEFAULT;
     private static List<MissionPackets.Entry> entries = List.of();
+    private static ServerScoreboard.Progress progress;
+    private static BooleanSupplier minimapVisible = () -> false;
     private static MissionPackets.Board displayed;
     private static boolean expired;
     private static int revision;
@@ -36,30 +39,58 @@ public final class ObjectiveHud {
     private ObjectiveHud() {}
 
     public static void init() {
-        HudRenderCallback.EVENT.register((graphics, counter) -> render(Minecraft.getInstance(), graphics));
+        HudRenderCallback.EVENT.register((graphics, counter) ->
+                ServerScoreboard.render(Minecraft.getInstance(), graphics, settings, displayed, progress, entries,
+                        minimapVisible));
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+                dispatcher.register(ClientCommandManager.literal("placar").executes(context -> {
+                    var client = context.getSource().getClient();
+                    if (!MissionClient.hudSupported()) {
+                        context.getSource().sendFeedback(MissionClient.text("unavailable"));
+                        return 0;
+                    }
+                    if (file == null) load(client);
+                    apply(settings.withVisibility(!settings.visible()));
+                    MissionClient.watchHud(settings.visible());
+                    context.getSource().sendFeedback(MissionClient.text(settings.visible() ? "hud_shown" : "hud_hidden"));
+                    return 1;
+                })));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             settings = ObjectivePins.DEFAULT;
             file = null;
             displayed = null;
+            progress = null;
             entries = List.of();
+            expired = false;
             revision++;
         });
+    }
+
+    public static void setMinimapVisibility(BooleanSupplier visible) {
+        minimapVisible = visible;
     }
 
     public static void tick(Minecraft client) {
         if (client.player == null) return;
         if (file == null) load(client);
-        MissionClient.watchHud(settings.visible() && !settings.pins().isEmpty());
+        MissionClient.watchHud(settings.visible());
         MissionClient.tick();
 
         var board = MissionClient.board();
+        if (board != null && board.revision() == 0) board = null;
         boolean dailyExpired = MissionClient.secondsUntilReset() <= 0;
-        if (board != null && board.revision() > 0 && (displayed != board || expired != dailyExpired)) {
+        if (displayed != board || expired != dailyExpired) {
             displayed = board;
             expired = dailyExpired;
-            var retained = settings.retain(board, dailyExpired);
+            if (displayed == null) {
+                progress = null;
+                entries = List.of();
+                return;
+            }
+            progress = ServerScoreboard.Progress.from(displayed);
+            var retained = settings.retain(displayed, dailyExpired);
             if (retained != settings) apply(retained);
-            refreshEntries();
+            else refreshEntries();
         }
     }
 
@@ -126,7 +157,8 @@ public final class ObjectiveHud {
     }
 
     public static boolean canToggle(MissionPackets.Entry entry) {
-        return MissionClient.board() != null && (pinned(entry) || !entry.reading() && !entry.claimed()
+        return MissionClient.hudSupported() && MissionClient.board() != null
+                && (pinned(entry) || !entry.reading() && !entry.claimed()
                 && entry.lock().isEmpty() && (!entry.daily() || MissionClient.secondsUntilReset() > 0)
                 && settings.pins().size() < ObjectivePins.MAX_PINS);
     }
@@ -134,39 +166,16 @@ public final class ObjectiveHud {
     public static void toggle(MissionPackets.Entry entry) {
         var board = MissionClient.board();
         if (board == null || !canToggle(entry)) return;
+        boolean adding = !pinned(entry);
         displayed = board;
-        apply(settings.toggle(ObjectivePins.Pin.of(entry, board.day())));
+        progress = ServerScoreboard.Progress.from(board);
+        var next = settings.toggle(ObjectivePins.Pin.of(entry, board.day()));
+        apply(adding && !next.visible() ? next.withVisibility(true) : next);
+        MissionClient.watchHud(settings.visible());
     }
 
     public static int revision() {
         return revision;
     }
 
-    @SuppressWarnings("deprecation")
-    private static void render(Minecraft client, GuiGraphics graphics) {
-        if (ExpeditionHud.active() || entries.isEmpty() || !settings.visible() || client.options.hideGui || client.screen != null
-                || client.getDebugOverlay().showDebugScreen()
-                || settings.hideInBattle() && CobblemonClient.INSTANCE.getBattle() != null) return;
-        int width = Math.min(settings.width(), graphics.guiWidth() - 24);
-        if (width < 80) return;
-        int height = 16 + entries.size() * 18;
-        int x = settings.corner().endsWith("right") ? graphics.guiWidth() - width - 12 : 12;
-        int y = settings.corner().startsWith("bottom") ? Math.max(12, graphics.guiHeight() - height - 56) : 12;
-        int background = (settings.opacity() * 255 / 100 << 24) | 0x162A24;
-        graphics.fill(x, y, x + width, y + height, background);
-        graphics.drawString(client.font, MissionClient.text("hud_title"), x + 6, y + 4, 0xFFEBC57B, false);
-        y += 15;
-        for (var entry : entries) {
-            var counter = entry.progress() + "/" + entry.goal();
-            int available = width - client.font.width(counter) - 22;
-            var title = client.font.plainSubstrByWidth(entry.title(), available);
-            graphics.drawString(client.font, title, x + 6, y, 0xFFF2F6EA, false);
-            graphics.drawString(client.font, counter, x + width - 6 - client.font.width(counter), y, 0xFFC5D6C8, false);
-            int track = width - 12;
-            int fill = Math.clamp((int) ((long) track * entry.progress() / Math.max(1, entry.goal())), 0, track);
-            graphics.fill(x + 6, y + 11, x + 6 + track, y + 14, 0xFF3A554D);
-            graphics.fill(x + 6, y + 11, x + 6 + fill, y + 14, 0xFFEBC57B);
-            y += 18;
-        }
-    }
 }

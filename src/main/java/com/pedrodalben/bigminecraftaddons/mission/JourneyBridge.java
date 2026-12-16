@@ -75,8 +75,8 @@ final class JourneyBridge {
         String medals = gym(player, "medalhas");
         String elo = gym(player, "elo");
         StringBuilder profile = new StringBuilder();
-        if (!id.isBlank() && id.length() <= 48) profile.append("Rank ").append(id);
-        if (!medals.isBlank()) profile.append(profile.isEmpty() ? "" : "  •  ").append("Locais ").append(medals);
+        if (!id.isBlank() && id.length() <= 48) profile.append("Graduação ").append(id.replace('_', ' '));
+        if (!medals.isBlank()) profile.append(profile.isEmpty() ? "" : "  •  ").append("Medalhas ").append(medals);
         if (!elo.isBlank()) profile.append(profile.isEmpty() ? "" : "  •  ").append("Elo ").append(elo);
         return profile.toString();
     }
