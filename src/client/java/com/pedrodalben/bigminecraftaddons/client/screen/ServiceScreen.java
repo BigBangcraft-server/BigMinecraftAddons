@@ -39,6 +39,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     private final ServiceMenu menu;
     private final ServiceLayout layout;
     private final ServiceLayout.Page page;
+    private java.util.Map<String,String> controls = java.util.Map.of();
     private final MenuTheme theme;
     private final int accent;
     private FlowLayout panel;
@@ -60,10 +61,27 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     private ServiceScreen(ServiceMenu menu, Inventory inventory, Component title) {
         super(title);
         this.menu = menu;
-        layout = ServiceLayout.load(menu.page.getNamespace());
+        layout = menu.vip ? remoteLayout() : ServiceLayout.load(menu.page.getNamespace());
         page = layout.pages().getOrDefault(menu.page.getPath(), ServiceLayout.Page.DEFAULT);
         theme = layout.theme();
         accent = layout.accent();
+    }
+
+    private ServiceLayout remoteLayout() {
+        try {
+            var data = VipPresentation.parse(menu.vipLayout);
+            var result = ServiceLayout.remote(menu.page.getPath(), data);
+            controls = data.labels();
+            return result;
+        } catch (RuntimeException malformed) {
+            failed = true;
+            return ServiceLayout.GENERIC;
+        }
+    }
+
+    private Component control(String key, int width, Component fallback) {
+        String label = controls.get(key);
+        return label == null ? fallback : Component.literal(fit(label, width - 6));
     }
 
     @Override public ServiceMenu getMenu() {
@@ -115,11 +133,12 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         if (!menu.ticket.isEmpty() && privateView == null && !fetching && !failed) {
             fetching = true;
             VipPrivateView.fetch(menu.ticket,null).whenCompleteAsync((data,error)->{
-                if (minecraft.screen != this) return;
+                if (minecraft.screen != this || minecraft.player == null || minecraft.player.containerMenu != menu) return;
                 fetching = false;
                 try {
                     if (error != null) throw new IllegalStateException();
-                    privateView = new VipPrivateView(data);
+                    VipPresentation.verifyNavigation(data, menu.back, menu.pagination);
+                    privateView = new VipPrivateView(data, menu.page.toString(), title.getString(), menu.vipLayout);
                     if (privateView.bits != null) qr = new VipQr(privateView.bits);
                 } catch (RuntimeException unavailable) { failed = true; }
                 redraw();
@@ -158,7 +177,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         }
         if (menu.vip && keyCode == GLFW.GLFW_KEY_ESCAPE) {
             if (enlarged) enlarged=false;
-            else if (menu.allows(menu.back,0) && !failed) send(menu.back,0);
+            else if (allows(menu.back,0) && !failed) send(menu.back,0);
             else { onClose(); VipNavigation.back(minecraft,false); }
             return true;
         }
@@ -199,7 +218,15 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         redraw();
     }
 
+    private boolean allows(int slot, int button) {
+        if (failed) return false;
+        if (!menu.ticket.isEmpty())
+            return button == 0 && privateView != null && privateView.buttons.containsKey(slot);
+        return menu.allows(slot, button);
+    }
+
     private void send(int logical, int button) {
+        if (failed) return;
         if (privateView != null && privateView.links.containsKey(logical)) {
             if (!pending && minecraft.screen==this && minecraft.player!=null && minecraft.player.containerMenu==menu
                     && (privateView.expires==0 || privateView.expires>menu.serverClock()))
@@ -207,7 +234,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             return;
         }
         if (pending || minecraft.player == null || minecraft.player.containerMenu != menu
-                || minecraft.screen != this || minecraft.gameMode == null || !menu.allows(logical, button)) return;
+                || minecraft.screen != this || minecraft.gameMode == null || !allows(logical, button)) return;
         if (!menu.ticket.isEmpty() && privateView == null) return;
         pending = true;
         if (menu.vip) {
@@ -252,7 +279,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         if (detail >= 0 && item(detail).isEmpty()) detail = -1;
         panel.child(header());
         if (failed || (!menu.ticket.isEmpty() && privateView == null)) {
-            panel.child(label(Component.literal(failed ? "Tela privada indisponível. Reabra a Central." : "Abrindo tela privada…"), theme.colors.text()));
+            panel.child(label(Component.literal(failed ? "Tela indisponível. Reabra a Central." : "Abrindo tela privada…"), theme.colors.text()));
             return;
         }
         if (revision == 0 && privateView == null) return;
@@ -268,7 +295,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             email = Components.textBox(Sizing.fill());
             email.setMaxLength(254);
             email.setValue(value);
-            email.setHint(Component.literal("E-mail para a confirmação"));
+            email.setHint(Component.literal(controls.getOrDefault("email", "E-mail")));
             body.child(email);
         }
         if (qr != null) {
@@ -284,7 +311,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             box.child(image);
             body.child(box);
             var controls=row(Sizing.fixed(22));
-            controls.child(button(Component.literal("Ampliar QR"),84,()->enlarged=true,false));
+            controls.child(button(control("zoom",84,Component.literal("QR")),84,()->enlarged=true,false));
             var countdown=label(Component.empty(),accent);
             controls.child(countdown);
             body.child(controls);
@@ -364,7 +391,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         badge.horizontalAlignment(HorizontalAlignment.CENTER);
         badge.verticalAlignment(VerticalAlignment.CENTER);
         badge.child(Components.item(new ItemStack(BuiltInRegistries.ITEM.get(layout.icon()))));
-        boolean back = detail >= 0 || menu.allows(menu.back, 0);
+        boolean back = detail >= 0 || allows(menu.back, 0);
         int available = bodyWidth - (back ? 204 : 142);
         var headings = Containers.verticalFlow(Sizing.expand(), Sizing.content()).gap(3);
         String path = layout.title().component().getString();
@@ -382,19 +409,19 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         headings.child(caption);
         header.child(badge).child(headings);
         if (back) {
-            Component text = detail >= 0 || menu.vip ? text("back") : Component.literal(fit(name(menu.back), 49));
+            Component text = detail >= 0 || menu.vip ? control("back",57,text("back")) : Component.literal(fit(name(menu.back), 49));
             header.child(button(text, 57, () -> {
                 if (detail >= 0) inspect(-1);
                 else if (failed || !menu.ticket.isEmpty() && privateView==null) { onClose(); VipNavigation.back(minecraft,true); }
                 else send(menu.back, 0);
             }, false));
         }
-        header.child(button(menu.vip ? Component.literal("Central") : text("network"), 43, () -> {
+        header.child(button(control("central",43,text("network")), 43, () -> {
             onClose();
             if (menu.vip) VipNavigation.back(minecraft,true);
             else MenuFiles.openServices(minecraft);
         }, false));
-        return header.child(button(MenuFiles.text("close"), 48, this::closeMenu, false));
+        return header.child(button(control("close",48,MenuFiles.text("close")), 48, this::closeMenu, false));
     }
 
     private ButtonComponent button(Component caption, int width, Runnable action, boolean highlight) {
@@ -407,7 +434,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
 
     private ButtonComponent navigation(int slot, String key) {
         var title = item(slot).isEmpty() ? text(key) : Component.literal(name(slot));
-        return button(title, 76, () -> send(slot, 0), false).active(menu.allows(slot, 0));
+        return button(menu.vip ? Component.literal(fit(title.getString(),70)) : title, 76, () -> send(slot, 0), false).active(allows(slot, 0));
     }
 
     private void cards(FlowLayout body, List<Integer> slots, int preferred, int lines, boolean highlight) {
@@ -443,9 +470,9 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             paragraph.horizontalSizing(Sizing.fill());
             body.child(paragraph);
         }
-        if (menu.allows(detail, 0) || privateView != null && privateView.links.containsKey(detail)) {
+        if (allows(detail, 0) || privateView != null && privateView.links.containsKey(detail)) {
             var actions = row(Sizing.fixed(22));
-            boolean secondary = menu.allows(detail, 1);
+            boolean secondary = allows(detail, 1);
             int primaryWidth = secondary ? bodyWidth - 88 : bodyWidth;
             var buttons = page.buttons().filter(ignored -> secondary);
             String primary = buttons.map(b -> b.primary().component().getString()).orElseGet(() -> name(detail));
@@ -478,8 +505,8 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         Card(int slot, int width, int maxLines, boolean highlight) {
             super(Component.literal(name(slot)), ignored -> {});
             this.slot = slot;
-            primary = menu.allows(slot, 0) || privateView != null && privateView.links.containsKey(slot);
-            secondary = menu.allows(slot, 1);
+            primary = allows(slot, 0) || privateView != null && privateView.links.containsKey(slot);
+            secondary = allows(slot, 1);
             this.highlight = highlight || Boolean.TRUE.equals(item(slot).get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE))
                     && !item(slot).getItem().components().has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
             textWidth = width - 51;

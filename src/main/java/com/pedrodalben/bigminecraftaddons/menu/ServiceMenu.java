@@ -33,7 +33,7 @@ public final class ServiceMenu extends ChestMenu {
     public final int frame, backdrop;
     public final boolean pagination;
     public final boolean vip;
-    public final String ticket;
+    public final String ticket, vipLayout;
     public final long previewMask;
     private final long highlighted;
     private final ServiceSlots actions;
@@ -51,6 +51,7 @@ public final class ServiceMenu extends ChestMenu {
         size = rows * 9;
         page = ResourceLocation.parse(data.getString("page"));
         vip = page.getNamespace().equals("easyvip");
+        vipLayout = vip ? data.getString("vip_layout") : "";
         ticket = vip ? data.getString("vip_ticket") : "";
         previewMask = vip ? data.getLong("vip_items") : 0;
         actions = new ServiceSlots(size, data.getIntArray("slots"), data.getLong("primary"), data.getLong("secondary"));

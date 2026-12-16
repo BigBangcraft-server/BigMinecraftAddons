@@ -21,11 +21,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import org.slf4j.LoggerFactory;
 
-/** Local presentation only. Layouts can arrange existing slots, never authorize a click. */
+/** Presentation only. Layouts can arrange existing slots, never authorize a click. */
 record ServiceLayout(MenuDefinition.Caption title, ResourceLocation icon, MenuTheme theme, int accent,
                      Map<String, Page> pages) {
     private static final Map<String, Cached> CACHE = new HashMap<>();
-    private static final ServiceLayout GENERIC = new ServiceLayout(new MenuDefinition.Caption("", false),
+    static final ServiceLayout GENERIC = new ServiceLayout(new MenuDefinition.Caption("", false),
             ResourceLocation.withDefaultNamespace("compass"), MenuTheme.CHRISTMAS, 0xFFEBC57B, Map.of());
     private static final Codec<ServiceLayout> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             MenuDefinition.Caption.CODEC.fieldOf("title").forGetter(ServiceLayout::title),
@@ -77,7 +77,20 @@ record ServiceLayout(MenuDefinition.Caption title, ResourceLocation icon, MenuTh
 
     private record Cached(FileTime modified, ServiceLayout layout) {}
 
+    static ServiceLayout remote(String page, VipPresentation data) {
+        ResourceLocation icon = ResourceLocation.parse(data.icon());
+        if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(icon))
+            throw new IllegalArgumentException("Unknown item");
+        var groups = data.groups().stream().map(g -> new Group(
+                Optional.ofNullable(g.heading()).map(s -> new MenuDefinition.Caption(s, false)),
+                g.slots(), g.columns(), g.lines(), g.highlight())).toList();
+        var grid = new Page(groups, Optional.empty(), data.columns(), data.lines(), Optional.empty(), Optional.empty());
+        return new ServiceLayout(new MenuDefinition.Caption(data.title(), false), icon,
+                MenuTheme.valueOf(data.theme().toUpperCase(java.util.Locale.ROOT)), data.accent(), Map.of(page, grid));
+    }
+
     static ServiceLayout load(String namespace) {
+        if ("easyvip".equals(namespace)) return GENERIC;
         // The namespace comes from the network. Only local bundled templates can create files.
         if (!MenuDefinition.validId(namespace)) return GENERIC;
         var file = MenuFiles.DIRECTORY.resolve("services").resolve(namespace + ".json");

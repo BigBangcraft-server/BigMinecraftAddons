@@ -27,6 +27,8 @@ final class VipPrivateView {
     private static boolean announced;
 
     static void register() {
+        ClientPlayNetworking.registerGlobalReceiver(VipWire.Tab.TYPE, (packet, context) ->
+                VipNavigation.update(packet.data()));
         ClientPlayConnectionEvents.JOIN.register((handler,sender,mc)->{
             verifier=HexFormat.of().formatHex(new SecureRandom().generateSeed(32));
             announced=false;
@@ -39,7 +41,7 @@ final class VipPrivateView {
                 announced=true;
             } catch (NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{ verifier=null; VipNavigation.clear(); });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{ verifier=null; VipNavigation.disconnect(); });
     }
 
     static CompletableFuture<JsonObject> fetch(String ticket,String email) {
@@ -64,7 +66,8 @@ final class VipPrivateView {
     final byte[] bits;
     final long expires;
 
-    VipPrivateView(JsonObject data) {
+    VipPrivateView(JsonObject data, String page, String caption, String layout) {
+        VipPresentation.verify(page, caption, layout, data.get("layout_sha256").getAsString());
         amount=data.has("amount") ? data.get("amount").getAsString() : "";
         input=data.has("input") && data.get("input").getAsBoolean();
         inputSlot=input ? data.get("input_slot").getAsInt() : -1;
@@ -73,6 +76,7 @@ final class VipPrivateView {
         if(bits!=null && bits.length!=2048) throw new IllegalArgumentException();
         for (var entry:data.getAsJsonObject("cards").entrySet()) {
             int slot=Integer.parseInt(entry.getKey());
+            if (slot < 0 || slot > 53 || items.containsKey(slot)) throw new IllegalArgumentException();
             var card=entry.getValue().getAsJsonObject();
             var icon=BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(card.get("icon").getAsString())).orElseThrow();
             var stack=new ItemStack(icon);
@@ -81,9 +85,11 @@ final class VipPrivateView {
             for(var line:card.getAsJsonArray("lines")) lines.add(Component.literal(line.getAsString()));
             stack.set(DataComponents.LORE,new ItemLore(lines));
             items.put(slot,stack);
-            if (card.has("button")) buttons.put(slot,card.get("button").getAsString());
+            if (card.has("button")) buttons.put(slot, UUID.fromString(card.get("button").getAsString()).toString());
             if(data.has("url"+slot)) links.put(slot,VipDisplayPolicy.checkedUrl(data.get("url"+slot).getAsString()));
         }
+        if (input && (!buttons.containsKey(inputSlot) || !page.equals("easyvip:contact"))) throw new IllegalArgumentException();
+        if (bits != null && !page.equals("easyvip:pix")) throw new IllegalArgumentException();
     }
 
     static void reply(String button, String sealed) {
