@@ -13,7 +13,7 @@ public final class CampaignGuide {
     private String manual = "";
 
     public static boolean story(Entry entry) {
-        return !entry.daily() && (entry.group().equals("intro") || entry.group().equals("league")
+        return !entry.daily() && !entry.id().startsWith("preparo_") && (entry.group().equals("intro") || entry.group().equals("league")
                 || entry.id().equals("revanche_final"));
     }
 

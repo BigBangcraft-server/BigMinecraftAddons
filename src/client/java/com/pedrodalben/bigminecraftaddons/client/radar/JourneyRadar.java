@@ -74,9 +74,16 @@ public final class JourneyRadar implements IClientPlugin {
 
     private MissionTrail.Focus tracked;
     private MarkerOverlay destination;
+    private long nextCheck;
     @SuppressWarnings("deprecation")
     private void updateGoal(MissionTrail.Focus goal) {
-        if (java.util.Objects.equals(tracked,goal)) return;
+        long now=System.nanoTime();
+        if (java.util.Objects.equals(tracked,goal)) {
+            if (goal==null || now<nextCheck) return;
+            nextCheck=now+2_000_000_000L;
+            if (destination!=null && api.exists(destination)) return;
+        }
+        nextCheck=now+2_000_000_000L;
         if (destination!=null) api.remove(destination);
         destination=null;
         tracked=goal;
@@ -92,7 +99,10 @@ public final class JourneyRadar implements IClientPlugin {
         marker.setDimension(net.minecraft.world.level.Level.OVERWORLD)
                 .setActiveUIs(Context.UI.Minimap,Context.UI.Fullscreen).setTitle(goal.title());
         try { api.show(marker); destination=marker; }
-        catch(Exception ex) { LoggerFactory.getLogger("MissionTrail").warn("Marcador indisponível",ex); }
+        catch(Exception ex) {
+            if (!reportedError) LoggerFactory.getLogger("MissionTrail").warn("Marcador indisponível",ex);
+            reportedError=true;
+        }
     }
 
     private void clear() {

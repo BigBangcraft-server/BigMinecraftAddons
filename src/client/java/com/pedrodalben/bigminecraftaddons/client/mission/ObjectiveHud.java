@@ -37,6 +37,21 @@ public final class ObjectiveHud {
     private static int revision;
     private static CampaignGuide guide = new CampaignGuide();
     private static MissionPackets.Entry target;
+    private static net.minecraft.client.multiplayer.ClientLevel world;
+    private static boolean restoring;
+    private static boolean describeRoute;
+
+    private static void resetRoute() {
+        MissionTrail.reset();
+        guide = new CampaignGuide();
+        target = null;
+        displayed = null;
+        progress = null;
+        entries = List.of();
+        expired = false;
+        restoring = true;
+        revision++;
+    }
 
     private ObjectiveHud() {}
 
@@ -57,17 +72,28 @@ public final class ObjectiveHud {
                     context.getSource().sendFeedback(MissionClient.text(settings.visible() ? "hud_shown" : "hud_hidden"));
                     return 1;
                 })));
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+                dispatcher.register(ClientCommandManager.literal("rota").executes(context -> {
+                    if (!MissionClient.hudSupported()) {
+                        context.getSource().sendFeedback(MissionClient.text("unavailable"));
+                        return 0;
+                    }
+                    var client=context.getSource().getClient();
+                    if (file==null) load(client);
+                    resetRoute();
+                    restoring=false; // Explicitly return to the main campaign.
+                    describeRoute=true;
+                    if (!settings.visible()) apply(settings.withVisibility(true));
+                    MissionClient.refreshWorld();
+                    MissionClient.watchHud(true);
+                    return 1;
+                })));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            MissionTrail.reset();
-            guide = new CampaignGuide();
-            target = null;
+            describeRoute=false;
+            resetRoute();
+            world = null;
             settings = ObjectivePins.DEFAULT;
             file = null;
-            displayed = null;
-            progress = null;
-            entries = List.of();
-            expired = false;
-            revision++;
         });
     }
 
@@ -76,7 +102,12 @@ public final class ObjectiveHud {
     }
 
     public static void tick(Minecraft client) {
-        if (client.player == null) return;
+        if (client.player == null || client.level == null) return;
+        if (client.level != world) {
+            world = client.level;
+            resetRoute();
+            MissionClient.refreshWorld();
+        }
         if (file == null) load(client);
         MissionClient.watchHud(settings.visible());
         MissionClient.tick();
@@ -100,6 +131,13 @@ public final class ObjectiveHud {
             else refreshEntries();
         }
         MissionTrail.tick(client, settings.visible() ? target : null);
+        if (describeRoute && displayed!=null) {
+            describeRoute=false;
+            var focus=MissionTrail.focus();
+            String hint=focus!=null ? focus.title()+" • "+focus.pos().toShortString()
+                    : target!=null ? target.hint() : "Abra B → Jornada para consultar os objetivos e resgates.";
+            client.player.displayClientMessage(net.minecraft.network.chat.Component.literal("§bJornada §f• "+hint),false);
+        }
     }
 
     private static void refreshEntries() {
@@ -116,6 +154,10 @@ public final class ObjectiveHud {
         entries = guide.visible(displayed, manualPins);
         if (!entries.equals(previous)) revision++;
         if (CampaignGuide.supported(displayed)) {
+            if (restoring) {
+                restoring = false;
+                for (var pin : manualPins) if (MissionTrail.hasDestination(pin)) guide.prefer(pin.id());
+            }
             target = guide.target(entries);
         } else {
             target = entries.stream().filter(CampaignGuide::pending).reduce((a,b) -> b).orElse(null);

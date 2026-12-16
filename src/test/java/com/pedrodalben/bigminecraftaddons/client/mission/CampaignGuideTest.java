@@ -24,6 +24,19 @@ class CampaignGuideTest {
         return new Board(1, 22, 60000, "00:00", Notice.NONE, "", List.of(entries));
     }
 
+    @Test void reconnectAfterMarinaRestoresIaraInsteadOfOptionalPreparation() {
+        var b=board(PORT,entry("insignia_agua","league",1,false,""),
+                entry("preparo_bosque","league",0,false,""),PLANT);
+        var guide=new CampaignGuide();
+        assertEquals(PLANT,guide.target(guide.visible(b,List.of())));
+        guide.toggleStory();
+        var restored=new CampaignGuide();
+        assertEquals(PLANT,restored.target(restored.visible(b,List.of())));
+        var after=board(PORT,entry("insignia_planta","league",1,false,""),
+                entry("licenca_porto","league",0,false,""));
+        assertEquals("licenca_porto",restored.target(restored.visible(after,List.of())).id());
+    }
+
     @Test void noSavedPinNeededToStartAtTheGuide() {
         var first = entry("visita_inicial", "intro", 0, false, "");
         var locked = entry("porto_p01", "intro", 0, false, "Converse com a guia");

@@ -114,3 +114,9 @@ O servidor indexa as missões fixas por tipo de evento e confere três modelos a
 - O progresso é persistido com o jogador pelo Data Attachment do Fabric. [Fabric Data Attachments](https://docs.fabricmc.net/develop/serialization/data-attachments)
 
 Para desenvolvimento, rode `./gradlew build`. Os testes do módulo conferem a virada no fuso configurado, horário de verão, seleção das três diárias, validação do catálogo e serialização do progresso.
+
+### Retomar a rota no Porto
+
+Ao entrar pelo lobby ou trocar de mundo, o cliente solicita o quadro de missões ao servidor e reconstrói o caminho. O marcador do JourneyMap é conferido a cada dois segundos. Uma missão opcional de preparação não substitui o duelo principal.
+
+Use `/rota` para reativar o placar e retomar a campanha. O chat mostra as coordenadas do destino ou a instrução da etapa quando não há um NPC. O comando não altera avanços nem resgata itens. Em terrenos sem caminho calculável, volte para uma rua do Porto ou use `/spawn`.

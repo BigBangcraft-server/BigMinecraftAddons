@@ -75,7 +75,11 @@ public final class MissionTrail {
         if (Files.isRegularFile(file)) {
             try (var reader=Files.newBufferedReader(file)) {
                 readMap(reader);
-                if (goals.containsKey("porto_p01")) return;
+                if (goals.containsKey("porto_p01")) {
+                    // Earlier exports predate the return visit to the same researcher.
+                    if (goals.containsKey("porto_p02")) goals.putIfAbsent("licenca_porto",goals.get("porto_p02"));
+                    return;
+                }
             } catch (Exception ex) {
                 org.slf4j.LoggerFactory.getLogger("MissionTrail").warn("Mapa externo inválido, usando o mapa do mod",ex);
             }
@@ -191,7 +195,7 @@ public final class MissionTrail {
         if (!loaded) load();
         var target=goals.get(selected.id());
         if (target==null) { if (active!=null) reset(); return; }
-        if (target!=active) {
+        if (target!=active || focus==null || !selected.id().equals(focus.id())) {
             select(target);
             focus=new Focus(selected.id(),selected.title(),target.finish);
         }

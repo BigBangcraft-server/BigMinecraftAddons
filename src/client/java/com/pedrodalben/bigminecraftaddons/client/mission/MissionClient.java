@@ -131,11 +131,21 @@ public final class MissionClient {
         if (claiming && now - claimSentAt >= TimeUnit.SECONDS.toNanos(5)) {
             claiming = false;
         }
-        if ((watching || hudWatching) && supported() && now - lastRequest >= TimeUnit.SECONDS.toNanos(2)
+        if ((watching && supported() || hudWatching && hudSupported()) && now - lastRequest >= TimeUnit.SECONDS.toNanos(2)
                 && (board == null || (board.revision() > 0 && secondsUntilReset() == 0))) {
-            if (watching) sendWatch(true);
+            if (watching && supported()) sendWatch(true);
             else sendHudWatch(true);
         }
+    }
+
+    // A proxy transfer can replace ClientLevel without disconnecting the TCP connection.
+    static void refreshWorld() {
+        board = null;
+        serverStatus = null;
+        hudWatching = false;
+        lastRequest = 0;
+        claiming = false;
+        if (watching && supported()) sendWatch(true);
     }
 
     public static void watchHud(boolean enabled) {
