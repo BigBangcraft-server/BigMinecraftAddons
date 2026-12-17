@@ -8,6 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.pedrodalben.bigminecraftaddons.menu.ServerPage;
+import com.pedrodalben.bigminecraftaddons.phone.PhoneMenus;
 import com.pedrodalben.bigminecraftaddons.mission.Missions;
 import com.pedrodalben.bigminecraftaddons.notice.TrainerInbox;
 import com.pedrodalben.bigminecraftaddons.season.SeasonProgression;
@@ -221,7 +222,7 @@ public final class EventCalendar {
             page.paginate(pageIndex, pageIndex > 0 ? () -> open(player, view, pageIndex - 1) : null,
                     pageIndex < max ? () -> open(player, view, pageIndex + 1) : null);
         }
-        page.open();
+        page.phone().open();
     }
 
     private void detail(ServerPlayer player, CalendarEvent event, View view, int index) {
@@ -253,15 +254,17 @@ public final class EventCalendar {
             page.card(21, new ItemStack(Items.BARRIER), text("community_locked"), null);
         } else if (event.admitsTravel(now, record.registrations().contains(player.getUUID()))) {
             page.card(21, new ItemStack(Items.ENDER_PEARL), text("travel"), () -> {
-                if (travel(player, event)) player.closeContainer();
-                else player.sendSystemMessage(text("travel_denied"));
+                if (travel(player, event)) {
+                    PhoneMenus.dismiss(player);
+                    player.closeContainer();
+                } else player.sendSystemMessage(text("travel_denied"));
             });
         }
         if (!record.winners().isEmpty()) {
             page.card(23, new ItemStack(Items.GOLD_INGOT), text("winners"), null,
                     Component.literal(String.join(" • ", record.winners())));
         }
-        page.back(() -> open(player, view, index)).open();
+        page.back(() -> open(player, view, index)).phone().open();
     }
 
     private boolean unlocked(CalendarEvent event) {

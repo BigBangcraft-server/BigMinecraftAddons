@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.api.pokemon.stats.Stats;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import com.pedrodalben.bigminecraftaddons.menu.ServerPage;
+import com.pedrodalben.bigminecraftaddons.phone.PhoneMenus;
 import com.pedrodalben.bigminecraftaddons.mission.Missions;
 import com.pedrodalben.bigminecraftaddons.notice.TrainerInbox;
 import com.pedrodalben.bigminecraftaddons.season.SeasonProgression;
@@ -199,7 +200,7 @@ public final class WeeklyHunts {
                     text(entry.claimed() ? "claimed" : entry.ready() ? "ready" : "pending"));
             slot += 2;
         }
-        page.open();
+        page.phone().open();
     }
 
     private void claim(ServerPlayer player, long week, String id) {
@@ -236,6 +237,7 @@ public final class WeeklyHunts {
         pendingCredits.add(owner);
         player.setAttached(NEXT_CREDIT, now + TimeUnit.SECONDS.toNanos(3));
         var menu = player.containerMenu;
+        var phone = PhoneMenus.currentOperationId(player);
         var id = entry.hunt().id();
         var request = HuntEconomy.credit(owner, entry.hunt().reward().coins(), HuntEconomy.key(week, id, owner, attempt));
         request.orTimeout(10, TimeUnit.SECONDS).whenComplete((result, failure) -> server.execute(() -> {
@@ -249,7 +251,9 @@ public final class WeeklyHunts {
             var next = current.confirmCoins(week, id, attempt, result);
             if (next != current) player.setAttached(BOARD, next);
             player.sendSystemMessage(text(result == HuntEconomy.Result.CREDITED ? "claimed" : "unavailable"));
-            if (player.containerMenu == menu) open(player);
+            boolean samePhone = phone == null ? PhoneMenus.currentOperationId(player) == null
+                    : PhoneMenus.isCurrentOperation(player, phone);
+            if (player.containerMenu == menu && samePhone) open(player);
         }));
     }
 

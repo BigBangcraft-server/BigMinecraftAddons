@@ -137,6 +137,7 @@ public final class RaidAccess {
     }
 
     public static boolean requireClick(Player player, RaidTier tier, InteractionHand hand, ItemStack clicked) {
+        if (player instanceof ServerPlayer p && !com.pedrodalben.bigminecraftaddons.tutorial.Tutorials.require(p,"raids")) return false;
         RaidKeyItem key = RaidKeyItem.forTier(tierNumber(tier));
         if (matches(hand, clicked, player.getMainHandItem(), key)) {
             return true;

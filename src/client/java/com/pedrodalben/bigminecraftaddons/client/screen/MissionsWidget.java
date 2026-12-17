@@ -6,6 +6,7 @@ import com.pedrodalben.bigminecraftaddons.client.mission.CampaignGuide;
 import com.pedrodalben.bigminecraftaddons.client.mission.MissionClient;
 import com.pedrodalben.bigminecraftaddons.client.mission.ObjectiveHud;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets;
+import com.pedrodalben.bigminecraftaddons.mission.PortoJourney;
 import io.wispforest.owo.ui.component.BoxComponent;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.Components;
@@ -43,7 +44,11 @@ final class MissionsWidget {
     private boolean previousStarter, previousTrail;
     private int pinRevision = -1;
 
-    MissionsWidget(MenuDefinition.MissionFilter filter, MenuTheme theme, int accent, boolean compact) {
+    private final PortoPanel porto;
+
+    MissionsWidget(MenuDefinition.MissionFilter filter, MenuTheme theme, int accent, boolean compact,
+                   java.util.function.Consumer<String> navigate) {
+        porto = new PortoPanel(root, theme, accent, navigate, this::addCard, cards::clear);
         this.filter = filter;
         this.theme = theme;
         this.accent = accent;
@@ -83,6 +88,12 @@ final class MissionsWidget {
         }
     }
 
+    private void addCard(MissionPackets.Entry entry) {
+        var card = new Card(entry);
+        cards.add(card);
+        root.child(card.root);
+    }
+
     private void updateBoard(MissionPackets.Board board) {
         if (!supported || board == null || board.revision() == 0) {
             root.clearChildren();
@@ -90,6 +101,13 @@ final class MissionsWidget {
             resetTime = null;
             root.child(MenuScreen.label(supported && board == null ? text("loading") : text("unavailable"),
                     theme.colors.muted()));
+            return;
+        }
+        if (CampaignGuide.supported(board) && PortoPanel.handles(filter)) {
+            cards.clear();
+            resetTime = null;
+            summary = null;
+            porto.show(board,filter);
             return;
         }
         var filtered = board.missions().stream().filter(filter::accepts).toList();
@@ -153,7 +171,9 @@ final class MissionsWidget {
             } else if (ready > 0) {
                 totals += "   •   " + text("ready", ready).getString();
             }
-            if (current != null && CampaignGuide.onboard(current)) {
+            if (current != null && current.title().startsWith("Revanche · ")) {
+                totals = "Tentativa atual: " + current.title() + "\n" + totals;
+            } else if (current != null && CampaignGuide.onboard(current)) {
                 totals = current.canClaim()
                         ? "Libere espaço e resgate os suprimentos em Jornada.\n" + totals
                         : "B → Jornada • A missão em destaque avança sozinha.\n" + totals;
@@ -341,7 +361,14 @@ final class MissionsWidget {
         }
 
         void updateProgress() {
-            details.text(entry.canClaim() && !entry.reading()
+            boolean reserved = displayed.profile().startsWith(MissionPackets.LEAGUE_PROFILE) && PortoJourney.LEAGUE.contains(entry.id());
+            boolean automatic = !entry.daily() && (PortoJourney.visit(entry.id()) || PortoJourney.victory(entry.id()));
+            String prize = entry.rewardCount() + "× " + rewardName.getString();
+            details.text(entry.title().startsWith("Revanche · ") ? Component.literal("Repetição sem novo prêmio")
+                    : entry.claimed() ? Component.literal("Recebido • " + prize)
+                    : reserved ? Component.literal((entry.canClaim() ? "Garantido" : "Primeira vitória") + " • " + prize + " ao fim da tentativa")
+                    : automatic ? Component.literal((entry.canClaim() ? "Guardado" : PortoJourney.visit(entry.id()) ? "Ao conversar" : PortoJourney.LEAGUE.contains(entry.id()) ? "Ao fim da tentativa" : "Ao vencer") + " • " + prize)
+                    : entry.canClaim() && !entry.reading()
                     ? Component.literal("Concluída! Clique em Resgatar • " + entry.rewardCount() + "× " + rewardName.getString())
                     : text("progress_reward", entry.progress(), entry.goal(), entry.rewardCount(), rewardName));
             int percent = Math.min(100, entry.progress() * 100 / Math.max(1, entry.goal()));
@@ -354,13 +381,21 @@ final class MissionsWidget {
 
         void updateButton() {
             boolean expired = entry.daily() && MissionClient.secondsUntilReset() == 0;
-            claim.active(entry.canClaim() && !MissionClient.claiming() && !expired);
+            boolean blocked = displayed.profile().startsWith(MissionPackets.LEAGUE_PROFILE) && !entry.reading();
+            claim.active(entry.canClaim() && !MissionClient.claiming() && !expired && !blocked);
+            if (!entry.reading() && !entry.daily() && (PortoJourney.visit(entry.id()) || PortoJourney.victory(entry.id()))) {
+                claim.setMessage(Component.literal(entry.claimed() ? "Recebido" : entry.canClaim() ? blocked ? "Guardado" : "Retirar"
+                        : entry.title().startsWith("Revanche · ") ? "Repetição" : "Automático"));
+            }
             boolean pinned = ObjectiveHud.pinned(entry);
             pin.setMessage(text(pinned ? "unpin" : "pin"));
-            pin.tooltip(pinned && CampaignGuide.story(entry) && CampaignGuide.supported(displayed)
+            if (!pinned && PortoJourney.visit(entry.id()) && CampaignGuide.pending(entry)) pin.setMessage(Component.literal("Caminho"));
+            pin.tooltip(pinned && CampaignGuide.story(entry) && CampaignGuide.supported(displayed) && !CampaignGuide.licensed(displayed)
                     ? Component.literal("Pausar esta etapa. A próxima será fixada automaticamente.")
                     : text(pinned ? "unpin_hint" : "pin_hint"));
             pin.active(ObjectiveHud.canToggle(entry));
+            if (!pinned && CampaignGuide.pending(entry) && !ObjectiveHud.canToggle(entry))
+                pin.tooltip(Component.literal("Para fixar, libere uma das três vagas no placar."));
         }
     }
 

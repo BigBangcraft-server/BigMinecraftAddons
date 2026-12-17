@@ -22,7 +22,7 @@ record VipPresentation(String title, String icon, String theme, int accent, int 
         number(root.get("schema"), 1, 1);
         String theme = text(root, "theme", 9);
         String color = text(root, "accent", 7);
-        require(Set.of("classic", "christmas").contains(theme) && color.matches("#[a-fA-F0-9]{6}"));
+        require(Set.of("classic", "christmas", "trainer").contains(theme) && color.matches("#[a-fA-F0-9]{6}"));
         var ui = root.getAsJsonObject("labels");
         only(ui, "back", "central", "close", "email", "zoom");
         Map<String, String> labels = new HashMap<>();

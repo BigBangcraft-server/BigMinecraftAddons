@@ -16,6 +16,7 @@ final class JourneyBridge {
     private static final Logger LOGGER = LoggerFactory.getLogger("bigminecraftaddons/journey");
     private static final String API = "com.pedrodalben.bigbangessentials.api.";
     private static final String DUNGEON = "com.bigbangcraft.dungeon.DungeonApi";
+    private static final boolean HAS_SAFARI = loaded("bigbangsafari");
     private static final boolean HAS_DUNGEON = loaded("bigbangdungeon");
     private static final boolean HAS_ESSENTIALS = loaded("bigbangessentials");
     private static final boolean HAS_GYMS = loaded("bigbanggyms");
@@ -32,6 +33,15 @@ final class JourneyBridge {
     }
 
     static boolean inExpedition(ServerPlayer player) {
+        if (HAS_SAFARI) {
+            try {
+                if ((boolean) Class.forName("com.bigbangcraft.safari.BigBangSafari").getMethod("inRun", ServerPlayer.class)
+                        .invoke(null, player)) return true;
+            } catch (ReflectiveOperationException | LinkageError error) {
+                warn("BigBangSafari.inRun", error);
+                return true;
+            }
+        }
         if (!HAS_DUNGEON) return false;
         try {
             return (boolean) Class.forName(DUNGEON).getMethod("isInExpedition", UUID.class)
@@ -78,7 +88,7 @@ final class JourneyBridge {
         if (!id.isBlank() && id.length() <= 48) profile.append("Graduação ").append(id.replace('_', ' '));
         if (!medals.isBlank()) profile.append(profile.isEmpty() ? "" : "  •  ").append("Medalhas ").append(medals);
         if (!elo.isBlank()) profile.append(profile.isEmpty() ? "" : "  •  ").append("Elo ").append(elo);
-        return profile.toString();
+        return player.getTags().contains("bbg_league_active") ? MissionPackets.LEAGUE_PROFILE + profile : profile.toString();
     }
 
     private static boolean teamHasClaims(ServerPlayer player) {

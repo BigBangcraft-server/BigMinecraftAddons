@@ -1,7 +1,7 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "bigminecraftaddons:item/phone_base",
   "textures": {
-    "layer0": "bigminecraftaddons:item/celular"
+    "screen": "bigminecraftaddons:item/celular"
   },
   "overrides": [
     {

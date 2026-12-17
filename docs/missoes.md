@@ -4,6 +4,10 @@ Na versão 0.4.2, a missão fixa `farol_raid_vitoria` concede duas Ultra Balls p
 
 O Diário abre com **B** ou **/jornada**. Há abas próprias para a campanha, o guia de serviços, pesquisas de Pokémon, desafios e as três diárias. O contador usa o relógio do servidor. Passe o cursor sobre ele para ver a data, a hora e o deslocamento do fuso. Consulte [a instalação da temporada](jornada.md) para configurar as provas, os NPCs e os ranks.
 
+## Temporada do Porto
+
+O catálogo da temporada tem 174 missões fixas e 18 modelos de diárias. O servidor valida a proximidade e a interação com o guia. As seis visitas existentes conservam seus identificadores e a regra de XP. As 20 novas descobertas concedem itens e zero XP de passe. As vitórias da Liga ficam registradas durante a tentativa. A liberação usa o mesmo recibo da vitória, inclusive após uma reconexão. A falta de espaço mantém o direito em **B → Prêmios**. A reconciliação de uma vitória antiga recupera o direito de retirada sem gerar novo XP.
+
 ## Configurar no servidor
 
 Instale o Big Minecraft Addons no servidor e nos clientes com as dependências da [seção de compatibilidade](../README.md#compatibilidade). Na primeira execução, o servidor gera `config/bigminecraftaddons/missions.json` a partir do [modelo distribuído no JAR](../src/main/resources/data/bigminecraftaddons/mission_defaults.json).
@@ -53,7 +57,7 @@ Este é um exemplo completo que pode substituir o conteúdo do arquivo:
 | --- | --- |
 | `timezone` | Identificador de fuso, como `America/Sao_Paulo`, ou `UTC`. O calendário usa a data local desse fuso. |
 | `reset_time` | Hora local da renovação, em `HH:mm` ou `HH:mm:ss`. |
-| `fixed` | Lista de até 128 missões fixas. Pode ser omitida ou ficar vazia. |
+| `fixed` | Lista de até 192 missões fixas. Pode ser omitida ou ficar vazia. |
 | `daily` | Lista com 3 a 256 modelos. Inclua pelo menos um de captura e um de vitória. Adicione mais modelos para variar a seleção do dia. |
 | `id` | Identificador único entre as duas listas. Use até 48 caracteres com letras minúsculas, números, hífen ou sublinhado. |
 | `title` | Nome visível da missão, em uma linha de até 120 caracteres. O texto vem do arquivo do servidor. |

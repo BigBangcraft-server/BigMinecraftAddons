@@ -7,7 +7,7 @@ import java.util.Map;
 /** Optional season itinerary. Only enabled by the Porto catalog, never in a standalone world. */
 final class Porto {
     static final List<String> TOUR = List.of("visita_inicial", "boas_vindas", "porto_p01", "porto_p02",
-            "parceiro", "porto_p06", "porto_p08", "porto_p07", "porto_p03", "porto_p09", "porto_p05", "porto_p04");
+            "parceiro", "porto_p03");
     private Porto() {}
 
     static boolean enabled(MissionCatalog catalog) {
@@ -23,23 +23,26 @@ final class Porto {
     }
     static MissionState migrate(MissionCatalog catalog, MissionState state) {
         if (!enabled(catalog) || !catalog.complete(state,"primeira_captura")
-                || catalog.complete(state,"porto_p04")) return state;
+                || catalog.complete(state,"porto_p03")) return state;
         var done = new HashMap<>(state.fixed());
         for (String id : TOUR) done.putIfAbsent(id,new MissionState.Progress(1,true));
         return new MissionState(Map.copyOf(done),state.daily());
     }
+    static boolean acceptsVisit(String npc) {
+        return npc != null && ("spawn".equals(npc) || npc.matches("p0[1-3]") || !PortoJourney.visits(npc).isEmpty());
+    }
     static String dialogue(String npc) {
         return switch (npc) {
-            case "spawn" -> "Bem-vindo ao Porto! Sou Lia. Leve estes pães e abra a Central com B. Abra Jornada. Explore o Porto até vencer Marina e Iara. Depois, volte ao laboratório para liberar o mundo aberto.";
-            case "p01" -> "Sou o sineiro. As vitórias nos ginásios liberam novos níveis de treino. Guarde estas bolas até terminar a visita. O laboratório fica a oeste.";
-            case "p02" -> "As frutas ajudam seu parceiro a recuperar a vida. Escolha seu inicial com M. Se já escolheu, siga para a Casa das Caixas.";
+            case "spawn" -> "Lia • Aqui você pode construir uma casa e treinar uma equipe para a Liga. Aperte B e abra Jornada para encontrar o Sineiro.";
+            case "p01" -> "Iniciante é sua graduação. Sua primeira captura da Jornada libera Aprendiz. O limite de treino começa em 10. Procure a pesquisadora no laboratório.";
+            case "p02" -> "Pressione M para escolher seu primeiro parceiro. Depois, use /warp centro e fale com a enfermeira.";
             case "p06" -> "Aqui você pode ver os prêmios das caixas antes de abrir uma. A chave do Farol é diferente. O comandante da estação vai explicar.";
-            case "p08" -> "A primeira insígnia libera o Farol. Quando tiver a chave, use-a no altar de /warp dungeon. Agora procure a Casa dos Contratos.";
-            case "p07" -> "Aqui na Casa dos Contratos, você recebe três desafios por dia. Eles já estão ativos!\n§fSe a meta for capturar três Pokémon, cada captura conta automaticamente.\n§eAbra B → Diárias §fpara acompanhar cada meta e clicar em §aResgatar§f quando terminar. Os contratos mudam à meia-noite (Brasília).\n§bPela visita, leve três Mounjaros. Agora siga até o Centro Pokémon.";
-            case "p03" -> "Use a máquina para curar sua equipe e o PC para trocar reservas. A seguir, conheça a loja dos treinadores.";
+            case "p08" -> "Depois de vencer Marina, fale com o Faroleiro em /warp dungeon e use a chave no pedestal. O cofre de vitória pode conter uma chave de raid para usar no cristal do nível correspondente.";
+            case "p07" -> "Aqui na Casa dos Contratos, você recebe três desafios por dia. Eles já estão ativos!\n§fSe a meta for capturar três Pokémon, cada captura conta automaticamente.\n§eAbra B → Hoje §fpara acompanhar cada meta e clicar em §aResgatar§f quando terminar. Os contratos mudam à meia-noite (Brasília).\n§bPara outras tarefas, abra B → Desafios.";
+            case "p03" -> "Use a máquina para curar sua equipe e o PC para guardar Pokémon. Siga a trilha até a ponte e capture um selvagem na grama.";
             case "p09" -> "No PokéMarket, o preço é definido pelos jogadores. Confira a espécie antes de comprar. Vá ao mercado municipal para conhecer a loja oficial.";
-            case "p05" -> "Aqui você compra suprimentos na loja oficial. Não precisa gastar nada agora. Visite o banco para terminar o passeio.";
-            case "p04" -> "Confira a cotação antes de trocar CobbleDollars por coins. Agora siga a trilha azul até a ponte e capture um Pokémon selvagem.";
+            case "p05" -> "Aqui você compra suprimentos na loja oficial. Para negociar com outros jogadores, visite /warp lojas.";
+            case "p04" -> "Confira a cotação antes de trocar CobbleDollars por coins. Você pode consultar os preços sem fechar a troca.";
             default -> "";
         };
     }

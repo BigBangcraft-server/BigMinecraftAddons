@@ -1,6 +1,7 @@
 package com.pedrodalben.bigminecraftaddons.notice;
 
 import com.pedrodalben.bigminecraftaddons.menu.ServerPage;
+import com.pedrodalben.bigminecraftaddons.phone.PhoneMenus;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +54,7 @@ final class MarketNotices {
         if (API == null || server == null || index < 0 || index > MAX_PAGE
                 || !TrainerInbox.marketEnabled(viewer) || !mayQuery(viewer)) return;
         var currentMenu = viewer.containerMenu;
+        var currentPhone = PhoneMenus.currentOperationId(viewer);
         UUID player = viewer.getUUID();
         try {
             Object repository = repository();
@@ -65,7 +67,8 @@ final class MarketNotices {
             request.copy().orTimeout(5, TimeUnit.SECONDS).whenComplete((result, error) -> server.execute(() -> {
                 if (!server.isSameThread() || server.getPlayerList().getPlayer(player) != viewer) return;
                 done(viewer);
-                if (viewer.containerMenu != currentMenu || !TrainerInbox.marketEnabled(viewer)) return;
+                if (viewer.containerMenu != currentMenu || !samePhone(viewer, currentPhone)
+                        || !TrainerInbox.marketEnabled(viewer)) return;
                 if (error != null || !(result instanceof List<?> entries)) {
                     viewer.displayClientMessage(text("market_unavailable"), true);
                     return;
@@ -115,13 +118,14 @@ final class MarketNotices {
         if (index > 0 || more) {
             page.paginate(index, index > 0 ? () -> open(viewer, index - 1) : null, more ? () -> open(viewer, index + 1) : null);
         }
-        page.back(() -> TrainerInbox.open(viewer, 0)).open();
+        page.back(() -> TrainerInbox.open(viewer, 0)).phone().open();
     }
 
     private static void mark(ServerPlayer viewer, UUID notice, int index) {
         var server = viewer.getServer();
         if (server == null || !TrainerInbox.marketEnabled(viewer) || !mayQuery(viewer)) return;
         var currentMenu = viewer.containerMenu;
+        var currentPhone = PhoneMenus.currentOperationId(viewer);
         var player = viewer.getUUID();
         try {
             Object repository = repository();
@@ -132,7 +136,8 @@ final class MarketNotices {
             var request = (CompletableFuture<?>) API.mark.invoke(repository, player, notice);
             request.copy().orTimeout(5, TimeUnit.SECONDS).whenComplete((result, error) -> server.execute(() -> {
                 if (!server.isSameThread() || server.getPlayerList().getPlayer(player) != viewer) return;
-                if (error != null || currentMenu != viewer.containerMenu || !TrainerInbox.marketEnabled(viewer)) {
+                if (error != null || currentMenu != viewer.containerMenu || !samePhone(viewer, currentPhone)
+                        || !TrainerInbox.marketEnabled(viewer)) {
                     done(viewer);
                     return;
                 }
@@ -147,6 +152,11 @@ final class MarketNotices {
 
     private static void done(ServerPlayer viewer) {
         viewer.setAttached(RATE, new Rate(viewer.getServer().getTickCount(), false));
+    }
+
+    private static boolean samePhone(ServerPlayer viewer, String expected) {
+        return expected == null ? PhoneMenus.currentOperationId(viewer) == null
+                : PhoneMenus.isCurrentOperation(viewer, expected);
     }
 
     private static Object repository() throws ReflectiveOperationException {

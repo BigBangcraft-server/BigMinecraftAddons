@@ -116,7 +116,7 @@ public final class TrainerGroups {
             page.paginate(current, current > 0 ? () -> open(player, current - 1) : null,
                     current < max ? () -> open(player, current + 1) : null);
         }
-        page.open();
+        page.phone().open();
     }
 
     private int invite(ServerPlayer leader, ServerPlayer recipient) {
@@ -148,7 +148,7 @@ public final class TrainerGroups {
         page.card(4, icon(invited.requirements().activity()), title(invited), null, text("leader", name(invited.leader())));
         page.card(19, new ItemStack(Items.LIME_DYE), text("accept_invitation"), () -> answer(recipient, invited.id(), true));
         page.card(23, new ItemStack(Items.RED_DYE), text("decline_invitation"), () -> answer(recipient, invited.id(), false));
-        page.back(() -> open(recipient, 0)).open();
+        page.back(() -> open(recipient, 0)).phone().open();
     }
 
     private void answer(ServerPlayer recipient, UUID listingId, boolean accept) {
@@ -169,7 +169,7 @@ public final class TrainerGroups {
                     ? () -> tiers(player) : () -> create(player, new GroupDirectory.Requirements(
                             activity, activity == GroupDirectory.Activity.TRADE ? 2 : 4, 0, 0)));
         }
-        page.back(() -> open(player, 0)).open();
+        page.back(() -> open(player, 0)).phone().open();
     }
 
     private void tiers(ServerPlayer player) {
@@ -180,7 +180,7 @@ public final class TrainerGroups {
                     () -> create(player, new GroupDirectory.Requirements(GroupDirectory.Activity.RAID, 4, 0, selected)),
                     text("key_required", tier));
         }
-        page.back(() -> types(player)).open();
+        page.back(() -> types(player)).phone().open();
     }
 
     private void create(ServerPlayer player, GroupDirectory.Requirements requirements) {
@@ -234,7 +234,7 @@ public final class TrainerGroups {
             page.card(23, new ItemStack(Items.PAPER), text("applications", group.applicants().size()),
                     () -> applicants(viewer, id, index));
         }
-        page.back(() -> open(viewer, index)).open();
+        page.back(() -> open(viewer, index)).phone().open();
     }
 
     private void applicants(ServerPlayer leader, UUID id, int index) {
@@ -250,7 +250,7 @@ public final class TrainerGroups {
             page.card(slot++, new ItemStack(Items.PLAYER_HEAD), Component.literal(name(applicant)),
                     () -> application(leader, id, applicant, index));
         }
-        page.back(() -> listing(leader, id, index)).open();
+        page.back(() -> listing(leader, id, index)).phone().open();
     }
 
     private void application(ServerPlayer leader, UUID groupId, UUID applicantId, int index) {
@@ -263,7 +263,7 @@ public final class TrainerGroups {
                 () -> remainsLeader(leader, groupId));
         page.card(19, new ItemStack(Items.LIME_DYE), text("accept"), () -> resolve(leader, groupId, applicantId, index, true));
         page.card(21, new ItemStack(Items.RED_DYE), text("reject"), () -> resolve(leader, groupId, applicantId, index, false));
-        page.back(() -> applicants(leader, groupId, index)).open();
+        page.back(() -> applicants(leader, groupId, index)).phone().open();
     }
 
     private void resolve(ServerPlayer leader, UUID groupId, UUID applicantId, int index, boolean accept) {
@@ -292,7 +292,7 @@ public final class TrainerGroups {
             if (current != null && current.id().equals(groupId)) directory.leave(viewer.getUUID());
             open(viewer, index);
         });
-        page.back(() -> listing(viewer, groupId, index)).open();
+        page.back(() -> listing(viewer, groupId, index)).phone().open();
     }
 
     private boolean remainsLeader(ServerPlayer viewer, UUID groupId) {

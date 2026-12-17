@@ -49,6 +49,10 @@ class VipPresentationTest {
         String digest = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
                 .digest(("easyvip:pix\nPagamento Pix\n" + PAGE).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         VipPresentation.verify("easyvip:pix","Pagamento Pix",PAGE,digest);
+        String trainer = PAGE.replace("classic", "trainer");
+        assertEquals("trainer", VipPresentation.parse(trainer).theme());
+        assertThrows(IllegalArgumentException.class,
+                () -> VipPresentation.verify("easyvip:pix", "Pagamento Pix", trainer, digest));
         assertThrows(IllegalArgumentException.class, () -> VipPresentation.verify("easyvip:link","Pagamento Pix",PAGE,digest));
         assertThrows(IllegalArgumentException.class, () -> VipPresentation.verify("easyvip:pix","Alterado",PAGE,digest));
         assertThrows(IllegalArgumentException.class, () -> VipPresentation.verify("easyvip:pix","Pagamento Pix",PAGE + " ",digest));

@@ -86,6 +86,12 @@ public final class TrainerInbox {
         return viewer.getAttachedOrElse(INBOX, InboxState.EMPTY);
     }
 
+    public static String unreadForPhone(ServerPlayer viewer) {
+        if (!Modules.INBOX.enabled()) return "Indisponível";
+        long count = inbox(viewer).items().stream().filter(notice -> !notice.read()).count();
+        return count + (count == 1 ? " aviso não lido" : " avisos não lidos");
+    }
+
     private static boolean online(ServerPlayer viewer) {
         return viewer.getServer() != null && viewer.getServer().getPlayerList().getPlayer(viewer.getUUID()) == viewer;
     }
@@ -120,7 +126,7 @@ public final class TrainerInbox {
             page.paginate(pageNumber, pageNumber > 0 ? () -> open(viewer, pageNumber - 1) : null,
                     pageNumber < max ? () -> open(viewer, pageNumber + 1) : null);
         }
-        page.open();
+        page.phone().open();
     }
 
     private static void preferences(ServerPlayer viewer) {
@@ -139,7 +145,7 @@ public final class TrainerInbox {
                 preferences(viewer);
             }, text("delivery." + delivery.getSerializedName()));
         }
-        page.back(() -> open(viewer, 0)).open();
+        page.back(() -> open(viewer, 0)).phone().open();
     }
 
     private static Component text(String key, Object... args) {

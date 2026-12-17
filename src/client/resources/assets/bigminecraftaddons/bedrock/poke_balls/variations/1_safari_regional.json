@@ -1,0 +1,60 @@
+{
+  "order": 1,
+  "pokeball": "cobblemon:safari_ball",
+  "variations": [
+    {
+      "aspects": [
+        "safari-floresta"
+      ],
+      "model": "cobblemon:poke_ball.geo",
+      "poser": "cobblemon:poke_ball",
+      "texture": "bigminecraftaddons:textures/poke_balls/floresta.png",
+      "layers": []
+    },
+    {
+      "aspects": [
+        "safari-deserto"
+      ],
+      "model": "cobblemon:poke_ball.geo",
+      "poser": "cobblemon:poke_ball",
+      "texture": "bigminecraftaddons:textures/poke_balls/deserto.png",
+      "layers": []
+    },
+    {
+      "aspects": [
+        "safari-oceano"
+      ],
+      "model": "cobblemon:poke_ball.geo",
+      "poser": "cobblemon:poke_ball",
+      "texture": "bigminecraftaddons:textures/poke_balls/oceano.png",
+      "layers": []
+    },
+    {
+      "aspects": [
+        "safari-vale"
+      ],
+      "model": "cobblemon:poke_ball.geo",
+      "poser": "cobblemon:poke_ball",
+      "texture": "bigminecraftaddons:textures/poke_balls/vale.png",
+      "layers": []
+    },
+    {
+      "aspects": [
+        "safari-ruinas"
+      ],
+      "model": "cobblemon:poke_ball.geo",
+      "poser": "cobblemon:poke_ball",
+      "texture": "bigminecraftaddons:textures/poke_balls/ruinas.png",
+      "layers": []
+    },
+    {
+      "aspects": [
+        "safari-draconico"
+      ],
+      "model": "cobblemon:poke_ball.geo",
+      "poser": "cobblemon:poke_ball",
+      "texture": "bigminecraftaddons:textures/poke_balls/draconico.png",
+      "layers": []
+    }
+  ]
+}

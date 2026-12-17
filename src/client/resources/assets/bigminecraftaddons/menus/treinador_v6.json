@@ -1,0 +1,301 @@
+{
+  "schema_version": 6,
+  "title": "BigMonCraft  •  Além das Ruínas",
+  "icon": "minecraft:compass",
+  "theme": "trainer",
+  "accent": "#28DDF4",
+  "tabs": [
+    {
+      "id": "inicio",
+      "label": "Início",
+      "icon": "minecraft:compass",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "next"
+        },
+        {
+          "type": "service",
+          "command": "perfil",
+          "label": {
+            "translate": "screen.bigminecraftaddons.trainer.my_profile"
+          },
+          "icon": "minecraft:name_tag"
+        },
+        {
+          "type": "service",
+          "command": "pesquisas",
+          "label": {
+            "translate": "screen.bigminecraftaddons.hunts.title"
+          },
+          "icon": "minecraft:writable_book"
+        },
+        {
+          "type": "service",
+          "command": "avisos",
+          "label": {
+            "translate": "screen.bigminecraftaddons.inbox.title"
+          },
+          "icon": "minecraft:bell"
+        },
+        {
+          "type": "service",
+          "command": "passe",
+          "label": {
+            "translate": "screen.bigminecraftaddons.season.pass"
+          },
+          "icon": "minecraft:experience_bottle"
+        },
+        {
+          "type": "link",
+          "tab": "jornada",
+          "description": "Campanha e insígnias"
+        },
+        {
+          "type": "link",
+          "tab": "guia",
+          "description": "Mecânicas, atividades e dicas da temporada"
+        },
+        {
+          "type": "link",
+          "tab": "diarias",
+          "description": "Três objetivos por dia"
+        },
+        {
+          "type": "link",
+          "tab": "servicos",
+          "description": "Atalhos agrupados por atividade"
+        }
+      ],
+      "sidebar": [
+        {
+          "type": "player_preview"
+        }
+      ]
+    },
+    {
+      "id": "jornada",
+      "label": "Jornada",
+      "icon": "minecraft:written_book",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "journey"
+        },
+        {
+          "type": "service",
+          "command": "rankup",
+          "label": "Minha trilha",
+          "icon": "minecraft:golden_helmet"
+        }
+      ]
+    },
+    {
+      "id": "pokemon",
+      "label": "Pokémon",
+      "icon": "cobblemon:poke_ball",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "pokemon"
+        }
+      ]
+    },
+    {
+      "id": "diarias",
+      "label": "Diárias",
+      "icon": "minecraft:clock",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "daily"
+        }
+      ]
+    },
+    {
+      "id": "desafios",
+      "label": "Desafios",
+      "icon": "minecraft:spyglass",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "extras"
+        }
+      ]
+    },
+    {
+      "id": "guia",
+      "label": "Guias",
+      "icon": "minecraft:book",
+      "widgets": [
+        {
+          "type": "service",
+          "command": "guias",
+          "label": "Tutoriais do Porto",
+          "icon": "minecraft:book"
+        },
+        {
+          "type": "text",
+          "text": "Reveja os oito tutoriais a qualquer momento. Confira também as dicas abaixo."
+        },
+        {
+          "type": "missions",
+          "filter": "guide"
+        }
+      ]
+    },
+    {
+      "id": "servicos",
+      "label": "Comandos",
+      "icon": "minecraft:command_block",
+      "widgets": [
+        {
+          "type": "text",
+          "text": "Jornada e batalhas",
+          "bold": true
+        },
+        {
+          "type": "service",
+          "command": "rankup",
+          "label": "Minha trilha",
+          "icon": "minecraft:golden_helmet"
+        },
+        {
+          "type": "service",
+          "command": "dungeon",
+          "label": "Expedições do Farol",
+          "icon": "minecraft:sea_lantern"
+        },
+        {
+          "type": "service",
+          "command": "ginasio",
+          "label": "Ginásios comunitários",
+          "icon": "minecraft:shield"
+        },
+        {
+          "type": "service",
+          "command": "ranked",
+          "label": "Batalhas ranqueadas",
+          "icon": "minecraft:golden_sword"
+        },
+        {
+          "type": "text",
+          "text": "Economia e recompensas",
+          "bold": true
+        },
+        {
+          "type": "service",
+          "command": "banco",
+          "label": "Banco e câmbio",
+          "icon": "minecraft:gold_ingot"
+        },
+        {
+          "type": "service",
+          "command": "pokemarket",
+          "label": "Mercado de Pokémon",
+          "icon": "minecraft:emerald"
+        },
+        {
+          "type": "service",
+          "command": "kits",
+          "label": "Kits da rede",
+          "icon": "minecraft:chest"
+        },
+        {
+          "type": "service",
+          "command": "crates",
+          "label": "Caixas de recompensas",
+          "icon": "minecraft:ender_chest"
+        },
+        {
+          "type": "service",
+          "command": "easyvip",
+          "label": "Loja de VIPs e benefícios",
+          "icon": "minecraft:amethyst_shard"
+        },
+        {
+          "type": "text",
+          "text": "Viagens e eventos",
+          "bold": true
+        },
+        {
+          "type": "service",
+          "command": "warps",
+          "label": "Destinos de viagem",
+          "icon": "minecraft:compass"
+        },
+        {
+          "type": "service",
+          "command": "safari",
+          "label": "Safári",
+          "icon": "minecraft:oak_sapling"
+        },
+        {
+          "type": "service",
+          "command": "eventos",
+          "label": {
+            "translate": "screen.bigminecraftaddons.calendar.title"
+          },
+          "icon": "minecraft:clock"
+        },
+        {
+          "type": "service",
+          "command": "torneio",
+          "label": "Torneios",
+          "icon": "minecraft:bell"
+        },
+        {
+          "type": "text",
+          "text": "Comunidade",
+          "bold": true
+        },
+        {
+          "type": "service",
+          "command": "grupos",
+          "label": {
+            "translate": "screen.bigminecraftaddons.groups.title"
+          },
+          "icon": "minecraft:compass"
+        },
+        {
+          "type": "service",
+          "command": "comunidade",
+          "label": {
+            "translate": "screen.bigminecraftaddons.season.community"
+          },
+          "icon": "minecraft:bell"
+        }
+      ]
+    },
+    {
+      "id": "equipe",
+      "label": {
+        "translate": "screen.bigminecraftaddons.trainer_panel.team"
+      },
+      "icon": "cobblemon:poke_ball",
+      "widgets": [
+        {
+          "type": "party"
+        }
+      ]
+    },
+    {
+      "id": "chaves",
+      "label": {
+        "translate": "screen.bigminecraftaddons.raid_keys.tab"
+      },
+      "icon": "bigminecraftaddons:raid_key_7",
+      "widgets": [
+        {
+          "type": "raid_keys"
+        },
+        {
+          "type": "text",
+          "text": {
+            "translate": "screen.bigminecraftaddons.raid_keys.instructions"
+          }
+        }
+      ]
+    }
+  ]
+}

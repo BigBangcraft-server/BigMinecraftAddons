@@ -1,11 +1,20 @@
 package com.pedrodalben.bigminecraftaddons.menu;
 
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
+import com.pedrodalben.bigminecraftaddons.phone.PhoneConfig;
+import com.pedrodalben.bigminecraftaddons.phone.PhoneMenus;
+import com.pedrodalben.bigminecraftaddons.phone.PhonePage;
+import com.pedrodalben.bigminecraftaddons.phone.PhoneText;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,9 +40,15 @@ public final class ServerPage implements ExtendedScreenHandlerFactory<CompoundTa
     private final BooleanSupplier available;
     private final SimpleContainer items = new SimpleContainer(ROWS * 9);
     private final Map<Integer, Runnable> actions = new HashMap<>();
+    private final Map<Integer, Card> cards = new HashMap<>();
+    private final Map<Integer, String> pokemon = new HashMap<>();
+    private final Map<Integer, java.time.Instant> deadlines = new HashMap<>();
     private boolean paginated;
+    private boolean phone;
     private long highlighted;
     private int frame, backdrop;
+
+    private record Card(ItemStack icon, Component label, List<Component> details) {}
 
     public ServerPage(ServerPlayer owner, String id, Component title, BooleanSupplier available) {
         this.owner = owner;
@@ -47,6 +62,7 @@ public final class ServerPage implements ExtendedScreenHandlerFactory<CompoundTa
         icon.set(DataComponents.CUSTOM_NAME, label);
         if (details.length > 0) icon.set(DataComponents.LORE, new ItemLore(java.util.List.of(details)));
         items.setItem(slot, icon);
+        cards.put(slot, new Card(stack.copy(), label, List.of(details)));
         if (action == null) actions.remove(slot);
         else actions.put(slot, action);
         return this;
@@ -58,6 +74,18 @@ public final class ServerPage implements ExtendedScreenHandlerFactory<CompoundTa
         return this;
     }
 
+    /** Opt in only for pages whose callbacks and lifecycle have been reviewed for phone sessions. */
+    public ServerPage phone() {
+        phone = true;
+        return this;
+    }
+
+    /** Adds an animated portrait to the phone presentation while retaining the original card. */
+    public ServerPage pokemon(int slot, String speciesAndAspects) {
+        pokemon.put(slot, speciesAndAspects);
+        return this;
+    }
+
     public void highlight(int slot) {
         if (slot >= 0 && slot < ROWS * 9) highlighted |= 1L << slot;
     }
@@ -65,6 +93,7 @@ public final class ServerPage implements ExtendedScreenHandlerFactory<CompoundTa
     public ServerPage deadline(int slot, java.time.Instant deadline) {
         CustomData.update(DataComponents.CUSTOM_DATA, items.getItem(slot),
                 data -> data.putLong("bma_deadline_ms", deadline.toEpochMilli()));
+        deadlines.put(slot, deadline);
         return this;
     }
 
@@ -80,7 +109,63 @@ public final class ServerPage implements ExtendedScreenHandlerFactory<CompoundTa
     }
 
     public void open() {
-        if (isCurrent() && available.getAsBoolean()) owner.openMenu(this);
+        if (!isCurrent() || !available.getAsBoolean()) return;
+        if (phone && openPhone()) return;
+        owner.openMenu(this);
+    }
+
+    private boolean openPhone() {
+        // Keep the original visual treatment until phone support exists for these effects.
+        if (frame != 0 || backdrop != 0 || !PhoneMenus.supportsComponents(owner)) return false;
+        var callbacks = new LinkedHashMap<String, Runnable>();
+        for (var entry : actions.entrySet()) callbacks.put("slot_" + entry.getKey(), entry.getValue());
+        try {
+            Supplier<PhonePage> view = this::phoneView;
+            var page = view.get();
+            page.toJson();
+            return deadlines.isEmpty() ? PhoneMenus.open(owner, page, callbacks, available)
+                    : PhoneMenus.openDynamic(owner, view, callbacks, available);
+        } catch (IllegalArgumentException | NullPointerException unsupported) {
+            // Preserve the entire original page when its contents exceed the phone protocol.
+            return false;
+        }
+    }
+
+    private PhonePage phoneView() {
+        var elements = new ArrayList<PhonePage.Element>();
+        for (int slot = 0; slot < ROWS * 9; slot++) {
+            var card = cards.get(slot);
+            if (card == null) continue;
+            String key = "slot_" + slot;
+            var description = Component.empty();
+            var deadline = deadlines.get(slot);
+            if (deadline != null) description.append(Component.literal("Tempo: " + remaining(deadline)));
+            for (int i = 0; i < card.details().size(); i++) {
+                if (i > 0 || deadline != null) description.append(" • ");
+                description.append(card.details().get(i));
+            }
+            var callback = actions.get(slot);
+            String value = card.details().isEmpty() && deadline == null ? ""
+                    : PhoneText.encode(description, owner.registryAccess());
+            String icon = BuiltInRegistries.ITEM.getKey(card.icon().getItem()).toString();
+            var caption = (highlighted & (1L << slot)) == 0 ? card.label()
+                    : Component.literal("★ ").append(card.label());
+            String label = PhoneText.encode(caption, owner.registryAccess());
+            if (pokemon.containsKey(slot)) {
+                elements.add(PhonePage.Element.pokemon("pokemon_" + slot, label, pokemon.get(slot)));
+            }
+            elements.add(new PhonePage.Element(key, callback == null ? PhonePage.Kind.VALUE : PhonePage.Kind.BUTTON,
+                    label, value, icon));
+        }
+        return new PhonePage(PhoneText.encode(title, owner.registryAccess()), PhonePage.Orientation.PORTRAIT,
+                elements, PhoneConfig.theme());
+    }
+
+    private static String remaining(java.time.Instant deadline) {
+        long seconds = Math.max(0, java.time.Duration.between(java.time.Instant.now(), deadline).getSeconds());
+        long days = seconds / 86_400;
+        return (days == 0 ? "" : days + "d ") + String.format(java.util.Locale.ROOT, "%02d:%02d:%02d",
+                seconds / 3600 % 24, seconds / 60 % 60, seconds % 60);
     }
 
     private boolean isCurrent() {

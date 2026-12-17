@@ -114,9 +114,11 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         root.surface(theme.overlay);
         root.horizontalAlignment(HorizontalAlignment.CENTER);
         root.verticalAlignment(VerticalAlignment.CENTER);
-        int panelWidth = menu.vip ? Math.min(width - 16, Math.clamp(width * 93 / 100, 304, 600)) : panelWidth();
+        // Keep the sealed view inside the phone. Only the landscape layout needs
+        // the full service width for multi-column item previews.
+        int panelWidth = menu.vip ? Math.min(width - 24, menu.ticket.isEmpty() ? 416 : 294) : panelWidth();
         bodyWidth = panelWidth - 25;
-        panel = Containers.verticalFlow(Sizing.fixed(panelWidth), Sizing.fixed(90)).gap(7);
+        panel = Containers.verticalFlow(Sizing.fixed(panelWidth), Sizing.fixed(114)).gap(7);
         panel.padding(Insets.of(10));
         panel.surface(theme.frame(accent));
         root.child(panel);
@@ -222,6 +224,11 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         if (failed) return false;
         if (!menu.ticket.isEmpty())
             return button == 0 && privateView != null && privateView.buttons.containsKey(slot);
+        if (slot >= 0 && slot < menu.size && menu.page.getNamespace().equals("bigbangessentials")
+                && menu.page.getPath().equals("editor")) {
+            var data = item(slot).get(DataComponents.CUSTOM_DATA);
+            return data != null && data.copyTag().getBoolean(button == 0 ? "bma_primary" : "bma_secondary");
+        }
         return menu.allows(slot, button);
     }
 
@@ -325,9 +332,10 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         // Measure only when the content changes. Short menus fit their cards.
         body.inflate(Size.of(bodyWidth, height));
         int footer = panel.children().size() > 2 ? 29 : 0;
-        int desired = 56 + body.height() + footer;
+        int desired = (menu.vip && bodyWidth < 304 ? 81 : 56) + body.height() + footer;
         if (menu.vip) {
-            panel.verticalSizing(Sizing.fixed(Math.clamp(desired,114,Math.min(height-16,Math.max(panelHeight(),height*9/10)))));
+            int limit = Math.min(height - 24, menu.ticket.isEmpty() ? 292 : 360);
+            panel.verticalSizing(Sizing.fixed(Math.min(limit, Math.max(216, desired))));
             return;
         }
         panel.verticalSizing(Sizing.fixed(Math.clamp(desired, 114, panelHeight())));
@@ -340,6 +348,10 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         for (int i = 0; i < menu.size; i++) {
             if (i == menu.back || i == menu.close || item(i).isEmpty()) continue;
             if (menu.pagination && (i == nav + 2 || i == nav + 4 || i == nav + 6)) continue;
+            if (menu.page.getNamespace().equals("bigbangessentials")
+                    && (name(i).replaceAll("(?i)§[0-9a-fk-or]", "").isBlank()
+                        || (menu.page.getPath().equals("editor") && name(i).contains("§m")))
+                    && lore(i).isEmpty() && !allows(i, 0) && !allows(i, 1)) continue;
             remaining.add(i);
         }
         for (var group : page.groups()) {
@@ -385,6 +397,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     }
 
     private FlowLayout header() {
+        boolean compact = menu.vip && bodyWidth < 304;
         var header = row(Sizing.fixed(27)).gap(5);
         var badge = Containers.horizontalFlow(Sizing.fixed(26), Sizing.fixed(26));
         badge.surface(theme.badge);
@@ -392,7 +405,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         badge.verticalAlignment(VerticalAlignment.CENTER);
         badge.child(Components.item(new ItemStack(BuiltInRegistries.ITEM.get(layout.icon()))));
         boolean back = detail >= 0 || allows(menu.back, 0);
-        int available = bodyWidth - (back ? 204 : 142);
+        int available = bodyWidth - (back ? 204 : 142) + (compact ? 48 : 0);
         var headings = Containers.verticalFlow(Sizing.expand(), Sizing.content()).gap(3);
         String path = layout.title().component().getString();
         int separator = path.lastIndexOf('/');
@@ -401,7 +414,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         var breadcrumb = label(Component.literal(fit(path, available)), accent);
         breadcrumb.tooltip(layout.title().component());
         headings.child(breadcrumb);
-        String heading = title.getString();
+        String heading = ChatFormatting.stripFormatting(title.getString());
         if (privateView != null && !privateView.amount.isEmpty()) heading = "Pix · " + privateView.amount;
         var caption = label(Component.literal(fit(heading, available - 12)).withStyle(ChatFormatting.BOLD),
                 theme.colors.text());
@@ -416,11 +429,19 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
                 else send(menu.back, 0);
             }, false));
         }
-        header.child(button(control("central",43,text("network")), 43, () -> {
+        var central = button(control("central",43,text("network")), 43, () -> {
             onClose();
             if (menu.vip) VipNavigation.back(minecraft,true);
             else MenuFiles.openServices(minecraft);
-        }, false));
+        }, false);
+        if (!compact) header.child(central);
+        else {
+            var navigation = Containers.verticalFlow(Sizing.fill(), Sizing.content()).gap(4);
+            header.child(button(control("close",48,MenuFiles.text("close")), 48, this::closeMenu, false));
+            navigation.child(header);
+            navigation.child(central);
+            return navigation;
+        }
         return header.child(button(control("close",48,MenuFiles.text("close")), 48, this::closeMenu, false));
     }
 
@@ -470,13 +491,14 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             paragraph.horizontalSizing(Sizing.fill());
             body.child(paragraph);
         }
-        if (allows(detail, 0) || privateView != null && privateView.links.containsKey(detail)) {
+        boolean primaryAllowed = allows(detail, 0) || privateView != null && privateView.links.containsKey(detail);
+        if (primaryAllowed || allows(detail, 1)) {
             var actions = row(Sizing.fixed(22));
             boolean secondary = allows(detail, 1);
             int primaryWidth = secondary ? bodyWidth - 88 : bodyWidth;
             var buttons = page.buttons().filter(ignored -> secondary);
             String primary = buttons.map(b -> b.primary().component().getString()).orElseGet(() -> name(detail));
-            actions.child(button(Component.literal(fit(primary, primaryWidth - 14)), primaryWidth,
+            if (primaryAllowed) actions.child(button(Component.literal(fit(primary, primaryWidth - 14)), primaryWidth,
                     () -> send(detail, 0), true));
             if (secondary) {
                 String other = buttons.map(b -> b.secondary().component().getString())

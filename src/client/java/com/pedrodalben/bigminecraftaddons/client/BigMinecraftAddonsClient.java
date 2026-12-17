@@ -21,6 +21,7 @@ public final class BigMinecraftAddonsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         SafariBallModel.init();
+        com.pedrodalben.bigminecraftaddons.client.screen.TutorialClient.init();
         ItemProperties.register(BigMinecraftAddons.MOUNJARO, BigMinecraftAddons.id("doses"),
                 (stack, level, entity, seed) -> MounjaroItem.doses(stack) / (float) MounjaroItem.MAX_DOSES);
 
@@ -38,7 +39,10 @@ public final class BigMinecraftAddonsClient implements ClientModInitializer {
         ExpeditionHud.init();
         ObjectiveHud.init();
         BoxRevealHud.init();
+        PhoneMotion.init();
         TrainerPhoneClient.init();
+        com.pedrodalben.bigminecraftaddons.client.screen.PhoneClient.register();
+        PackHandshakeClient.register();
         MenuFiles.register();
         KeyMapping openPanel = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.bigminecraftaddons.trainer_panel", GLFW.GLFW_KEY_B, "key.categories.bigminecraftaddons"));

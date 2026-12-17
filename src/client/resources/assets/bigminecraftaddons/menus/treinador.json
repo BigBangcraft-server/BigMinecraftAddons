@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 7,
   "title": "BigMonCraft  •  Além das Ruínas",
   "icon": "minecraft:compass",
   "theme": "christmas",
@@ -17,25 +17,33 @@
         {
           "type": "service",
           "command": "perfil",
-          "label": {"translate": "screen.bigminecraftaddons.trainer.my_profile"},
+          "label": {
+            "translate": "screen.bigminecraftaddons.trainer.my_profile"
+          },
           "icon": "minecraft:name_tag"
         },
         {
           "type": "service",
           "command": "pesquisas",
-          "label": {"translate": "screen.bigminecraftaddons.hunts.title"},
+          "label": {
+            "translate": "screen.bigminecraftaddons.hunts.title"
+          },
           "icon": "minecraft:writable_book"
         },
         {
           "type": "service",
           "command": "avisos",
-          "label": {"translate": "screen.bigminecraftaddons.inbox.title"},
+          "label": {
+            "translate": "screen.bigminecraftaddons.inbox.title"
+          },
           "icon": "minecraft:bell"
         },
         {
           "type": "service",
           "command": "passe",
-          "label": {"translate": "screen.bigminecraftaddons.season.pass"},
+          "label": {
+            "translate": "screen.bigminecraftaddons.season.pass"
+          },
           "icon": "minecraft:experience_bottle"
         },
         {
@@ -51,7 +59,7 @@
         {
           "type": "link",
           "tab": "diarias",
-          "description": "Três objetivos por dia"
+          "description": "Contratos diários e atividades"
         },
         {
           "type": "link",
@@ -83,6 +91,84 @@
       ]
     },
     {
+      "id": "porto",
+      "label": "Conhecer o Porto",
+      "icon": "minecraft:spyglass",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "porto"
+        }
+      ]
+    },
+    {
+      "id": "diarias",
+      "label": "Hoje",
+      "icon": "minecraft:clock",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "daily"
+        },
+        {
+          "type": "service",
+          "command": "eventos",
+          "label": "Agenda de eventos",
+          "icon": "minecraft:clock"
+        },
+        {
+          "type": "service",
+          "command": "torneio",
+          "label": "Torneios e inscrições",
+          "icon": "minecraft:golden_sword"
+        },
+        {
+          "type": "service",
+          "command": "pesquisas",
+          "label": "Pesquisa semanal",
+          "icon": "minecraft:writable_book"
+        },
+        {
+          "type": "service",
+          "command": "passe",
+          "label": "Passe e metas",
+          "icon": "minecraft:experience_bottle"
+        }
+      ]
+    },
+    {
+      "id": "premios",
+      "label": "Prêmios",
+      "icon": "minecraft:chest",
+      "widgets": [
+        {
+          "type": "missions",
+          "filter": "rewards"
+        }
+      ]
+    },
+    {
+      "id": "guia",
+      "label": "Guias",
+      "icon": "minecraft:book",
+      "widgets": [
+        {
+          "type": "service",
+          "command": "guias",
+          "label": "Tutoriais do Porto",
+          "icon": "minecraft:book"
+        },
+        {
+          "type": "text",
+          "text": "Reveja os oito tutoriais a qualquer momento. Confira também as dicas abaixo."
+        },
+        {
+          "type": "missions",
+          "filter": "guide"
+        }
+      ]
+    },
+    {
       "id": "pokemon",
       "label": "Pokémon",
       "icon": "cobblemon:poke_ball",
@@ -94,17 +180,6 @@
       ]
     },
     {
-      "id": "diarias",
-      "label": "Diárias",
-      "icon": "minecraft:clock",
-      "widgets": [
-        {
-          "type": "missions",
-          "filter": "daily"
-        }
-      ]
-    },
-    {
       "id": "desafios",
       "label": "Desafios",
       "icon": "minecraft:spyglass",
@@ -112,21 +187,6 @@
         {
           "type": "missions",
           "filter": "extras"
-        }
-      ]
-    },
-    {
-      "id": "guia",
-      "label": "Guias",
-      "icon": "minecraft:book",
-      "widgets": [
-        {
-          "type": "text",
-          "text": "Leia sobre as mecânicas da temporada. Para abrir serviços, use a aba Comandos."
-        },
-        {
-          "type": "missions",
-          "filter": "guide"
         }
       ]
     },
@@ -219,7 +279,9 @@
         {
           "type": "service",
           "command": "eventos",
-          "label": {"translate": "screen.bigminecraftaddons.calendar.title"},
+          "label": {
+            "translate": "screen.bigminecraftaddons.calendar.title"
+          },
           "icon": "minecraft:clock"
         },
         {
@@ -236,20 +298,26 @@
         {
           "type": "service",
           "command": "grupos",
-          "label": {"translate": "screen.bigminecraftaddons.groups.title"},
+          "label": {
+            "translate": "screen.bigminecraftaddons.groups.title"
+          },
           "icon": "minecraft:compass"
         },
         {
           "type": "service",
           "command": "comunidade",
-          "label": {"translate": "screen.bigminecraftaddons.season.community"},
+          "label": {
+            "translate": "screen.bigminecraftaddons.season.community"
+          },
           "icon": "minecraft:bell"
         }
       ]
     },
     {
       "id": "equipe",
-      "label": {"translate": "screen.bigminecraftaddons.trainer_panel.team"},
+      "label": {
+        "translate": "screen.bigminecraftaddons.trainer_panel.team"
+      },
       "icon": "cobblemon:poke_ball",
       "widgets": [
         {
@@ -259,7 +327,9 @@
     },
     {
       "id": "chaves",
-      "label": {"translate": "screen.bigminecraftaddons.raid_keys.tab"},
+      "label": {
+        "translate": "screen.bigminecraftaddons.raid_keys.tab"
+      },
       "icon": "bigminecraftaddons:raid_key_7",
       "widgets": [
         {
@@ -267,7 +337,9 @@
         },
         {
           "type": "text",
-          "text": {"translate": "screen.bigminecraftaddons.raid_keys.instructions"}
+          "text": {
+            "translate": "screen.bigminecraftaddons.raid_keys.instructions"
+          }
         }
       ]
     }

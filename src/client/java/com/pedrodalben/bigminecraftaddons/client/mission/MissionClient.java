@@ -66,12 +66,15 @@ public final class MissionClient {
                 return;
             }
             if (board != null && board.revision() == packet.revision() && context.client().player != null) {
+                boolean leagueActive = packet.profile().startsWith(MissionPackets.LEAGUE_PROFILE);
                 for (var e : packet.missions()) {
+                    if (!e.daily() && (com.pedrodalben.bigminecraftaddons.mission.PortoJourney.victory(e.id())
+                            || com.pedrodalben.bigminecraftaddons.mission.PortoJourney.visit(e.id()))) continue;
                     if (e.reading() || !e.canClaim() || (e.daily() && board.day()!=packet.day())) continue;
                     if (board.missions().stream().anyMatch(old -> old.id().equals(e.id())
                             && old.daily()==e.daily() && old.progress()<old.goal())) {
                         context.client().player.displayClientMessage(Component.literal(
-                                "Objetivo concluído • " + catalogText(e.title()) + "  |  " + MissionTrail.claim(e))
+                                "Objetivo concluído • " + catalogText(e.title()) + "  |  " + (leagueActive ? "Após a Liga, use " : "") + MissionTrail.claim(e))
                                 .withStyle(net.minecraft.ChatFormatting.GREEN),false);
                     }
                 }

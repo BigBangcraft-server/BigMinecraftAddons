@@ -1,8 +1,8 @@
 {
   "title": "Central do Treinador  /  Liga",
   "icon": "minecraft:nether_star",
-  "theme": "christmas",
-  "accent": "#EBC57B",
+  "theme": "trainer",
+  "accent": "#28DDF4",
   "pages": {
     "trail": {
       "groups": [

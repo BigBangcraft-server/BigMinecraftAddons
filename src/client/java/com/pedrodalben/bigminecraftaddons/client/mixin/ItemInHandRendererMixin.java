@@ -3,9 +3,12 @@ package com.pedrodalben.bigminecraftaddons.client.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import com.pedrodalben.bigminecraftaddons.client.MounjaroAnimation;
+import com.pedrodalben.bigminecraftaddons.client.TrainerPhoneClient;
 import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionHud;
+import com.pedrodalben.bigminecraftaddons.item.TrainerPhone;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
@@ -27,6 +30,17 @@ abstract class ItemInHandRendererMixin {
     private void bigminecraftaddons$animateApplication(AbstractClientPlayer player, float partialTick, float pitch,
                                                        InteractionHand hand, float swing, ItemStack stack, float equip,
                                                        PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo callback) {
+        if (stack.is(TrainerPhone.ITEM) && player instanceof LocalPlayer local) {
+            float progress = TrainerPhoneClient.openingProgress(local, hand, stack);
+            if (progress > 0) {
+                float smooth = progress * progress * (3 - 2 * progress);
+                boolean right = (hand == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
+                float side = right ? 1 : -1;
+                pose.translate(-side * .24F * smooth, .17F * smooth, -.08F * smooth);
+                pose.mulPose(new Quaternionf().rotationZYX(-side * .12F * smooth, -side * .15F * smooth, .05F * smooth));
+            }
+            return;
+        }
         if (hand == InteractionHand.MAIN_HAND) {
             float t = ExpeditionHud.bandageProgress(player.tickCount, partialTick);
             if (t > 0 && t < 1) {

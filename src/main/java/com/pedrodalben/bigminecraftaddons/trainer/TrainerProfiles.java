@@ -8,6 +8,8 @@ import com.cobblemon.mod.common.api.storage.PokemonStore;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import com.pedrodalben.bigminecraftaddons.menu.ServerPage;
+import com.pedrodalben.bigminecraftaddons.phone.PhoneMenus;
+import com.pedrodalben.bigminecraftaddons.phone.PhoneConfig;
 import com.pedrodalben.bigminecraftaddons.hunt.WeeklyHunts;
 import com.pedrodalben.bigminecraftaddons.mission.Missions;
 import com.pedrodalben.bigminecraftaddons.notice.TrainerInbox;
@@ -252,12 +254,15 @@ public final class TrainerProfiles {
         if (request == null) return;
         marketQueries.put(id, now);
         var menu = player.containerMenu;
+        var phone = PhoneMenus.currentOperationId(player);
         request.copy().orTimeout(5, TimeUnit.SECONDS).whenComplete((value, error) -> server.execute(() -> {
             if (error != null || !(value instanceof BigDecimal amount) || !connected(player)) return;
             var profile = profile(player);
             int proceeds = amount.max(BigDecimal.ZERO).min(BigDecimal.valueOf(TrainerActivity.MAX_COUNT)).intValue();
             var current = profile.feats(profile.feats().reconcile(0, 0, 0, 0, proceeds));
-            if (update(player, profile, current) && player.containerMenu == menu) redraw.run();
+            boolean samePhone = phone == null ? PhoneMenus.currentOperationId(player) == null
+                    : PhoneMenus.isCurrentOperation(player, phone);
+            if (update(player, profile, current) && player.containerMenu == menu && samePhone) redraw.run();
         }));
     }
 
@@ -302,6 +307,7 @@ public final class TrainerProfiles {
         boolean own = owner == viewer;
         page.card(21, new ItemStack(Items.NAME_TAG), text("favorite"), own ? () -> chooseFavorite(owner) : null,
                 favorite == null ? text("no_favorite") : favorite.getSpecies().getTranslatedName());
+        page.pokemon(21, favoriteForPhone(owner));
         if (own) {
             page.card(23, new ItemStack(Items.SHIELD), text(record.visible() ? "visibility_public" : "visibility_private"), () -> {
                 owner.setAttached(PROFILE, profile(owner).toggleVisibility());
@@ -314,7 +320,7 @@ public final class TrainerProfiles {
         }
         page.card(33, new ItemStack(Items.BOOK), text("season_history"),
                 () -> SeasonProgression.history(viewer, owner, () -> canView(viewer, owner), () -> open(viewer, owner)));
-        page.open();
+        page.phone().open();
         return 1;
     }
 
@@ -324,7 +330,40 @@ public final class TrainerProfiles {
         return party == null ? storage.getPC(owner).get(id) : party;
     }
 
+    /** Server-authored display identity; no favorite is represented by an empty string. */
+    public static String favoriteForPhone(ServerPlayer owner) {
+        Pokemon pokemon = profile(owner).favorite().map(id -> favoriteOwned(owner, id)).orElse(null);
+        return phoneIdentity(pokemon);
+    }
+
+    public static String firstPartyForPhone(ServerPlayer owner) {
+        for (Pokemon pokemon : Cobblemon.INSTANCE.getStorage().getParty(owner)) return phoneIdentity(pokemon);
+        return "";
+    }
+
+    private static String phoneIdentity(Pokemon pokemon) {
+        if (pokemon == null) return "";
+        String aspects = pokemon.getAspects().stream().sorted().collect(java.util.stream.Collectors.joining(","));
+        String value = pokemon.getSpecies().getResourceIdentifier() + (aspects.isEmpty() ? "" : "|" + aspects);
+        return value.length() <= 240 ? value : pokemon.getSpecies().getResourceIdentifier().toString();
+    }
+
     private void chooseFavorite(ServerPlayer player) {
+        chooseFavorite(player, () -> open(player, player));
+    }
+
+    public static void chooseFavoriteFromPhone(ServerPlayer player) {
+        var service = active;
+        if (service == null || !Modules.PROFILE.enabled() || !service.connected(player)) {
+            player.sendSystemMessage(Component.literal("O perfil está indisponível."));
+            return;
+        }
+        service.chooseFavorite(player, () -> {
+            if (!PhoneConfig.open(player, "bigminecraftaddons:home")) service.open(player, player);
+        });
+    }
+
+    private void chooseFavorite(ServerPlayer player, Runnable back) {
         var page = new ServerPage(player, "trainer_favorite", text("favorite"), () -> connected(player));
         int slot = 10;
         for (Pokemon pokemon : Cobblemon.INSTANCE.getStorage().getParty(player)) {
@@ -333,14 +372,16 @@ public final class TrainerProfiles {
                 if (Cobblemon.INSTANCE.getStorage().getParty(player).get(id) != null) {
                     player.setAttached(PROFILE, profile(player).favorite(Optional.of(id)));
                 }
-                open(player, player);
+                back.run();
             });
         }
+        if (slot == 10) page.card(13, new ItemStack(Items.PAPER), Component.literal("Sua equipe está vazia"), null,
+                Component.literal("Coloque um Pokémon na equipe para escolhê-lo como favorito."));
         page.card(31, new ItemStack(Items.BARRIER), text("clear_favorite"), () -> {
             player.setAttached(PROFILE, profile(player).favorite(Optional.empty()));
-            open(player, player);
+            back.run();
         });
-        page.back(() -> open(player, player)).open();
+        page.back(back).phone().open();
     }
 
     private void achievements(ServerPlayer player, int index) {
@@ -370,7 +411,7 @@ public final class TrainerProfiles {
                             ? () -> achievements(player, index + 1) : null);
         }
         if (Modules.PROFILE.enabled()) page.back(() -> open(player, player));
-        page.open();
+        page.phone().open();
         refreshMarket(player, () -> achievements(player, index));
     }
 
@@ -396,7 +437,7 @@ public final class TrainerProfiles {
             page.card(23, icon, text(claimed ? "prize_claimed" : "claim_prize"),
                     claimed ? null : () -> claim(player, catalog, definition, prize, index), label);
         });
-        page.back(() -> achievements(player, index)).open();
+        page.back(() -> achievements(player, index)).phone().open();
     }
 
     private void claim(ServerPlayer player, AchievementCatalog catalog, AchievementCatalog.Definition definition,

@@ -47,12 +47,13 @@ public final class MissionTrail {
         String profile=switch(id) {
             case "visita_inicial" -> "Guia_SPAWN";
             case "licenca_porto" -> "Guia_P02";
+            case "porto_dungeon" -> "Guia_F03";
             case "porto_p01","porto_p02","porto_p03","porto_p04","porto_p05","porto_p06",
                  "porto_p07","porto_p08","porto_p09" -> "Guia_" + id.substring(6).toUpperCase(Locale.ROOT);
-            case "safari" -> "Guia_S01";
+            case "safari", "porto_safari" -> "Guia_S01";
             case "mercado" -> "Guia_P09";
             case "cambio" -> "Guia_P04";
-            default -> "";
+            default -> id.startsWith("descoberta_") ? "Guia_" + id.substring(11).toUpperCase(Locale.ROOT) : "";
         };
         if (!profile.isEmpty()) return e instanceof net.minecraft.world.entity.player.Player p
                 && profile.equalsIgnoreCase(p.getGameProfile().getName());
@@ -60,9 +61,12 @@ public final class MissionTrail {
     }
 
     public static String claim(Entry e) {
-        String tab = e.daily() ? "Diárias" : switch(e.group()) {
+        if (!e.daily() && (com.pedrodalben.bigminecraftaddons.mission.PortoJourney.victory(e.id())
+                || com.pedrodalben.bigminecraftaddons.mission.PortoJourney.visit(e.id()))) return "B → Prêmios";
+        String tab = e.daily() ? "Hoje" : switch(e.group()) {
             case "extras" -> "Desafios";
             case "pokemon" -> "Pokémon";
+            case "intro","league" -> "Prêmios";
             default -> "Jornada";
         };
         return "B → " + tab + " → Resgatar";
@@ -75,7 +79,7 @@ public final class MissionTrail {
         if (Files.isRegularFile(file)) {
             try (var reader=Files.newBufferedReader(file)) {
                 readMap(reader);
-                if (goals.containsKey("porto_p01")) {
+                if (goals.containsKey("porto_p01") && goals.containsKey("rota_54") && goals.containsKey("descoberta_s08")) {
                     // Earlier exports predate the return visit to the same researcher.
                     if (goals.containsKey("porto_p02")) goals.putIfAbsent("licenca_porto",goals.get("porto_p02"));
                     return;
@@ -152,7 +156,7 @@ public final class MissionTrail {
                 if (parent.containsKey(n) || !level.getFluidState(n).isEmpty()) continue;
                 var below = n.below();
                 var shape = level.getBlockState(below).getCollisionShape(level,below);
-                if (level.getBlockState(below).is(BlockTags.DIRT) || shape.isEmpty() || shape.max(Direction.Axis.Y)>1 || !level.getFluidState(below).isEmpty()) continue;
+                if ((level.getBlockState(below).is(BlockTags.DIRT) && !roads.containsKey(key(n.getX(),n.getZ()))) || shape.isEmpty() || shape.max(Direction.Axis.Y)>1 || !level.getFluidState(below).isEmpty()) continue;
                 parent.put(n,p);q.add(n);
             }
         }
@@ -194,6 +198,10 @@ public final class MissionTrail {
 
         if (!loaded) load();
         var target=goals.get(selected.id());
+        if (selected.id().equals("porto_dungeon") && target!=null && com.pedrodalben.bigminecraftaddons.client.screen.TutorialClient.pending("dungeon")) {
+            Destination original=target;
+            target=goals.computeIfAbsent("faroleiro_tutorial",key->new Destination(original.entrance,new BlockPos(2056,80,-2318)));
+        }
         if (target==null) { if (active!=null) reset(); return; }
         if (target!=active || focus==null || !selected.id().equals(focus.id())) {
             select(target);
@@ -213,7 +221,7 @@ public final class MissionTrail {
             var state=level.getBlockState(p);
             if (!state.isAir() && !state.is(BlockTags.STAIRS) && !state.is(BlockTags.SLABS)) break;
             var support=level.getBlockState(p.below());
-            if (support.isAir() || support.is(BlockTags.DIRT) || !clear(level,p.above())) break;
+            if (support.isAir() || (support.is(BlockTags.DIRT) && !roads.containsKey(key(p.getX(),p.getZ()))) || !clear(level,p.above())) break;
             var floor=state.getCollisionShape(level,p);
             double height=floor.isEmpty()?0:floor.max(Direction.Axis.Y);
             level.addParticle(dust,true,p.getX()+.5,p.getY()+height+.16,p.getZ()+.5,0,.01,0);

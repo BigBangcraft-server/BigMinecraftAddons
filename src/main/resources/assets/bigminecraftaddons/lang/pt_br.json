@@ -324,7 +324,7 @@
   "screen.bigminecraftaddons.raid_keys.instructions": "Clique no cristal com a chave do mesmo nível na mão principal.\nMantenha a chave na mão até a entrada ser aceita.\nCada entrada gasta uma chave, mesmo se você sair ou perder.",
   "screen.bigminecraftaddons.trainer_panel.offline": "Indisponível",
   "screen.bigminecraftaddons.missions.claim.read": "Leitura registrada.",
-  "screen.bigminecraftaddons.missions.claim.expedition": "Resgate ao sair da expedição.",
+  "screen.bigminecraftaddons.missions.claim.expedition": "Resgate após sair da dungeon, do Safári ou da Liga.",
   "screen.bigminecraftaddons.missions.completed": "%s/%s concluídas",
   "screen.bigminecraftaddons.missions.overview": "Insígnias %s  •  Diárias %s/3",
   "screen.bigminecraftaddons.missions.ready": "%s para resgatar",

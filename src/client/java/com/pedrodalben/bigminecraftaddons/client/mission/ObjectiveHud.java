@@ -28,12 +28,26 @@ public final class ObjectiveHud {
     private static final Path FOLDER = FabricLoader.getInstance().getConfigDir()
             .resolve("bigminecraftaddons").resolve("hud");
     private static Path file;
+    private static String interest="";
+    public static String interest(){return interest;}
+    public static void interest(String key) {
+        if (key.equals(interest) || !key.matches("base|mercado|equipe|hoje|lutas|colecao")) return;
+        interest=key;
+        if (file==null) return;
+        try {
+            Files.createDirectories(FOLDER);
+            Files.writeString(file.resolveSibling(file.getFileName()+".interest"),key);
+        } catch (IOException e) {
+            LoggerFactory.getLogger("bigminecraftaddons/hud").warn("Não foi possível salvar o interesse",e);
+        }
+    }
     private static ObjectivePins settings = ObjectivePins.DEFAULT;
     private static List<MissionPackets.Entry> entries = List.of();
     private static ServerScoreboard.Progress progress;
     private static BooleanSupplier minimapVisible = () -> false;
     private static MissionPackets.Board displayed;
     private static boolean expired;
+    private static MissionPackets.Trail lastTrail;
     private static int revision;
     private static CampaignGuide guide = new CampaignGuide();
     private static MissionPackets.Entry target;
@@ -79,6 +93,13 @@ public final class ObjectiveHud {
                         return 0;
                     }
                     var client=context.getSource().getClient();
+                    var currentBoard=MissionClient.board();
+                    var connection=client.getConnection();
+                    if (currentBoard!=null && CampaignGuide.licensed(currentBoard) && connection!=null
+                            && connection.getCommands().getRoot().getChild("trilha")!=null) {
+                        connection.sendCommand("trilha");
+                        return 1;
+                    }
                     if (file==null) load(client);
                     resetRoute();
                     restoring=false; // Explicitly return to the main campaign.
@@ -94,6 +115,7 @@ public final class ObjectiveHud {
             world = null;
             settings = ObjectivePins.DEFAULT;
             file = null;
+            interest = "";
         });
     }
 
@@ -115,7 +137,8 @@ public final class ObjectiveHud {
         var board = MissionClient.board();
         if (board != null && board.revision() == 0) board = null;
         boolean dailyExpired = MissionClient.secondsUntilReset() <= 0;
-        if (displayed != board || expired != dailyExpired) {
+        if (displayed != board || expired != dailyExpired || lastTrail != MissionClient.trail()) {
+            lastTrail = MissionClient.trail();
             displayed = board;
             expired = dailyExpired;
             if (displayed == null) {
@@ -135,7 +158,7 @@ public final class ObjectiveHud {
             describeRoute=false;
             var focus=MissionTrail.focus();
             String hint=focus!=null ? focus.title()+" • "+focus.pos().toShortString()
-                    : target!=null ? target.hint() : "Abra B → Jornada para consultar os objetivos e resgates.";
+                    : target!=null ? target.hint() : "Abra B → Jornada para ver os desafios ou B → Prêmios para retirar itens.";
             client.player.displayClientMessage(net.minecraft.network.chat.Component.literal("§bJornada §f• "+hint),false);
         }
     }
@@ -156,7 +179,7 @@ public final class ObjectiveHud {
         if (CampaignGuide.supported(displayed)) {
             if (restoring) {
                 restoring = false;
-                for (var pin : manualPins) if (MissionTrail.hasDestination(pin)) guide.prefer(pin.id());
+                for (var pin : manualPins) if (CampaignGuide.pending(pin)) guide.prefer(pin.id());
             }
             target = guide.target(entries);
         } else {
@@ -183,6 +206,10 @@ public final class ObjectiveHud {
             throw new IllegalStateException(impossible);
         }
 
+        var preference=file.resolveSibling(file.getFileName()+".interest");
+        try {
+            if (Files.isRegularFile(preference) && Files.size(preference)<=20) interest=Files.readString(preference);
+        } catch (IOException ignored) { interest=""; }
         if (Files.notExists(file)) return;
         try {
             if (Files.size(file) > 4096) throw new IOException("HUD settings exceed 4096 bytes");
@@ -221,11 +248,11 @@ public final class ObjectiveHud {
 
     public static boolean canToggle(MissionPackets.Entry entry) {
         var board = MissionClient.board();
-        if (board != null && CampaignGuide.supported(board) && CampaignGuide.story(entry)) {
-            return MissionClient.hudSupported() && entry.equals(CampaignGuide.objective(board));
+        if (board != null && CampaignGuide.supported(board) && !CampaignGuide.licensed(board) && CampaignGuide.story(entry)) {
+            return MissionClient.hudSupported() && (CampaignGuide.fieldVisit(entry) || entry.equals(CampaignGuide.objective(board)));
         }
-        return MissionClient.hudSupported() && board != null
-                && (pinned(entry) || !entry.reading() && !entry.claimed()
+        return MissionClient.hudSupported() && board != null && !CampaignGuide.managedByCard(board,entry)
+                && (pinned(entry) || CampaignGuide.pending(entry)
                 && entry.lock().isEmpty() && (!entry.daily() || MissionClient.secondsUntilReset() > 0)
                 && settings.pins().size() < ObjectivePins.MAX_PINS);
     }
@@ -237,15 +264,16 @@ public final class ObjectiveHud {
         displayed = board;
         progress = ServerScoreboard.Progress.from(board);
         if (adding) MissionClient.orientation("fixar " + entry.id());
-        if (CampaignGuide.supported(board) && CampaignGuide.story(entry)) {
-            guide.toggleStory();
+        if (CampaignGuide.supported(board) && !CampaignGuide.licensed(board) && CampaignGuide.story(entry)) {
+            if (adding && CampaignGuide.fieldVisit(entry)) guide.chooseField(entry.id());
+            else guide.toggleStory();
             revision++;
             if (adding && !settings.visible()) apply(settings.withVisibility(true));
             else refreshEntries();
             MissionClient.watchHud(settings.visible());
             return;
         }
-        guide.prefer(adding && MissionTrail.hasDestination(entry) ? entry.id() : "");
+        if (adding) guide.prefer(entry.id());
         var next = settings.toggle(ObjectivePins.Pin.of(entry, board.day()));
         apply(adding && !next.visible() ? next.withVisibility(true) : next);
         MissionClient.watchHud(settings.visible());

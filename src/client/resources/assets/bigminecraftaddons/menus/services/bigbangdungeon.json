@@ -1,125 +1,449 @@
 {
   "title": "Central do Treinador  /  Dungeons",
   "icon": "minecraft:sea_lantern",
-  "theme": "christmas",
-  "accent": "#EBC57B",
+  "theme": "trainer",
+  "accent": "#28DDF4",
   "pages": {
     "home": {
       "groups": [
-        {"slots": [4], "columns": 1, "highlight": true},
-        {"heading": "Planeje sua expedição", "slots": [21, 23, 19, 25]},
-        {"slots": [38], "columns": 1, "lines": 3}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "highlight": true
+        },
+        {
+          "heading": "Planeje sua expedição",
+          "slots": [
+            21,
+            23,
+            19,
+            25
+          ]
+        },
+        {
+          "slots": [
+            38
+          ],
+          "columns": 1,
+          "lines": 3
+        }
       ]
     },
-    "editor_home": {"groups": [{"slots": [38], "columns": 1, "lines": 3}]},
+    "editor_home": {
+      "groups": [
+        {
+          "slots": [
+            38
+          ],
+          "columns": 1,
+          "lines": 3
+        }
+      ]
+    },
     "economy": {
       "groups": [
-        {"slots": [4], "columns": 1, "highlight": true, "lines": 5},
-        {"slots": [10, 11, 12, 13, 14, 15, 16, 20, 22, 24], "columns": 2, "lines": 3}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "highlight": true,
+          "lines": 5
+        },
+        {
+          "slots": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            20,
+            22,
+            24
+          ],
+          "columns": 2,
+          "lines": 3
+        }
       ]
     },
-    "shop": {"columns": 2, "lines": 4},
-    "transactions": {"columns": 1, "lines": 3},
-    "rankings": {"columns": 2, "lines": 4},
-    "contracts": {"columns": 1, "lines": 4},
-    "contract_history": {"columns": 1, "lines": 2},
-    "contract_confirm": {"columns": 1, "lines": 5},
-    "odds": {"columns": 1, "lines": 6},
-    "purchase": {"columns": 1, "lines": 4},
-    "editor_economy": {"columns": 2, "lines": 4},
+    "shop": {
+      "columns": 2,
+      "lines": 4
+    },
+    "transactions": {
+      "columns": 1,
+      "lines": 3
+    },
+    "rankings": {
+      "columns": 2,
+      "lines": 4
+    },
+    "contracts": {
+      "columns": 1,
+      "lines": 4
+    },
+    "contract_history": {
+      "columns": 1,
+      "lines": 2
+    },
+    "contract_confirm": {
+      "columns": 1,
+      "lines": 5
+    },
+    "odds": {
+      "columns": 1,
+      "lines": 6
+    },
+    "purchase": {
+      "columns": 1,
+      "lines": 4
+    },
+    "editor_economy": {
+      "columns": 2,
+      "lines": 4
+    },
     "profile": {
       "groups": [
-        {"slots": [4], "columns": 1, "highlight": true},
-        {"heading": "Progresso", "slots": [11, 13, 15], "columns": 3, "lines": 3},
-        {"heading": "Recordes", "slots": [22], "columns": 1, "lines": 5}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "highlight": true
+        },
+        {
+          "heading": "Progresso",
+          "slots": [
+            11,
+            13,
+            15
+          ],
+          "columns": 3,
+          "lines": 3
+        },
+        {
+          "heading": "Recordes",
+          "slots": [
+            22
+          ],
+          "columns": 1,
+          "lines": 5
+        }
       ]
     },
-    "catalog": {"columns": 1, "lines": 5},
+    "catalog": {
+      "columns": 1,
+      "lines": 5
+    },
     "keys": {
       "groups": [
-        {"slots": [4], "columns": 1, "highlight": true},
-        {"slots": [10, 31]},
-        {"heading": "Contratos", "slots": [12, 13, 15, 16, 20, 22, 24], "columns": 1, "lines": 4},
-        {"slots": [29, 33], "columns": 1, "lines": 4}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "highlight": true
+        },
+        {
+          "slots": [
+            10,
+            31
+          ]
+        },
+        {
+          "heading": "Contratos",
+          "slots": [
+            12,
+            13,
+            15,
+            16,
+            20,
+            22,
+            24
+          ],
+          "columns": 1,
+          "lines": 4
+        },
+        {
+          "slots": [
+            29,
+            33
+          ],
+          "columns": 1,
+          "lines": 4
+        }
       ]
     },
     "map": {
       "groups": [
-        {"slots": [4], "columns": 1, "highlight": true},
-        {"heading": "Dificuldade", "slots": [10, 12, 14, 16]},
-        {"slots": [40], "columns": 1, "lines": 3},
-        {"heading": "Antes de partir", "slots": [28, 30, 32, 34]}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "highlight": true
+        },
+        {
+          "heading": "Dificuldade",
+          "slots": [
+            10,
+            12,
+            14,
+            16
+          ]
+        },
+        {
+          "slots": [
+            40
+          ],
+          "columns": 1,
+          "lines": 3
+        },
+        {
+          "heading": "Antes de partir",
+          "slots": [
+            28,
+            30,
+            32,
+            34
+          ]
+        }
       ]
     },
     "encounters": {
       "groups": [
-        {"heading": "Guardião", "slots": [31], "columns": 1, "lines": 4}
+        {
+          "heading": "Guardião",
+          "slots": [
+            31
+          ],
+          "columns": 1,
+          "lines": 4
+        }
       ],
       "lines": 4
     },
     "loot": {
       "groups": [
-        {"heading": "Ver recompensas", "slots": [0, 1, 2, 3, 4, 5, 6, 7, 8], "columns": 3, "lines": 1}
+        {
+          "heading": "Ver recompensas",
+          "slots": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "columns": 3,
+          "lines": 1
+        }
       ],
       "lines": 3
     },
     "confirm": {
       "groups": [
-        {"slots": [4], "columns": 1, "highlight": true},
-        {"heading": "Preparação", "slots": [13, 18], "lines": 4},
-        {"slots": [22], "columns": 1, "lines": 6},
-        {"slots": [15, 26], "lines": 3}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "highlight": true
+        },
+        {
+          "heading": "Preparação",
+          "slots": [
+            13,
+            18
+          ],
+          "lines": 4
+        },
+        {
+          "slots": [
+            22
+          ],
+          "columns": 1,
+          "lines": 6
+        },
+        {
+          "slots": [
+            15,
+            26
+          ],
+          "lines": 3
+        }
       ]
     },
     "monitor": {
       "groups": [
-        {"slots": [4, 45, 53], "columns": 3, "lines": 0}
+        {
+          "slots": [
+            4,
+            45,
+            53
+          ],
+          "columns": 3,
+          "lines": 0
+        }
       ],
       "lines": 4
     },
     "journal": {
       "groups": [
-        {"slots": [4], "columns": 1, "highlight": true},
-        {"slots": [10, 12, 14, 19]},
-        {"heading": "Expedição em curso", "slots": [22, 16]}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "highlight": true
+        },
+        {
+          "slots": [
+            10,
+            12,
+            14,
+            19
+          ]
+        },
+        {
+          "heading": "Expedição em curso",
+          "slots": [
+            22,
+            16
+          ]
+        }
       ]
     },
     "leave": {
       "groups": [
-        {"slots": [11, 15], "columns": 1, "lines": 4}
+        {
+          "slots": [
+            11,
+            15
+          ],
+          "columns": 1,
+          "lines": 4
+        }
       ]
     },
     "partner": {
       "groups": [
-        {"slots": [4], "columns": 1, "highlight": true},
-        {"slots": [10, 11, 12, 13, 14, 15, 16, 22], "lines": 4}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "highlight": true
+        },
+        {
+          "slots": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            22
+          ],
+          "lines": 4
+        }
       ]
     },
-    "care": {"columns": 1, "lines": 4},
+    "care": {
+      "columns": 1,
+      "lines": 4
+    },
     "chest": {
       "groups": [
-        {"slots": [4], "columns": 1, "highlight": true},
-        {"heading": "Nesta tentativa", "slots": [11, 13, 15]},
-        {"slots": [22], "columns": 1, "lines": 4},
-        {"slots": [29, 31]}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "highlight": true
+        },
+        {
+          "heading": "Nesta tentativa",
+          "slots": [
+            11,
+            13,
+            15
+          ]
+        },
+        {
+          "slots": [
+            22
+          ],
+          "columns": 1,
+          "lines": 4
+        },
+        {
+          "slots": [
+            29,
+            31
+          ]
+        }
       ]
     },
     "summary": {
       "groups": [
-        {"slots": [4], "columns": 1, "lines": 4, "highlight": true},
-        {"slots": [13], "columns": 1, "lines": 4},
-        {"slots": [20, 24, 31]}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "lines": 6,
+          "highlight": true
+        },
+        {
+          "slots": [
+            13,
+            15
+          ],
+          "columns": 1,
+          "lines": 6
+        },
+        {
+          "slots": [
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "columns": 2,
+          "lines": 3
+        }
       ]
     },
     "spoils": {
       "groups": [
-        {"slots": [4], "columns": 1, "highlight": true}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "highlight": true
+        }
       ],
       "empty": "Ainda não há itens no saque virtual."
     },
     "claims": {
       "groups": [
-        {"slots": [4], "columns": 1}
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1
+        }
       ],
       "empty": "Você não tem prêmios para retirar."
     }

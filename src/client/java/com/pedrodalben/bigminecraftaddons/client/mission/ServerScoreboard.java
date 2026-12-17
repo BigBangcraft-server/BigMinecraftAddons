@@ -79,6 +79,8 @@ final class ServerScoreboard {
         if (progress != null && progress.badgesTotal() > 0) {
             rows.add(new Info(text("hud_badges").getString(), progress.badgesEarned() + "/" + progress.badgesTotal()));
         }
+        if (board != null && CampaignGuide.licensed(board) && pins.isEmpty())
+            rows.add(new Info("B", CampaignGuide.chapter(board)));
         if (trail != null) {
             for (String section : trail.status().split(" • ")) {
                 if (section.startsWith("Limite ")) rows.add(new Info(text("hud_level_cap").getString(), section.substring(7)));
@@ -145,16 +147,20 @@ final class ServerScoreboard {
 
     private static String instruction(MissionPackets.Entry entry) {
         if (entry.canClaim()) return "\n" + MissionTrail.claim(entry);
+        if (com.pedrodalben.bigminecraftaddons.mission.PortoJourney.visit(entry.id())) return "\nConverse com o guia";
         if (!CampaignGuide.story(entry)) return "";
         return switch (entry.id()) {
             case "boas_vindas" -> "\nAperte B → Jornada";
             case "parceiro" -> "\nM • Escolha o inicial";
             case "visita_inicial" -> "\nBotão direito na guia";
             case "primeira_captura" -> "\nUse uma Poké Bola";
+            case "porto_dungeon" -> "\n/warp dungeon";
+            case "porto_safari" -> "\n/warp safari";
             case "licenca_porto" -> "\n/warp laboratorio";
             case "treino_lago" -> "\nClique no Vigia";
             case "treino_50", "treino_100" -> "\nTreine sua equipe";
-            default -> entry.id().startsWith("porto_") ? "\nBotão direito no NPC" : "\nDesafie o treinador";
+            default -> entry.id().startsWith("rota_") && !entry.id().startsWith("rota_5") ? "\nVitória • B → Jornada"
+                    : entry.id().startsWith("porto_") ? "\nBotão direito no NPC" : "\nDesafie o treinador";
         };
     }
 

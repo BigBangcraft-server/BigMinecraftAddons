@@ -124,7 +124,7 @@ final class MenuScreen extends TrainerScreen {
     private io.wispforest.owo.ui.core.Component tabs(int availableWidth) {
         List<MenuDefinition.Tab> destinations = menu.tabs();
         int gap = destinations.size() > 6 ? 3 : 5;
-        if (destinations.size() > 6 && destinations.size() <= 10) {
+        if (destinations.size() > 6 && destinations.size() <= 13) {
             tabScroll = null;
             int needed = destinations.stream().mapToInt(tab -> font.width(tab.label().component()) + 10).sum()
                     + gap * (destinations.size() - 1);
@@ -187,6 +187,17 @@ final class MenuScreen extends TrainerScreen {
         if (tab == selectedTab) {
             return;
         }
+        if (tab.id().equals("diarias") && TutorialClient.pending("contratos")) { TutorialClient.request(minecraft,"contratos");return; }
+        if (MissionClient.board()!=null && com.pedrodalben.bigminecraftaddons.client.mission.CampaignGuide.licensed(MissionClient.board())) {
+            String category=switch(tab.id()) {
+                case "diarias" -> "hoje";
+                case "pokemon" -> "colecao";
+                case "equipe" -> "equipe";
+                case "jornada" -> "lutas";
+                default -> "";
+            };
+            if (!category.isEmpty()) com.pedrodalben.bigminecraftaddons.client.mission.ObjectiveHud.interest(category);
+        }
         selectedTab = tab;
         var focus = uiAdapter.rootComponent.focusHandler();
         focus.focus(component(ButtonComponent.class, tab.id()), focus.lastFocusSource());
@@ -228,7 +239,12 @@ final class MenuScreen extends TrainerScreen {
 
     private ScrollContainer<FlowLayout> column(Sizing width, List<MenuDefinition.Widget> widgets, boolean compact) {
         FlowLayout content = Containers.verticalFlow(Sizing.fill(), Sizing.content()).gap(7);
+        boolean hasJourneyPanel = selectedTab.id().equals("jornada") && selectedTab.allWidgets().anyMatch(
+                widget -> widget instanceof MenuDefinition.Missions missions
+                        && missions.filter() == MenuDefinition.MissionFilter.JOURNEY);
         for (MenuDefinition.Widget widget : widgets) {
+            if (hasJourneyPanel && widget instanceof MenuDefinition.Service service
+                    && (service.command().equals("rankup") || service.command().equals("trilha"))) continue;
             content.child(switch (widget) {
                 case MenuDefinition.Text config -> paragraph(config);
                 case MenuDefinition.Link config -> shortcut(config);
@@ -243,7 +259,8 @@ final class MenuScreen extends TrainerScreen {
                     yield keys.root();
                 }
                 case MenuDefinition.Missions config -> {
-                    var widgetView = new MissionsWidget(config.filter(), theme, menu.accent(), compact);
+                    var widgetView = new MissionsWidget(config.filter(), theme, menu.accent(), compact,
+                            id -> menu.tabs().stream().filter(t -> t.id().equals(id)).findFirst().ifPresent(this::selectTab));
                     missionWidgets.add(widgetView);
                     yield widgetView.root();
                 }

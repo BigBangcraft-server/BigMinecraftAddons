@@ -1,41 +1,41 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "bigminecraftaddons:item/phone_base",
   "textures": {
-    "layer0": "bigminecraftaddons:item/celular_acesso"
+    "screen": "bigminecraftaddons:item/celular_acesso"
   },
   "display": {
     "firstperson_righthand": {
       "rotation": [
         -6,
         10,
-        7
+        13
       ],
       "translation": [
-        -2.7,
-        6.9,
-        0.45
+        -1.2,
+        2.0,
+        0.0
       ],
       "scale": [
-        0.72,
-        0.72,
-        0.72
+        0.68,
+        0.68,
+        0.68
       ]
     },
     "firstperson_lefthand": {
       "rotation": [
         -6,
         -10,
-        -7
+        -13
       ],
       "translation": [
-        2.7,
-        6.9,
-        0.45
+        1.2,
+        2.0,
+        0.0
       ],
       "scale": [
-        0.72,
-        0.72,
-        0.72
+        0.68,
+        0.68,
+        0.68
       ]
     }
   }

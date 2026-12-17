@@ -26,7 +26,7 @@ record ServiceLayout(MenuDefinition.Caption title, ResourceLocation icon, MenuTh
                      Map<String, Page> pages) {
     private static final Map<String, Cached> CACHE = new HashMap<>();
     static final ServiceLayout GENERIC = new ServiceLayout(new MenuDefinition.Caption("", false),
-            ResourceLocation.withDefaultNamespace("compass"), MenuTheme.CHRISTMAS, 0xFFEBC57B, Map.of());
+            ResourceLocation.withDefaultNamespace("compass"), MenuTheme.TRAINER, 0xFF28DDF4, Map.of());
     private static final Codec<ServiceLayout> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             MenuDefinition.Caption.CODEC.fieldOf("title").forGetter(ServiceLayout::title),
             MenuDefinition.ITEM_ID.fieldOf("icon").forGetter(ServiceLayout::icon),

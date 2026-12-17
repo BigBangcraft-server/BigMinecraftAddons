@@ -53,6 +53,15 @@ public final class Missions {
     private static final DateTimeFormatter RESET_DATE = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm XXX", Locale.ROOT);
     private static final AttachmentType<MissionState> PROGRESS = AttachmentRegistry.create(
             BigMinecraftAddons.id("mission_progress"), builder -> builder.persistent(MissionState.CODEC).copyOnDeath());
+    // Saved with the player's mission receipts, including disconnects during an active League attempt.
+    private static final AttachmentType<List<String>> RESERVED = AttachmentRegistry.create(
+            BigMinecraftAddons.id("league_rewards"), builder ->
+                    builder.persistent(com.mojang.serialization.Codec.STRING.listOf()).copyOnDeath());
+    // The receipt bit prevents double claims. Remember the actual amount when the amulet changes a prize.
+    private static final AttachmentType<Map<String,Integer>> BONUSES = AttachmentRegistry.create(
+            BigMinecraftAddons.id("mission_bonuses"), builder -> builder.persistent(
+                    com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
+                    com.mojang.serialization.Codec.INT)).copyOnDeath());
     private static volatile Missions active;
 
     private final MinecraftServer server;
@@ -215,6 +224,38 @@ public final class Missions {
         return true;
     }
 
+    /** RCT recovery on first synchronization. Preserve the claim without replaying a first-clear toast or XP. */
+    public static boolean recoverVictory(ServerPlayer player, String id) {
+        Missions service = journeyService(player);
+        if (!PortoJourney.victory(id)) return false;
+        var mission = service.catalog.fixedById.get(id);
+        var state = service.currentState(player,player.getAttachedOrElse(PROGRESS,MissionState.EMPTY),
+                service.cycleAt(Instant.now()));
+        if (mission == null || !service.catalog.unlocked(state,mission)) return false;
+        if (!service.catalog.complete(state,id)) {
+            player.setAttached(PROGRESS,service.catalog.advance(state,Kind.SIGNAL, m -> m.id().equals(id)));
+            if (service.subscribed(player.getUUID())) service.queue(player.getUUID(),MissionPackets.Notice.NONE);
+        }
+        return true;
+    }
+
+    /** Called on the server thread by BigBangSafari before it charges an admission. */
+    public static boolean safariLocked(ServerPlayer player) {
+        Missions service = active;
+        return service != null && Porto.enabled(service.catalog)
+                && service.catalog.fixedById.containsKey("porto_safari")
+                && !service.catalog.complete(player.getAttachedOrElse(PROGRESS, MissionState.EMPTY), "insignia_agua");
+    }
+
+    public static boolean safariIntro(ServerPlayer player) {
+        Missions service = active;
+        if (service == null || service.server != player.getServer() || !service.server.isSameThread()
+                || !Porto.enabled(service.catalog)) return false;
+        MissionDefinition intro = service.catalog.fixedById.get("porto_safari");
+        var state = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        return intro != null && service.catalog.unlocked(state, intro) && !service.catalog.complete(state, intro.id());
+    }
+
     // UI telemetry cannot grant NPC visits, battle victories or captures.
     private static int orientation(ServerPlayer player, String action, String id) {
         Missions service=active;
@@ -231,13 +272,13 @@ public final class Missions {
     public static boolean visitNpc(ServerPlayer player,String npc) {
         Missions service=active;
         if(service==null || !Porto.enabled(service.catalog) || service.server!=player.getServer()
-                || !service.server.isSameThread() || Porto.dialogue(npc).isEmpty()) return false;
+                || !service.server.isSameThread() || !Porto.acceptsVisit(npc)) return false;
         var state=player.getAttachedOrElse(PROGRESS,MissionState.EMPTY);
         if (npc.equals("p02") && service.catalog.fixedById.containsKey("licenca_porto")
                 && service.catalog.complete(state,"insignia_planta") && !service.catalog.complete(state,"licenca_porto")) {
             if (JourneyBridge.inExpedition(player)) return true;
             if (player.getInventory().items.stream().filter(ItemStack::isEmpty).count()<7) {
-                player.sendSystemMessage(Component.literal("§eLibere 7 espaços na mochila e fale comigo para receber sua licença e o kit de exploração."));
+                player.sendSystemMessage(Component.literal("§eFalta espaço para o kit de exploração. Abra o inventário com E e deixe 7 espaços vazios entre a barra rápida e o inventário principal. Depois, fale comigo de novo para receber a licença."));
                 return true;
             }
             if (!recordMilestone(player,"licenca_porto")) return true;
@@ -251,12 +292,22 @@ public final class Missions {
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal("§6Mundo aberto desbloqueado!")));
             player.playNotifySound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS,1,1);
             player.serverLevel().sendParticles(player,net.minecraft.core.particles.ParticleTypes.FIREWORK,true,player.getX(),player.getY()+1,player.getZ(),32,.6,.6,.6,.08);
-            player.sendSystemMessage(Component.literal("§bPesquisadora §f• Duas insígnias! Você está pronto para explorar além das ruínas. Use /rtp, construa sua base e proteja o terreno pelo FTB Chunks. Volte com /spawn. A próxima parada é a Ferraria de Bento."));
+            player.sendSystemMessage(Component.literal("§bPesquisadora §f• Estradas abertas! Explore e construa com /rtp. Salve sua casa antes de voltar. Para continuar os desafios, abra B → Jornada. Seu limite de treino é 25."));
             return true;
         }
+        if (JourneyBridge.inExpedition(player)) return false;
+        // P02 must always check and issue the license kit before any optional items consume a slot.
+        for (String id : PortoJourney.visits(npc)) {
+            var discovery = service.catalog.fixedById.get(id);
+            if (discovery != null && !service.catalog.complete(state,id)) {
+                player.sendSystemMessage(Component.literal("§b"+discovery.hint()));
+                recordMilestone(player,id);
+            }
+        }
+        if (!npc.equals("spawn") && !npc.matches("p0[1-3]")) return false;
+        String step=Porto.visit(npc);
         String goal=Porto.next(service.catalog,state);
         if(goal.isEmpty()) return false;
-        String step=Porto.visit(npc);
         if(service.catalog.complete(state,step)) return false;
         if (!step.equals(goal)) {
             player.sendSystemMessage(Component.literal("§eAntes desta visita • §f"+service.catalog.fixedById.get(goal).hint()));
@@ -268,12 +319,50 @@ public final class Missions {
         return true;
     }
 
-    private void deliverWelcome(ServerPlayer player,MissionDefinition mission) {
-        var result=claim(player,new MissionPackets.Claim(mission.id(),false,0,revision));
-        if(result==MissionPackets.Notice.CLAIMED) {
-            var item=BuiltInRegistries.ITEM.get(mission.reward().item());
-            player.sendSystemMessage(Component.literal("§aRecebeu "+mission.reward().count()+" × ").append(item.getDescription()));
-        } else player.sendSystemMessage(Component.literal("§ePrêmio guardado. Libere espaço e use B → Jornada → Resgatar."));
+    private void deliverWelcome(ServerPlayer player, MissionDefinition mission) {
+        var item = BuiltInRegistries.ITEM.get(mission.reward().item());
+        var reward = FieldTools.bonusReward(player,new ItemStack(item,mission.reward().count()));
+        var result = claim(player,new MissionPackets.Claim(mission.id(),false,0,revision));
+        String origin = PortoJourney.visit(mission.id()) ? "Descoberta • " + mission.title() + " • " : "";
+        if (result == MissionPackets.Notice.CLAIMED) {
+            player.sendSystemMessage(Component.literal("§a"+origin+"Recebeu "+reward.getCount()+" × ").append(item.getDescription()));
+        } else if (result != MissionPackets.Notice.ALREADY_CLAIMED) {
+            player.sendSystemMessage(Component.literal("§e"+origin+"Prêmio guardado. Confira B → Prêmios."));
+        }
+    }
+
+    private void reserveLeague(ServerPlayer player, String id) {
+        var saved = player.getAttachedOrElse(RESERVED,List.of());
+        if (saved.contains(id)) return;
+        var ids = new ArrayList<>(saved);
+        ids.add(id);
+        player.setAttached(RESERVED,List.copyOf(ids));
+        player.sendSystemMessage(Component.literal("§6Liga • Prêmio garantido. Entrega automática ao fim da tentativa."));
+    }
+
+    private void releaseLeague(ServerPlayer player) {
+        var ids = player.getAttachedOrElse(RESERVED,List.of());
+        if (ids.isEmpty() || player.tickCount < 20 || !permanentInventoryAvailable(player)) return;
+        var retry = new ArrayList<String>();
+        boolean pendingSpace = false;
+        int received = 0;
+        for (String id : ids) {
+            var m = catalog.fixedById.get(id);
+            if (m == null || !PortoJourney.LEAGUE.contains(id)) { retry.add(id); continue; }
+            // Use each original mission receipt. The two-ball rewards stay separate for bonus purposes.
+            switch (claim(player,new MissionPackets.Claim(id,false,0,revision))) {
+                case CLAIMED -> received += m.reward().count();
+                case ALREADY_CLAIMED -> { }
+                case FULL_INVENTORY -> pendingSpace = true;
+                default -> retry.add(id);
+            }
+        }
+        if (retry.size() == ids.size()) return;
+        player.setAttached(RESERVED,List.copyOf(retry));
+        if (received > 0 || pendingSpace) player.sendSystemMessage(Component.literal("§6Liga • "
+                + (received > 0 ? "§aVocê recebeu " + received + " Great Balls. " : "")
+                + (pendingSpace ? "§eLibere espaço e retire o restante em B → Prêmios." : "")));
+        if (subscribed(player.getUUID())) queue(player.getUUID(), MissionPackets.Notice.NONE);
     }
 
     /** Server API for the installed RCT campaign. Never accept milestone IDs from clients. */
@@ -322,7 +411,7 @@ public final class Missions {
     private static Missions journeyService(ServerPlayer player) {
         Missions service = active;
         if (service == null || service.server != player.getServer() || !service.server.isSameThread()
-                || service.catalog == null || !service.catalog.fixedById.containsKey("prova_patio"))
+                || service.catalog == null || !(service.catalog.fixedById.containsKey("prova_patio") || service.catalog.fixedById.containsKey("rota_54")))
             throw new IllegalStateException("Instale o catálogo da Jornada de nível 100.");
         return service;
     }
@@ -425,9 +514,16 @@ public final class Missions {
         if (mission.objective().type() != Kind.READ && before.progress(mission.id(), daily).count() < required
                 && after.progress(mission.id(), daily).count() >= required) {
             String cycle = daily ? Long.toString(after.daily().orElseThrow().day()) : "fixed";
-            if (!daily && Porto.enabled(catalog) && (Porto.TOUR.contains(mission.id()) || mission.id().equals("licenca_porto"))) deliverWelcome(player,mission);
+            String id = mission.id();
+            if (!daily && Porto.enabled(catalog)) {
+                if (PortoJourney.LEAGUE.contains(id)) reserveLeague(player,id);
+                else if (Porto.TOUR.contains(id) || id.equals("licenca_porto")
+                        || PortoJourney.victory(id) || PortoJourney.visit(id)) deliverWelcome(player,mission);
+                if (PortoJourney.victory(id) && !PortoJourney.tale(id).isEmpty())
+                    player.sendSystemMessage(Component.literal("§6"+PortoJourney.tale(id)));
+            }
             TrainerInbox.post(player, "mission", cycle + "/" + mission.id(), mission.title());
-            SeasonProgression.mission(player);
+            if (daily || !PortoJourney.newVisit(id)) SeasonProgression.mission(player);
         }
     }
 
@@ -456,6 +552,53 @@ public final class Missions {
 
     public static String trainerRankSummary(ServerPlayer player) {
         return JourneyBridge.profile(player);
+    }
+
+    /** Server-selected next available objective and its current progress for the phone home. */
+    public static String objectiveForPhone(ServerPlayer player) {
+        var service = active;
+        if (service == null || service.server != player.getServer() || service.catalog == null) return "Indisponível";
+        var objective = service.phoneObjective(player);
+        if (objective == null) return "Nenhuma missão ativa";
+        String title = objective.mission().title().replace('\n', ' ').replace('\r', ' ');
+        if (title.length() > 200) {
+            int end = Character.isHighSurrogate(title.charAt(199)) ? 199 : 200;
+            title = title.substring(0, end);
+        }
+        return title + " • " + objective.progress() + "/" + objective.mission().objective().count();
+    }
+
+    public static String objectiveProgressForPhone(ServerPlayer player) {
+        var service = active;
+        if (service == null || service.server != player.getServer() || service.catalog == null) return "0";
+        var objective = service.phoneObjective(player);
+        if (objective == null || objective.mission().objective().count() <= 0) return "0";
+        return Float.toString((float) objective.progress() / objective.mission().objective().count());
+    }
+
+    private record PhoneObjective(MissionDefinition mission, int progress) {}
+
+    private PhoneObjective phoneObjective(ServerPlayer player) {
+        var stored = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        var state = currentState(player, stored, cycleAt(Instant.now()));
+        String next = Porto.next(catalog, state);
+        var mission = catalog.fixedById.get(next);
+        boolean daily = false;
+        if (mission == null) {
+            mission = catalog.config.fixed().stream()
+                    .filter(entry -> catalog.unlocked(state, entry) && !catalog.complete(state, entry.id()))
+                    .findFirst().orElse(null);
+        }
+        if (mission == null) {
+            mission = state.daily().stream().flatMap(board -> board.missions().stream())
+                    .filter(entry -> !state.progress(entry.id(), true).claimed()
+                            && state.progress(entry.id(), true).count() < entry.objective().count())
+                    .findFirst().orElse(null);
+            daily = mission != null;
+        }
+        if (mission == null) return null;
+        int progress = Math.min(state.progress(mission.id(), daily).count(), mission.objective().count());
+        return new PhoneObjective(mission, progress);
     }
 
     public static String trainerBadges(ServerPlayer player) {
@@ -495,7 +638,7 @@ public final class Missions {
             player.setAttached(PROGRESS, current.claim(mission.id(), false));
             return MissionPackets.Notice.READ;
         }
-        if (JourneyBridge.inExpedition(player)) return MissionPackets.Notice.EXPEDITION;
+        if (JourneyBridge.inExpedition(player) || player.getTags().contains("bbg_league_active")) return MissionPackets.Notice.EXPEDITION;
         if (progress.count() < mission.objective().count()) {
             return MissionPackets.Notice.INCOMPLETE;
         }
@@ -508,6 +651,14 @@ public final class Missions {
         if (!deliverReward(inventory, reward)) {
             return MissionPackets.Notice.FULL_INVENTORY;
         }
+        String key = (request.daily() ? "daily/" : "") + mission.id();
+        var saved = player.getAttachedOrElse(BONUSES, Map.of());
+        if (reward.getCount() != mission.reward().count() || saved.containsKey(key)) {
+            var amounts = new HashMap<>(saved);
+            if (reward.getCount() != mission.reward().count()) amounts.put(key,reward.getCount());
+            else amounts.remove(key);
+            player.setAttached(BONUSES,Map.copyOf(amounts));
+        }
         player.setAttached(PROGRESS, current.claim(mission.id(), request.daily()));
         return MissionPackets.Notice.CLAIMED;
     }
@@ -515,7 +666,7 @@ public final class Missions {
     public static boolean permanentInventoryAvailable(ServerPlayer player) {
         var server = player.getServer();
         return server != null && server.isSameThread() && server.getPlayerList().getPlayer(player.getUUID()) == player
-                && !JourneyBridge.inExpedition(player);
+                && !JourneyBridge.inExpedition(player) && !player.getTags().contains("bbg_league_active");
     }
 
     /** Use the permanent inventory and apply all slot changes only if the item fits. */
@@ -595,6 +746,7 @@ public final class Missions {
         int tick = server.getTickCount();
         if (tick%20==0 && Porto.enabled(catalog)) {
             for (var p : server.getPlayerList().getPlayers()) {
+                releaseLeague(p);
                 var state=p.getAttachedOrElse(PROGRESS,MissionState.EMPTY);
                 if ("parceiro".equals(Porto.next(catalog,state)) && !JourneyBridge.inExpedition(p)
                         && !Cobblemon.INSTANCE.getStorage().getParty(p).isEmpty()) advance(p,Kind.PARTY,m -> true);
@@ -652,8 +804,9 @@ public final class Missions {
         }
         var daily = current.daily().orElseThrow();
         var entries = new ArrayList<MissionPackets.Entry>(daily.missions().size() + catalog.config.fixed().size());
-        daily.missions().forEach(mission -> entries.add(entry(mission, current.progress(mission.id(), true), true, "")));
-        catalog.config.fixed().forEach(mission -> entries.add(entry(mission, current.progress(mission.id(), false), false, catalog.lockReason(current, mission))));
+        var bonuses=player.getAttachedOrElse(BONUSES,Map.of());
+        daily.missions().forEach(mission -> entries.add(entry(bonuses,mission, current.progress(mission.id(), true), true, "")));
+        catalog.config.fixed().forEach(mission -> entries.add(entry(bonuses,mission, current.progress(mission.id(), false), false, catalog.lockReason(current, mission))));
 
         var zone = catalog.config.timezone();
         Instant reset = daily.day() == cycle.day() ? cycle.resetsAt()
@@ -662,10 +815,11 @@ public final class Missions {
                 RESET_DATE.format(reset.atZone(zone)), notice, JourneyBridge.profile(player), entries);
     }
 
-    private static MissionPackets.Entry entry(MissionDefinition mission, MissionState.Progress progress, boolean daily, String lock) {
+    private static MissionPackets.Entry entry(Map<String,Integer> bonuses, MissionDefinition mission, MissionState.Progress progress, boolean daily, String lock) {
         int goal = mission.objective().count();
         int count = progress.claimed() ? goal : Math.min(goal, progress.count());
         return new MissionPackets.Entry(mission.id(), daily, mission.title(), goal, count, mission.reward().item(),
-                mission.reward().count(), progress.claimed(), mission.group(), mission.hint(), lock);
+                progress.claimed() ? bonuses.getOrDefault((daily ? "daily/" : "")+mission.id(),mission.reward().count())
+                        : mission.reward().count(), progress.claimed(), mission.group(), mission.hint(), lock);
     }
 }

@@ -198,7 +198,7 @@ public final class SeasonProgression {
                         () -> pass(player, pass, 0, false), text("ends", DATE.format(pass.window().ends())));
             }
         }
-        page.open();
+        page.phone().open();
     }
 
     private void community(ServerPlayer player, SeasonPlan.Community goal) {
@@ -227,7 +227,7 @@ public final class SeasonProgression {
                 community(player, goal);
             });
         }
-        page.back(() -> menu(player, true)).open();
+        page.back(() -> menu(player, true)).phone().open();
     }
 
     private void pass(ServerPlayer player, SeasonPlan.Pass pass, int index, boolean bonus) {
@@ -265,7 +265,7 @@ public final class SeasonProgression {
                     (index + 1) * PER_PAGE < stages.size() ? () -> pass(player, pass, index + 1, bonus) : null);
         }
         var priorMenu = player.containerMenu;
-        page.back(bonus ? () -> pass(player, pass, 0, false) : () -> menu(player, false)).open();
+        page.back(bonus ? () -> pass(player, pass, 0, false) : () -> menu(player, false)).phone().open();
         if (newlyUnlocked != 0 && player.containerMenu != priorMenu) {
             var state = account(player);
             player.setAttached(ACCOUNT, state.update(key, false, progress.view(newlyUnlocked, bonus), null));
@@ -350,7 +350,7 @@ public final class SeasonProgression {
             page.paginate(pageNumber, pageNumber > 0 ? () -> history(viewer, owner, visible, back, pageNumber - 1) : null,
                     first + PER_PAGE < records.size() ? () -> history(viewer, owner, visible, back, pageNumber + 1) : null);
         }
-        page.back(back).open();
+        page.back(back).phone().open();
     }
 
     private static Instant startOf(String key) {
@@ -392,7 +392,7 @@ public final class SeasonProgression {
             page.paginate(index, index > 0 ? () -> cosmetics(player, index - 1) : null,
                     (index + 1) * PER_PAGE < unlocked.size() ? () -> cosmetics(player, index + 1) : null);
         }
-        page.back(() -> menu(player, false)).open();
+        page.back(() -> menu(player, false)).phone().open();
     }
 
     private void styleMenu(ServerPlayer player, String cosmetic, int index) {
@@ -409,7 +409,7 @@ public final class SeasonProgression {
                     player.setAttached(ACCOUNT, account(player).equip(cosmetic, false));
                     styleMenu(player, cosmetic, index);
                 });
-        page.back(() -> cosmetics(player, index)).open();
+        page.back(() -> cosmetics(player, index)).phone().open();
     }
 
     private static String key(String id, SeasonPlan.Window window) {

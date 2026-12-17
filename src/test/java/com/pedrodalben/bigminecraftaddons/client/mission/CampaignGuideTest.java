@@ -37,6 +37,48 @@ class CampaignGuideTest {
         assertEquals("licenca_porto",restored.target(restored.visible(after,List.of())).id());
     }
 
+    @Test void leagueRetryTargetsEarlierOpponentWithoutChangingTheirReceipt() {
+        var previous = entry("rota_50","league",1,true,"");
+        var next = entry("rota_51","league",0,false,"");
+        var board = board(PORT,previous,next);
+        var retry = CampaignGuide.objective(board,"rota_50");
+        assertEquals(previous.id(), retry.id());
+        assertTrue(CampaignGuide.pending(retry));
+        assertFalse(retry.canClaim());
+        assertTrue(board.missions().get(1).claimed());
+        assertEquals(next,CampaignGuide.objective(board,"rota_51"));
+    }
+
+    @Test void licenseStopsAutomaticNamesWithoutLosingManualFocus() {
+        var license=entry("licenca_porto","league",1,true,"");
+        var bia=entry("rota_04","league",0,false,"");
+        var guide=new CampaignGuide();
+        var b=board(PORT,license,bia,SHOP);
+        assertEquals("Estradas abertas",CampaignGuide.chapter(b));
+        assertNull(CampaignGuide.objective(b,""));
+        assertTrue(CampaignGuide.managedByCard(b,bia));
+        assertFalse(CampaignGuide.managedByCard(b,SHOP));
+        assertTrue(guide.visible(b,List.of()).isEmpty());
+        var selected=ObjectivePins.DEFAULT.toggle(ObjectivePins.Pin.of(bia,b.day())).toggle(ObjectivePins.Pin.of(SHOP,b.day()));
+        assertEquals(List.of(ObjectivePins.Pin.of(SHOP,b.day())),CampaignGuide.clean(selected,b,false).pins());
+        guide.prefer(SHOP.id());
+        assertEquals(SHOP,guide.target(guide.visible(b,List.of(bia,SHOP))));
+        var after=board(PORT,license,entry("rota_04","league",1,false,""),entry("rota_05","league",0,false,""),SHOP);
+        assertEquals(List.of(ObjectivePins.Pin.of(SHOP,b.day())),CampaignGuide.clean(selected,after,false).pins());
+        assertEquals(SHOP,guide.target(guide.visible(after,List.of(SHOP))));
+    }
+
+    @Test void safariCanBeChosenBeforeTheLighthouse() {
+        var guide = new CampaignGuide();
+        var lighthouse=entry("porto_dungeon","league",0,false,"");
+        var safari=entry("porto_safari","league",0,false,"");
+        var b=board(PORT,lighthouse,safari);
+        assertEquals(List.of(lighthouse),guide.visible(b,List.of()));
+        guide.chooseField("porto_safari");
+        assertEquals(List.of(safari),guide.visible(b,List.of()));
+        assertEquals(List.of(lighthouse),guide.visible(board(PORT,lighthouse,entry("porto_safari","league",1,false,"")),List.of()));
+    }
+
     @Test void noSavedPinNeededToStartAtTheGuide() {
         var first = entry("visita_inicial", "intro", 0, false, "");
         var locked = entry("porto_p01", "intro", 0, false, "Converse com a guia");

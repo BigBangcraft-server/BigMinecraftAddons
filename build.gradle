@@ -143,6 +143,19 @@ jar {
     }
 }
 
+// Compile-only artifact for server mods integrating with the phone. It is not a Fabric mod.
+tasks.register('phoneApiJar', Jar) {
+    group = 'build'
+    description = 'Package the server phone API for compile-only integration.'
+    archiveClassifier = 'phone-api'
+    from(sourceSets.main.output) {
+        include 'com/pedrodalben/bigminecraftaddons/phone/**'
+    }
+    from('LICENSE') { rename { 'LICENSE_big-minecraft-addons' } }
+}
+
+tasks.named('assemble') { dependsOn tasks.named('phoneApiJar') }
+
 tasks.register('journeyPack', Zip) {
     group = 'distribution'
     description = 'Assemble the addon, route datapack, season templates and operator guide.'

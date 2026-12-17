@@ -35,7 +35,7 @@ public final class MissionPackets {
         }
     }
 
-    /** Optional server-driven route. Old clients still receive the normal mission board. */
+    /** Optional server-driven route. Board v3 carries the expanded Porto catalog. */
     public record Trail(boolean cardUnlocked, String status, String objective) implements CustomPacketPayload {
         public static final Type<Trail> TYPE = new Type<>(BigMinecraftAddons.id("missions/trail_v1"));
         static final StreamCodec<FriendlyByteBuf, Trail> CODEC = StreamCodec.of((buf, value) -> {
@@ -83,10 +83,12 @@ public final class MissionPackets {
         }
     }
 
+    public static final String LEAGUE_PROFILE = "Liga em curso • ";
+
     public record Board(
             int revision, long day, long millisUntilReset, String resetTime, Notice notice, String profile, List<Entry> missions
     ) implements CustomPacketPayload {
-        public static final Type<Board> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(BigMinecraftAddons.MOD_ID, "missions/board_v2"));
+        public static final Type<Board> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(BigMinecraftAddons.MOD_ID, "missions/board_v3"));
         private static final StreamCodec<FriendlyByteBuf, List<Entry>> ENTRIES = ByteBufCodecs.collection(
                 ArrayList::new, Entry.CODEC, MissionConfig.MAX_FIXED + MissionConfig.DAILY_COUNT);
         static final StreamCodec<FriendlyByteBuf, Board> CODEC = StreamCodec.of((buf, value) -> {
@@ -124,6 +126,13 @@ public final class MissionPackets {
                 buf.readUtf(MissionDefinition.MAX_TITLE_LENGTH), buf.readVarInt(), buf.readVarInt(),
                 buf.readResourceLocation(), buf.readVarInt(), buf.readBoolean(),
                 buf.readUtf(MissionDefinition.MAX_ID_LENGTH), buf.readUtf(240), buf.readUtf(2200)));
+
+        // The 54-step route only needs the current directions. Locked entries show their
+        // prerequisite instead, and completed stages show their claim action. Keep the
+        // five League instructions available because a rematch can follow a defeat.
+        public Entry {
+            if (id.startsWith("rota_") && !id.startsWith("rota_5") && (!lock.isEmpty() || progress >= goal)) hint = "";
+        }
 
         public boolean canClaim() {
             return !claimed && lock.isEmpty() && (reading() || progress >= goal);

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "theme": {"shell":"#D43A32", "header":"#102339", "card":"#F0F6FC", "accent":"#28DDF4"},
+  "pages": [
+    {
+      "id": "bigminecraftaddons:home",
+      "title": "Celular do Treinador",
+      "orientation": "portrait",
+      "layout": "dashboard",
+      "elements": [
+        {"id":"trainer", "kind":"value", "label":"Treinador", "binding":"bigminecraftaddons:player", "icon":"minecraft:name_tag"},
+        {"id":"favorite", "kind":"pokemon", "label":"Pokémon favorito", "binding":"bigminecraftaddons:favorite", "action":"bigminecraftaddons:choose_favorite"},
+        {"id":"money", "kind":"value", "label":"Coins", "binding":"bigbangessentials:money", "icon":"minecraft:gold_ingot"},
+        {"id":"gems", "kind":"value", "label":"Gems", "binding":"bigbangessentials:gems", "icon":"minecraft:diamond"},
+        {"id":"objective", "kind":"value", "label":"Missão atual", "binding":"bigminecraftaddons:objective", "icon":"minecraft:compass"},
+        {"id":"objective_progress", "kind":"progress", "label":"Progresso", "binding":"bigminecraftaddons:objective_progress"},
+        {"id":"unread", "kind":"value", "label":"Avisos", "binding":"bigminecraftaddons:unread", "icon":"minecraft:bell"},
+        {"id":"profile", "kind":"button", "label":"Perfil", "command":"perfil", "icon":"minecraft:player_head"},
+        {"id":"guides", "kind":"button", "label":"Guias", "command":"guias", "icon":"minecraft:enchanted_book"},
+        {"id":"groups", "kind":"button", "label":"Grupos", "command":"grupos", "icon":"minecraft:totem_of_undying"},
+        {"id":"choose_favorite", "kind":"button", "label":"Favorito", "action":"bigminecraftaddons:choose_favorite", "icon":"cobblemon:poke_ball"},
+        {"id":"bank", "kind":"button", "label":"Banco", "command":"banco", "icon":"minecraft:gold_ingot"},
+        {"id":"vip", "kind":"button", "label":"VIPs", "command":"vips", "icon":"minecraft:emerald"},
+        {"id":"gyms", "kind":"button", "label":"Ginásios", "command":"ginasio", "icon":"minecraft:iron_sword"},
+        {"id":"ranked", "kind":"button", "label":"Ranked", "command":"ranked", "icon":"minecraft:diamond_sword"},
+        {"id":"dungeon", "kind":"button", "label":"Expedições", "command":"dungeon", "icon":"minecraft:compass"},
+        {"id":"regions", "kind":"button", "label":"Terrenos", "command":"region", "icon":"minecraft:grass_block"},
+        {"id":"safari", "kind":"button", "label":"Safári", "command":"safari", "icon":"minecraft:spyglass"},
+        {"id":"bingo", "kind":"button", "label":"Bingo", "command":"bingo", "icon":"minecraft:map"},
+        {"id":"professor", "kind":"button", "label":"Professor", "command":"professor", "icon":"minecraft:writable_book"},
+        {"id":"events", "kind":"button", "label":"Eventos", "command":"eventos", "icon":"minecraft:clock"},
+        {"id":"notices", "kind":"button", "label":"Avisos", "command":"avisos", "icon":"minecraft:bell"},
+        {"id":"old_central", "kind":"button", "label":"Central", "action":"bigminecraftaddons:legacy_central", "icon":"minecraft:book"}
+      ]
+    }
+  ]
+}

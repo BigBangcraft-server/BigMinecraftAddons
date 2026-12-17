@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
@@ -60,6 +61,16 @@ public final class MenuFiles {
     }
 
     public static void openDefault(Minecraft client) {
+        if (PhoneClient.requestHome(client)) return;
+        open(client, DEFAULT);
+    }
+
+    /** Includes the loading and legacy screens while an item-opened phone is navigating. */
+    public static boolean isPhoneScreen(Screen screen) {
+        return screen instanceof PhoneScreen || screen instanceof PhoneLoadingScreen || screen instanceof TrainerScreen;
+    }
+
+    static void openLegacyDefault(Minecraft client) {
         open(client, DEFAULT);
     }
 
@@ -72,6 +83,8 @@ public final class MenuFiles {
     private static void open(Minecraft client, String name) {
         open(client, name, null);
     }
+
+    static void openTutorialTab(Minecraft client,String tab){open(client,DEFAULT,tab);}
 
     static void openServices(Minecraft client) {
         open(client, DEFAULT, "servicos");
@@ -156,7 +169,7 @@ public final class MenuFiles {
         String version = schema == null ? "1" : schema.isJsonPrimitive() ? schema.getAsString() : "";
         String template = switch (version) {
             case "1", "2", "3" -> "treinador_v3";
-            case "4", "5" -> "treinador_v" + version;
+            case "4", "5", "6" -> "treinador_v" + version;
             default -> null;
         };
         if (template == null) return menu;
@@ -166,7 +179,17 @@ public final class MenuFiles {
                 .filter(tab -> !List.of("1", "2").contains(version) || !tab.id().equals("chaves"))
                 .filter(tab -> !version.equals("1") || !tab.id().equals("missoes"))
                 .toList();
-        if (!legacyTabs.equals(menu.tabs())) return menu;
+        if (!legacyTabs.equals(menu.tabs())) {
+            // Preserve personal shortcuts. Add missing discovery and history tabs only to the Porto layout.
+            var names=menu.tabs().stream().map(MenuDefinition.Tab::id).toList();
+            if (!names.containsAll(List.of("inicio","jornada","diarias","desafios"))) return menu;
+            var upgraded=new java.util.ArrayList<>(menu.tabs());
+            for (var tab:bundled(DEFAULT).tabs()) {
+                if (!names.contains(tab.id()) && List.of("porto","premios").contains(tab.id())) upgraded.add(tab);
+            }
+            if (upgraded.size()==names.size() || upgraded.size()>32) return menu;
+            return new MenuDefinition(menu.title(),menu.icon(),menu.accent(),menu.theme(),List.copyOf(upgraded));
+        }
 
         // Update the stock tabs in memory and keep the player's file and visual preferences.
         var season = bundled(DEFAULT);

@@ -130,14 +130,17 @@ record MenuDefinition(Caption title, ResourceLocation icon, int accent, MenuThem
     record PlayerPreview() implements Widget {}
 
     enum MissionFilter implements StringRepresentable {
-        ALL, DAILY, FIXED, NEXT, JOURNEY, GUIDE, POKEMON, EXTRAS;
+        ALL, DAILY, FIXED, NEXT, JOURNEY, GUIDE, POKEMON, EXTRAS, PORTO, REWARDS;
 
         boolean accepts(MissionPackets.Entry entry) {
+            if (this == REWARDS) return !entry.reading() && (entry.claimed() || entry.canClaim());
             if (this == ALL || entry.daily()) return this == ALL || this == DAILY;
             return switch (this) {
                 case FIXED -> true;
                 case JOURNEY, NEXT -> List.of("intro", "league", "fixed").contains(entry.group());
-                case GUIDE, POKEMON, EXTRAS -> getSerializedName().equals(entry.group());
+                case PORTO -> com.pedrodalben.bigminecraftaddons.mission.PortoJourney.visit(entry.id());
+                case EXTRAS -> "extras".equals(entry.group()) && !com.pedrodalben.bigminecraftaddons.mission.PortoJourney.visit(entry.id());
+                case GUIDE, POKEMON -> getSerializedName().equals(entry.group());
                 default -> false;
             };
         }
@@ -152,7 +155,7 @@ record MenuDefinition(Caption title, ResourceLocation icon, int accent, MenuThem
         // Only expose known navigation roots. Never accept console input or arguments.
         static final MapCodec<Service> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 ID.xmap(id -> id.equals("jobs") ? "easyvip" : id, id -> id).validate(id -> List.of("trilha", "rankup", "ginasio", "ranked", "dungeon", "pokemarket", "easyvip",
-                        "banco", "warps", "kits", "crates", "safari", "torneio", "perfil", "conquistas", "pesquisas", "avisos", "eventos", "grupos", "comunidade", "passe").contains(id)
+                        "guias", "banco", "warps", "kits", "crates", "safari", "torneio", "perfil", "conquistas", "pesquisas", "avisos", "eventos", "grupos", "comunidade", "passe").contains(id)
                         ? DataResult.success(id) : DataResult.error(() -> "Unknown service " + id))
                         .fieldOf("command").forGetter(Service::command),
                 Caption.CODEC.fieldOf("label").forGetter(Service::label),

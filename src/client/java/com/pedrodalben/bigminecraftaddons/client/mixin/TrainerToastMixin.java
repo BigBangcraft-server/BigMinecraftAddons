@@ -1,6 +1,7 @@
 package com.pedrodalben.bigminecraftaddons.client.mixin;
 
 import com.pedrodalben.bigminecraftaddons.client.screen.TrainerScreen;
+import com.pedrodalben.bigminecraftaddons.client.screen.PhoneScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
@@ -14,6 +15,7 @@ abstract class TrainerToastMixin {
     // Toasts render after screens. Leave the queue intact until the trainer panel closes.
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void bigminecraftaddons$deferTrainerToasts(GuiGraphics graphics, CallbackInfo callback) {
-        if (Minecraft.getInstance().screen instanceof TrainerScreen) callback.cancel();
+        var screen = Minecraft.getInstance().screen;
+        if (screen instanceof TrainerScreen || screen instanceof PhoneScreen) callback.cancel();
     }
 }

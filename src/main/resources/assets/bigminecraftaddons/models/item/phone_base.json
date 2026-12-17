@@ -1,0 +1,32 @@
+{
+  "textures": {
+    "shell": "minecraft:block/red_concrete",
+    "dark": "minecraft:block/black_concrete",
+    "light": "minecraft:block/cyan_concrete",
+    "particle": "minecraft:block/red_concrete"
+  },
+  "elements": [
+    {"from":[2,1,7],"to":[14,15,9],"faces":{
+      "down":{"texture":"#shell"},"up":{"texture":"#shell"},"north":{"texture":"#shell"},"south":{"texture":"#shell"},"west":{"texture":"#shell"},"east":{"texture":"#shell"}}},
+    {"from":[3,2,9],"to":[13,14,9.25],"faces":{
+      "down":{"texture":"#dark"},"up":{"texture":"#dark"},"north":{"texture":"#dark"},"south":{"texture":"#dark"},"west":{"texture":"#dark"},"east":{"texture":"#dark"}}},
+    {"from":[4,3,9.25],"to":[12,13,9.35],"faces":{
+      "south":{"uv":[0,0,16,16],"texture":"#screen"}}},
+    {"from":[3,13.5,9.26],"to":[6,14,9.46],"faces":{
+      "south":{"texture":"#light"},"up":{"texture":"#light"},"down":{"texture":"#light"},"west":{"texture":"#light"},"east":{"texture":"#light"}}},
+    {"from":[10,13.5,9.26],"to":[13,14,9.46],"faces":{
+      "south":{"texture":"#light"},"up":{"texture":"#light"},"down":{"texture":"#light"},"west":{"texture":"#light"},"east":{"texture":"#light"}}},
+    {"from":[6.5,1.6,9.26],"to":[9.5,2,9.46],"faces":{
+      "south":{"texture":"#light"},"up":{"texture":"#light"},"down":{"texture":"#light"},"west":{"texture":"#light"},"east":{"texture":"#light"}}},
+    {"from":[1.5,9,7.3],"to":[2,12,8.7],"faces":{
+      "down":{"texture":"#dark"},"up":{"texture":"#dark"},"north":{"texture":"#dark"},"south":{"texture":"#dark"},"west":{"texture":"#dark"},"east":{"texture":"#dark"}}},
+    {"from":[14,7,7.3],"to":[14.5,10,8.7],"faces":{
+      "down":{"texture":"#dark"},"up":{"texture":"#dark"},"north":{"texture":"#dark"},"south":{"texture":"#dark"},"west":{"texture":"#dark"},"east":{"texture":"#dark"}}}
+  ],
+  "display": {
+    "gui": {"rotation":[0,0,0],"translation":[0,0,0],"scale":[0.9,0.9,0.9]},
+    "ground": {"rotation":[0,0,0],"translation":[0,2,0],"scale":[0.5,0.5,0.5]},
+    "thirdperson_righthand": {"rotation":[0,90,0],"translation":[0,3,1],"scale":[0.55,0.55,0.55]},
+    "thirdperson_lefthand": {"rotation":[0,-90,0],"translation":[0,3,1],"scale":[0.55,0.55,0.55]}
+  }
+}

@@ -9,6 +9,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 
 enum MenuTheme implements StringRepresentable {
+    TRAINER(new Palette(
+            0xFFF2F7FF, 0xFFBBD0E4, 0xFF45627C,
+            0x85051422, 0xFF132D44, 0xFF0C192D,
+            0xFF203D55, 0xFF284761, 0xFF14283C, 0xFF913041, 0xFF0D1C30,
+            0xFF284760, 0xFF376A84, 0xFF9E2C3C, 0xFFC53C48, 0xFF253548)),
     CHRISTMAS(new Palette(
             0xFFFFF3DE, 0xFFC5D6C8, 0xFF65846E, // Text and outline
             0x9B101B1A, 0xFF213D32, 0xFF13251F, // Overlay and frame gradient
@@ -52,11 +57,17 @@ enum MenuTheme implements StringRepresentable {
             int y = frame.y();
             int right = x + frame.width();
             int bottom = y + frame.height();
+            TrainerCase.draw(context, x - 6, y - 6, frame.width() + 12, frame.height() + 12,
+                    0xFFD43A32, 0xFF28DDF4);
+            x += 4;
+            y += 4;
+            right -= 4;
+            bottom -= 4;
             context.fillGradient(x, y, right, bottom, colors.frameTop, colors.frameBottom);
-            context.renderOutline(x, y, frame.width(), frame.height(), colors.border);
+            context.renderOutline(x, y, right - x, bottom - y, colors.border);
             if (this == CHRISTMAS) {
-                context.renderOutline(x + 2, y + 2, frame.width() - 4, frame.height() - 4, 0xFF365748);
-                context.blitSprite(GARLAND, x + 4, y + 1, frame.width() - 8, 8);
+                context.renderOutline(x + 2, y + 2, right - x - 4, bottom - y - 4, 0xFF365748);
+                context.blitSprite(GARLAND, x + 4, y + 1, right - x - 8, 8);
                 context.fill(x + 3, y + 1, x + 13, y + 2, 0xFFE5EFE4);
                 context.fill(right - 13, y + 1, right - 3, y + 2, 0xFFE5EFE4);
                 context.fill(x + 3, bottom - 3, x + 23, bottom - 2, 0xFFBA9863);
@@ -95,7 +106,10 @@ enum MenuTheme implements StringRepresentable {
             context.fill(center - 22, standY, center + 22, standY + 2, 0xFF96BDB6);
             context.fill(center - 17, standY + 2, center + 17, standY + 3, 0xFF638F8A);
         } else {
-            context.fillGradient(x, y, right, bottom, 0xFF3B6054, 0xFF172822);
+            if (this == TRAINER) {
+                context.blit(BigMinecraftAddons.id("textures/gui/trainer_valley.png"),
+                        x, y, width, height, 0, 0, 416, 160, 416, 160);
+            } else context.fillGradient(x, y, right, bottom, 0xFF3B6054, 0xFF172822);
             context.fill(center - 22, standY, center + 22, standY + 2, 0xFF426B5A);
             context.fill(center - 17, standY + 2, center + 17, standY + 3, 0xFF0E1F1A);
         }

@@ -31,7 +31,7 @@ import net.minecraft.world.item.Items;
 
 record MissionConfig(ZoneId timezone, LocalTime resetTime, List<MissionDefinition> fixed, List<MissionDefinition> daily) {
     static final int DAILY_COUNT = 3;
-    static final int MAX_FIXED = 128;
+    static final int MAX_FIXED = 192;
     private static final Codec<ZoneId> ZONE = Codec.STRING.comapFlatMap(text -> parse(text, ZoneId::of), ZoneId::getId);
     private static final Codec<LocalTime> TIME = Codec.STRING.comapFlatMap(
             text -> parse(text, LocalTime::parse), LocalTime::toString);

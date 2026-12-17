@@ -58,6 +58,10 @@ public final class BigMinecraftAddons implements ModInitializer {
             RaidAccess.init();
         }
         ServiceMenu.register();
+        com.pedrodalben.bigminecraftaddons.phone.PhoneMenus.register();
+        com.pedrodalben.bigminecraftaddons.phone.PhoneConfig.register();
+        com.pedrodalben.bigminecraftaddons.phone.PackHandshake.register();
+        com.pedrodalben.bigminecraftaddons.tutorial.Tutorials.init();
         DungeonDisplay.register();
         Missions.init();
         TrainerProfiles.init();
