@@ -1,34 +1,40 @@
 package com.pedrodalben.bigminecraftaddons.phone;
 
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
-import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerLoginNetworking;
-import net.minecraft.network.FriendlyByteBuf;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.network.ConfigurationTask;
+import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Optional pre-world login check enabled by a server-owned manifest. */
+/** Verifies compatibility in configuration, which Velocity forwards during server switches. */
 public final class PackHandshake {
-    public static final ResourceLocation CHANNEL = BigMinecraftAddons.id("modpack_check_v1");
     private static final Logger LOGGER = LoggerFactory.getLogger(BigMinecraftAddons.MOD_ID);
+    private static final ConfigurationTask.Type TASK = new ConfigurationTask.Type("bigminecraftaddons:modpack_check");
+    private static final Map<ServerConfigurationPacketListenerImpl, PackRules> PENDING = new ConcurrentHashMap<>();
     private static volatile PackRules rules;
     private static volatile boolean invalid;
 
     private PackHandshake() {}
 
     public static void register() {
+        PayloadTypeRegistry.configurationS2C().register(PackCheckPackets.Query.TYPE, PackCheckPackets.Query.CODEC);
+        PayloadTypeRegistry.configurationC2S().register(PackCheckPackets.Reply.TYPE, PackCheckPackets.Reply.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             rules = null;
             invalid = false;
-            Path file = server.getServerDirectory().resolve("config/bigminecraftaddons/required-modpack.json");
+            var file = server.getServerDirectory().resolve("config/bigminecraftaddons/required-modpack.json");
             if (Files.notExists(file)) return;
             try {
                 if (Files.size(file) > 64_000) throw new IOException("arquivo grande demais");
@@ -38,41 +44,54 @@ public final class PackHandshake {
                 LOGGER.error("Manifesto do modpack inválido. Conexões serão recusadas até a correção.", error);
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> { rules = null; invalid = false; });
-        ServerLoginConnectionEvents.QUERY_START.register((handler, server, sender, synchronizer) -> {
-            PackRules current = rules;
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            rules = null;
+            invalid = false;
+            PENDING.clear();
+        });
+        ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
             if (invalid) {
                 handler.disconnect(Component.literal("A verificação do modpack está indisponível. Avise a equipe."));
-            } else if (current != null) {
-                var query = new FriendlyByteBuf(Unpooled.buffer());
-                query.writeVarInt(current.required_mods().size());
-                current.required_mods().keySet().forEach(id -> query.writeUtf(id, 64));
-                sender.sendPacket(CHANNEL, query);
-            }
-        });
-        ServerLoginNetworking.registerGlobalReceiver(CHANNEL, (server, handler, understood, buf, synchronizer, responseSender) -> {
-            PackRules current = rules;
-            if (current == null || invalid || !understood || buf == null) {
-                handler.disconnect(Component.literal("Atualize seu modpack para entrar no servidor."));
                 return;
             }
-            try {
-                String version = buf.readUtf(64);
-                int count = buf.readVarInt();
-                if (count < 0 || count > PackRules.MAX_MODS) throw new IllegalArgumentException("quantidade de mods inválida");
-                var installed = new HashMap<String, String>();
-                for (int i = 0; i < count; i++) {
-                    String id = buf.readUtf(64);
-                    String modVersion = buf.readUtf(64);
-                    if (!current.required_mods().containsKey(id) || installed.putIfAbsent(id, modVersion) != null) {
-                        throw new IllegalArgumentException("identificador inesperado");
-                    }
-                }
-                String mismatch = current.mismatch(version, installed);
-                if (mismatch != null) handler.disconnect(Component.literal(mismatch));
-            } catch (RuntimeException error) {
-                handler.disconnect(Component.literal("Não foi possível conferir o modpack. Atualize pelo launcher."));
+            PackRules current = rules;
+            if (current == null) return;
+            if (!ServerConfigurationNetworking.canSend(handler, PackCheckPackets.Query.TYPE)) {
+                handler.disconnect(Component.literal("Atualize o BigMinecraftAddons para "
+                        + current.required_mods().getOrDefault(BigMinecraftAddons.MOD_ID, "a versão do servidor")
+                        + " e abra o perfil " + current.version() + "."));
+                return;
             }
+            handler.addTask(new ConfigurationTask() {
+                @Override public Type type() { return TASK; }
+
+                @Override public void start(java.util.function.Consumer<net.minecraft.network.protocol.Packet<?>> sender) {
+                    PENDING.put(handler, current);
+                    sender.accept(ServerConfigurationNetworking.createS2CPacket(
+                            new PackCheckPackets.Query(List.copyOf(current.required_mods().keySet()))));
+                    CompletableFuture.delayedExecutor(20, TimeUnit.SECONDS).execute(() -> server.execute(() -> {
+                        if (PENDING.remove(handler, current)) {
+                            handler.disconnect(Component.literal("A verificação do modpack expirou. Tente entrar novamente."));
+                        }
+                    }));
+                }
+            });
+        });
+        ServerConfigurationConnectionEvents.DISCONNECT.register((handler, server) -> PENDING.remove(handler));
+        ServerConfigurationNetworking.registerGlobalReceiver(PackCheckPackets.Reply.TYPE, (reply, context) -> {
+            var handler = context.networkHandler();
+            PackRules current = PENDING.remove(handler);
+            if (current == null) return;
+            if (!current.required_mods().keySet().containsAll(reply.mods().keySet())) {
+                handler.disconnect(Component.literal("Resposta inválida na verificação do modpack."));
+                return;
+            }
+            String mismatch = current.mismatch(reply.version(), reply.mods());
+            if (mismatch != null) {
+                handler.disconnect(Component.literal(mismatch));
+                return;
+            }
+            handler.completeTask(TASK);
         });
     }
 }

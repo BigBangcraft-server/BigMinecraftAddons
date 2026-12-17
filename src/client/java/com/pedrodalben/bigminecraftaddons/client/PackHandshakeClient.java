@@ -1,42 +1,26 @@
 package com.pedrodalben.bigminecraftaddons.client;
 
 import com.google.gson.JsonParser;
-import com.pedrodalben.bigminecraftaddons.phone.PackHandshake;
-import io.netty.buffer.Unpooled;
+import com.pedrodalben.bigminecraftaddons.phone.PackCheckPackets;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.concurrent.CompletableFuture;
-import net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking;
+import java.util.HashMap;
+import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.network.FriendlyByteBuf;
 
 /** Replies with only the mod IDs requested by the server. */
 final class PackHandshakeClient {
     private PackHandshakeClient() {}
 
     static void register() {
-        ClientLoginNetworking.registerGlobalReceiver(PackHandshake.CHANNEL, (client, handler, query, callbacks) -> {
-            try {
-                int count = query.readVarInt();
-                if (count < 0 || count > 128) return CompletableFuture.completedFuture(null);
-                var installed = new ArrayList<String[]>();
-                var loader = FabricLoader.getInstance();
-                for (int i = 0; i < count; i++) {
-                    String id = query.readUtf(64);
-                    loader.getModContainer(id).ifPresent(mod -> installed.add(new String[] {id, mod.getMetadata().getVersion().getFriendlyString()}));
-                }
-                var response = new FriendlyByteBuf(Unpooled.buffer());
-                response.writeUtf(localVersion(), 64);
-                response.writeVarInt(installed.size());
-                for (var mod : installed) {
-                    response.writeUtf(mod[0], 64);
-                    response.writeUtf(mod[1], 64);
-                }
-                return CompletableFuture.completedFuture(response);
-            } catch (RuntimeException error) {
-                return CompletableFuture.completedFuture(null);
+        ClientConfigurationNetworking.registerGlobalReceiver(PackCheckPackets.Query.TYPE, (query, context) -> {
+            var installed = new HashMap<String, String>();
+            var loader = FabricLoader.getInstance();
+            for (String id : query.mods()) {
+                loader.getModContainer(id).ifPresent(mod ->
+                        installed.put(id, mod.getMetadata().getVersion().getFriendlyString()));
             }
+            context.responseSender().sendPacket(new PackCheckPackets.Reply(localVersion(), installed));
         });
     }
 

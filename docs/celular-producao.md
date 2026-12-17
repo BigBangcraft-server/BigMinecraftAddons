@@ -30,3 +30,9 @@ Os JARs instalados no Brainiac foram Addons, Essentials, EasyVip, Gyms, Dungeon,
 Regions, Professor e o módulo de Bingo estão em `opcionais/`. A página inicial desse backend omite os três atalhos enquanto os respectivos comandos estiverem indisponíveis. Para ativar o Bingo, confira primeiro a migração do core de eventos e a configuração da arena.
 
 O console validou o JSON da Central VIP e a página do celular. A validação final da página retornou zero referências indisponíveis. O backend carregou Addons, Essentials e EasyVip durante a manutenção paralela do Porto. Os JARs gravados depois dessa partida ainda precisam ser carregados na próxima inicialização. O pacote CurseForge 1.0.3 foi regenerado com o mapa atualizado e passou na conferência de SHA-256.
+
+## Correção do acesso pelo Velocity
+
+O perfil 1.0.3 requer o Addons **0.8.1** nos dois lados. O Addons verifica a versão do perfil e dos mods obrigatórios durante a configuração do backend, inclusive quando o jogador entra pelo lobby do Velocity. O teste de compatibilidade termina antes de o jogador entrar no mundo. Uma versão divergente aparece na mensagem de recusa. Mods adicionais são aceitos.
+
+A implantação do 0.8.1 troca o JAR nos dois lados e a entrada `bigminecraftaddons` em `required-modpack.json` no servidor. Feche e reabra o cliente depois da troca do JAR.
