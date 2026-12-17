@@ -22,3 +22,11 @@ A troca dos arquivos em disco antecede a janela de reinício autorizada pela ope
 ## Reversão
 
 Na janela de manutenção, use os manifestos `backup-*/arquivos.json` no diretório da entrega para identificar os arquivos originais e os nomes que mudaram. Compare os hashes antes de recolocar os JARs e as configurações correspondentes. Reponha o manifesto anterior ou retire o manifesto acrescentado pela entrega. A reversão de versão usa a cópia de JARs e configurações. Dados do mundo e bancos seguem o procedimento de recuperação próprio.
+
+## Registro de 17 de dezembro de 2026
+
+Os JARs instalados no Brainiac foram Addons, Essentials, EasyVip, Gyms, Dungeon, Safari e Torneios. As cópias e os hashes ficaram em `ops/celular-20261217-ytIAWZ`. O Safári usa a base `3885070` com a integração do commit `d118890`, compatível com a arena deste backend. O JAR de ginásios incorpora as coordenadas do Porto usadas no servidor.
+
+Regions, Professor e o módulo de Bingo estão em `opcionais/`. A página inicial desse backend omite os três atalhos enquanto os respectivos comandos estiverem indisponíveis. Para ativar o Bingo, confira primeiro a migração do core de eventos e a configuração da arena.
+
+O console validou o JSON da Central VIP e a página do celular. A validação final da página retornou zero referências indisponíveis. O backend carregou Addons, Essentials e EasyVip durante a manutenção paralela do Porto. Os JARs gravados depois dessa partida ainda precisam ser carregados na próxima inicialização. O pacote CurseForge 1.0.3 foi regenerado com o mapa atualizado e passou na conferência de SHA-256.
