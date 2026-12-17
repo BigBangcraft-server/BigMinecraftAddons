@@ -1,4 +1,5 @@
-"""Draw six original 32px Safari tokens and package their 1.21.1 item models."""
+"""Build the six regional BigBangCraft balls and package their 1.21.1 item models."""
+from io import BytesIO
 import json
 import math
 from pathlib import Path
@@ -32,55 +33,146 @@ def tint(hex_color, factor=1):
     return tuple(min(255, round(value * factor)) for value in bytes.fromhex(hex_color[1:]))
 
 
-def sprite(base, light, jewel, glyph):
-    image = Image.new("RGBA", (32, 32))
-    edge = "#14182b"
+def inventory_sprite(base, light, jewel, glyph):
+    """Draw a 12-unit shell in a 16-unit slot. Reserve half pixels for the insignia."""
+    rows = [
+        "    dddd    ",
+        "  dsmmmmmd  ",
+        " dhwmmmmmms ",
+        " swmmmmmmbd ",
+        "dmmmmmmmbbbd",
+        "kmmmmmmbbbbd",
+        "gkmmmbbbbssk",
+        "gakkkbbsskkg",
+        " gaapkkkkag ",
+        " gaaappppag ",
+        "  ggaaaagg  ",
+        "    gggg    ",
+    ]
+    palette = {
+        "d": tint(base, .53), "s": tint(base, .71), "b": tint(base, .87),
+        "m": tint(base, 1.16), "h": tint(light), "w": tint("#f8faff"),
+        "k": tint("#212334"), "g": tint("#575560"), "a": tint("#a09fa9"),
+        "p": tint("#c5c4cc"),
+    }
+    shell = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(rows, 2):
+        for x, shade in enumerate(row, 2):
+            if shade != " ":
+                shell.putpixel((x, y), palette[shade])
+    icon = shell.resize((32, 32), Image.Resampling.NEAREST)
+    draw = ImageDraw.Draw(icon)
+    for y, row in enumerate(glyph, 9):
+        for x, mark in enumerate(row, 16):
+            if mark == "#":
+                draw.point((x, y), jewel)
+    # Compact orbital clasp, offset toward the viewer like the angled shell.
+    draw.ellipse((7, 14, 16, 23), "#131d33")
+    draw.line([(8, 17), (6, 18), (6, 19), (8, 20)], "#58deff")
+    draw.line([(15, 17), (17, 18), (17, 19), (15, 20)], "#ffb432")
+    for y, row in enumerate(("#### ", "##  #", "##  #", "#### ", "##  #", "##  #", "#### "), 15):
+        for x, mark in enumerate(row, 9):
+            if mark == "#":
+                draw.point((x, y), "#ffda58" if y < 19 else "#ffad21")
+    draw.line((16, 14, 16, 16), "#fff7b3")
+    draw.line((15, 15, 17, 15), "#fff7b3")
+    return icon
+
+
+def shell_detail(base, light, jewel, glyph):
+    """Regional enamel, porcelain and the BigBangCraft orbital clasp."""
+    icon = Image.new("RGBA", (32, 32))
+    ink = "#101526"
     for y in range(32):
         for x in range(32):
             u, v = x - 15.5, y - 15.5
             radius = math.hypot(u, v)
-            if radius > 15.4:
+            if radius > 15.95:
                 continue
-            seam = 18 - int((u / 7) ** 2)
-            if radius > 14:
-                color = edge
-            elif seam - 1 <= y <= seam + 1:
-                color = "#34314c" if y == seam and x < 16 else edge
+            seam = 17 - int((u/8)**2)
+            lit = (u + v) / 20
+            if radius > 14.8:
+                color = ink
+            elif seam-1 <= y <= seam+1:
+                color = "#29324b" if y == seam-1 else ink
+            elif y > seam:
+                color = ("#667394" if radius > 14 else "#97a6c1" if radius > 13 or lit > .91
+                         else "#c3d0e1" if lit > .57 else "#edf5fa" if lit > .16 else "#ffffff")
+            elif radius > 13.8:
+                color = light if lit < -.35 else tint(base, .52)
+            elif lit > .42 or y == seam-2:
+                color = tint(base, .72)
             else:
-                lower = y > seam
-                if radius > 13.3 and u + v < 0:
-                    color = "#ffffff" if lower else light
-                elif radius > 12.8 or u + v > 13:
-                    color = "#68718f" if lower else tint(base, .54)
-                elif u + v > 7:
-                    color = "#b0bed2" if lower else tint(base, .76)
-                elif lower:
-                    color = "#fff6de" if x < 11 else "#e1edf2"
-                elif u + v < -10:
-                    color = light
-                else:
-                    color = base
-                if y == seam - 2 and 5 <= abs(u) <= 11:
-                    color = jewel
-            image.putpixel((x, y), tint(color) if isinstance(color, str) else color)
-    draw = ImageDraw.Draw(image)
-    for dy, row in enumerate(glyph):
-        for dx, mark in enumerate(row):
-            if mark == "#":
-                draw.point((12 + dx, 6 + dy), tint(base, .45))
-    for dy, row in enumerate(glyph):
-        for dx, mark in enumerate(row):
-            if mark == "#":
-                draw.point((12 + dx, 5 + dy), jewel)
+                color = light if lit < -.65 and x < 11 else base
+            icon.putpixel((x, y), tint(color) if isinstance(color, str) else color)
+
+    draw = ImageDraw.Draw(icon)
+    for offset, color in [(1, tint(base, .55)), (0, jewel)]:
+        for dy, row in enumerate(glyph):
+            for dx, pixel in enumerate(row):
+                if pixel == '#':
+                    draw.point((11+dx, 4+dy+offset), color)
     draw.rectangle((6, 8, 8, 9), "#ffffff")
     draw.point((9, 7), "#ffffff")
-    draw.point((6, 10), light)
-    draw.ellipse((10, 13, 21, 24), edge)
-    draw.ellipse((12, 15, 19, 22), jewel)
-    draw.ellipse((13, 16, 18, 21), tint(base, .64))
-    draw.ellipse((14, 17, 17, 20), light)
-    draw.rectangle((14, 17, 15, 18), "#ffffff")
-    return image
+    draw.ellipse((9, 10, 22, 23), ink)
+    draw.ellipse((10, 11, 21, 22), "#53627c")
+    draw.ellipse((11, 12, 20, 21), "#152138")
+    # Twin orbits cross behind the letter. Keep the gold B bold at hotbar size.
+    for color, points in [("#58deff", [(11, 14), (9, 14), (7, 15), (7, 16), (9, 18), (12, 19)]),
+                          ("#ffb432", [(19, 19), (22, 18), (24, 16), (24, 15), (22, 14), (20, 14)])]:
+        draw.line(points, fill=ink, width=3)
+        draw.line(points, fill=color, width=1)
+    for dy, row in enumerate(("##### ", "##  ##", "##  ##", "##### ", "##  ##", "##  ##", "##### ")):
+        for dx, pixel in enumerate(row):
+            if pixel == '#':
+                draw.point((13+dx, 13+dy), ("#fff6bd", "#ffda58", "#ffad21")[min(2, dy//2)])
+    draw.line((21, 10, 21, 14), "#fff7b3")
+    draw.line((19, 12, 23, 12), "#fff7b3")
+    draw.point((21, 12), "white")
+    return icon
+
+
+def atlas(icon, base, light):
+    """Paint our emblem on the box UV layout shared by the Cobblemon item and entity."""
+    result = Image.new("RGBA", (256, 128))
+    draw = ImageDraw.Draw(result)
+    for bottom, offset in enumerate((0, 128)):
+        color = "#eef4fc" if bottom else base
+        # Inside the open lid and base.
+        draw.rectangle((offset+32, 0, offset+95, 31), "#262939")
+        draw.rectangle((offset+32+32*bottom, 0, offset+63+32*bottom, 31), tint(color, .82))
+        for outer, row in enumerate((32, 112)):
+            for face in range(4):
+                left = offset + 32*face
+                for y in range(16):
+                    for x in range(32):
+                        edge = min(x, 31-x)
+                        height = 15-y if bottom else y
+                        if outer and ((height < 4 and edge < 4) or
+                                      (height >= 12 and face == 1 and 8 <= x < 24)):
+                            continue
+                        tone = (.78 if not outer else .89 if height < 4 or edge < 4 else 1)
+                        pixel = tint(color, tone)
+                        if height >= 12:
+                            pixel = tint("#121624")
+                        elif not bottom and face == 1 and 4 <= x < 12 and 4 <= y < 8:
+                            pixel = tint(light)
+                        if face == 1:
+                            sy = y + bottom*16 + 1
+                            if (7 <= x <= 24 and 11 <= sy <= 23) or (10 <= x <= 23 and 4 <= sy <= 10):
+                                pixel = icon.getpixel((x, sy))
+                        result.putpixel((left+x, row+y), pixel)
+        for y in range(32):
+            for x in range(32):
+                edge = min(x, y, 31-x, 31-y)
+                if min(x, 31-x) < 4 and min(y, 31-y) < 4:
+                    continue
+                # Top of lid, underside of base.
+                result.putpixel((offset+32+32*bottom+x, 80+y), tint(color, .89 if edge < 4 else 1))
+    # The native clasp is a separate, double-sided plane.
+    for x in (0, 8):
+        result.paste(icon.crop((12, 13, 20, 21)), (x, 0))
+    return result
 
 
 def generate():
@@ -93,19 +185,36 @@ def generate():
     def resource(name, data):
         files[name] = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode()
 
+    def png(image):
+        stream = BytesIO()
+        image.save(stream, format="PNG")
+        return stream.getvalue()
+
+    variants = []
     for index, (region, (model_id, *style)) in enumerate(REGIONS.items()):
         item = "item/safari/" + region
         texture = "bigminecraftaddons:" + item
         overrides.append({"predicate": {"custom_model_data": model_id}, "model": texture})
-        resource(f"{NS}/models/{item}.json", {"parent": vanilla["parent"], "textures": {"layer0": texture}})
-        icon = sprite(*style)
+        resource(f"{NS}/models/{item}.json", {
+            "parent": "cobblemon:item/poke_ball_model",
+            "textures": {"layer0": texture, "particle": texture},
+            "display": {"gui": {"rotation": [0, 180, 0], "translation": [-13.6, 6.8, -13.6],
+                                "scale": [1.7, 1.7, 1.7]}}})
+        variants.append(dict(aspects=['safari-' + region], model='cobblemon:poke_ball.geo',
+                             poser='cobblemon:poke_ball', texture='bigminecraftaddons:textures/poke_balls/' + region + '.png',
+                             layers=[]))
+        icon = inventory_sprite(*style)
+        flight = f"{NS}/textures/poke_balls/{region}.png"
+        gui = "item/safari/icons/" + region
+        resource(f"{NS}/models/{gui}.json", {"parent": "minecraft:item/generated",
+                                           "textures": {"layer0": "bigminecraftaddons:" + gui}})
+        files[f"{NS}/textures/{gui}.png"] = png(icon)
+        files[flight] = png(atlas(shell_detail(*style), style[0], style[1]))
         preview.alpha_composite(icon, (index * 36 + 2, 2))
-        path = f"{NS}/textures/{item}.png"
-        target = CLIENT / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        icon.save(target)
-        files[path] = target.read_bytes()
+        files[f"{NS}/textures/{item}.png"] = files[flight]
 
+    resource(f"{NS}/bedrock/poke_balls/variations/1_safari_regional.json",
+             dict(order=1, pokeball='cobblemon:safari_ball', variations=variants))
     # 1.21.1 uses >= for its model predicate. Reset at the first unused value.
     resource(f"{NS}/models/item/safari/clay.json", vanilla)
     overrides.append({"predicate": {"custom_model_data": max(v[0] for v in REGIONS.values()) + 1},

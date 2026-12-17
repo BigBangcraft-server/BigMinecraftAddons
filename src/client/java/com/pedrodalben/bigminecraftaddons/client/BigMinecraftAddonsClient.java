@@ -20,6 +20,7 @@ import org.lwjgl.glfw.GLFW;
 public final class BigMinecraftAddonsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        SafariBallModel.init();
         ItemProperties.register(BigMinecraftAddons.MOUNJARO, BigMinecraftAddons.id("doses"),
                 (stack, level, entity, seed) -> MounjaroItem.doses(stack) / (float) MounjaroItem.MAX_DOSES);
 

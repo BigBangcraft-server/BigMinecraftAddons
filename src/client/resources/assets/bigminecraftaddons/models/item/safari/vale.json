@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "cobblemon:item/poke_ball_model",
   "textures": {
-    "layer0": "bigminecraftaddons:item/safari/vale"
+    "layer0": "bigminecraftaddons:item/safari/vale",
+    "particle": "bigminecraftaddons:item/safari/vale"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -13.6,
+        6.8,
+        -13.6
+      ],
+      "scale": [
+        1.7,
+        1.7,
+        1.7
+      ]
+    }
   }
 }

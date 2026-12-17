@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "cobblemon:item/poke_ball_model",
   "textures": {
-    "layer0": "bigminecraftaddons:item/safari/ruinas"
+    "layer0": "bigminecraftaddons:item/safari/ruinas",
+    "particle": "bigminecraftaddons:item/safari/ruinas"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        -13.6,
+        6.8,
+        -13.6
+      ],
+      "scale": [
+        1.7,
+        1.7,
+        1.7
+      ]
+    }
   }
 }

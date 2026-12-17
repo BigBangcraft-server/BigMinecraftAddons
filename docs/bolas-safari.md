@@ -1,6 +1,10 @@
 # Bolas do Safári
 
-O BigBangSafari entrega no primeiro espaço da barra uma pilha de `minecraft:clay_ball` com o componente inteiro `minecraft:custom_model_data`. O jogador mira e usa o botão direito. As seis artes de 32 × 32 aparecem na mão, no inventário e na barra de acesso rápido. O Cobblemon renderiza o projétil em voo separadamente.
+O BigBangSafari entrega no primeiro espaço da barra uma pilha de `minecraft:clay_ball` com o componente inteiro `minecraft:custom_model_data`. O jogador mira e usa o botão direito. As seis artes regionais aparecem na mão, no inventário e na barra de acesso rápido. A mão e o projétil usam a mesma textura regional. No voo, o aspecto `safari-<região>` da Bola Safári seleciona a variação em `bedrock/poke_balls`. A geometria mantém a animação nativa de abertura, balanço e captura. A bola comum permanece sem esse aspecto.
+
+Os seis itens herdam `cobblemon:item/poke_ball_model`. A posição, a escala e a rotação nas duas mãos vêm do modelo do Cobblemon 1.8.4 em primeira e terceira pessoa. No inventário e na barra, a bola ocupa 12 × 12 dos 16 × 16 pixels do espaço, com margem de dois pixels em cada lado. A textura regional de 32 × 32 permite desenhar o B dourado em maior detalhe. A tampa segue a inclinação da Poké Bola comum, com o fecho deslocado à esquerda. A variação em voo usa `cobblemon:poke_ball.geo` e o animador `cobblemon:poke_ball`.
+
+O fecho traz um B dourado sobre fundo azul-escuro com duas órbitas e uma estrela inspiradas no logo do BigBangCraft. Cada tampa mantém sua própria cor e seu símbolo. A textura de 256 × 128 segue as coordenadas do modelo nativo e reserva uma área específica para o botão.
 
 | Região | ID do modelo | Símbolo |
 | --- | ---: | --- |
@@ -15,7 +19,7 @@ Os predicados da 1.21.1 usam limites inferiores. A partir de 731207 o modelo vol
 
 ## Distribuição
 
-O JAR do Addons inclui os modelos. Atualize o JAR no cliente e reinicie o jogo. Para testar com o cliente já aberto ou manter uma versão anterior do Addons, copie `build/safari/BigMonCraft-Safari-1.21.1.zip` para `resourcepacks` e habilite o pacote nos recursos do jogo. A atualização visual por si só não altera o inventário nem concede capturas. A regra do botão direito depende da versão correspondente do BigBangSafari no servidor.
+O JAR do Addons inclui os modelos. Atualize o JAR no cliente e reinicie o jogo. Para testar com o cliente já aberto ou manter uma versão anterior do Addons, copie `build/safari/BigMonCraft-Safari-1.21.1.zip` para `resourcepacks` e habilite o pacote nos recursos do jogo. O ZIP e o JAR usam os modelos do Cobblemon instalado. Sem o Addons atualizado, o ZIP mostra uma vista frontal do modelo 3D no inventário. Remova a versão experimental do JAR com a esfera personalizada antes de usar o ZIP. A atualização visual por si só não altera o inventário nem concede capturas. A regra do botão direito depende da versão correspondente do BigBangSafari no servidor.
 
 ## Reprodução
 
