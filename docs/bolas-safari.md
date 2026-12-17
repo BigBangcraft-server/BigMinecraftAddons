@@ -29,3 +29,9 @@ python3 tools/check_safari.py
 Confira `build/safari/safari.png` para comparar os seis modelos. Para validar os arquivos empacotados, passe o caminho do JAR compilado como argumento adicional de `tools/check_safari.py`.
 
 Para verificar a arte no jogo com uma conta de teste, use `/give @s minecraft:clay_ball[minecraft:custom_model_data=731201]`. Verifique também a argila sem componente, o último modelo 731206 e o retorno à argila em 731207. O lançamento precisa ser testado em expedição real.
+
+## Boosters de exploração
+
+O Safari fornece fragmentos de ametista com nome, descrição e modelo. O Addons distribui os recursos visuais. Na ordem floresta, deserto, oceano, vale, ruinas, draconico e shiny, os IDs são 731211 a 731217. Em 731218 o modelo volta ao fragmento comum. Combine os predicados se houver outro pacote que também substitua o modelo de amethyst_shard.
+
+Reproduza os sete sprites de 32 × 32 com `python3 -B tools/generate_boosters.py` e Pillow. A paleta e os símbolos vêm de generate_safari.py. Instale o JAR com os recursos atualizados no cliente. O comando de entrega no servidor é `/safari admin booster <jogador> <tipo>`.
