@@ -1,6 +1,7 @@
 package com.pedrodalben.bigminecraftaddons.mission;
 
 import com.pedrodalben.bigminecraftaddons.Modules;
+import com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions;
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.battles.model.actor.ActorType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -57,6 +58,9 @@ public final class Missions {
     private static final AttachmentType<List<String>> RESERVED = AttachmentRegistry.create(
             BigMinecraftAddons.id("league_rewards"), builder ->
                     builder.persistent(com.mojang.serialization.Codec.STRING.listOf()).copyOnDeath());
+    private static final AttachmentType<List<String>> COMPLETED_MISSIONS = AttachmentRegistry.create(
+            BigMinecraftAddons.id("completed_mission_dialogues"), builder ->
+                    builder.persistent(com.mojang.serialization.Codec.STRING.listOf()).copyOnDeath());
     private static final AttachmentType<List<String>> PENDING_STORIES = AttachmentRegistry.create(
             BigMinecraftAddons.id("pending_stories"), builder ->
                     builder.persistent(com.mojang.serialization.Codec.STRING.listOf()).copyOnDeath());
@@ -76,6 +80,7 @@ public final class Missions {
     private final Map<UUID, MissionPackets.Notice> pending = new HashMap<>();
     private final ServerMissionTrail missionTrail = new ServerMissionTrail();
     private final Map<UUID, String> trailRetries = new HashMap<>();
+    private final Map<UUID, Integer> completionRetry = new HashMap<>();
     private final Map<UUID, StoryTimer> stories = new HashMap<>();
     private static final class StoryTimer {
         final String id;
@@ -114,6 +119,7 @@ public final class Missions {
                 active.viewers.remove(id);
                 active.hudViewers.remove(id);
                 active.pending.remove(id);
+                active.completionRetry.remove(id);
                 active.nextSync.remove(id);
                 active.nextInspection.remove(id);
                 active.nextClaim.remove(id);
@@ -575,6 +581,41 @@ public final class Missions {
         }
     }
 
+    private void queueCompletion(ServerPlayer player, MissionDefinition mission, boolean daily) {
+        String nextStep = daily ? "Pressione a tecla B e abra Hoje para conferir suas tarefas diárias."
+                : "Pressione a tecla B e abra Jornada para conferir o próximo objetivo.";
+        String text = "Parabéns! Você concluiu a missão «" + mission.title() + "».\n\n"
+                + DialogueTexts.text("conclusao." + mission.id(), nextStep);
+        var queued = new ArrayList<>(player.getAttachedOrElse(COMPLETED_MISSIONS, List.of()));
+        queued.add(text);
+        player.setAttached(COMPLETED_MISSIONS, List.copyOf(queued));
+    }
+
+    private void showCompletions(int tick) {
+        for (var player : server.getPlayerList().getPlayers()) {
+            var queued = player.getAttachedOrElse(COMPLETED_MISSIONS, List.of());
+            if (queued.isEmpty() || !player.isAlive() || player.isSpectator()
+                    || player.containerMenu != player.inventoryMenu || DialogueSessions.active(player)
+                    || player.getTags().contains("bbd_result_open") || JourneyBridge.inExpedition(player)
+                    || com.cobblemon.mod.common.battles.BattleRegistry.getBattleByParticipatingPlayer(player) != null
+                    || tick < completionRetry.getOrDefault(player.getUUID(), tick)) continue;
+
+            String text = queued.getFirst();
+            Runnable acknowledge = () -> {
+                var pending = player.getAttachedOrElse(COMPLETED_MISSIONS, List.of());
+                if (!pending.isEmpty() && pending.getFirst().equals(text)) {
+                    player.setAttached(COMPLETED_MISSIONS, List.copyOf(pending.subList(1, pending.size())));
+                }
+                completionRetry.remove(player.getUUID());
+            };
+            if (!DialogueSessions.openNarration(player, "Missão concluída", text, acknowledge,
+                    () -> completionRetry.put(player.getUUID(), server.getTickCount() + 40), acknowledge)) {
+                player.sendSystemMessage(Component.literal(text));
+                acknowledge.run();
+            }
+        }
+    }
+
     private void notifyCompletion(ServerPlayer player, MissionState before, MissionState after,
                                   MissionDefinition mission, boolean daily) {
         int required = mission.objective().count();
@@ -589,6 +630,7 @@ public final class Missions {
                 if (PortoJourney.victory(id) && !PortoJourney.tale(id).isEmpty())
                     queueStory(player, id, PortoJourney.tale(id));
             }
+            queueCompletion(player, mission, daily);
             TrainerInbox.post(player, "mission", cycle + "/" + mission.id(), mission.title());
             if (daily || !PortoJourney.newVisit(id)) SeasonProgression.mission(player);
         }
@@ -799,6 +841,7 @@ public final class Missions {
         }
         if (mission.objective().type() == Kind.READ) {
             player.setAttached(PROGRESS, current.claim(mission.id(), false));
+            queueCompletion(player, mission, false);
             return MissionPackets.Notice.READ;
         }
         if (JourneyBridge.inExpedition(player) || player.getTags().contains("bbg_league_active")) return MissionPackets.Notice.EXPEDITION;
@@ -907,6 +950,7 @@ public final class Missions {
 
     private void flush() {
         int tick = server.getTickCount();
+        if (tick % 20 == 0) showCompletions(tick);
         showStories();
         if (tick % 6 == 0) {
             for (var player : server.getPlayerList().getPlayers()) {
