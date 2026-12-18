@@ -1,0 +1,616 @@
+{
+  "schema": 1,
+  "theme": {
+    "shell": "#D43A32",
+    "header": "#102339",
+    "card": "#F0F6FC",
+    "accent": "#28DDF4"
+  },
+  "pages": [
+    {
+      "id": "bigminecraftaddons:home",
+      "title": "Celular do Treinador",
+      "orientation": "portrait",
+      "layout": "dashboard",
+      "elements": [
+        {
+          "id": "trainer",
+          "kind": "value",
+          "label": "Treinador",
+          "binding": "bigminecraftaddons:player",
+          "icon": "minecraft:name_tag"
+        },
+        {
+          "id": "favorite",
+          "kind": "pokemon",
+          "label": "Pokémon favorito",
+          "binding": "bigminecraftaddons:favorite",
+          "action": "bigminecraftaddons:choose_favorite"
+        },
+        {
+          "id": "money",
+          "kind": "value",
+          "label": "Coins",
+          "binding": "bigbangessentials:money",
+          "icon": "minecraft:gold_ingot"
+        },
+        {
+          "id": "gems",
+          "kind": "value",
+          "label": "Gems",
+          "binding": "bigbangessentials:gems",
+          "icon": "minecraft:diamond"
+        },
+        {
+          "id": "objective",
+          "kind": "value",
+          "label": "Missão atual",
+          "binding": "bigminecraftaddons:objective",
+          "icon": "minecraft:compass"
+        },
+        {
+          "id": "objective_progress",
+          "kind": "progress",
+          "label": "Progresso",
+          "binding": "bigminecraftaddons:objective_progress"
+        },
+        {
+          "id": "unread",
+          "kind": "value",
+          "label": "Avisos",
+          "binding": "bigminecraftaddons:unread",
+          "icon": "minecraft:bell"
+        },
+        {
+          "id": "journey",
+          "kind": "button",
+          "label": "Jornada",
+          "icon": "minecraft:compass",
+          "page": "bigminecraftaddons:info_journey"
+        },
+        {
+          "id": "profile",
+          "kind": "button",
+          "label": "Perfil",
+          "icon": "minecraft:player_head",
+          "page": "bigminecraftaddons:info_profile"
+        },
+        {
+          "id": "guides",
+          "kind": "button",
+          "label": "Guias",
+          "icon": "minecraft:enchanted_book",
+          "page": "bigminecraftaddons:info_guides"
+        },
+        {
+          "id": "groups",
+          "kind": "button",
+          "label": "Grupos",
+          "icon": "minecraft:totem_of_undying",
+          "page": "bigminecraftaddons:info_groups"
+        },
+        {
+          "id": "shop",
+          "kind": "button",
+          "label": "Loja",
+          "icon": "minecraft:chest",
+          "page": "bigminecraftaddons:info_shop"
+        },
+        {
+          "id": "pokemarket",
+          "kind": "button",
+          "label": "PokéMarket",
+          "page": "bigminecraftaddons:info_pokemarket",
+          "icon": "cobblemon:poke_ball"
+        },
+        {
+          "id": "bank",
+          "kind": "button",
+          "label": "Banco",
+          "icon": "minecraft:gold_ingot",
+          "page": "bigminecraftaddons:info_bank"
+        },
+        {
+          "id": "vip",
+          "kind": "button",
+          "label": "VIPs",
+          "icon": "minecraft:emerald",
+          "page": "bigminecraftaddons:info_vip"
+        },
+        {
+          "id": "gyms",
+          "kind": "button",
+          "label": "Ginásios",
+          "icon": "minecraft:iron_sword",
+          "page": "bigminecraftaddons:info_gyms"
+        },
+        {
+          "id": "ranked",
+          "kind": "button",
+          "label": "Ranked",
+          "icon": "minecraft:diamond_sword",
+          "page": "bigminecraftaddons:info_ranked"
+        },
+        {
+          "id": "dungeon",
+          "kind": "button",
+          "label": "Expedições",
+          "icon": "minecraft:compass",
+          "page": "bigminecraftaddons:info_dungeon"
+        },
+        {
+          "id": "safari",
+          "kind": "button",
+          "label": "Safári",
+          "icon": "minecraft:spyglass",
+          "page": "bigminecraftaddons:info_safari"
+        },
+        {
+          "id": "events",
+          "kind": "button",
+          "label": "Eventos",
+          "icon": "minecraft:clock",
+          "page": "bigminecraftaddons:info_events"
+        },
+        {
+          "id": "notices",
+          "kind": "button",
+          "label": "Avisos",
+          "icon": "minecraft:bell",
+          "page": "bigminecraftaddons:info_notices"
+        },
+        {
+          "id": "old_central",
+          "kind": "button",
+          "label": "Central",
+          "icon": "minecraft:book",
+          "page": "bigminecraftaddons:info_old_central"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_journey",
+      "title": "Jornada",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Siga os objetivos da história, ganhe insígnias e descubra para onde ir em seguida."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Veja sua missão atual e acompanhe a progressão."
+        },
+        {
+          "id": "travel",
+          "kind": "button",
+          "label": "Ir à Praça",
+          "command": "warp praca"
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:compass",
+          "action": "bigminecraftaddons:journey"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_profile",
+      "title": "Perfil",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Veja seu treinador, estatísticas, conquistas e Pokémon favorito."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Você pode escolher seu favorito e ajustar a visibilidade do perfil."
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:player_head",
+          "command": "perfil"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_guides",
+      "title": "Guias",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Aprenda as atividades do servidor com explicações curtas, passo a passo."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Os guias mostram como começar, o que levar e como receber recompensas."
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:enchanted_book",
+          "command": "guias celular"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_groups",
+      "title": "Grupos",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Encontre outros treinadores para raids, exploração, trocas e outras atividades."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Crie um grupo ou peça para entrar em um existente. O líder pode convidar jogadores."
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:totem_of_undying",
+          "command": "grupos"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_shop",
+      "title": "Loja",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Compre Poké Bolas, suprimentos e outros itens com coins na loja oficial."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "No PokéMarket, você também pode negociar Pokémon com outros jogadores."
+        },
+        {
+          "id": "travel",
+          "kind": "button",
+          "label": "Ir ao Mercado",
+          "command": "warp mercado"
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:chest",
+          "command": "shop"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_bank",
+      "title": "Banco",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Troque CobbleDollars ganhos em batalhas por coins do servidor."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Confira a cotação e os limites antes de confirmar a troca."
+        },
+        {
+          "id": "travel",
+          "kind": "button",
+          "label": "Ir ao Banco",
+          "command": "warp banco"
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:gold_ingot",
+          "command": "banco"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_vip",
+      "title": "VIPs",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Conheça os apoios VIP, benefícios disponíveis e como resgatar uma chave."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Confira os detalhes de cada opção antes de comprar ou ativar."
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:emerald",
+          "command": "vips"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_gyms",
+      "title": "Ginásios",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Desafie ginásios criados por outros jogadores e conquiste medalhas."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "As insígnias oficiais da história ficam na Jornada. Consulte os requisitos antes de desafiar."
+        },
+        {
+          "id": "travel",
+          "kind": "button",
+          "label": "Ir ao Ginásio",
+          "command": "warp ginasio"
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:iron_sword",
+          "command": "ginasio"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_ranked",
+      "title": "Ranked",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Enfrente outros jogadores em batalhas ranqueadas que valem pontos de Elo."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Após vencer Miro e alcançar Veterano, prepare sua equipe e entre na fila."
+        },
+        {
+          "id": "travel",
+          "kind": "button",
+          "label": "Ir ao Ranking",
+          "command": "warp ranking"
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:diamond_sword",
+          "command": "ranked"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_dungeon",
+      "title": "Expedições",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Explore as Ruínas do Farol, enfrente ondas de inimigos e ganhe recompensas."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Vença Marina para receber chaves. No Farol, use uma chave no pedestal e escolha a dificuldade."
+        },
+        {
+          "id": "travel",
+          "kind": "button",
+          "label": "Ir ao Farol",
+          "command": "warp dungeon"
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:compass",
+          "command": "dungeon"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_safari",
+      "title": "Safári",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Capture Pokémon sem batalhar em regiões de Safári usando Safari Balls."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Após Marina, a primeira visita é grátis. Confira ingresso, tempo e bolas antes de entrar."
+        },
+        {
+          "id": "travel",
+          "kind": "button",
+          "label": "Ir ao Safári",
+          "command": "warp safari"
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:spyglass",
+          "command": "safari"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_events",
+      "title": "Eventos",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Confira as atividades e eventos disponíveis no servidor."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Abra a agenda para ver os detalhes e as instruções de participação."
+        },
+        {
+          "id": "travel",
+          "kind": "button",
+          "label": "Ir aos Eventos",
+          "command": "warp eventos"
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:clock",
+          "command": "eventos"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_notices",
+      "title": "Avisos",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Veja mensagens do servidor sobre atividades, recompensas e outros acontecimentos."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Abra sua caixa de avisos para conferir as novidades."
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:bell",
+          "command": "avisos"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_old_central",
+      "title": "Central",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Acesse as abas e os serviços disponíveis na Central do Treinador."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Ela reúne atalhos para acompanhar sua aventura e usar serviços."
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "minecraft:book",
+          "action": "bigminecraftaddons:legacy_central"
+        }
+      ]
+    },
+    {
+      "id": "bigminecraftaddons:info_pokemarket",
+      "title": "PokéMarket",
+      "orientation": "portrait",
+      "elements": [
+        {
+          "id": "about",
+          "kind": "text",
+          "label": "O que é",
+          "value": "Compre, venda ou troque Pokémon com outros jogadores. Cada vendedor define o preço do seu anúncio."
+        },
+        {
+          "id": "how",
+          "kind": "text",
+          "label": "Como funciona",
+          "value": "Confira espécie, nível, IVs perfeitos e valor antes de confirmar. Pokémon recebidos ficam disponíveis para retirada."
+        },
+        {
+          "id": "travel",
+          "kind": "button",
+          "label": "Ir ao Mercado",
+          "command": "warp lojas"
+        },
+        {
+          "id": "open",
+          "kind": "button",
+          "label": "Abrir",
+          "icon": "cobblemon:poke_ball",
+          "command": "pokemarket"
+        }
+      ]
+    }
+  ]
+}
