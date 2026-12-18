@@ -6,7 +6,7 @@ Para ativar a trilha do servidor, instale o BigMinecraftAddons 0.8.3 no servidor
 
 O jogo mostra a missão de Lia na chegada. Fale com ela, abra **B → Jornada**, visite o sineiro e o laboratório, escolha o inicial com **M** e fale com a enfermeira. Capture um selvagem depois da visita ao Centro Pokémon. O banco, as lojas, os contratos, a estação e a Casa das Caixas são visitas opcionais em **B → Conhecer o Porto**.
 
-O botão **Fixar** permite priorizar uma tarefa. Desafixar pausa a orientação daquela etapa. Até a licença, a rota volta no próximo objetivo. Depois, escolha sua tarefa. Use /rota para retomar a campanha. A missão de licença exige sete espaços vazios no inventário para entregar o kit.
+O botão **Fixar** permite priorizar uma tarefa. Desafixar pausa a orientação daquela etapa. Até a licença, a rota volta no próximo objetivo. Depois, escolha sua tarefa. Use /rota para retomar a campanha. A missão de licença exige oito espaços vazios no inventário para entregar o kit e a mochila.
 
 ## Falas dos guias
 

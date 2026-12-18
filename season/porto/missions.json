@@ -259,7 +259,7 @@
       "id": "licenca_porto",
       "title": "Receba a Licença de Explorador",
       "group": "league",
-      "hint": "Libere 7 espaços na mochila e fale com a pesquisadora em /warp laboratorio. A licença libera o mundo. Se faltar espaço, volte ao balcão.",
+      "hint": "Deixe 8 espaços livres no inventário e fale com a pesquisadora em /warp laboratorio. Receba sua mochila e a licença para explorar o mundo.",
       "requires": [
         "insignia_planta"
       ],

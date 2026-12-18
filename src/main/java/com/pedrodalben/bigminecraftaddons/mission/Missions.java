@@ -325,8 +325,13 @@ public final class Missions {
         if (npc.equals("p02") && service.catalog.fixedById.containsKey("licenca_porto")
                 && service.catalog.complete(state,"insignia_planta") && !service.catalog.complete(state,"licenca_porto")) {
             if (JourneyBridge.inExpedition(player)) return true;
-            if (player.getInventory().items.stream().filter(ItemStack::isEmpty).count()<7) {
-                npcSpeech(player, DialogueTexts.text("visita.p02.sem_espaco", "§eFalta espaço para o kit de exploração. Abra o inventário com E e deixe 7 espaços vazios entre a barra rápida e o inventário principal. Depois, fale comigo de novo para receber a licença."));
+            if (player.getInventory().items.stream().filter(ItemStack::isEmpty).count()<8) {
+                npcSpeech(player, DialogueTexts.text("visita.p02.sem_espaco", "§eFalta espaço para o kit de exploração. Abra o inventário com E e deixe 8 espaços vazios entre a barra rápida e o inventário principal. Depois, fale comigo de novo para receber a licença."));
+                return true;
+            }
+            var backpackId = ResourceLocation.parse("sophisticatedbackpacks:backpack");
+            if (!BuiltInRegistries.ITEM.containsKey(backpackId)) {
+                npcSpeech(player, "§eA mochila do kit de exploração está indisponível. Procure a equipe do servidor e volte para receber sua licença.");
                 return true;
             }
             if (!recordMilestone(player,"licenca_porto")) return true;
@@ -334,7 +339,8 @@ public final class Missions {
                     new ItemStack(net.minecraft.world.item.Items.IRON_AXE), new ItemStack(net.minecraft.world.item.Items.IRON_SHOVEL),
                     new ItemStack(net.minecraft.world.item.Items.WHITE_BED),
                     new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("cobblemon:poke_ball")),8),
-                    new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("cobblemon:potion")),3)))
+                    new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse("cobblemon:potion")),3),
+                    new ItemStack(BuiltInRegistries.ITEM.get(backpackId))))
                 player.getInventory().placeItemBackInInventory(item);
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal("§bLicença de Explorador • /rtp")));
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal("§6Mundo aberto desbloqueado!")));
