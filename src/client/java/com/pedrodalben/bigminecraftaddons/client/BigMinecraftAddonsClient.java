@@ -33,6 +33,7 @@ public final class BigMinecraftAddonsClient implements ClientModInitializer {
         }
 
         MissionClient.init();
+        com.pedrodalben.bigminecraftaddons.client.dialogue.DialogueClient.init();
         ExpeditionKey.init();
         ExpeditionItems.init();
         ExpeditionSkins.init();

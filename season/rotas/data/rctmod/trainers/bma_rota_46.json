@@ -1,0 +1,29 @@
+{
+  "name": "Guardião das Cinzas",
+  "team": [
+    {
+      "species": "ninetales",
+      "level": 89
+    },
+    {
+      "species": "venusaur",
+      "level": 89
+    },
+    {
+      "species": "arcanine",
+      "level": 89
+    },
+    {
+      "species": "torkoal",
+      "level": 89
+    },
+    {
+      "species": "charizard",
+      "level": 90
+    },
+    {
+      "species": "volcarona",
+      "level": 91
+    }
+  ]
+}

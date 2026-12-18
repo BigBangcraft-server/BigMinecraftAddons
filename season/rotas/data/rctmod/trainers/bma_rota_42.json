@@ -1,0 +1,29 @@
+{
+  "name": "Sofia",
+  "team": [
+    {
+      "species": "raichu",
+      "level": 82
+    },
+    {
+      "species": "pelipper",
+      "level": 82
+    },
+    {
+      "species": "ludicolo",
+      "level": 82
+    },
+    {
+      "species": "tentacruel",
+      "level": 82
+    },
+    {
+      "species": "azumarill",
+      "level": 83
+    },
+    {
+      "species": "quagsire",
+      "level": 84
+    }
+  ]
+}

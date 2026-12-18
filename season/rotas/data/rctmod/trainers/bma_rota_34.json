@@ -1,0 +1,25 @@
+{
+  "name": "Enzo",
+  "team": [
+    {
+      "species": "roselia",
+      "level": 67
+    },
+    {
+      "species": "noctowl",
+      "level": 67
+    },
+    {
+      "species": "heracross",
+      "level": 67
+    },
+    {
+      "species": "leafeon",
+      "level": 68
+    },
+    {
+      "species": "ninetales",
+      "level": 69
+    }
+  ]
+}

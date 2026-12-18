@@ -1,0 +1,21 @@
+{
+  "name": "Cora",
+  "team": [
+    {
+      "species": "gallade",
+      "level": 61
+    },
+    {
+      "species": "roselia",
+      "level": 61
+    },
+    {
+      "species": "noctowl",
+      "level": 62
+    },
+    {
+      "species": "heracross",
+      "level": 63
+    }
+  ]
+}

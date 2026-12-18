@@ -1,0 +1,17 @@
+{
+  "name": "Igor",
+  "team": [
+    {
+      "species": "graveler",
+      "level": 38
+    },
+    {
+      "species": "machoke",
+      "level": 39
+    },
+    {
+      "species": "skarmory",
+      "level": 40
+    }
+  ]
+}

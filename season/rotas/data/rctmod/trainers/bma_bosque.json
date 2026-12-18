@@ -3,15 +3,11 @@
   "team": [
     {
       "species": "oddish",
-      "level": 18
+      "level": 12
     },
     {
       "species": "deerling",
-      "level": 19
-    },
-    {
-      "species": "ivysaur",
-      "level": 20
+      "level": 14
     }
   ]
 }

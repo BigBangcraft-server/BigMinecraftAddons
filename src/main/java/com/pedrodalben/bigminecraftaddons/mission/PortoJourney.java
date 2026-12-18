@@ -38,7 +38,7 @@ public final class PortoJourney {
     }
 
     public static String tale(String id) {
-        return switch (id) {
+        String fallback = switch (id) {
             case "porto_dungeon" -> "Faroleiro • Na noite da neblina, acendi o Farol e cinco luzes me responderam. Todas do lado de terra.";
             case "rota_04" -> "Bia • Minha avó deixa uma lamparina na janela quando alguém sai pra treinar.";
             case "rota_15" -> "Luna • Do alto, vi as janelas piscarem. Três vezes depressa, duas bem devagar.";
@@ -54,5 +54,6 @@ public final class PortoJourney {
             case "rota_54" -> "Campeã • Quando você chegou, alguém te mostrou o caminho. Se acender uma luz na sua janela, alguém saberá que pode bater à porta.";
             default -> "";
         };
+        return DialogueTexts.text("historia." + id, fallback);
     }
 }

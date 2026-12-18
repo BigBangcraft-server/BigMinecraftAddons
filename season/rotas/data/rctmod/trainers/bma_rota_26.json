@@ -1,0 +1,21 @@
+{
+  "name": "Liz",
+  "team": [
+    {
+      "species": "donphan",
+      "level": 57
+    },
+    {
+      "species": "rapidash",
+      "level": 57
+    },
+    {
+      "species": "luxray",
+      "level": 58
+    },
+    {
+      "species": "krokorok",
+      "level": 59
+    }
+  ]
+}

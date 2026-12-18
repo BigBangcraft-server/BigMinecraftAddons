@@ -1,0 +1,21 @@
+{
+  "name": "Nara",
+  "team": [
+    {
+      "species": "ludicolo",
+      "level": 52
+    },
+    {
+      "species": "tentacruel",
+      "level": 52
+    },
+    {
+      "species": "azumarill",
+      "level": 53
+    },
+    {
+      "species": "quagsire",
+      "level": 54
+    }
+  ]
+}

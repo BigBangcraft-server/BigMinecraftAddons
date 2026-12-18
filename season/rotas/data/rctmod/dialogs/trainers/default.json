@@ -1,0 +1,126 @@
+{
+  "low_level_cap": [
+    {
+      "translatable": "Avance na Jornada para aumentar seu limite de treino antes deste desafio."
+    }
+  ],
+  "missing_pokemon": [
+    {
+      "translatable": "Você precisa de um Pokémon capaz de lutar na equipe."
+    }
+  ],
+  "missing_required_series": [
+    {
+      "translatable": "Conclua a série anterior antes de me desafiar."
+    }
+  ],
+  "missing_required_trainer": [
+    {
+      "translatable": "Antes de me desafiar, vença o treinador necessário."
+    }
+  ],
+  "missing_required_trainer_champ": [
+    {
+      "translatable": "Antes deste desafio, vença o campeão necessário."
+    }
+  ],
+  "missing_required_trainer_e4": [
+    {
+      "translatable": "Antes deste desafio, conclua a Elite necessária."
+    }
+  ],
+  "missing_required_trainer_leader": [
+    {
+      "translatable": "Antes deste desafio, conquiste as insígnias necessárias."
+    }
+  ],
+  "missing_required_trainer_light_of_ruin": [
+    {
+      "translatable": "Antes de me desafiar, conclua o encontro necessário."
+    }
+  ],
+  "missing_required_trainer_rival": [
+    {
+      "translatable": "Antes de me desafiar, vença o rival necessário."
+    }
+  ],
+  "missing_required_trainer_team_galactic": [
+    {
+      "translatable": "Antes de me desafiar, conclua o encontro necessário."
+    }
+  ],
+  "missing_required_trainer_team_rocket": [
+    {
+      "translatable": "Antes de me desafiar, conclua o encontro necessário."
+    }
+  ],
+  "missing_required_trainer_team_shadow": [
+    {
+      "translatable": "Antes de me desafiar, conclua o encontro necessário."
+    }
+  ],
+  "on_battle_lost": [
+    {
+      "translatable": "Você venceu! Foi uma boa batalha."
+    },
+    {
+      "translatable": "Muito bem! Sua equipe lutou com coragem."
+    }
+  ],
+  "on_battle_start": [
+    {
+      "translatable": "Vamos batalhar!"
+    },
+    {
+      "translatable": "Sua equipe está pronta? Vamos lá!"
+    }
+  ],
+  "on_battle_won": [
+    {
+      "translatable": "Desta vez, a vitória foi minha. Continue treinando!"
+    },
+    {
+      "translatable": "Boa batalha! Volte quando quiser tentar de novo."
+    }
+  ],
+  "on_cooldown": [
+    {
+      "translatable": "Aguarde um pouco antes de uma nova batalha."
+    }
+  ],
+  "over_level_cap": [
+    {
+      "translatable": "Há Pokémon acima do seu limite de treino. Guarde-os no PC antes de lutar."
+    }
+  ],
+  "player_busy": [
+    {
+      "translatable": "Termine sua batalha atual antes de começar outra."
+    }
+  ],
+  "trainer_busy": [
+    {
+      "translatable": "Estou em batalha agora. Aguarde um momento."
+    }
+  ],
+  "trainer_lost": [
+    {
+      "translatable": "Você já me venceu. Que tal uma revanche?"
+    }
+  ],
+  "trainer_won": [
+    {
+      "translatable": "Já batalhamos antes. Vamos tentar outra vez?"
+    }
+  ],
+  "unknown_reason": [
+    {
+      "translatable": "Não consegui iniciar a batalha. Tente novamente ou avise a equipe."
+    }
+  ],
+  "wrong_series": [
+    {
+      "translatable": "Comece a série de treinadores necessária antes deste desafio."
+    }
+  ]
+}

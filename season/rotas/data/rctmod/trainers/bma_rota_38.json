@@ -1,0 +1,25 @@
+{
+  "name": "Bruno",
+  "team": [
+    {
+      "species": "machoke",
+      "level": 74
+    },
+    {
+      "species": "skarmory",
+      "level": 74
+    },
+    {
+      "species": "gliscor",
+      "level": 74
+    },
+    {
+      "species": "magnezone",
+      "level": 75
+    },
+    {
+      "species": "mamoswine",
+      "level": 76
+    }
+  ]
+}

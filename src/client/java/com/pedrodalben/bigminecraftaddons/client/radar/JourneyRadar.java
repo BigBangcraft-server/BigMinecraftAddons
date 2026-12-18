@@ -5,9 +5,9 @@ import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import com.pedrodalben.bigminecraftaddons.client.mission.ObjectiveHud;
 import com.pedrodalben.bigminecraftaddons.radar.RadarPolicy.Signal;
 import com.pedrodalben.bigminecraftaddons.client.mission.MissionTrail;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import journeymap.api.v2.client.IClientAPI;
 import journeymap.api.v2.client.IClientPlugin;
 import journeymap.api.v2.client.display.Context;
@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
 public final class JourneyRadar implements IClientPlugin {
     // JourneyMap can refresh contacts several seconds apart. Never enumerate the world ourselves.
     private static final long CONTACT_TTL = 4_500_000_000L;
-    private final Map<UUID, Contact> contacts = new HashMap<>();
+    private final Map<UUID, Contact> contacts = new ConcurrentHashMap<>();
     private RadarIcons icons;
     private IClientAPI api;
     private boolean reportedError;
@@ -107,8 +107,10 @@ public final class JourneyRadar implements IClientPlugin {
 
     private void clear() {
         updateGoal(null);
-        contacts.values().forEach(Contact::hide);
+        // JourneyMap may synchronously publish another radar update while an overlay is removed.
+        var previous = java.util.List.copyOf(contacts.values());
         contacts.clear();
+        previous.forEach(Contact::hide);
     }
 
     private void tick(Minecraft client) {
@@ -119,17 +121,22 @@ public final class JourneyRadar implements IClientPlugin {
         updateGoal(MissionTrail.focus());
         var now = System.nanoTime();
         double scale = client.getWindow().getGuiScale();
-        contacts.values().removeIf(contact -> {
+        // Drawing or hiding a marker can reenter the JourneyMap event callback on this thread.
+        // Iterate a snapshot rather than mutating a live HashMap iterator from the callback.
+        for (var entry : java.util.List.copyOf(contacts.entrySet())) {
+            var contact = entry.getValue();
+            if (contacts.get(entry.getKey()) != contact) continue;
             var pokemon = contact.entity;
             if (pokemon.isRemoved() || pokemon.level() != client.level || now - contact.lastSeen > CONTACT_TTL
                     || pokemon.isInvisibleTo(client.player)) {
+                contacts.remove(entry.getKey(), contact);
                 contact.hide();
-                return true;
+                continue;
             }
             var signal = RadarClient.signal(pokemon);
             if (signal == Signal.HIDDEN) {
                 contact.hide();
-                return false;
+                continue;
             }
             var sprite = RadarIcons.UNKNOWN;
             if (signal == Signal.SPECIES) {
@@ -140,8 +147,7 @@ public final class JourneyRadar implements IClientPlugin {
                 }
             }
             contact.draw(sprite, scale);
-            return false;
-        });
+        }
     }
 
     private final class Contact {

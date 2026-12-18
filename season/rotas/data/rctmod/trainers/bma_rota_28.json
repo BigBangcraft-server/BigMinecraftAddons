@@ -1,0 +1,21 @@
+{
+  "name": "Ravi",
+  "team": [
+    {
+      "species": "mamoswine",
+      "level": 60
+    },
+    {
+      "species": "graveler",
+      "level": 60
+    },
+    {
+      "species": "machoke",
+      "level": 61
+    },
+    {
+      "species": "skarmory",
+      "level": 62
+    }
+  ]
+}

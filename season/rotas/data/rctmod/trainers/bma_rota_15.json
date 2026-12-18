@@ -1,0 +1,17 @@
+{
+  "name": "Luna",
+  "team": [
+    {
+      "species": "skarmory",
+      "level": 42
+    },
+    {
+      "species": "lucario",
+      "level": 43
+    },
+    {
+      "species": "golem",
+      "level": 44
+    }
+  ]
+}

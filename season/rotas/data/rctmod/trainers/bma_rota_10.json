@@ -1,0 +1,17 @@
+{
+  "name": "Kai",
+  "team": [
+    {
+      "species": "poliwhirl",
+      "level": 33
+    },
+    {
+      "species": "floatzel",
+      "level": 34
+    },
+    {
+      "species": "raichu",
+      "level": 35
+    }
+  ]
+}

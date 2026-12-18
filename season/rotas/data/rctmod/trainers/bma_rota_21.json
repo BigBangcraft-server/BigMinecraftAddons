@@ -1,0 +1,21 @@
+{
+  "name": "Pedro",
+  "team": [
+    {
+      "species": "scizor",
+      "level": 51
+    },
+    {
+      "species": "donphan",
+      "level": 51
+    },
+    {
+      "species": "rapidash",
+      "level": 52
+    },
+    {
+      "species": "luxray",
+      "level": 53
+    }
+  ]
+}

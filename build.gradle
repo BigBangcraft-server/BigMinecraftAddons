@@ -73,7 +73,6 @@ dependencies {
     // Cobblemon's battle engine also needs ICU4J on the dedicated server.
     minecraftServerRuntimeLibraries "com.ibm.icu:icu4j:${cobblemon_icu_version}"
 
-    testImplementation sourceSets.client.output
     testImplementation platform("org.junit:junit-bom:${junit_version}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -119,6 +118,7 @@ tasks.named('test') {
 }
 
 processResources {
+    from('season/porto/porto.tsv') { into 'assets/bigminecraftaddons' }
     def metadata = [
         version: project.version,
         minecraft_version: project.minecraft_version,
@@ -169,7 +169,9 @@ tasks.register('journeyPack', Zip) {
     }
     from('season/porto/missions.json') {
         into 'modelos/servidor/config/bigminecraftaddons'
-        rename { 'missions.json' }
+    }
+    from('season/porto/dialogos.json') {
+        into 'modelos/servidor/config/bigminecraftaddons'
     }
     from('docs') {
         into 'docs'
@@ -184,10 +186,8 @@ tasks.register('journeyPack', Zip) {
     from('LICENSE')
 }
 
-processClientResources {
-    from('season/porto/porto.tsv') { into 'assets/bigminecraftaddons' }
-}
-
 processTestResources {
     from('season/porto/missions.json') { into 'porto' }
+    from('season/porto/dialogos.json') { into 'porto' }
+    from('season/rotas/data/rctmod/dialogs/trainers/default.json') { into 'rctmod/dialogs/trainers' }
 }

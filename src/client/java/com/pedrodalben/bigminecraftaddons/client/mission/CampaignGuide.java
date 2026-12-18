@@ -123,6 +123,7 @@ public final class CampaignGuide {
         for (var e : entries) if (e.id().equals(manual) && pending(e)) return e;
         manual = "";
         for (var e : entries) if (story(e)) return pending(e) ? e : null;
-        return null;
+        // Removing the preferred manual pin restores the most recent remaining pin.
+        return entries.stream().filter(CampaignGuide::pending).reduce((a, b) -> b).orElse(null);
     }
 }

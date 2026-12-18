@@ -1,0 +1,29 @@
+{
+  "name": "Guardiã da Aurora",
+  "team": [
+    {
+      "species": "abomasnow",
+      "level": 90
+    },
+    {
+      "species": "froslass",
+      "level": 90
+    },
+    {
+      "species": "milotic",
+      "level": 90
+    },
+    {
+      "species": "gardevoir",
+      "level": 90
+    },
+    {
+      "species": "glaceon",
+      "level": 91
+    },
+    {
+      "species": "mamoswine",
+      "level": 92
+    }
+  ]
+}

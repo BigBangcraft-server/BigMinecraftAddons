@@ -34,6 +34,8 @@ public final class MissionClient {
 
     private MissionClient() {}
 
+    private static MissionPackets.TrailFocus trailFocus;
+    private static String sentSelection;
     private static MissionPackets.Trail trail;
     public static MissionPackets.Trail trail() { return trail; }
 
@@ -49,6 +51,8 @@ public final class MissionClient {
                 rewardLanguage = ClientLanguage.loadFrom(resources, List.of("pt_br"), false);
             }
         });
+        ClientPlayNetworking.registerGlobalReceiver(MissionPackets.TrailFocus.TYPE,
+                (packet, context) -> trailFocus = packet);
         ClientPlayNetworking.registerGlobalReceiver(MissionPackets.Trail.TYPE, (packet, context) -> trail = packet);
         ClientPlayNetworking.registerGlobalReceiver(MissionPackets.ServerStatus.TYPE,
                 (packet, context) -> serverStatus = packet);
@@ -90,6 +94,8 @@ public final class MissionClient {
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             trail = null;
+            trailFocus = null;
+            sentSelection = null;
             watching = false;
             hudWatching = false;
             lastRequest = 0;
@@ -107,6 +113,28 @@ public final class MissionClient {
         if (node != null && node.getChild(action.split(" ")[0]) != null) {
             connection.sendCommand("orientacao " + action);
         }
+    }
+
+    static boolean serverTrail() {
+        return Minecraft.getInstance().getConnection() != null
+                && ClientPlayNetworking.canSend(MissionPackets.TrailSelection.TYPE);
+    }
+
+    static MissionPackets.TrailFocus trailFocus() {
+        return trailFocus;
+    }
+
+    static void selectTrail(MissionPackets.Entry entry) {
+        if (!serverTrail()) {
+            sentSelection = null;
+            trailFocus = null;
+            return;
+        }
+        String id = entry == null || entry.daily() || !CampaignGuide.pending(entry) ? "" : entry.id();
+        if (id.equals(sentSelection)) return;
+        sentSelection = id;
+        trailFocus = null;
+        ClientPlayNetworking.send(new MissionPackets.TrailSelection(id));
     }
 
     public static boolean supported() {
@@ -143,6 +171,8 @@ public final class MissionClient {
 
     // A proxy transfer can replace ClientLevel without disconnecting the TCP connection.
     static void refreshWorld() {
+        sentSelection = null;
+        trailFocus = null;
         board = null;
         serverStatus = null;
         hudWatching = false;

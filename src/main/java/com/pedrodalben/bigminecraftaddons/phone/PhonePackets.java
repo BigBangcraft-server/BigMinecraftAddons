@@ -18,6 +18,7 @@ public final class PhonePackets {
         PayloadTypeRegistry.playS2C().register(Unavailable.TYPE, Unavailable.CODEC);
         PayloadTypeRegistry.playS2C().register(Legacy.TYPE, Legacy.CODEC);
         PayloadTypeRegistry.playS2C().register(LegacyV2.TYPE, LegacyV2.CODEC);
+        PayloadTypeRegistry.playS2C().register(Journey.TYPE, Journey.CODEC);
         PayloadTypeRegistry.playS2C().register(GridCapability.TYPE, GridCapability.CODEC);
         PayloadTypeRegistry.playS2C().register(ComponentCapability.TYPE, ComponentCapability.CODEC);
         PayloadTypeRegistry.playC2S().register(Activate.TYPE, Activate.CODEC);
@@ -112,6 +113,13 @@ public final class PhonePackets {
         static final StreamCodec<FriendlyByteBuf, LegacyV2> CODEC = StreamCodec.of(
                 (buf, packet) -> buf.writeUtf(packet.origin, 36), buf -> new LegacyV2(buf.readUtf(36)));
         @Override public Type<LegacyV2> type() { return TYPE; }
+    }
+
+    public record Journey(String origin) implements CustomPacketPayload {
+        public static final Type<Journey> TYPE = new Type<>(BigMinecraftAddons.id("phone/journey_v1"));
+        static final StreamCodec<FriendlyByteBuf, Journey> CODEC = StreamCodec.of(
+                (buf, packet) -> buf.writeUtf(packet.origin, 36), buf -> new Journey(buf.readUtf(36)));
+        @Override public Type<Journey> type() { return TYPE; }
     }
 
     /** Negotiated by registration, without sending an extra packet. */

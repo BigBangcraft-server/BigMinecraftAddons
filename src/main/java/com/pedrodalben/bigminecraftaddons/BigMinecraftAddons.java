@@ -64,6 +64,7 @@ public final class BigMinecraftAddons implements ModInitializer {
         com.pedrodalben.bigminecraftaddons.tutorial.Tutorials.init();
         DungeonDisplay.register();
         Missions.init();
+        com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions.init();
         TrainerProfiles.init();
         WeeklyHunts.init();
         TrainerInbox.init();

@@ -32,8 +32,8 @@ final class Porto {
         return npc != null && ("spawn".equals(npc) || npc.matches("p0[1-3]") || !PortoJourney.visits(npc).isEmpty());
     }
     static String dialogue(String npc) {
-        return switch (npc) {
-            case "spawn" -> "Lia • Aqui você pode construir uma casa e treinar uma equipe para a Liga. Aperte B e abra Jornada para encontrar o Sineiro.";
+        String fallback = switch (npc) {
+            case "spawn" -> "Aqui você pode construir uma casa e treinar uma equipe para a Liga. Aperte B e abra Jornada para encontrar o Sineiro.";
             case "p01" -> "Iniciante é sua graduação. Sua primeira captura da Jornada libera Aprendiz. O limite de treino começa em 10. Procure a pesquisadora no laboratório.";
             case "p02" -> "Pressione M para escolher seu primeiro parceiro. Depois, use /warp centro e fale com a enfermeira.";
             case "p06" -> "Aqui você pode ver os prêmios das caixas antes de abrir uma. A chave do Farol é diferente. O comandante da estação vai explicar.";
@@ -45,5 +45,6 @@ final class Porto {
             case "p04" -> "Confira a cotação antes de trocar CobbleDollars por coins. Você pode consultar os preços sem fechar a troca.";
             default -> "";
         };
+        return DialogueTexts.text("visita." + npc, fallback);
     }
 }

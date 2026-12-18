@@ -1,0 +1,25 @@
+{
+  "name": "Caio",
+  "team": [
+    {
+      "species": "luxray",
+      "level": 70
+    },
+    {
+      "species": "krokorok",
+      "level": 70
+    },
+    {
+      "species": "houndoom",
+      "level": 70
+    },
+    {
+      "species": "scizor",
+      "level": 71
+    },
+    {
+      "species": "donphan",
+      "level": 72
+    }
+  ]
+}

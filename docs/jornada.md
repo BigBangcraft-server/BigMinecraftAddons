@@ -60,7 +60,7 @@ Configure as arenas, os eventos e a zona de pesca no servidor de testes. Os resu
 
 ### Montagem do mapa
 
-A chegada do Porto usa o clique no NPC virtual de Lia, com BigMonNPCs 1.3.0 e o [catálogo do Porto](../season/porto/README.md). Remova as antigas entidades bma_guia e bma_guia_txt. Preserve o marco bma_serra_marco para a exploração da Serra.
+A chegada do Porto usa o clique no NPC virtual de Lia, com BigMonNPCs 1.3.1 e o [catálogo do Porto](../season/porto/README.md). Remova as antigas entidades bma_guia e bma_guia_txt. Preserve o marco bma_serra_marco para a exploração da Serra.
 
 Instale como entidades persistentes apenas os sete treinadores do Porto e os cinco da Liga. As coordenadas zero em route.json identificam encontros naturais. Verifique duplicatas antes de usar o comando do RCT.
 

@@ -1,0 +1,22 @@
+{
+  "type": "normal",
+  "battleCooldownTicks": 0,
+  "maxTrainerDefeats": -1,
+  "maxTrainerWins": -1,
+  "optional": false,
+  "spawnWeightFactor": 1.0,
+  "requiredDefeats": [
+    [
+      "bma_basalto"
+    ]
+  ],
+  "forceBattleOnSight": false,
+  "series": [
+    "bigmoncraft"
+  ],
+  "relativeLevelCap": 0,
+  "biomeTagWhitelist": [
+    "is_plains",
+    "is_forest"
+  ]
+}

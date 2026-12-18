@@ -1,0 +1,17 @@
+{
+  "name": "Dara",
+  "team": [
+    {
+      "species": "leafeon",
+      "level": 45
+    },
+    {
+      "species": "scyther",
+      "level": 46
+    },
+    {
+      "species": "ninetales",
+      "level": 47
+    }
+  ]
+}

@@ -3,15 +3,11 @@
   "team": [
     {
       "species": "psyduck",
-      "level": 11
-    },
-    {
-      "species": "buizel",
-      "level": 12
+      "level": 8
     },
     {
       "species": "poliwag",
-      "level": 13
+      "level": 10
     }
   ]
 }

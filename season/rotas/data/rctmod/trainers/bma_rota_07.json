@@ -1,0 +1,17 @@
+{
+  "name": "Ciro",
+  "team": [
+    {
+      "species": "ponyta",
+      "level": 28
+    },
+    {
+      "species": "sandshrew",
+      "level": 29
+    },
+    {
+      "species": "growlithe",
+      "level": 30
+    }
+  ]
+}

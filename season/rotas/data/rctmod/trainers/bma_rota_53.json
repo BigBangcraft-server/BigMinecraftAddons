@@ -1,0 +1,29 @@
+{
+  "name": "Elite 4 • Draco",
+  "team": [
+    {
+      "species": "flygon",
+      "level": 96
+    },
+    {
+      "species": "kingdra",
+      "level": 96
+    },
+    {
+      "species": "altaria",
+      "level": 96
+    },
+    {
+      "species": "salamence",
+      "level": 96
+    },
+    {
+      "species": "garchomp",
+      "level": 97
+    },
+    {
+      "species": "dragonite",
+      "level": 98
+    }
+  ]
+}

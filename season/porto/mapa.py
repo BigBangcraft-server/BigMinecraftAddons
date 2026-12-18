@@ -53,6 +53,8 @@ def destinations():
         assert key not in targets and len(fields) == 5, key
         targets[key] = tuple(map(int, fields))
     targets['licenca_porto'] = targets['porto_p02']
+    targets['porto_dungeon'] = targets['farol_facil']
+    targets['porto_safari'] = targets['safari']
     targets['mercado'] = targets['porto_p09']
     targets['cambio'] = targets['porto_p04']
     targets['farol_primeira_chave'] = targets['insignia_agua']

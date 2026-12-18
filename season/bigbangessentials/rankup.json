@@ -125,7 +125,7 @@
       "enabled": true,
       "display-name": "&6Veterano",
       "description": [
-        "Conquiste seis insígnias e vença Maré Alta e Guarda do Pátio no nível 50."
+        "Após obter a licença, vença 15 treinadores no mundo e libere o limite 50."
       ],
       "icon": {
         "item": "minecraft:spyglass"
@@ -144,7 +144,7 @@
             "id": "jornada_veterano",
             "display-name": "&eVeterano",
             "description": [
-              "Conquiste seis insígnias e vença Maré Alta e Guarda do Pátio no nível 50."
+              "Após obter a licença, vença 15 treinadores no mundo e libere o limite 50."
             ],
             "type": "advancement",
             "target": 1,

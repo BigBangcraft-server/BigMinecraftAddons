@@ -1,0 +1,25 @@
+{
+  "name": "Rosa",
+  "team": [
+    {
+      "species": "quagsire",
+      "level": 72
+    },
+    {
+      "species": "raichu",
+      "level": 72
+    },
+    {
+      "species": "pelipper",
+      "level": 72
+    },
+    {
+      "species": "ludicolo",
+      "level": 73
+    },
+    {
+      "species": "tentacruel",
+      "level": 74
+    }
+  ]
+}

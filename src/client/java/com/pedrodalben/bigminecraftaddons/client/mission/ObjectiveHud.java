@@ -145,6 +145,7 @@ public final class ObjectiveHud {
                 progress = null;
                 entries = List.of();
                 target = null;
+                MissionClient.selectTrail(null);
                 MissionTrail.reset();
                 return;
             }
@@ -153,8 +154,11 @@ public final class ObjectiveHud {
             if (retained != settings) apply(retained);
             else refreshEntries();
         }
-        MissionTrail.tick(client, settings.visible() ? target : null);
-        if (describeRoute && displayed!=null) {
+        var selection = settings.visible() && !ExpeditionHud.active() ? target : null;
+        MissionClient.selectTrail(selection);
+        MissionTrail.tick(client, selection);
+        if (describeRoute && displayed!=null && (!MissionClient.serverTrail() || selection == null
+                || !CampaignGuide.pending(selection) || MissionClient.trailFocus() != null)) {
             describeRoute=false;
             var focus=MissionTrail.focus();
             String hint=focus!=null ? focus.title()+" • "+focus.pos().toShortString()

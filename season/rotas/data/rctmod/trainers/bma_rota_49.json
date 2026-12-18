@@ -1,0 +1,29 @@
+{
+  "name": "Guardiã do Abismo",
+  "team": [
+    {
+      "species": "umbreon",
+      "level": 92
+    },
+    {
+      "species": "toxicroak",
+      "level": 92
+    },
+    {
+      "species": "crobat",
+      "level": 92
+    },
+    {
+      "species": "gengar",
+      "level": 92
+    },
+    {
+      "species": "spiritomb",
+      "level": 93
+    },
+    {
+      "species": "tyranitar",
+      "level": 94
+    }
+  ]
+}

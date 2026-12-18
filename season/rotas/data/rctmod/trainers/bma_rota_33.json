@@ -1,0 +1,25 @@
+{
+  "name": "Isa",
+  "team": [
+    {
+      "species": "graveler",
+      "level": 66
+    },
+    {
+      "species": "machoke",
+      "level": 66
+    },
+    {
+      "species": "skarmory",
+      "level": 66
+    },
+    {
+      "species": "gliscor",
+      "level": 67
+    },
+    {
+      "species": "magnezone",
+      "level": 68
+    }
+  ]
+}

@@ -3,6 +3,8 @@ package com.pedrodalben.bigminecraftaddons.mission;
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -14,12 +16,30 @@ public final class MissionPackets {
     private MissionPackets() {}
 
     static void register() {
+        PayloadTypeRegistry.playC2S().register(TrailSelection.TYPE, TrailSelection.CODEC);
+        PayloadTypeRegistry.playS2C().register(TrailFocus.TYPE, TrailFocus.CODEC);
         PayloadTypeRegistry.playC2S().register(Watch.TYPE, Watch.CODEC);
         PayloadTypeRegistry.playC2S().register(Claim.TYPE, Claim.CODEC);
         PayloadTypeRegistry.playC2S().register(HudWatch.TYPE, HudWatch.CODEC);
         PayloadTypeRegistry.playS2C().register(Trail.TYPE, Trail.CODEC);
         PayloadTypeRegistry.playS2C().register(Board.TYPE, Board.CODEC);
         PayloadTypeRegistry.playS2C().register(ServerStatus.TYPE, ServerStatus.CODEC);
+    }
+
+    /** Empty id clears the player's current selection, including a paused automatic objective. */
+    public record TrailSelection(String id) implements CustomPacketPayload {
+        public static final Type<TrailSelection> TYPE = new Type<>(BigMinecraftAddons.id("missions/trail_selection_v1"));
+        static final StreamCodec<FriendlyByteBuf, TrailSelection> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(MissionDefinition.MAX_ID_LENGTH), TrailSelection::id, TrailSelection::new);
+        @Override public Type<TrailSelection> type() { return TYPE; }
+    }
+
+    public record TrailFocus(String id, Optional<BlockPos> pos) implements CustomPacketPayload {
+        public static final Type<TrailFocus> TYPE = new Type<>(BigMinecraftAddons.id("missions/trail_focus_v1"));
+        static final StreamCodec<FriendlyByteBuf, TrailFocus> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(MissionDefinition.MAX_ID_LENGTH), TrailFocus::id,
+                ByteBufCodecs.optional(BlockPos.STREAM_CODEC), TrailFocus::pos, TrailFocus::new);
+        @Override public Type<TrailFocus> type() { return TYPE; }
     }
 
     public record ServerStatus(String title, int online, int capacity) implements CustomPacketPayload {

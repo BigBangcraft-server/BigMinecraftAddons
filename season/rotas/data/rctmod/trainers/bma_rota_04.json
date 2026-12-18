@@ -1,0 +1,17 @@
+{
+  "name": "Bia",
+  "team": [
+    {
+      "species": "starly",
+      "level": 23
+    },
+    {
+      "species": "shroomish",
+      "level": 24
+    },
+    {
+      "species": "pikachu",
+      "level": 25
+    }
+  ]
+}

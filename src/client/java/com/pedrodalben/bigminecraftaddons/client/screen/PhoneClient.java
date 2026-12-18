@@ -105,6 +105,12 @@ public final class PhoneClient {
                 }));
         ClientPlayNetworking.registerGlobalReceiver(PhonePackets.Legacy.TYPE, (packet, context) ->
                 context.client().execute(() -> MenuFiles.openLegacyDefault(context.client())));
+        ClientPlayNetworking.registerGlobalReceiver(PhonePackets.Journey.TYPE, (packet, context) ->
+                context.client().execute(() -> {
+                    if (context.client().screen instanceof PhoneScreen screen && screen.session().equals(packet.origin())) {
+                        MenuFiles.openTutorialTab(context.client(), "jornada");
+                    }
+                }));
         ClientPlayNetworking.registerGlobalReceiver(PhonePackets.LegacyV2.TYPE, (packet, context) ->
                 context.client().execute(() -> {
                     if (context.client().screen instanceof PhoneScreen screen && screen.session().equals(packet.origin())) {

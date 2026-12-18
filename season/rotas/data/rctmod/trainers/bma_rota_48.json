@@ -1,0 +1,29 @@
+{
+  "name": "Guardião do Trovão",
+  "team": [
+    {
+      "species": "jolteon",
+      "level": 91
+    },
+    {
+      "species": "skarmory",
+      "level": 91
+    },
+    {
+      "species": "raichu",
+      "level": 91
+    },
+    {
+      "species": "luxray",
+      "level": 91
+    },
+    {
+      "species": "rotom",
+      "level": 92
+    },
+    {
+      "species": "magnezone",
+      "level": 93
+    }
+  ]
+}

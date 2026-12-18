@@ -1,0 +1,29 @@
+{
+  "name": "Mel",
+  "team": [
+    {
+      "species": "heracross",
+      "level": 86
+    },
+    {
+      "species": "leafeon",
+      "level": 86
+    },
+    {
+      "species": "ninetales",
+      "level": 86
+    },
+    {
+      "species": "gallade",
+      "level": 86
+    },
+    {
+      "species": "roselia",
+      "level": 87
+    },
+    {
+      "species": "noctowl",
+      "level": 88
+    }
+  ]
+}

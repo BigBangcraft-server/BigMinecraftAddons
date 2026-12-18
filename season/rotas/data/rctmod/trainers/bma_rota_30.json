@@ -1,0 +1,21 @@
+{
+  "name": "Otto",
+  "team": [
+    {
+      "species": "staraptor",
+      "level": 62
+    },
+    {
+      "species": "breloom",
+      "level": 62
+    },
+    {
+      "species": "jolteon",
+      "level": 63
+    },
+    {
+      "species": "flygon",
+      "level": 64
+    }
+  ]
+}

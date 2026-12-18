@@ -170,6 +170,14 @@ class PortoTest {
         for (String id:PortoJourney.LIGHTS) assertFalse(PortoJourney.tale(id).isEmpty());
     }
 
+    @Test void cardDiscoveryDoesNotAskThePlayerToOpenThePackBeforeItIsRecorded() {
+        var discovery = catalog.fixedById.get("descoberta_p09").hint();
+        var mission = catalog.fixedById.get("cartas").hint();
+        assertTrue(discovery.contains("fechado") && discovery.contains("inventário")
+                && discovery.contains("antes de abri-lo"), discovery);
+        assertTrue(mission.contains("fechado") && mission.contains("antes de abri-lo"), mission);
+    }
+
     @Test void liveBoardRoundtrip() {
         // Exercise large daily descriptions and every campaign checkpoint, including the last
         // locked trainer becoming the active one while the five League hints are retained.

@@ -1,0 +1,17 @@
+{
+  "name": "Lia",
+  "team": [
+    {
+      "species": "sandslash",
+      "level": 32
+    },
+    {
+      "species": "rapidash",
+      "level": 33
+    },
+    {
+      "species": "donphan",
+      "level": 34
+    }
+  ]
+}

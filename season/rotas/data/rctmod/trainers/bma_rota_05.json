@@ -1,0 +1,17 @@
+{
+  "name": "Davi",
+  "team": [
+    {
+      "species": "pidgeotto",
+      "level": 25
+    },
+    {
+      "species": "flaaffy",
+      "level": 26
+    },
+    {
+      "species": "gloom",
+      "level": 27
+    }
+  ]
+}

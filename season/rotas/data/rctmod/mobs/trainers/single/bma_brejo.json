@@ -1,17 +1,18 @@
 {
   "type": "leader",
-  "battleCooldownTicks": 240,
+  "battleCooldownTicks": 0,
   "maxTrainerDefeats": -1,
   "maxTrainerWins": -1,
   "optional": false,
   "spawnWeightFactor": 0.0,
   "requiredDefeats": [
     [
-      "bma_serra"
+      "bma_rota_26"
     ]
   ],
   "forceBattleOnSight": false,
   "series": [
     "bigmoncraft"
-  ]
+  ],
+  "relativeLevelCap": 0
 }

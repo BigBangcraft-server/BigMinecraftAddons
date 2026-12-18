@@ -1,0 +1,29 @@
+{
+  "name": "Tito",
+  "team": [
+    {
+      "species": "jolteon",
+      "level": 78
+    },
+    {
+      "species": "flygon",
+      "level": 78
+    },
+    {
+      "species": "arcanine",
+      "level": 78
+    },
+    {
+      "species": "blissey",
+      "level": 78
+    },
+    {
+      "species": "staraptor",
+      "level": 79
+    },
+    {
+      "species": "breloom",
+      "level": 80
+    }
+  ]
+}

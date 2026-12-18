@@ -1,0 +1,17 @@
+{
+  "name": "Flora",
+  "team": [
+    {
+      "species": "houndour",
+      "level": 30
+    },
+    {
+      "species": "rhyhorn",
+      "level": 31
+    },
+    {
+      "species": "krokorok",
+      "level": 32
+    }
+  ]
+}

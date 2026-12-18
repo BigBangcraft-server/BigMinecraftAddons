@@ -1,0 +1,29 @@
+{
+  "name": "Tom",
+  "team": [
+    {
+      "species": "skarmory",
+      "level": 84
+    },
+    {
+      "species": "gliscor",
+      "level": 84
+    },
+    {
+      "species": "magnezone",
+      "level": 84
+    },
+    {
+      "species": "mamoswine",
+      "level": 84
+    },
+    {
+      "species": "graveler",
+      "level": 85
+    },
+    {
+      "species": "machoke",
+      "level": 86
+    }
+  ]
+}

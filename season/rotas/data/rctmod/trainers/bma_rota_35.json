@@ -1,0 +1,25 @@
+{
+  "name": "Jade",
+  "team": [
+    {
+      "species": "breloom",
+      "level": 68
+    },
+    {
+      "species": "jolteon",
+      "level": 68
+    },
+    {
+      "species": "flygon",
+      "level": 68
+    },
+    {
+      "species": "arcanine",
+      "level": 69
+    },
+    {
+      "species": "blissey",
+      "level": 70
+    }
+  ]
+}

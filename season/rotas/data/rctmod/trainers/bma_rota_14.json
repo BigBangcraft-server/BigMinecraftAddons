@@ -1,0 +1,17 @@
+{
+  "name": "Theo",
+  "team": [
+    {
+      "species": "golem",
+      "level": 40
+    },
+    {
+      "species": "primeape",
+      "level": 41
+    },
+    {
+      "species": "gligar",
+      "level": 42
+    }
+  ]
+}

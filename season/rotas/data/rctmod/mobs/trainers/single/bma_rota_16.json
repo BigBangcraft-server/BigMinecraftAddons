@@ -1,0 +1,22 @@
+{
+  "type": "normal",
+  "battleCooldownTicks": 0,
+  "maxTrainerDefeats": -1,
+  "maxTrainerWins": -1,
+  "optional": false,
+  "spawnWeightFactor": 1.0,
+  "requiredDefeats": [
+    [
+      "bma_rota_15"
+    ]
+  ],
+  "forceBattleOnSight": false,
+  "series": [
+    "bigmoncraft"
+  ],
+  "relativeLevelCap": 0,
+  "biomeTagWhitelist": [
+    "is_forest",
+    "is_savanna"
+  ]
+}

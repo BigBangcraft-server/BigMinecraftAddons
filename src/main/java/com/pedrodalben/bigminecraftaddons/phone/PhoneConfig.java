@@ -79,18 +79,8 @@ public final class PhoneConfig {
         registerValue("bigminecraftaddons:unread", com.pedrodalben.bigminecraftaddons.notice.TrainerInbox::unreadForPhone);
         registerCondition("bigminecraftaddons:operator", player -> player.createCommandSourceStack().hasPermission(2));
         registerAction("bigminecraftaddons:choose_favorite", com.pedrodalben.bigminecraftaddons.trainer.TrainerProfiles::chooseFavoriteFromPhone);
-        registerAction("bigminecraftaddons:legacy_central", player -> {
-            String origin = PhoneMenus.currentSessionId(player);
-            if (origin != null && ServerPlayNetworking.canSend(player, PhonePackets.LegacyV2.TYPE)) {
-                ServerPlayNetworking.send(player, new PhonePackets.LegacyV2(origin));
-                PhoneMenus.dismiss(player);
-            } else {
-                PhoneMenus.dismiss(player);
-                if (ServerPlayNetworking.canSend(player, PhonePackets.Legacy.TYPE)) {
-                    ServerPlayNetworking.send(player, new PhonePackets.Legacy());
-                }
-            }
-        });
+        registerAction("bigminecraftaddons:journey", player -> openCentral(player, true));
+        registerAction("bigminecraftaddons:legacy_central", player -> openCentral(player, false));
         ServerLifecycleEvents.SERVER_STARTED.register(started -> {
             server = started;
             try {
@@ -144,10 +134,30 @@ public final class PhoneConfig {
                                 .executes(ctx -> openCommand(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "id")))))));
     }
 
+    private static void openCentral(ServerPlayer player, boolean journey) {
+        String origin = PhoneMenus.currentSessionId(player);
+        if (origin != null && journey && ServerPlayNetworking.canSend(player, PhonePackets.Journey.TYPE)) {
+            ServerPlayNetworking.send(player, new PhonePackets.Journey(origin));
+            PhoneMenus.dismiss(player);
+        } else if (origin != null && ServerPlayNetworking.canSend(player, PhonePackets.LegacyV2.TYPE)) {
+            ServerPlayNetworking.send(player, new PhonePackets.LegacyV2(origin));
+            PhoneMenus.dismiss(player);
+        } else {
+            PhoneMenus.dismiss(player);
+            if (ServerPlayNetworking.canSend(player, PhonePackets.Legacy.TYPE)) {
+                ServerPlayNetworking.send(player, new PhonePackets.Legacy());
+            }
+        }
+    }
+
     private static int openCommand(ServerPlayer player, String id) {
         if (open(player, id)) return 1;
         player.sendSystemMessage(Component.literal("Essa página do celular está indisponível."));
         return 0;
+    }
+
+    public static boolean openHome(ServerPlayer player) {
+        return open(player, HOME);
     }
 
     public static boolean open(ServerPlayer player, String id) {

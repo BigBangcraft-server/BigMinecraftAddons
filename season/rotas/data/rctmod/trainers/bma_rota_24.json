@@ -1,0 +1,21 @@
+{
+  "name": "Gael",
+  "team": [
+    {
+      "species": "ninetales",
+      "level": 55
+    },
+    {
+      "species": "gallade",
+      "level": 55
+    },
+    {
+      "species": "roselia",
+      "level": 56
+    },
+    {
+      "species": "noctowl",
+      "level": 57
+    }
+  ]
+}

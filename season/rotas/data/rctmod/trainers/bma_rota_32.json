@@ -1,0 +1,25 @@
+{
+  "name": "Luan",
+  "team": [
+    {
+      "species": "azumarill",
+      "level": 65
+    },
+    {
+      "species": "quagsire",
+      "level": 65
+    },
+    {
+      "species": "raichu",
+      "level": 65
+    },
+    {
+      "species": "pelipper",
+      "level": 66
+    },
+    {
+      "species": "ludicolo",
+      "level": 67
+    }
+  ]
+}

@@ -57,6 +57,9 @@ public final class Missions {
     private static final AttachmentType<List<String>> RESERVED = AttachmentRegistry.create(
             BigMinecraftAddons.id("league_rewards"), builder ->
                     builder.persistent(com.mojang.serialization.Codec.STRING.listOf()).copyOnDeath());
+    private static final AttachmentType<List<String>> PENDING_STORIES = AttachmentRegistry.create(
+            BigMinecraftAddons.id("pending_stories"), builder ->
+                    builder.persistent(com.mojang.serialization.Codec.STRING.listOf()).copyOnDeath());
     // The receipt bit prevents double claims. Remember the actual amount when the amulet changes a prize.
     private static final AttachmentType<Map<String,Integer>> BONUSES = AttachmentRegistry.create(
             BigMinecraftAddons.id("mission_bonuses"), builder -> builder.persistent(
@@ -71,6 +74,15 @@ public final class Missions {
     private final Map<UUID, Integer> nextInspection = new HashMap<>();
     private final Map<UUID, Integer> nextClaim = new HashMap<>();
     private final Map<UUID, MissionPackets.Notice> pending = new HashMap<>();
+    private final ServerMissionTrail missionTrail = new ServerMissionTrail();
+    private final Map<UUID, String> trailRetries = new HashMap<>();
+    private final Map<UUID, StoryTimer> stories = new HashMap<>();
+    private static final class StoryTimer {
+        final String id;
+        final int queuedAt;
+        int retryAt;
+        StoryTimer(String id, int tick) { this.id = id; this.queuedAt = tick; this.retryAt = tick + 40; }
+    }
     private MissionCatalog catalog;
     private MissionCycle cachedCycle;
     private MissionPackets.ServerStatus lastStatus;
@@ -105,6 +117,9 @@ public final class Missions {
                 active.nextSync.remove(id);
                 active.nextInspection.remove(id);
                 active.nextClaim.remove(id);
+                active.missionTrail.remove(id);
+                active.trailRetries.remove(id);
+                active.stories.remove(id);
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(MissionPackets.Watch.TYPE, (payload, context) -> {
@@ -115,6 +130,11 @@ public final class Missions {
         ServerPlayNetworking.registerGlobalReceiver(MissionPackets.HudWatch.TYPE, (payload, context) -> {
             if (Modules.HUD.enabled() && active != null && active.server == context.server()) {
                 active.watchHud(context.player(), payload.enabled());
+            }
+        });
+        ServerPlayNetworking.registerGlobalReceiver(MissionPackets.TrailSelection.TYPE, (payload, context) -> {
+            if (active != null && active.server == context.server()) {
+                active.missionTrail.select(context.player(), payload.id());
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(MissionPackets.Claim.TYPE, (payload, context) -> {
@@ -133,6 +153,28 @@ public final class Missions {
                                                             "Marco desconhecido, bloqueado ou já registrado: " + id));
                                                     return 0;
                                                 }))))
+                        .then(Commands.literal("reloaddialogos").executes(context -> {
+                            try {
+                                DialogueTexts.reload();
+                                context.getSource().sendSuccess(() -> Component.literal("Diálogos recarregados."), false);
+                                return 1;
+                            } catch (IOException error) {
+                                context.getSource().sendFailure(Component.literal("Diálogos inválidos: " + error.getMessage()));
+                                return 0;
+                            }
+                        }))
+                        .then(Commands.literal("reloadtrail").executes(context -> {
+                            var service = active;
+                            if (service == null || service.server != context.getSource().getServer()) return 0;
+                            try {
+                                service.missionTrail.reload();
+                                context.getSource().sendSuccess(() -> Component.literal("Malha do Porto recarregada."), false);
+                                return 1;
+                            } catch (IOException error) {
+                                context.getSource().sendFailure(Component.literal("Malha do Porto inválida: " + error.getMessage()));
+                                return 0;
+                            }
+                        }))
                         .then(Commands.literal("reload").executes(context -> {
                             try {
                                 Missions service = active;
@@ -278,7 +320,7 @@ public final class Missions {
                 && service.catalog.complete(state,"insignia_planta") && !service.catalog.complete(state,"licenca_porto")) {
             if (JourneyBridge.inExpedition(player)) return true;
             if (player.getInventory().items.stream().filter(ItemStack::isEmpty).count()<7) {
-                player.sendSystemMessage(Component.literal("§eFalta espaço para o kit de exploração. Abra o inventário com E e deixe 7 espaços vazios entre a barra rápida e o inventário principal. Depois, fale comigo de novo para receber a licença."));
+                npcSpeech(player, DialogueTexts.text("visita.p02.sem_espaco", "§eFalta espaço para o kit de exploração. Abra o inventário com E e deixe 7 espaços vazios entre a barra rápida e o inventário principal. Depois, fale comigo de novo para receber a licença."));
                 return true;
             }
             if (!recordMilestone(player,"licenca_porto")) return true;
@@ -292,7 +334,7 @@ public final class Missions {
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal("§6Mundo aberto desbloqueado!")));
             player.playNotifySound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS,1,1);
             player.serverLevel().sendParticles(player,net.minecraft.core.particles.ParticleTypes.FIREWORK,true,player.getX(),player.getY()+1,player.getZ(),32,.6,.6,.6,.08);
-            player.sendSystemMessage(Component.literal("§bPesquisadora §f• Estradas abertas! Explore e construa com /rtp. Salve sua casa antes de voltar. Para continuar os desafios, abra B → Jornada. Seu limite de treino é 25."));
+            npcSpeech(player, DialogueTexts.text("visita.p02.licenca", "Estradas abertas! Explore e construa com /rtp. Salve sua casa antes de voltar. Para continuar os desafios, abra B → Jornada. Seu limite de treino é 25."));
             return true;
         }
         if (JourneyBridge.inExpedition(player)) return false;
@@ -300,7 +342,7 @@ public final class Missions {
         for (String id : PortoJourney.visits(npc)) {
             var discovery = service.catalog.fixedById.get(id);
             if (discovery != null && !service.catalog.complete(state,id)) {
-                player.sendSystemMessage(Component.literal("§b"+discovery.hint()));
+                npcSpeech(player, DialogueTexts.text("descoberta." + id, discovery.hint()));
                 recordMilestone(player,id);
             }
         }
@@ -310,13 +352,20 @@ public final class Missions {
         if(goal.isEmpty()) return false;
         if(service.catalog.complete(state,step)) return false;
         if (!step.equals(goal)) {
-            player.sendSystemMessage(Component.literal("§eAntes desta visita • §f"+service.catalog.fixedById.get(goal).hint()));
+            npcSpeech(player, DialogueTexts.text("proxima." + goal,
+                    "Antes desta visita • " + service.catalog.fixedById.get(goal).hint()));
             return true;
         }
         if (JourneyBridge.inExpedition(player)) return true;
-        player.sendSystemMessage(Component.literal("§b"+Porto.dialogue(npc)));
+        npcSpeech(player, Porto.dialogue(npc));
         service.advance(player,Kind.SIGNAL,m->m.id().equals(step));
         return true;
+    }
+
+    private static void npcSpeech(ServerPlayer player, String text) {
+        if (!com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions.append(player, text)) {
+            player.sendSystemMessage(Component.literal(text));
+        }
     }
 
     private void deliverWelcome(ServerPlayer player, MissionDefinition mission) {
@@ -402,6 +451,8 @@ public final class Missions {
 
     public static void updateTrail(ServerPlayer player, boolean card, String status, String objective) {
         Missions service = journeyService(player);
+        if (objective.matches("rota_5[0-4]")) service.trailRetries.put(player.getUUID(), objective);
+        else service.trailRetries.remove(player.getUUID());
         if (ServerPlayNetworking.canSend(player, MissionPackets.Trail.TYPE)) {
             ServerPlayNetworking.send(player, new MissionPackets.Trail(card, status, objective));
         }
@@ -417,6 +468,22 @@ public final class Missions {
     }
 
     private void loadOnStart() {
+        DialogueTexts.reset();
+        try {
+            DialogueTexts.reload();
+        } catch (IOException error) {
+            LOGGER.warn("Diálogos externos inválidos. Usando textos padrão.", error);
+        }
+        try {
+            missionTrail.reload();
+        } catch (IOException error) {
+            LOGGER.warn("Malha externa do Porto inválida. Usando a malha do mod.", error);
+            try {
+                missionTrail.loadBundled();
+            } catch (IOException bundled) {
+                LOGGER.error("Não foi possível abrir a malha do Porto", bundled);
+            }
+        }
         try {
             replaceConfig(MissionConfig.load());
         } catch (IOException error) {
@@ -520,10 +587,106 @@ public final class Missions {
                 else if (Porto.TOUR.contains(id) || id.equals("licenca_porto")
                         || PortoJourney.victory(id) || PortoJourney.visit(id)) deliverWelcome(player,mission);
                 if (PortoJourney.victory(id) && !PortoJourney.tale(id).isEmpty())
-                    player.sendSystemMessage(Component.literal("§6"+PortoJourney.tale(id)));
+                    queueStory(player, id, PortoJourney.tale(id));
             }
             TrainerInbox.post(player, "mission", cycle + "/" + mission.id(), mission.title());
             if (daily || !PortoJourney.newVisit(id)) SeasonProgression.mission(player);
+        }
+    }
+
+    private void queueStory(ServerPlayer player, String id, String text) {
+        if (!ServerPlayNetworking.canSend(player,
+                com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions.Open.TYPE)) {
+            player.sendSystemMessage(Component.literal("§6" + text));
+            return;
+        }
+        var current = player.getAttachedOrElse(PENDING_STORIES, List.of());
+        var next = PendingStories.add(current, id);
+        if (next != current) player.setAttached(PENDING_STORIES, next);
+    }
+
+    private static String storySpeaker(String id, String text) {
+        String speaker = switch (id) {
+            case "rota_04" -> "Bia";
+            case "rota_15" -> "Luna";
+            case "rota_18" -> "Miro";
+            case "insignia_rocha" -> "Bento";
+            case "insignia_sombrio" -> "Noah";
+            case "rota_44" -> "Mel";
+            case "rota_45" -> "Coral";
+            case "rota_46" -> "Cinzas";
+            case "rota_47" -> "Aurora";
+            case "rota_48" -> "Trovão";
+            case "rota_49" -> "Abismo";
+            case "rota_54" -> "Campeã";
+            default -> "";
+        };
+        if (!speaker.isEmpty()) return speaker;
+        int separator = text.indexOf(" • ");
+        if (separator > 0 && separator <= 75) return text.substring(0, separator);
+        return "Treinador";
+    }
+
+    private void acknowledgeStory(ServerPlayer player, String id) {
+        var current = player.getAttachedOrElse(PENDING_STORIES, List.of());
+        var next = PendingStories.acknowledge(current, id);
+        if (next != current) {
+            player.setAttached(PENDING_STORIES, next);
+            stories.remove(player.getUUID());
+        }
+    }
+
+    private void showStories() {
+        int tick = server.getTickCount();
+        if (tick % 20 != 0) return;
+        for (var player : server.getPlayerList().getPlayers()) {
+            var pendingStories = player.getAttachedOrElse(PENDING_STORIES, List.of());
+            if (pendingStories.isEmpty()) {
+                stories.remove(player.getUUID());
+                continue;
+            }
+            String id = pendingStories.getFirst();
+            String text = PortoJourney.tale(id);
+            if (text.isBlank()) {
+                acknowledgeStory(player, id);
+                continue;
+            }
+            if (!ServerPlayNetworking.canSend(player,
+                    com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions.Open.TYPE)) {
+                player.sendSystemMessage(Component.literal("§6" + text));
+                acknowledgeStory(player, id);
+                continue;
+            }
+            var timer = stories.get(player.getUUID());
+            if (timer == null || !timer.id.equals(id)) {
+                timer = new StoryTimer(id, tick);
+                stories.put(player.getUUID(), timer);
+            }
+            if (tick - timer.retryAt < 0 || !player.isAlive() || player.isSpectator()
+                    || player.containerMenu != player.inventoryMenu
+                    || com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions.active(player)
+                    || com.cobblemon.mod.common.battles.BattleRegistry.getBattleByParticipatingPlayer(player) != null) continue;
+
+            String speaker = storySpeaker(id, text);
+            var trainer = player.serverLevel().getEntities(player, player.getBoundingBox().inflate(6),
+                    entity -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equals("rctmod:trainer")
+                            && entity.getName().getString().toLowerCase(Locale.ROOT).contains(speaker.toLowerCase(Locale.ROOT)))
+                    .stream().min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+            if (trainer == null && tick - timer.queuedAt < 600) continue;
+            String prefix = speaker + " • ";
+            String speech = text.startsWith(prefix) ? text.substring(prefix.length()) : text;
+            var scheduled = timer;
+            timer.retryAt = tick + 200;
+            Runnable completed = () -> acknowledgeStory(player, id);
+            Runnable busy = () -> { if (stories.get(player.getUUID()) == scheduled) scheduled.retryAt = server.getTickCount() + 40; };
+            Runnable cancelled = () -> { if (stories.get(player.getUUID()) == scheduled) scheduled.retryAt = server.getTickCount() + 1200; };
+            if (trainer != null) {
+                com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions.openEntity(
+                        player, trainer, speaker, speech, completed, busy, cancelled);
+            } else {
+                com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions.openNarration(
+                        player, "Relato de " + speaker, speech, completed, busy, cancelled);
+            }
         }
     }
 
@@ -744,6 +907,14 @@ public final class Missions {
 
     private void flush() {
         int tick = server.getTickCount();
+        showStories();
+        if (tick % 6 == 0) {
+            for (var player : server.getPlayerList().getPlayers()) {
+                var id = player.getUUID();
+                missionTrail.tick(player, Porto.enabled(catalog) && hudViewers.contains(id) ? catalog : null,
+                        player.getAttachedOrElse(PROGRESS, MissionState.EMPTY), trailRetries.get(id));
+            }
+        }
         if (tick%20==0 && Porto.enabled(catalog)) {
             for (var p : server.getPlayerList().getPlayers()) {
                 releaseLeague(p);

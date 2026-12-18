@@ -1,0 +1,17 @@
+{
+  "name": "Eva",
+  "team": [
+    {
+      "species": "quagsire",
+      "level": 35
+    },
+    {
+      "species": "azumarill",
+      "level": 36
+    },
+    {
+      "species": "golduck",
+      "level": 37
+    }
+  ]
+}

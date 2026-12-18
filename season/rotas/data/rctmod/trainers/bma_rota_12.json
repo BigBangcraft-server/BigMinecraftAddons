@@ -1,0 +1,17 @@
+{
+  "name": "Raul",
+  "team": [
+    {
+      "species": "pelipper",
+      "level": 37
+    },
+    {
+      "species": "lanturn",
+      "level": 38
+    },
+    {
+      "species": "ludicolo",
+      "level": 39
+    }
+  ]
+}

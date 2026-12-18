@@ -1,0 +1,17 @@
+{
+  "name": "Nilo",
+  "team": [
+    {
+      "species": "fearow",
+      "level": 27
+    },
+    {
+      "species": "breloom",
+      "level": 28
+    },
+    {
+      "species": "luxio",
+      "level": 29
+    }
+  ]
+}

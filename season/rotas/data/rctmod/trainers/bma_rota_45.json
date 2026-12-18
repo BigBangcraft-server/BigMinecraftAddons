@@ -1,0 +1,29 @@
+{
+  "name": "Guardiã do Coral",
+  "team": [
+    {
+      "species": "pelipper",
+      "level": 88
+    },
+    {
+      "species": "kingdra",
+      "level": 88
+    },
+    {
+      "species": "ferrothorn",
+      "level": 88
+    },
+    {
+      "species": "lanturn",
+      "level": 88
+    },
+    {
+      "species": "azumarill",
+      "level": 89
+    },
+    {
+      "species": "gyarados",
+      "level": 90
+    }
+  ]
+}

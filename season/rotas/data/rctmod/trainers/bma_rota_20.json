@@ -1,0 +1,21 @@
+{
+  "name": "Lucas",
+  "team": [
+    {
+      "species": "arcanine",
+      "level": 50
+    },
+    {
+      "species": "blissey",
+      "level": 50
+    },
+    {
+      "species": "staraptor",
+      "level": 51
+    },
+    {
+      "species": "breloom",
+      "level": 52
+    }
+  ]
+}
