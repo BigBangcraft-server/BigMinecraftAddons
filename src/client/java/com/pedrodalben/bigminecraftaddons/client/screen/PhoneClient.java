@@ -108,15 +108,19 @@ public final class PhoneClient {
         ClientPlayNetworking.registerGlobalReceiver(PhonePackets.Journey.TYPE, (packet, context) ->
                 context.client().execute(() -> {
                     if (context.client().screen instanceof PhoneScreen screen && screen.session().equals(packet.origin())) {
-                        MenuFiles.openTutorialTab(context.client(), "jornada");
+                        MenuFiles.openPhoneJourney(context.client());
                     }
                 }));
         ClientPlayNetworking.registerGlobalReceiver(PhonePackets.LegacyV2.TYPE, (packet, context) ->
                 context.client().execute(() -> {
                     if (context.client().screen instanceof PhoneScreen screen && screen.session().equals(packet.origin())) {
-                        MenuFiles.openLegacyDefault(context.client());
+                        MenuFiles.openPhoneCentral(context.client());
                     }
                 }));
+    }
+
+    static boolean supportsHome() {
+        return ClientPlayNetworking.canSend(PhonePackets.Home.TYPE);
     }
 
     static boolean requestHome(Minecraft client) {

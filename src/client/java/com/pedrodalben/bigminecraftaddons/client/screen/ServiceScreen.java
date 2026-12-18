@@ -119,6 +119,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         int panelWidth = menu.vip ? Math.min(width - 24, menu.ticket.isEmpty() ? 416 : 294) : panelWidth();
         bodyWidth = panelWidth - 25;
         panel = Containers.verticalFlow(Sizing.fixed(panelWidth), Sizing.fixed(114)).gap(7);
+        phonePanel = panel;
         panel.padding(Insets.of(10));
         panel.surface(theme.frame(accent));
         root.child(panel);
@@ -429,11 +430,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
                 else send(menu.back, 0);
             }, false));
         }
-        var central = button(control("central",43,text("network")), 43, () -> {
-            onClose();
-            if (menu.vip) VipNavigation.back(minecraft,true);
-            else MenuFiles.openServices(minecraft);
-        }, false);
+        var central = button(Component.literal("Início"), 43, this::phoneHome, false);
         if (!compact) header.child(central);
         else {
             var navigation = Containers.verticalFlow(Sizing.fill(), Sizing.content()).gap(4);
@@ -451,6 +448,11 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
                         ? MenuTheme.ButtonRole.ACTION : MenuTheme.ButtonRole.STANDARD, accent));
         button.sizing(Sizing.fixed(width), Sizing.fixed(21));
         return button;
+    }
+
+    @Override protected void phoneHome() {
+        closeMenu();
+        MenuFiles.openDefault(minecraft);
     }
 
     private ButtonComponent navigation(int slot, String key) {
@@ -476,7 +478,51 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     }
 
     private List<Component> lore(int slot) {
-        return item(slot).getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+        var lines = item(slot).getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+        if (menu.page.getNamespace().equals("bigbangessentials")
+                && item(slot).is(net.minecraft.world.item.Items.PLAYER_HEAD)
+                && lines.stream().anyMatch(line -> line.getString().contains("IVs perfeitos:"))) {
+            return lines.stream().filter(line -> !line.getString().strip().toLowerCase(java.util.Locale.ROOT).startsWith("uuid:")).toList();
+        }
+        return lines;
+    }
+
+    private String pokemonIdentity(int slot) {
+        var data = item(slot).get(DataComponents.CUSTOM_DATA);
+        var tag = data == null ? new net.minecraft.nbt.CompoundTag() : data.copyTag();
+        String name = tag.getString("bma_pokemon_species");
+        String formName = tag.getString("bma_pokemon_form");
+        boolean shiny = tag.getBoolean("bma_pokemon_shiny");
+        // Older Essentials menus expose these values in their configured name and lore.
+        if (name.isBlank() && menu.page.getNamespace().equals("bigbangessentials")
+                && item(slot).is(net.minecraft.world.item.Items.PLAYER_HEAD)) {
+            var lines = lore(slot);
+            boolean marketPokemon = lines.stream().anyMatch(line -> line.getString().contains("IVs perfeitos:"))
+                    && lines.stream().anyMatch(line -> line.getString().contains("Shiny:"));
+            boolean speciesFilter = lines.stream().anyMatch(line -> line.getString().contains("Ver anúncios ativos desta espécie."));
+            String title = name(slot);
+            int level = title.lastIndexOf(" Lv.");
+            if (marketPokemon && level > 0 && title.substring(level + 4).matches("[0-9]+")) name = title.substring(0, level).strip();
+            else if (marketPokemon && lines.stream().anyMatch(line -> line.getString().startsWith("Nível:"))) name = title.strip();
+            else if (speciesFilter) name = title.strip();
+            for (var line : lines) {
+                String text = line.getString().strip();
+                if (text.startsWith("Forma:")) formName = text.substring("Forma:".length()).strip();
+                if (text.toLowerCase(java.util.Locale.ROOT).contains("shiny: sim")) shiny = true;
+            }
+        }
+        if (name.isBlank()) return "";
+        final String speciesName = name;
+        var species = com.cobblemon.mod.common.api.pokemon.PokemonSpecies.getSpecies().stream()
+                .filter(candidate -> candidate.getName().equalsIgnoreCase(speciesName)).findFirst().orElse(null);
+        if (species == null || species.getResourceIdentifier() == null) return "";
+        var aspects = new java.util.LinkedHashSet<String>();
+        if (!formName.isBlank()) {
+            var form = species.getFormByName(formName);
+            if (form != null) aspects.addAll(form.getAspects());
+        }
+        if (shiny) aspects.add("shiny");
+        return species.getResourceIdentifier() + (aspects.isEmpty() ? "" : "|" + String.join(",", aspects));
     }
 
     private void details(FlowLayout body) {
@@ -485,7 +531,10 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         summary.padding(Insets.of(8));
         var heading = label(Component.literal(name(detail)).withStyle(ChatFormatting.BOLD), theme.colors.text());
         heading.horizontalSizing(Sizing.expand());
-        body.child(summary.child(Components.item(item(detail))).child(heading));
+        String identity = pokemonIdentity(detail);
+        if (identity.isEmpty()) summary.child(Components.item(item(detail)));
+        else summary.child(new MarketPortrait(identity));
+        body.child(summary.child(heading));
         for (var line : lore(detail)) {
             var paragraph = label(Component.literal(line.getString()), theme.colors.muted());
             paragraph.horizontalSizing(Sizing.fill());
@@ -513,6 +562,21 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         return Component.translatable("screen.bigminecraftaddons.services." + key, args);
     }
 
+    private static final class MarketPortrait extends io.wispforest.owo.ui.base.BaseComponent {
+        private final String identity;
+        private final PhonePokemonPortrait portrait = new PhonePokemonPortrait();
+
+        private MarketPortrait(String identity) {
+            this.identity = identity;
+            sizing(Sizing.fixed(26), Sizing.fixed(26));
+        }
+
+        @Override public void draw(io.wispforest.owo.ui.core.OwoUIDrawContext context,
+                                   int mouseX, int mouseY, float partialTicks, float delta) {
+            portrait.render(context, identity, x(), y(), 26, true, 1.5F);
+        }
+    }
+
     private final class Card extends ButtonComponent {
         private int cardAccent = accent;
         private final int slot;
@@ -521,12 +585,15 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         private final String caption;
         private final long deadline;
         private final int textWidth;
+        private final String pokemon;
+        private final PhonePokemonPortrait pokemonPortrait = new PhonePokemonPortrait();
         private long countdownSecond = -1;
         private String countdown = "";
 
         Card(int slot, int width, int maxLines, boolean highlight) {
             super(Component.literal(name(slot)), ignored -> {});
             this.slot = slot;
+            pokemon = pokemonIdentity(slot);
             primary = allows(slot, 0) || privateView != null && privateView.links.containsKey(slot);
             secondary = allows(slot, 1);
             this.highlight = highlight || Boolean.TRUE.equals(item(slot).get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE))
@@ -543,7 +610,8 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             String description = lore(slot).stream().map(Component::getString)
                     .filter(line -> !line.isBlank()).collect(Collectors.joining("  •  "));
             var wrapped = font.getSplitter().splitLines(Component.literal(description), textWidth, Style.EMPTY);
-            inspectable = menu.vip && (menu.previewMask & (1L << slot)) != 0 || secondary || !caption.equals(name(slot)) || wrapped.size() > maxLines;
+            inspectable = menu.vip && (menu.previewMask & (1L << slot)) != 0 || secondary
+                    || !caption.equals(name(slot)) || !description.isBlank();
             lines = new ArrayList<>(maxLines);
             for (int i = 0; i < Math.min(maxLines, wrapped.size()); i++) {
                 String line = wrapped.get(i).getString().strip();
@@ -600,7 +668,8 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             int center = y + h / 2;
             context.fill(x + 5, center - 11, x + 27, center + 11, palette.track());
             if (menu.vip && cardAccent != accent) context.fill(x, y, x+2, y+h, cardAccent);
-            context.renderItem(item(slot), x + 8, center - 8);
+            if (pokemon.isEmpty()) context.renderItem(item(slot), x + 8, center - 8);
+            else pokemonPortrait.render(context, pokemon, x + 5, center - 11, 22, true, 1.5F);
             if ((menu.previewMask & (1L << slot)) != 0)
                 context.renderItemDecorations(font,item(slot), x+8,center-8,String.valueOf(item(slot).getCount()));
             int top = center - (8 + (lines.size() + (deadline == 0 ? 0 : 1)) * 11) / 2;
@@ -627,6 +696,9 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             if (inspectable) {
                 context.fill(right - 17, center - 8, right - 3, center + 8, palette.track());
                 context.drawString(font, "+", right - 13, center - 4, accent, false);
+                if (mouseX >= right - 19 && mouseX < right && mouseY >= y && mouseY < y + h) {
+                    context.renderTooltip(font, Component.literal("Ver informações"), mouseX, mouseY);
+                }
             } else if (primary) {
                 context.drawString(font, "›", right - 12, center - 4, accent, false);
             }

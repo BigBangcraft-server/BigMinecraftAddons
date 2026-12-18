@@ -189,5 +189,6 @@ tasks.register('journeyPack', Zip) {
 processTestResources {
     from('season/porto/missions.json') { into 'porto' }
     from('season/porto/dialogos.json') { into 'porto' }
+    from('season/porto/phone.json') { into 'porto' }
     from('season/rotas/data/rctmod/dialogs/trainers/default.json') { into 'rctmod/dialogs/trainers' }
 }

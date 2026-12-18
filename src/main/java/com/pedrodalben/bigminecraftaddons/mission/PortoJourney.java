@@ -6,14 +6,14 @@ import java.util.Set;
 /** Stable campaign and guide identities shared by the Central and the server. */
 public final class PortoJourney {
     private PortoJourney() {}
-    private static final Set<String> NEW_GUIDES = Set.of("p02","p03","v08","s01","e09","e05","s08","s09",
+    private static final Set<String> NEW_GUIDES = Set.of("p02","p03","s01","e09","e05","s08","s09",
             "v09","r01","c07","e01","c04","v01","e08","c09","c08","p09","c06","e07");
     private static final Set<String> VISITS = Set.of("porto_p04","porto_p05","porto_p06","porto_p07","porto_p08","porto_p09");
     private static final Set<String> LEADERS = Set.of("treino_lago","insignia_agua","insignia_planta",
             "insignia_rocha","insignia_eletrico","insignia_fantasma","insignia_sombrio");
     public static final List<String> LEAGUE = List.of("rota_50","rota_51","rota_52","rota_53","rota_54");
     public static final List<String> LIGHTS = List.of("rota_45","rota_46","rota_47","rota_48","rota_49");
-    public static final List<String> STORY = List.of("porto_dungeon","rota_04","rota_15","rota_18","insignia_rocha",
+    public static final List<String> STORY = List.of("porto_dungeon","insignia_planta","rota_04","rota_15","rota_18","insignia_rocha",
             "insignia_sombrio","rota_44","rota_45","rota_46","rota_47","rota_48","rota_49","rota_54");
     public static boolean newVisit(String id) {
         return id.startsWith("descoberta_") && NEW_GUIDES.contains(id.substring(11));
@@ -40,6 +40,8 @@ public final class PortoJourney {
     public static String tale(String id) {
         String fallback = switch (id) {
             case "porto_dungeon" -> "Faroleiro • Na noite da neblina, acendi o Farol e cinco luzes me responderam. Todas do lado de terra.";
+            case "insignia_planta" -> "Você venceu o desafio do Bosque. A missão foi concluída."
+                    + "\n\nPróximo passo: vá ao Laboratório da Maré com /warp laboratorio. Deixe 8 espaços livres no inventário e fale com a pesquisadora no balcão para receber a Licença de Explorador e sua mochila.";
             case "rota_04" -> "Bia • Minha avó deixa uma lamparina na janela quando alguém sai pra treinar.";
             case "rota_15" -> "Luna • Do alto, vi as janelas piscarem. Três vezes depressa, duas bem devagar.";
             case "rota_18" -> "Miro • Três clarões curtos, dois longos… Bento bate esse ritmo na bigorna. Procure a Ferraria no Porto.";

@@ -110,6 +110,12 @@ public final class Tutorials {
         }
         return false;
     }
+    /** The reception dialogue already teaches the introductory Safari lesson. */
+    public static void safariReceptionExplained(ServerPlayer player) {
+        if (!com.pedrodalben.bigminecraftaddons.mission.Missions.safariLocked(player))
+            player.addTag(PREFIX + "safari");
+    }
+
     public static boolean require(ServerPlayer p,String service){
         String id=service.equals("chaves")?"contratos":service;
         if(read(p,id))return true;
@@ -179,7 +185,7 @@ public final class Tutorials {
                 if (!com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions.open(p, "f03", "Faroleiro", speech, () -> {}))
                     p.sendSystemMessage(text("§6Faroleiro §f• " + speech));
             }
-            else if(service.equals("raids"))p.sendSystemMessage(text("Clique de novo no cristal com a chave certa. Consulte B → Chaves."));
+            else if(service.equals("raids"))p.sendSystemMessage(text("Clique de novo no cristal com a chave certa. Consulte Celular → Chaves."));
             else if(service.equals("terrenos"))p.sendSystemMessage(text("Abra o mapa de terrenos no inventário para escolher os chunks da sua base."));
         };
         var elements=new ArrayList<PhonePage.Element>();
@@ -188,12 +194,14 @@ public final class Tutorials {
             elements.add(new PhonePage.Element("lesson_"+number++,PhonePage.Kind.TEXT,lesson.title(),lesson.text(),lesson.item()));
         }
         String hint=!entry&&farol&&!read(p,"dungeon")?"Na primeira visita, fale com o Faroleiro em /warp dungeon."
-                :entry?"Você poderá rever em B → Guias.":"Todos os tutoriais";
+                :entry?"Você poderá rever em Celular → Guias.":"Todos os tutoriais";
         if(!entry&&farol&&!read(p,"dungeon")){
             elements.add(PhonePage.Element.text("first_visit","Primeira visita",hint));
         }
-        elements.add(new PhonePage.Element("continue",PhonePage.Kind.BUTTON,label,hint,"minecraft:lime_dye"));
-        if(openPhone(p,g.title(),elements,Map.of("continue",complete)))return;
+        String action = entry ? "continue" : "back";
+        elements.add(new PhonePage.Element(action,PhonePage.Kind.BUTTON,label,hint,
+                entry ? "minecraft:lime_dye" : "minecraft:arrow"));
+        if(openPhone(p,g.title(),elements,Map.of(action,complete)))return;
         var page=new ServerPage(p,"tutorial",text(g.title()),()->true);
         int slot=10;
         for(var lesson:g.lessons()){

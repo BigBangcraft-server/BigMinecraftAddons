@@ -162,7 +162,7 @@ public final class ObjectiveHud {
             describeRoute=false;
             var focus=MissionTrail.focus();
             String hint=focus!=null ? focus.title()+" • "+focus.pos().toShortString()
-                    : target!=null ? target.hint() : "Abra B → Jornada para ver os desafios ou B → Prêmios para retirar itens.";
+                    : target!=null ? target.hint() : "Abra Celular → Jornada para ver os desafios ou Celular → Prêmios para retirar itens.";
             client.player.displayClientMessage(net.minecraft.network.chat.Component.literal("§bJornada §f• "+hint),false);
         }
     }

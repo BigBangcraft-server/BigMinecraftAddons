@@ -176,7 +176,7 @@ final class MissionsWidget {
             } else if (current != null && CampaignGuide.onboard(current)) {
                 totals = current.canClaim()
                         ? "Libere espaço e resgate os suprimentos em Jornada.\n" + totals
-                        : "B → Jornada • A missão em destaque avança sozinha.\n" + totals;
+                        : "Celular → Jornada • A missão em destaque avança sozinha.\n" + totals;
             } else if (campaign && trail != null && (!guided || objective.equals(trail.objective()))) {
                 totals = MissionClient.catalogText(trail.status()) + "\n" + totals;
             }

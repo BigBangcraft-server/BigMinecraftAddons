@@ -6,7 +6,7 @@
       "id": "visita_inicial",
       "title": "Converse com Lia no píer",
       "group": "intro",
-      "hint": "Fale com Lia no píer de /spawn. Abra B → Jornada e siga em direção à praça.",
+      "hint": "Fale com Lia no píer de /spawn. Abra Celular → Jornada e siga em direção à praça.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -20,7 +20,7 @@
       "id": "boas_vindas",
       "title": "Abra a Jornada",
       "group": "intro",
-      "hint": "Abra B → Jornada. Passe pelo portão com as bandeiras. Procure o Sineiro na praça ao lado do mercado ou use /warp praca.",
+      "hint": "Abra o Celular do Treinador e selecione Jornada. Para conferir ou mudar a tecla do celular, abra as configurações de controles.",
       "objective": {
         "type": "open_diary",
         "count": 1
@@ -105,7 +105,7 @@
       "id": "primeira_captura",
       "title": "Capture seu primeiro selvagem",
       "group": "intro",
-      "hint": "Siga a trilha azul até o jardim perto da ponte. Mire no Pokémon com partículas verdes e use uma Poké Bola com o botão direito. Se ele sumir, aguarde ali. Qualquer captura selvagem vale. Depois, use B → Prêmios → Resgatar.",
+      "hint": "Siga a trilha azul até o jardim perto da ponte. Mire no Pokémon com partículas verdes e use uma Poké Bola com o botão direito. Se ele sumir, aguarde ali. Qualquer captura selvagem vale. Depois, use Celular → Prêmios → Resgatar.",
       "objective": {
         "type": "capture",
         "count": 1
@@ -122,7 +122,7 @@
       "id": "rank_aprendiz",
       "title": "Aprendiz",
       "group": "intro",
-      "hint": "A primeira captura libera o Cartão de Treinador. Mantenha o cartão no inventário e fale com o Vigia da Ponte. Se perder o cartão, use /trilha para pedir outra via. Resgate em B → Prêmios.",
+      "hint": "A primeira captura libera o Cartão de Treinador. Mantenha o cartão no inventário e fale com o Vigia da Ponte. Se perder o cartão, use /trilha para pedir outra via. Resgate em Prêmios.",
       "requires": [
         "primeira_captura"
       ],
@@ -139,7 +139,7 @@
       "id": "treino_lago",
       "title": "Vença Vigia da ponte · Nv. 5",
       "group": "intro",
-      "hint": "Leve o Cartão de Treinador e clique no Vigia da Ponte. Guarde os Pokémon acima do nível 10 no PC ao lado. Vença para treinar até o nível 15. Retire os Doces de EXP em B → Prêmios.",
+      "hint": "Leve o Cartão de Treinador e clique no Vigia da Ponte. Guarde os Pokémon acima do nível 10 no PC ao lado. Vença para treinar até o nível 15. Retire os Doces de EXP em Celular → Prêmios.",
       "requires": [
         "rank_aprendiz"
       ],
@@ -156,7 +156,7 @@
       "id": "doces_ponte",
       "title": "Doces para o seu inicial",
       "group": "intro",
-      "hint": "Resgate os 5 Doces de EXP XS em B → Prêmios. Com um doce na mão, clique com o botão direito no ar e escolha seu inicial. Eles dão experiência. Se chegar ao nível 15, guarde as sobras.",
+      "hint": "Resgate os 5 Doces de EXP XS em Celular → Prêmios. Com um doce na mão, clique com o botão direito no ar e escolha seu inicial. Eles dão experiência. Se chegar ao nível 15, guarde as sobras.",
       "requires": [
         "treino_lago"
       ],
@@ -190,7 +190,7 @@
       "id": "rank_desafiante",
       "title": "Desafiante",
       "group": "league",
-      "hint": "Ao vencer Marina, você ganha duas Chaves do Farol. Cada entrada na dungeon gasta uma. Consulte B → Chaves. A primeira visita ao Safári também é gratuita. Resgate em B → Prêmios.",
+      "hint": "Ao vencer Marina, você ganha duas Chaves do Farol. Cada entrada na dungeon gasta uma. Consulte Celular → Chaves. A primeira visita ao Safári também é gratuita. Resgate em Prêmios.",
       "requires": [
         "insignia_agua"
       ],
@@ -207,7 +207,7 @@
       "id": "porto_dungeon",
       "title": "Entre nas Ruínas do Farol",
       "group": "league",
-      "hint": "Vá ao farol na ponta do cais ou use /warp dungeon. Fale com o Faroleiro, use a chave no pedestal e escolha Fácil. Chegar à arena basta, mesmo se perder. Resgate em B → Prêmios.",
+      "hint": "Vá ao farol na ponta do cais ou use /warp dungeon. Fale com o Faroleiro, use a chave no pedestal e escolha Fácil. Chegar à arena basta, mesmo se perder. Resgate em Prêmios.",
       "requires": [
         "insignia_agua"
       ],
@@ -224,7 +224,7 @@
       "id": "porto_safari",
       "title": "Experimente o Safári",
       "group": "league",
-      "hint": "Após Marina, fale com a recepção e entre no Safári. Cinco bolas grátis. Entrar basta. Retorno automático após a última bola. Resgate em B → Prêmios.",
+      "hint": "Após Marina, fale com a recepção e entre no Safári. Cinco bolas grátis. Entrar basta. Retorno automático após a última bola. Resgate em Prêmios.",
       "requires": [
         "insignia_agua"
       ],
@@ -531,7 +531,7 @@
       "id": "rank_veterano",
       "title": "Veterano",
       "group": "league",
-      "hint": "Ao vencer Miro, a promoção a Veterano libera a ranqueada. Use /warp rocha para encontrar Bento no Ginásio de Rocha. Resgate em B → Prêmios.",
+      "hint": "Ao vencer Miro, a promoção a Veterano libera a ranqueada. Use /warp rocha para encontrar Bento no Ginásio de Rocha. Resgate em Prêmios.",
       "requires": [
         "rota_18"
       ],
@@ -1160,7 +1160,7 @@
       "id": "rank_campeao",
       "title": "Campeão das ruínas",
       "group": "league",
-      "hint": "Você venceu a Liga e liberou o treino até o nível 100. Resgate em B → Prêmios. Consulte a chave de raid em B → Chaves.",
+      "hint": "Você venceu a Liga e liberou o treino até o nível 100. Resgate em Prêmios. Consulte a chave de raid em Celular → Chaves.",
       "requires": [
         "rank_veterano",
         "rota_54"
@@ -1206,7 +1206,7 @@
       "id": "porto_p07",
       "title": "Contratos diários",
       "group": "extras",
-      "hint": "Casa dos Contratos • Confira as três diárias em B → Hoje. Elas mudam à meia-noite de Brasília. Para Chaves do Farol, use /dungeon contratos.",
+      "hint": "Casa dos Contratos • Confira as três diárias em Celular → Hoje. Elas mudam à meia-noite de Brasília. Para Chaves do Farol, use /dungeon contratos.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1262,7 +1262,7 @@
       "id": "primeiras_vitorias",
       "title": "Vença 3 batalhas",
       "group": "pokemon",
-      "hint": "Vença três batalhas Pokémon. Derrote o último adversário em cada uma. Encerrar a luta com uma captura não soma uma vitória. Resgate em B.",
+      "hint": "Vença três batalhas Pokémon. Derrote o último adversário em cada uma. Encerrar a luta com uma captura não soma uma vitória. Resgate em Prêmios.",
       "objective": {
         "type": "battle_win",
         "count": 3
@@ -1276,7 +1276,7 @@
       "id": "aprendizado",
       "title": "Primeiro treino",
       "group": "pokemon",
-      "hint": "Escolha um parceiro da equipe e ganhe experiência em batalhas até ele subir um nível. Resgate em B.",
+      "hint": "Escolha um parceiro da equipe e ganhe experiência em batalhas até ele subir um nível. Resgate em Prêmios.",
       "objective": {
         "type": "level_up",
         "count": 1
@@ -1290,7 +1290,7 @@
       "id": "linha_lago",
       "title": "Isca na água",
       "group": "pokemon",
-      "hint": "Equipe uma vara do Cobblemon e pesque até surgir um Pokémon. Pescar apenas itens não conclui a missão. Resgate em B.",
+      "hint": "Equipe uma vara do Cobblemon e pesque até surgir um Pokémon. Pescar apenas itens não conclui a missão. Resgate em Prêmios.",
       "objective": {
         "type": "fish",
         "count": 1
@@ -1304,7 +1304,7 @@
       "id": "colecao",
       "title": "Expedição de captura",
       "group": "pokemon",
-      "hint": "Capture 20 Pokémon selvagens ao longo das suas viagens. Confira o contador para saber quantos faltam. Resgate em B.",
+      "hint": "Capture 20 Pokémon selvagens ao longo das suas viagens. Confira o contador para saber quantos faltam. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 20
@@ -1318,7 +1318,7 @@
       "id": "evolucao",
       "title": "Uma nova forma",
       "group": "pokemon",
-      "hint": "Confira as condições de evolução de um parceiro. Quando ele estiver pronto, abra os dados dele e conclua a evolução. Resgate em B.",
+      "hint": "Confira as condições de evolução de um parceiro. Quando ele estiver pronto, abra os dados dele e conclua a evolução. Resgate em Prêmios.",
       "objective": {
         "type": "evolve",
         "count": 1
@@ -1332,7 +1332,7 @@
       "id": "novos_lacos",
       "title": "Novos laços",
       "group": "pokemon",
-      "hint": "Encontre outro treinador e finalize uma troca direta de Pokémon pelo Cobblemon. Uma compra no mercado não conta como troca. Resgate em B.",
+      "hint": "Encontre outro treinador e finalize uma troca direta de Pokémon pelo Cobblemon. Uma compra no mercado não conta como troca. Resgate em Prêmios.",
       "objective": {
         "type": "trade",
         "count": 1
@@ -1346,7 +1346,7 @@
       "id": "ovo",
       "title": "Berçário",
       "group": "pokemon",
-      "hint": "Mantenha um ovo de Pokémon com você e caminhe até ele chocar. O objetivo conta quando o filhote nasce. Resgate em B.",
+      "hint": "Mantenha um ovo de Pokémon com você e caminhe até ele chocar. O objetivo conta quando o filhote nasce. Resgate em Prêmios.",
       "objective": {
         "type": "hatch",
         "count": 1
@@ -1360,7 +1360,7 @@
       "id": "treinadores",
       "title": "Rivais de estrada",
       "group": "pokemon",
-      "hint": "Desafie treinadores controlados pelo jogo e vença cinco batalhas Pokémon. Combates contra selvagens não entram nessa contagem. Resgate em B.",
+      "hint": "Desafie treinadores controlados pelo jogo e vença cinco batalhas Pokémon. Combates contra selvagens não entram nessa contagem. Resgate em Prêmios.",
       "objective": {
         "type": "battle_win",
         "count": 5,
@@ -1375,7 +1375,7 @@
       "id": "magikarp",
       "title": "O salto do Lago",
       "group": "pokemon",
-      "hint": "Procure um Magikarp na água e capture-o com uma Poké Bola. Ele precisa ser selvagem. Resgate em B.",
+      "hint": "Procure um Magikarp na água e capture-o com uma Poké Bola. Ele precisa ser selvagem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 1,
@@ -1390,7 +1390,7 @@
       "id": "eevee",
       "title": "Muitos caminhos",
       "group": "pokemon",
-      "hint": "Encontre um Eevee selvagem e capture-o. Você pode escolher a evolução mais tarde. Resgate em B.",
+      "hint": "Encontre um Eevee selvagem e capture-o. Você pode escolher a evolução mais tarde. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 1,
@@ -1405,7 +1405,7 @@
       "id": "estudo_water",
       "title": "Pesquisa  •  Água",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Água. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Água. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1420,7 +1420,7 @@
       "id": "estudo_grass",
       "title": "Pesquisa  •  Planta",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Planta. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Planta. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1435,7 +1435,7 @@
       "id": "estudo_rock",
       "title": "Pesquisa  •  Rocha",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Rocha. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Rocha. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1450,7 +1450,7 @@
       "id": "estudo_electric",
       "title": "Pesquisa  •  Elétrico",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Elétrico. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Elétrico. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1465,7 +1465,7 @@
       "id": "estudo_ghost",
       "title": "Pesquisa  •  Fantasma",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Fantasma. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Fantasma. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1480,7 +1480,7 @@
       "id": "estudo_dark",
       "title": "Pesquisa  •  Sombrio",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Sombrio. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Sombrio. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1495,7 +1495,7 @@
       "id": "estudo_normal",
       "title": "Pesquisa  •  Normal",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Normal. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Normal. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1510,7 +1510,7 @@
       "id": "estudo_bug",
       "title": "Pesquisa  •  Inseto",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Inseto. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Inseto. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1525,7 +1525,7 @@
       "id": "estudo_flying",
       "title": "Pesquisa  •  Voador",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Voador. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Voador. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1540,7 +1540,7 @@
       "id": "estudo_fire",
       "title": "Pesquisa  •  Fogo",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Fogo. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Fogo. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1555,7 +1555,7 @@
       "id": "estudo_ground",
       "title": "Pesquisa  •  Terra",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Terra. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Terra. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1570,7 +1570,7 @@
       "id": "estudo_poison",
       "title": "Pesquisa  •  Veneno",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Veneno. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Veneno. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1585,7 +1585,7 @@
       "id": "estudo_fighting",
       "title": "Pesquisa  •  Lutador",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Lutador. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Lutador. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1600,7 +1600,7 @@
       "id": "estudo_psychic",
       "title": "Pesquisa  •  Psíquico",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Psíquico. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Psíquico. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1615,7 +1615,7 @@
       "id": "estudo_ice",
       "title": "Pesquisa  •  Gelo",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Gelo. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Gelo. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1630,7 +1630,7 @@
       "id": "estudo_dragon",
       "title": "Pesquisa  •  Dragão",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Dragão. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Dragão. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1645,7 +1645,7 @@
       "id": "estudo_fairy",
       "title": "Pesquisa  •  Fada",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Fada. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Fada. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1660,7 +1660,7 @@
       "id": "estudo_steel",
       "title": "Pesquisa  •  Aço",
       "group": "pokemon",
-      "hint": "Capture 2 selvagens de tipo Aço. Ambos os tipos valem. Resgate em B.",
+      "hint": "Capture 2 selvagens de tipo Aço. Ambos os tipos valem. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 2,
@@ -1675,7 +1675,7 @@
       "id": "pesquisador",
       "title": "Pesquisador das ruínas",
       "group": "pokemon",
-      "hint": "Conclua as seis pesquisas de captura da campanha. Procure Pokémon dos tipos Água, Planta, Rocha, Elétrico, Fantasma e Sombrio. Resgate em B.",
+      "hint": "Conclua as seis pesquisas de captura da campanha. Procure Pokémon dos tipos Água, Planta, Rocha, Elétrico, Fantasma e Sombrio. Resgate em Prêmios.",
       "requires": [
         "estudo_water",
         "estudo_grass",
@@ -1697,7 +1697,7 @@
       "id": "base",
       "title": "Um lugar para voltar",
       "group": "extras",
-      "hint": "Com a licença, use /rtp e escolha onde construir. Abra o mapa de proteção do FTB Chunks e marque o terreno da base. Se a equipe já protege um terreno, reabra a Central com B. Vá a Desafios → Resgatar.",
+      "hint": "Com a licença, use /rtp e escolha onde construir. Abra o mapa de proteção do FTB Chunks e marque o terreno da base. Se a equipe já protege um terreno, reabra o Celular do Treinador. Vá a Desafios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1714,7 +1714,7 @@
       "id": "exploracao",
       "title": "Cartógrafo",
       "group": "extras",
-      "hint": "Suba até o ginásio Elétrico e clique no Marco da Serra. A placa identifica o ponto onde sua visita é registrada. Resgate em B.",
+      "hint": "Suba até o ginásio Elétrico e clique no Marco da Serra. A placa identifica o ponto onde sua visita é registrada. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1731,7 +1731,7 @@
       "id": "cambio",
       "title": "Primeiro câmbio",
       "group": "extras",
-      "hint": "Use /warp banco e entre no banco. Clique no atendente, confira a cotação e confirme uma conversão de CobbleDollars em coins. Resgate em B.",
+      "hint": "Use /warp banco e entre no banco. Clique no atendente, confira a cotação e confirme uma conversão de CobbleDollars em coins. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1745,7 +1745,7 @@
       "id": "mercado",
       "title": "Feira da cidade",
       "group": "extras",
-      "hint": "Use /warp lojas e clique no lojista. Escolha um Pokémon no PokéMarket, confira o preço e finalize a compra. Resgate em B.",
+      "hint": "Use /warp lojas e clique no lojista. Escolha um Pokémon no PokéMarket, confira o preço e finalize a compra. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1759,7 +1759,7 @@
       "id": "medalha_local",
       "title": "Visitante de honra",
       "group": "extras",
-      "hint": "Com a licença, use /ginasio, escolha um ginásio de jogador e vença o desafio. Abra Resgate em B.",
+      "hint": "Com a licença, use /ginasio, escolha um ginásio de jogador e vença o desafio. Abra Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1776,7 +1776,7 @@
       "id": "raid",
       "title": "Dentro do cristal",
       "group": "extras",
-      "hint": "O cofre de vitória da dungeon pode dar chaves de raid. Confira em B → Chaves. Segure a chave na mão principal e clique no cristal do mesmo nível. Entre na raid e Resgate em B.",
+      "hint": "O cofre de vitória da dungeon pode dar chaves de raid. Confira em Celular → Chaves. Segure a chave na mão principal e clique no cristal do mesmo nível. Entre na raid e Resgate em Prêmios.",
       "objective": {
         "type": "raid_enter",
         "count": 1
@@ -1790,7 +1790,7 @@
       "id": "farol_facil",
       "title": "Ruínas do Farol  •  Fácil",
       "group": "extras",
-      "hint": "Use /warp dungeon. Segure a Chave do Farol e clique com o botão direito no pedestal. Selecione Fácil, vença o chefe final e reabra a Central com B após recuperar o inventário. Resgate em B.",
+      "hint": "Use /warp dungeon. Segure a Chave do Farol e clique com o botão direito no pedestal. Selecione Fácil, vença o chefe final e reabra o Celular do Treinador após recuperar o inventário. Resgate em Prêmios.",
       "requires": [
         "insignia_agua"
       ],
@@ -1807,7 +1807,7 @@
       "id": "farol_medio",
       "title": "Ruínas do Farol  •  Médio",
       "group": "extras",
-      "hint": "Use /warp dungeon. Segure a Chave do Farol e clique com o botão direito no pedestal. Selecione Médio, vença o chefe final e reabra a Central com B após recuperar o inventário. Resgate em B.",
+      "hint": "Use /warp dungeon. Segure a Chave do Farol e clique com o botão direito no pedestal. Selecione Médio, vença o chefe final e reabra o Celular do Treinador após recuperar o inventário. Resgate em Prêmios.",
       "requires": [
         "farol_facil"
       ],
@@ -1824,7 +1824,7 @@
       "id": "farol_dificil",
       "title": "Ruínas do Farol  •  Difícil",
       "group": "extras",
-      "hint": "Use /warp dungeon. Segure a Chave do Farol e clique com o botão direito no pedestal. Selecione Difícil, vença o chefe final e reabra a Central com B após recuperar o inventário. Resgate em B.",
+      "hint": "Use /warp dungeon. Segure a Chave do Farol e clique com o botão direito no pedestal. Selecione Difícil, vença o chefe final e reabra o Celular do Treinador após recuperar o inventário. Resgate em Prêmios.",
       "requires": [
         "farol_medio"
       ],
@@ -1841,7 +1841,7 @@
       "id": "farol_impossivel",
       "title": "Ruínas do Farol  •  Impossível",
       "group": "extras",
-      "hint": "Use /warp dungeon. Segure a Chave do Farol e clique com o botão direito no pedestal. Selecione Impossível, vença o chefe final e reabra a Central com B após recuperar o inventário. Resgate em B.",
+      "hint": "Use /warp dungeon. Segure a Chave do Farol e clique com o botão direito no pedestal. Selecione Impossível, vença o chefe final e reabra o Celular do Treinador após recuperar o inventário. Resgate em Prêmios.",
       "requires": [
         "farol_dificil"
       ],
@@ -1858,7 +1858,7 @@
       "id": "ranked",
       "title": "Primeira ranqueada",
       "group": "extras",
-      "hint": "Após conquistar a graduação de Veterano, use /ranked e termine uma partida. Tanto a vitória quanto a derrota contam. Resgate em B.",
+      "hint": "Após conquistar a graduação de Veterano, use /ranked e termine uma partida. Tanto a vitória quanto a derrota contam. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1875,7 +1875,7 @@
       "id": "torneio",
       "title": "Dia de torneio",
       "group": "extras",
-      "hint": "Confira a agenda em /eventos. Durante as inscrições, use /torneio participar e dispute um confronto até o fim. Resgate em B.",
+      "hint": "Confira a agenda em /eventos. Durante as inscrições, use /torneio participar e dispute um confronto até o fim. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1889,7 +1889,7 @@
       "id": "safari",
       "title": "Safári",
       "group": "extras",
-      "hint": "Use /warp safari e fale com a recepção. Escolha uma região. Mire em um selvagem e lance a bola do Safári com o botão direito. Capture um antes do fim do tempo. Ao sair, Resgate em B.",
+      "hint": "Use /warp safari e fale com a recepção. Escolha uma região. Mire em um selvagem e lance a bola do Safári com o botão direito. Capture um antes do fim do tempo. Ao sair, Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1903,7 +1903,7 @@
       "id": "chefe",
       "title": "Esforço coletivo",
       "group": "extras",
-      "hint": "Veja em /eventos quando o chefe mundial aparecerá. Participe da batalha e ajude o grupo a derrotá-lo. Resgate em B.",
+      "hint": "Veja em /eventos quando o chefe mundial aparecerá. Participe da batalha e ajude o grupo a derrotá-lo. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1917,7 +1917,7 @@
       "id": "torre",
       "title": "Desafio da Torre",
       "group": "extras",
-      "hint": "Vença três batalhas seguidas na Battle Tower. Depois da terceira vitória, abra a Central com B para registrar a sequência. Resgate em B.",
+      "hint": "Vença três batalhas seguidas na Battle Tower. Depois da terceira vitória, abra o Celular do Treinador para registrar a sequência. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1931,7 +1931,7 @@
       "id": "monumento",
       "title": "Memória das ruínas",
       "group": "extras",
-      "hint": "Entre em uma estrutura de Legendary Monuments e abra a Central com B enquanto ainda estiver dentro dela. Resgate em B.",
+      "hint": "Entre em uma estrutura de Legendary Monuments e abra o Celular do Treinador enquanto ainda estiver dentro dela. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1945,7 +1945,7 @@
       "id": "cartas",
       "title": "Primeiro álbum",
       "group": "extras",
-      "hint": "Guarde um pacote fechado de cartas no inventário. Abra a Central com B para registrar o pacote antes de abri-lo. Resgate em B.",
+      "hint": "Guarde um pacote fechado de cartas no inventário. Abra o Celular do Treinador para registrar o pacote antes de abri-lo. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1959,7 +1959,7 @@
       "id": "mega",
       "title": "Além da evolução",
       "group": "extras",
-      "hint": "Em uma batalha que permita Mega Evolução, escolha um parceiro compatível e ative a transformação durante o combate. Resgate em B.",
+      "hint": "Em uma batalha que permita Mega Evolução, escolha um parceiro compatível e ative a transformação durante o combate. Resgate em Prêmios.",
       "objective": {
         "type": "mega",
         "count": 1
@@ -1973,7 +1973,7 @@
       "id": "dois_marcos",
       "title": "Dois caminhos",
       "group": "extras",
-      "hint": "Registre sua visita no Marco da Serra e complete a missão de capturar 20 Pokémon. Você pode cumprir as etapas em qualquer ordem. Resgate em B.",
+      "hint": "Registre sua visita no Marco da Serra e complete a missão de capturar 20 Pokémon. Você pode cumprir as etapas em qualquer ordem. Resgate em Prêmios.",
       "requires": [
         "exploracao",
         "colecao"
@@ -1992,7 +1992,7 @@
       "id": "guia_chegada",
       "title": "01  O primeiro dia",
       "group": "guide",
-      "hint": "Fale com Lia em /spawn. Abra B → Jornada. Após o Centro, capture um selvagem.",
+      "hint": "Fale com Lia em /spawn. Abra Celular → Jornada. Após o Centro, capture um selvagem.",
       "objective": {
         "type": "read",
         "count": 1
@@ -2006,7 +2006,7 @@
       "id": "guia_equipe",
       "title": "02  Equipe, PC e cura",
       "group": "guide",
-      "hint": "Veja a equipe em B. Em /warp centro, o PC troca parceiros e a máquina cura.",
+      "hint": "Veja a equipe no celular, em Prêmios. Em /warp centro, o PC troca parceiros e a máquina cura.",
       "objective": {
         "type": "read",
         "count": 1
@@ -2062,7 +2062,7 @@
       "id": "guia_recursos",
       "title": "06  Receitas e cultivo",
       "group": "guide",
-      "hint": "Procure receitas no JEI e blocos no Jade. Use Bolotas e cobre para fabricar bolas.",
+      "hint": "Consulte o JEI para ver receitas disponíveis e use o Jade para identificar blocos.",
       "objective": {
         "type": "read",
         "count": 1
@@ -2090,7 +2090,7 @@
       "id": "guia_tarefas",
       "title": "08  Missões diárias",
       "group": "guide",
-      "hint": "B → Hoje mostra três diárias. Resgate antes da meia-noite de Brasília.",
+      "hint": "Celular → Hoje mostra três diárias. Resgate antes da meia-noite de Brasília.",
       "objective": {
         "type": "read",
         "count": 1
@@ -2132,7 +2132,7 @@
       "id": "guia_campanha",
       "title": "11  Líderes e ranks",
       "group": "guide",
-      "hint": "Leve o Cartão. Ele dá pistas. Vença o adversário para avançar. B → Jornada mostra o próximo.",
+      "hint": "Leve o Cartão. Ele dá pistas. Vença o adversário para avançar. Celular → Jornada mostra o próximo.",
       "objective": {
         "type": "read",
         "count": 1
@@ -2174,7 +2174,7 @@
       "id": "guia_raid",
       "title": "14  Raids e chefes",
       "group": "guide",
-      "hint": "O cofre final pode dar uma chave de raid. Em B → Chaves, confira as estrelas para usar no cristal.",
+      "hint": "O cofre final pode dar uma chave de raid. Em Celular → Chaves, confira as estrelas para usar no cristal.",
       "objective": {
         "type": "read",
         "count": 1
@@ -2285,7 +2285,7 @@
     {
       "id": "farol_contrato_aceito",
       "title": "Acordo no Farol",
-      "hint": "Abra /dungeon, consulte os contratos e aceite um deles antes de entrar no Farol. Resgate em B.",
+      "hint": "Abra /dungeon, consulte os contratos e aceite um deles antes de entrar no Farol. Resgate em Prêmios.",
       "group": "extras",
       "objective": {
         "type": "signal",
@@ -2299,7 +2299,7 @@
     {
       "id": "farol_contrato_concluido",
       "title": "Palavra cumprida",
-      "hint": "Confira o objetivo do contrato ativo em /dungeon. Cumpra a exigência na expedição e confira a conclusão ao sair. Resgate em B.",
+      "hint": "Confira o objetivo do contrato ativo em /dungeon. Cumpra a exigência na expedição e confira a conclusão ao sair. Resgate em Prêmios.",
       "group": "extras",
       "objective": {
         "type": "signal",
@@ -2313,7 +2313,7 @@
     {
       "id": "farol_fragmentos",
       "title": "Primeira relíquia",
-      "hint": "Vença uma expedição que conceda fragmentos. Consulte seu saldo na loja de expedições em /dungeon. Resgate em B.",
+      "hint": "Vença uma expedição que conceda fragmentos. Consulte seu saldo na loja de expedições em /dungeon. Resgate em Prêmios.",
       "group": "extras",
       "objective": {
         "type": "signal",
@@ -2327,7 +2327,7 @@
     {
       "id": "farol_compra",
       "title": "Mercado de expedições",
-      "hint": "Abra /dungeon e entre na loja de expedições. Escolha um produto que caiba no seu saldo e confirme a compra com fragmentos. Resgate em B.",
+      "hint": "Abra /dungeon e entre na loja de expedições. Escolha um produto que caiba no seu saldo e confirme a compra com fragmentos. Resgate em Prêmios.",
       "group": "extras",
       "objective": {
         "type": "signal",
@@ -2341,7 +2341,7 @@
     {
       "id": "farol_raid_drop",
       "title": "Do Farol ao cristal",
-      "hint": "Abra o cofre da expedição após a vitória. O objetivo conta quando o prêmio incluir uma chave de raid. Pode ser preciso repetir a dungeon. Resgate em B.",
+      "hint": "Abra o cofre da expedição após a vitória. O objetivo conta quando o prêmio incluir uma chave de raid. Pode ser preciso repetir a dungeon. Resgate em Prêmios.",
       "group": "extras",
       "objective": {
         "type": "signal",
@@ -2355,7 +2355,7 @@
     {
       "id": "farol_bau",
       "title": "Primeiro saque",
-      "hint": "Derrote todos os inimigos da primeira horda do Farol e clique no baú que aparecer para abrir a próxima etapa. Ao sair da dungeon, Resgate em B.",
+      "hint": "Derrote todos os inimigos da primeira horda do Farol e clique no baú que aparecer para abrir a próxima etapa. Ao sair da dungeon, Resgate em Prêmios.",
       "group": "extras",
       "objective": {
         "type": "signal",
@@ -2369,7 +2369,7 @@
     {
       "id": "farol_parceiro",
       "title": "Dupla de exploração",
-      "hint": "Entre na expedição com um parceiro Pokémon. Use a ajuda dele nas hordas e vença a expedição. Resgate em B.",
+      "hint": "Entre na expedição com um parceiro Pokémon. Use a ajuda dele nas hordas e vença a expedição. Resgate em Prêmios.",
       "group": "extras",
       "objective": {
         "type": "signal",
@@ -2383,7 +2383,7 @@
     {
       "id": "farol_mestre",
       "title": "Mestre das Expedições",
-      "hint": "Use /warp expedicoes no farol. Clique com o botão direito no Mestre das Expedições, identificado pelo nome dourado. Resgate em B.",
+      "hint": "Use /warp expedicoes no farol. Clique com o botão direito no Mestre das Expedições, identificado pelo nome dourado. Resgate em Prêmios.",
       "group": "extras",
       "objective": {
         "type": "signal",
@@ -2397,7 +2397,7 @@
     {
       "id": "farol_primeira_chave",
       "title": "Portas abertas",
-      "hint": "Vença Marina no ginásio do Lago para receber duas Chaves do Farol. Cada entrada em /warp dungeon gasta uma delas. Resgate em B.",
+      "hint": "Vença Marina no ginásio do Lago para receber duas Chaves do Farol. Cada entrada em /warp dungeon gasta uma delas. Resgate em Prêmios.",
       "group": "extras",
       "objective": {
         "type": "signal",
@@ -2411,7 +2411,7 @@
     {
       "id": "farol_raid_vitoria",
       "title": "Do outro lado do cristal",
-      "hint": "Entre em uma raid usando a chave do cristal e ajude a derrotar o chefe antes do fim da batalha. Resgate em B.",
+      "hint": "Entre em uma raid usando a chave do cristal e ajude a derrotar o chefe antes do fim da batalha. Resgate em Prêmios.",
       "group": "extras",
       "objective": {
         "type": "raid_win",
@@ -2448,20 +2448,6 @@
       "reward": {
         "item": "cobblemon:oran_berry",
         "count": 1
-      }
-    },
-    {
-      "id": "descoberta_v08",
-      "title": "Encontrar receitas",
-      "group": "extras",
-      "hint": "Praça dos Sinos • No JEI, procure Poké Bola. Cerque uma barra de cobre com quatro Bolotas Vermelhas, uma de cada lado.",
-      "objective": {
-        "type": "signal",
-        "count": 1
-      },
-      "reward": {
-        "item": "cobblemon:red_apricorn",
-        "count": 4
       }
     },
     {
@@ -2552,7 +2538,7 @@
       "id": "descoberta_r01",
       "title": "Grupos e voz",
       "group": "extras",
-      "hint": "Píer e guindaste • Abra Grupos em B → Rede. Configure o microfone nos controles do chat de voz. A voz é opcional.",
+      "hint": "Píer e guindaste • Abra Grupos em Celular → Rede. Configure o microfone nos controles do chat de voz. A voz é opcional.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -2580,7 +2566,7 @@
       "id": "descoberta_e01",
       "title": "Conhecer os eventos do Porto",
       "group": "extras",
-      "hint": "Na Praça dos Sinos, fale com a Guia de Eventos perto do sino. Veja o calendário e os locais disponíveis em B → Eventos.",
+      "hint": "Na Praça dos Sinos, fale com a Guia de Eventos perto do sino. Veja o calendário e os locais disponíveis em Celular → Eventos.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -2608,7 +2594,7 @@
       "id": "descoberta_v01",
       "title": "Pesquisas semanais",
       "group": "extras",
-      "hint": "Casa do Lago • Em B → Pesquisas, confira o alvo e o prazo. A pesquisa semanal é separada dos estudos permanentes de tipos.",
+      "hint": "Casa do Lago • Em Celular → Pesquisas, confira o alvo e o prazo. A pesquisa semanal é separada dos estudos permanentes de tipos.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -2622,7 +2608,7 @@
       "id": "descoberta_e08",
       "title": "Passe e meta coletiva",
       "group": "extras",
-      "hint": "Praça de inverno • Confira os objetivos e o calendário em B → Passe. Esta visita não concede XP de passe.",
+      "hint": "Praça de inverno • Confira os objetivos e o calendário em Celular → Passe. Esta visita não concede XP de passe.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -2664,7 +2650,7 @@
       "id": "descoberta_p09",
       "title": "Conhecer as cartas",
       "group": "extras",
-      "hint": "Mercado, balcão turquesa (/warp lojas) • Mantenha um pacote de cartas fechado no inventário e abra B para registrar a missão antes de abri-lo. Consultar o PokéMarket não exige compra.",
+      "hint": "Mercado, balcão turquesa (/warp lojas) • Mantenha um pacote de cartas fechado no inventário e abra a Jornada no celular para registrar a missão antes de abri-lo. Consultar o PokéMarket não exige compra.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -2715,7 +2701,7 @@
         "item": "cobblemon:poke_ball",
         "count": 8
       },
-      "hint": "Capture 3 Pokémon. Lance Poké Bolas em Pokémon selvagens. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Capture 3 Pokémon. Lance Poké Bolas em Pokémon selvagens. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "capturas_agua",
@@ -2729,7 +2715,7 @@
         "item": "cobblemon:great_ball",
         "count": 3
       },
-      "hint": "Capture 2 Pokémon de Água. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Capture 2 Pokémon de Água. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "capturas_normal",
@@ -2743,7 +2729,7 @@
         "item": "cobblemon:oran_berry",
         "count": 4
       },
-      "hint": "Capture 2 Pokémon do tipo Normal. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Capture 2 Pokémon do tipo Normal. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "vitorias_selvagens",
@@ -2757,7 +2743,7 @@
         "item": "cobblemon:poke_ball",
         "count": 6
       },
-      "hint": "Vença 2 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Vença 2 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "vitoria_rapida",
@@ -2770,7 +2756,7 @@
         "item": "cobblemon:oran_berry",
         "count": 3
       },
-      "hint": "Vença uma batalha. Derrote o último Pokémon do adversário. Capturar ou fugir não conta como vitória. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Vença uma batalha. Derrote o último Pokémon do adversário. Capturar ou fugir não conta como vitória. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "sequencia_de_vitorias",
@@ -2783,7 +2769,7 @@
         "item": "cobblemon:great_ball",
         "count": 4
       },
-      "hint": "Vença 3 batalhas no dia. Derrote o último Pokémon do adversário. Capturar ou fugir não conta como vitória. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Vença 3 batalhas no dia. Derrote o último Pokémon do adversário. Capturar ou fugir não conta como vitória. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "dia_bug",
@@ -2797,7 +2783,7 @@
         "item": "cobblemon:great_ball",
         "count": 2
       },
-      "hint": "Capture um Pokémon do tipo Inseto. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Capture um Pokémon do tipo Inseto. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "dia_flying",
@@ -2811,7 +2797,7 @@
         "item": "cobblemon:great_ball",
         "count": 2
       },
-      "hint": "Capture um Pokémon do tipo Voador. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Capture um Pokémon do tipo Voador. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "dia_grass",
@@ -2825,7 +2811,7 @@
         "item": "cobblemon:great_ball",
         "count": 2
       },
-      "hint": "Capture um Pokémon do tipo Planta. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Capture um Pokémon do tipo Planta. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "dia_ground",
@@ -2839,7 +2825,7 @@
         "item": "cobblemon:great_ball",
         "count": 2
       },
-      "hint": "Capture um Pokémon do tipo Terra. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Capture um Pokémon do tipo Terra. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "dia_poison",
@@ -2853,7 +2839,7 @@
         "item": "cobblemon:great_ball",
         "count": 2
       },
-      "hint": "Capture um Pokémon do tipo Veneno. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Capture um Pokémon do tipo Veneno. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "dia_campo",
@@ -2867,7 +2853,7 @@
         "item": "cobblemon:great_ball",
         "count": 3
       },
-      "hint": "Vença 5 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Vença 5 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "dia_trilha",
@@ -2881,12 +2867,12 @@
         "item": "cobblemon:great_ball",
         "count": 3
       },
-      "hint": "Vença 4 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Use B → Hoje → Resgatar antes da meia-noite de Brasília."
+      "hint": "Vença 4 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Resgate em Hoje antes da meia-noite de Brasília."
     },
     {
       "id": "dia_treino_1",
       "title": "Treine sua equipe",
-      "hint": "Faça um Pokémon da equipe subir 1 nível. Use B → Hoje → Resgatar antes da meia-noite de Brasília.",
+      "hint": "Faça um Pokémon da equipe subir 1 nível. Resgate em Hoje antes da meia-noite de Brasília.",
       "objective": {
         "type": "level_up",
         "count": 1
@@ -2899,7 +2885,7 @@
     {
       "id": "dia_treino_2",
       "title": "Ganhe 2 níveis na equipe",
-      "hint": "Ganhe 2 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Use B → Hoje → Resgatar antes da meia-noite de Brasília.",
+      "hint": "Ganhe 2 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Resgate em Hoje antes da meia-noite de Brasília.",
       "objective": {
         "type": "level_up",
         "count": 2
@@ -2912,7 +2898,7 @@
     {
       "id": "dia_treino_3",
       "title": "Ganhe 3 níveis na equipe",
-      "hint": "Ganhe 3 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Use B → Hoje → Resgatar antes da meia-noite de Brasília.",
+      "hint": "Ganhe 3 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Resgate em Hoje antes da meia-noite de Brasília.",
       "objective": {
         "type": "level_up",
         "count": 3
@@ -2925,7 +2911,7 @@
     {
       "id": "dia_treino_4",
       "title": "Ganhe 4 níveis na equipe",
-      "hint": "Ganhe 4 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Use B → Hoje → Resgatar antes da meia-noite de Brasília.",
+      "hint": "Ganhe 4 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Resgate em Hoje antes da meia-noite de Brasília.",
       "objective": {
         "type": "level_up",
         "count": 4
@@ -2938,7 +2924,7 @@
     {
       "id": "dia_pesca",
       "title": "Pescaria do dia",
-      "hint": "Pesque com uma vara do Cobblemon até aparecer um Pokémon. Pegar apenas itens não conta. Use B → Hoje → Resgatar antes da meia-noite de Brasília.",
+      "hint": "Pesque com uma vara do Cobblemon até aparecer um Pokémon. Pegar apenas itens não conta. Resgate em Hoje antes da meia-noite de Brasília.",
       "objective": {
         "type": "fish",
         "count": 1

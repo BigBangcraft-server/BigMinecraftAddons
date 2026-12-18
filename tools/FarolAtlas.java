@@ -97,13 +97,26 @@ class FarolAtlas {
         ImageIO.write(sprite, "png", folder.resolve(name + ".png").toFile());
     }
 
+    // The atlas faces right. The vanilla held-bow transforms expect the arrow to face left.
+    static void saveBow(BufferedImage sprite, String name) throws IOException {
+        var held = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                held.setRGB(SIZE - 1 - x, y, sprite.getRGB(x, y));
+            }
+        }
+        save(held, name);
+    }
+
     public static void main(String[] args) throws IOException {
         var atlas = ImageIO.read(Path.of("tools/art/farol.png").toFile());
         for (Cell cell : CELLS) {
             BufferedImage image = sprite(atlas, cell);
-            save(image, cell.name);
             if (cell.name.equals("arco")) {
-                for (int step = 1; step <= 3; step++) save(drawFrame(image, step), "arco_" + step);
+                saveBow(image, cell.name);
+                for (int step = 1; step <= 3; step++) saveBow(drawFrame(image, step), "arco_" + step);
+            } else {
+                save(image, cell.name);
             }
         }
         save(new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB), "transparente");

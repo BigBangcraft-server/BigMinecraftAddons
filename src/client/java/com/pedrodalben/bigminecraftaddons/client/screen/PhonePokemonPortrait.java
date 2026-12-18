@@ -33,6 +33,10 @@ final class PhonePokemonPortrait {
     }
 
     void render(GuiGraphics graphics, String identity, int x, int y, int size, boolean clip) {
+        render(graphics, identity, x, y, size, clip, 1F);
+    }
+
+    void render(GuiGraphics graphics, String identity, int x, int y, int size, boolean clip, float zoom) {
         if (!this.identity.equals(identity)) {
             this.identity = identity;
             state = null;
@@ -64,9 +68,10 @@ final class PhonePokemonPortrait {
                 double phase = now / 650.0;
                 float bob = reduced ? 0 : (float) Math.sin(phase) * 1.3F;
                 float sway = reduced ? 0 : (float) Math.cos(phase) * .025F;
-                graphics.pose().translate(x + size / 2F, y + (size > 56 ? -size * .36F : 3) + bob, 100);
+                float top = size > 56 ? -size * .36F : 3 - size * (zoom - 1F) * .4F;
+                graphics.pose().translate(x + size / 2F, y + top + bob, 100);
                 graphics.pose().mulPose(new Quaternionf().rotationZ(sway));
-                float scale = (size > 56 ? .77F : .45F) * size / 22F;
+                float scale = (size > 56 ? .77F : .45F) * size / 22F * zoom;
                 graphics.pose().scale(scale, scale, scale);
                 PokemonGuiUtilsKt.drawProfilePokemon(species, graphics.pose(),
                         new Quaternionf().rotationXYZ(.23F, .61F, 0), PoseType.PROFILE, state,

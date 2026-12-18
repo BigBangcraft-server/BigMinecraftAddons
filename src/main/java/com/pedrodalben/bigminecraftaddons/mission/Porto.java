@@ -33,12 +33,12 @@ final class Porto {
     }
     static String dialogue(String npc) {
         String fallback = switch (npc) {
-            case "spawn" -> "Aqui você pode construir uma casa e treinar uma equipe para a Liga. Aperte B e abra Jornada para encontrar o Sineiro.";
-            case "p01" -> "Iniciante é sua graduação. Sua primeira captura da Jornada libera Aprendiz. O limite de treino começa em 10. Procure a pesquisadora no laboratório.";
+            case "spawn" -> "Aqui você pode construir uma casa e treinar uma equipe para a Liga. Abra o Celular do Treinador e selecione Jornada para encontrar o Sineiro.";
+            case "p01" -> "Você pode treinar seus Pokémon até o nível 10. Sua primeira captura libera a graduação Aprendiz.\n\nProcure a pesquisadora no laboratório.";
             case "p02" -> "Pressione M para escolher seu primeiro parceiro. Depois, use /warp centro e fale com a enfermeira.";
             case "p06" -> "Aqui você pode ver os prêmios das caixas antes de abrir uma. A chave do Farol é diferente. O comandante da estação vai explicar.";
             case "p08" -> "Depois de vencer Marina, fale com o Faroleiro em /warp dungeon e use a chave no pedestal. O cofre de vitória pode conter uma chave de raid para usar no cristal do nível correspondente.";
-            case "p07" -> "Aqui na Casa dos Contratos, você recebe três desafios por dia. Eles já estão ativos!\n§fSe a meta for capturar três Pokémon, cada captura conta automaticamente.\n§eAbra B → Hoje §fpara acompanhar cada meta e clicar em §aResgatar§f quando terminar. Os contratos mudam à meia-noite (Brasília).\n§bPara outras tarefas, abra B → Desafios.";
+            case "p07" -> "Aqui na Casa dos Contratos, você recebe três desafios por dia. Eles já estão ativos!\n§fSe a meta for capturar três Pokémon, cada captura conta automaticamente.\n§eAbra Celular → Hoje §fpara acompanhar cada meta e clicar em §aResgatar§f quando terminar. Os contratos mudam à meia-noite (Brasília).\n§bPara outras tarefas, abra Celular → Desafios.";
             case "p03" -> "Use a máquina para curar sua equipe e o PC para guardar Pokémon. Siga a trilha até a ponte e capture um selvagem na grama.";
             case "p09" -> "No PokéMarket, o preço é definido pelos jogadores. Confira a espécie antes de comprar. Vá ao mercado municipal para conhecer a loja oficial.";
             case "p05" -> "Aqui você compra suprimentos na loja oficial. Para negociar com outros jogadores, visite /warp lojas.";

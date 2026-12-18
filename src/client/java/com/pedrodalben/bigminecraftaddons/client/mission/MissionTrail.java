@@ -58,14 +58,14 @@ public final class MissionTrail {
 
     public static String claim(Entry e) {
         if (!e.daily() && (com.pedrodalben.bigminecraftaddons.mission.PortoJourney.victory(e.id())
-                || com.pedrodalben.bigminecraftaddons.mission.PortoJourney.visit(e.id()))) return "B → Prêmios";
+                || com.pedrodalben.bigminecraftaddons.mission.PortoJourney.visit(e.id()))) return "Celular → Prêmios";
         String tab = e.daily() ? "Hoje" : switch(e.group()) {
             case "extras" -> "Desafios";
             case "pokemon" -> "Pokémon";
             case "intro","league" -> "Prêmios";
             default -> "Jornada";
         };
-        return "B → " + tab + " → Resgatar";
+        return "Celular → " + tab + " → Resgatar";
     }
 
     private static PortoTrailMap load() {

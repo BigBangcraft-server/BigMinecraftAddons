@@ -122,9 +122,9 @@ class PortoTest {
             state=state.claim(m.id(),false);
             assertTrue(state.progress(m.id(),false).claimed(),m.id());
         }
-        assertEquals(174,state.fixed().size());
+        assertEquals(173,state.fixed().size());
         for (var m : catalog.config.daily()) {
-            assertTrue(m.hint().contains("B → Hoje → Resgatar"),m.id());
+            assertTrue(m.hint().contains("Resgate em Hoje"),m.id());
             var day=new MissionState.DailyBoard(1,List.of(m), Map.of());
             var today=state.withDaily(day);
             for (int i=0;i<m.objective().count();i++) {
@@ -139,8 +139,8 @@ class PortoTest {
 
     @Test void discoveriesAreOptionalAndSingleUseFromArrival() {
         var visits = catalog.config.fixed().stream().filter(m->PortoJourney.visit(m.id())).toList();
-        assertEquals(26, visits.size());
-        assertEquals(20,visits.stream().filter(m->PortoJourney.newVisit(m.id())).count());
+        assertEquals(25, visits.size());
+        assertEquals(19,visits.stream().filter(m->PortoJourney.newVisit(m.id())).count());
         var state = MissionState.EMPTY.withDaily(catalog.assign(new UUID(0,2),1));
         for (var m:visits) {
             assertTrue(m.requires().isEmpty());
@@ -164,7 +164,8 @@ class PortoTest {
         assertTrue(Porto.acceptsVisit("c05"));
         assertFalse(catalog.complete(state,"porto_safari"));
         assertFalse(catalog.complete(state,"base"));
-        assertEquals(4,catalog.fixedById.get("descoberta_v08").reward().count());
+        assertFalse(catalog.fixedById.containsKey("descoberta_v08"));
+        assertTrue(PortoJourney.visits("v08").isEmpty());
         assertEquals(54,catalog.config.fixed().stream().filter(m->PortoJourney.victory(m.id())).count());
         assertEquals(10,PortoJourney.LEAGUE.stream().mapToInt(id->catalog.fixedById.get(id).reward().count()).sum());
         for (String id:PortoJourney.LIGHTS) assertFalse(PortoJourney.tale(id).isEmpty());

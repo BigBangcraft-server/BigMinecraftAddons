@@ -64,6 +64,12 @@ public final class Missions {
     private static final AttachmentType<List<String>> PENDING_STORIES = AttachmentRegistry.create(
             BigMinecraftAddons.id("pending_stories"), builder ->
                     builder.persistent(com.mojang.serialization.Codec.STRING.listOf()).copyOnDeath());
+    private static final AttachmentType<Boolean> EXPLORER_HANDOFF_SEEN = AttachmentRegistry.create(
+            BigMinecraftAddons.id("explorer_handoff_seen"), builder ->
+                    builder.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
+    private static final AttachmentType<List<String>> EXPEDITION_COMPLETIONS = AttachmentRegistry.create(
+            BigMinecraftAddons.id("expedition_completions"), builder ->
+                    builder.persistent(com.mojang.serialization.Codec.STRING.listOf()).copyOnDeath());
     // The receipt bit prevents double claims. Remember the actual amount when the amulet changes a prize.
     private static final AttachmentType<Map<String,Integer>> BONUSES = AttachmentRegistry.create(
             BigMinecraftAddons.id("mission_bonuses"), builder -> builder.persistent(
@@ -346,7 +352,7 @@ public final class Missions {
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal("§6Mundo aberto desbloqueado!")));
             player.playNotifySound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS,1,1);
             player.serverLevel().sendParticles(player,net.minecraft.core.particles.ParticleTypes.FIREWORK,true,player.getX(),player.getY()+1,player.getZ(),32,.6,.6,.6,.08);
-            npcSpeech(player, DialogueTexts.text("visita.p02.licenca", "Estradas abertas! Explore e construa com /rtp. Salve sua casa antes de voltar. Para continuar os desafios, abra B → Jornada. Seu limite de treino é 25."));
+            npcSpeech(player, DialogueTexts.text("visita.p02.licenca", "Estradas abertas! Explore e construa com /rtp. Salve sua casa antes de voltar. Para continuar os desafios, abra Celular → Jornada. Seu limite de treino é 25."));
             return true;
         }
         if (JourneyBridge.inExpedition(player)) return false;
@@ -386,9 +392,9 @@ public final class Missions {
         var result = claim(player,new MissionPackets.Claim(mission.id(),false,0,revision));
         String origin = PortoJourney.visit(mission.id()) ? "Descoberta • " + mission.title() + " • " : "";
         if (result == MissionPackets.Notice.CLAIMED) {
-            player.sendSystemMessage(Component.literal("§a"+origin+"Recebeu "+reward.getCount()+" × ").append(item.getDescription()));
+            player.displayClientMessage(Component.literal("§a"+origin+"Recebeu "+reward.getCount()+" × ").append(item.getDescription()), true);
         } else if (result != MissionPackets.Notice.ALREADY_CLAIMED) {
-            player.sendSystemMessage(Component.literal("§e"+origin+"Prêmio guardado. Confira B → Prêmios."));
+            player.displayClientMessage(Component.literal("§e"+origin+"Prêmio guardado no celular."), true);
         }
     }
 
@@ -398,7 +404,7 @@ public final class Missions {
         var ids = new ArrayList<>(saved);
         ids.add(id);
         player.setAttached(RESERVED,List.copyOf(ids));
-        player.sendSystemMessage(Component.literal("§6Liga • Prêmio garantido. Entrega automática ao fim da tentativa."));
+        player.displayClientMessage(Component.literal("§6Liga • Prêmio garantido para o fim da tentativa."), true);
     }
 
     private void releaseLeague(ServerPlayer player) {
@@ -420,9 +426,9 @@ public final class Missions {
         }
         if (retry.size() == ids.size()) return;
         player.setAttached(RESERVED,List.copyOf(retry));
-        if (received > 0 || pendingSpace) player.sendSystemMessage(Component.literal("§6Liga • "
+        if (received > 0 || pendingSpace) player.displayClientMessage(Component.literal("§6Liga • "
                 + (received > 0 ? "§aVocê recebeu " + received + " Great Balls. " : "")
-                + (pendingSpace ? "§eLibere espaço e retire o restante em B → Prêmios." : "")));
+                + (pendingSpace ? "§eLibere espaço e retire o restante em Celular → Prêmios." : "")), true);
         if (subscribed(player.getUUID())) queue(player.getUUID(), MissionPackets.Notice.NONE);
     }
 
@@ -587,6 +593,20 @@ public final class Missions {
         }
     }
 
+    private static final List<String> EXPEDITION_VISITS = List.of("porto_dungeon", "porto_safari");
+
+    /** The Farol report uses the same one-time receipt as the in-world notification. */
+    public static String takeExpeditionCompletion(ServerPlayer player, String id) {
+        var queued = player.getAttachedOrElse(EXPEDITION_COMPLETIONS, List.of());
+        var next = PendingStories.acknowledge(queued, id);
+        if (next == queued) return "";
+        player.setAttached(EXPEDITION_COMPLETIONS, next);
+        String fallback = id.equals("porto_dungeon")
+                ? "Visita ao Farol registrada. Próximo objetivo no Celular → Jornada."
+                : "Primeira visita ao Safári registrada. Próximo objetivo no Celular → Jornada.";
+        return DialogueTexts.text("conclusao." + id, fallback);
+    }
+
     private void queueCompletion(ServerPlayer player, MissionDefinition mission, boolean daily) {
         String nextStep = daily ? "Pressione a tecla B e abra Hoje para conferir suas tarefas diárias."
                 : "Pressione a tecla B e abra Jornada para conferir o próximo objetivo.";
@@ -630,10 +650,14 @@ public final class Missions {
             String cycle = daily ? Long.toString(after.daily().orElseThrow().day()) : "fixed";
             String id = mission.id();
             if (!daily && Porto.enabled(catalog)) {
+                if (EXPEDITION_VISITS.contains(id)) {
+                    var queue = player.getAttachedOrElse(EXPEDITION_COMPLETIONS, List.of());
+                    player.setAttached(EXPEDITION_COMPLETIONS, PendingStories.add(queue, id));
+                }
                 if (PortoJourney.LEAGUE.contains(id)) reserveLeague(player,id);
                 else if (Porto.TOUR.contains(id) || id.equals("licenca_porto")
                         || PortoJourney.victory(id) || PortoJourney.visit(id)) deliverWelcome(player,mission);
-                if (PortoJourney.victory(id) && !PortoJourney.tale(id).isEmpty())
+                if (!id.equals("insignia_planta") && PortoJourney.victory(id) && !PortoJourney.tale(id).isEmpty())
                     queueStory(player, id, PortoJourney.tale(id));
             }
             queueCompletion(player, mission, daily);
@@ -680,6 +704,7 @@ public final class Missions {
         var next = PendingStories.acknowledge(current, id);
         if (next != current) {
             player.setAttached(PENDING_STORIES, next);
+            if (id.equals("insignia_planta")) player.setAttached(EXPLORER_HANDOFF_SEEN, true);
             stories.remove(player.getUUID());
         }
     }
@@ -689,13 +714,23 @@ public final class Missions {
         if (tick % 20 != 0) return;
         for (var player : server.getPlayerList().getPlayers()) {
             var pendingStories = player.getAttachedOrElse(PENDING_STORIES, List.of());
+            if (Porto.enabled(catalog) && !player.getAttachedOrElse(EXPLORER_HANDOFF_SEEN, false)) {
+                var state = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+                if (catalog.complete(state, "insignia_planta") && !catalog.complete(state, "licenca_porto")) {
+                    var next = PendingStories.add(pendingStories, "insignia_planta");
+                    if (next != pendingStories) player.setAttached(PENDING_STORIES, next);
+                    pendingStories = next;
+                }
+            }
             if (pendingStories.isEmpty()) {
                 stories.remove(player.getUUID());
                 continue;
             }
             String id = pendingStories.getFirst();
             String text = PortoJourney.tale(id);
-            if (text.isBlank()) {
+            boolean explorerHandoff = id.equals("insignia_planta");
+            if (text.isBlank() || (explorerHandoff && catalog != null
+                    && catalog.complete(player.getAttachedOrElse(PROGRESS, MissionState.EMPTY), "licenca_porto"))) {
                 acknowledgeStory(player, id);
                 continue;
             }
@@ -716,11 +751,11 @@ public final class Missions {
                     || com.cobblemon.mod.common.battles.BattleRegistry.getBattleByParticipatingPlayer(player) != null) continue;
 
             String speaker = storySpeaker(id, text);
-            var trainer = player.serverLevel().getEntities(player, player.getBoundingBox().inflate(6),
+            var trainer = explorerHandoff ? null : player.serverLevel().getEntities(player, player.getBoundingBox().inflate(6),
                     entity -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equals("rctmod:trainer")
                             && entity.getName().getString().toLowerCase(Locale.ROOT).contains(speaker.toLowerCase(Locale.ROOT)))
                     .stream().min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
-            if (trainer == null && tick - timer.queuedAt < 600) continue;
+            if (!explorerHandoff && trainer == null && tick - timer.queuedAt < 600) continue;
             String prefix = speaker + " • ";
             String speech = text.startsWith(prefix) ? text.substring(prefix.length()) : text;
             var scheduled = timer;
@@ -733,7 +768,8 @@ public final class Missions {
                         player, trainer, speaker, speech, completed, busy, cancelled);
             } else {
                 com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions.openNarration(
-                        player, "Relato de " + speaker, speech, completed, busy, cancelled);
+                        player, explorerHandoff ? "Missão concluída" : "Relato de " + speaker,
+                        speech, completed, busy, cancelled);
             }
         }
     }

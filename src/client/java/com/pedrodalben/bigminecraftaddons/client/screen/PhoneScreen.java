@@ -18,6 +18,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.Util;
@@ -124,6 +125,10 @@ public final class PhoneScreen extends Screen {
                     cells.add(page.elements().get(++i));
                 }
                 content.add(new LayoutRow(List.copyOf(cells), 33));
+            } else if (!dashboard() && first.kind() == PhonePage.Kind.BUTTON && first.id().equals("travel")
+                    && next != null && next.kind() == PhonePage.Kind.BUTTON && next.id().equals("open")) {
+                content.add(new LayoutRow(List.of(first, next), ROW_HEIGHT));
+                i++;
             } else if (grid && first.kind() == PhonePage.Kind.BUTTON && i + 1 < page.elements().size()
                     && page.elements().get(i + 1).kind() == PhonePage.Kind.BUTTON
                     && font.width(display(first.label())) <= gridTextWidth
@@ -166,6 +171,19 @@ public final class PhoneScreen extends Screen {
         clearWidgets();
         renderedWidgets.clear();
         inputs.clear();
+        var back = page.elements().stream()
+                .filter(element -> element.kind() == PhonePage.Kind.BUTTON && element.id().equals("back"))
+                .findFirst()
+                .orElseGet(() -> page.elements().stream()
+                        .filter(element -> element.kind() == PhonePage.Kind.BUTTON
+                                && element.label().equals("Voltar"))
+                        .findFirst().orElse(null));
+        if (!dashboard() && minecraft != null && (back != null || PhoneClient.supportsHome())) {
+            track(Button.builder(Component.literal(back != null ? "‹ Voltar" : "‹ Início"), button -> {
+                if (back != null) activate(back.id());
+                else PhoneClient.requestHome(minecraft);
+            }).bounds(panelX + 14, panelY + 15, 40, 14).build());
+        }
         visibleEnd = offset;
         int used = 0;
         while (visibleEnd < layout.size()
@@ -229,7 +247,7 @@ public final class PhoneScreen extends Screen {
             }
         }
         if (offset > 0) {
-            track(Button.builder(Component.literal("‹ Anterior"), button -> {
+            track(new PhoneButton(panelX + 17, panelY + panelHeight - 29, 78, 20, "‹ Anterior", "", "", button -> {
                 int usedHeight = 0, start = offset;
                 while (start > 0 && usedHeight + layout.get(start - 1).height() <= panelHeight - 76) {
                     usedHeight += layout.get(--start).height();
@@ -237,14 +255,15 @@ public final class PhoneScreen extends Screen {
                 if (start == offset) start--;
                 offset = start;
                 rebuildButtons();
-            }).bounds(panelX + 17, panelY + panelHeight - 29, 78, 20).build());
+            }));
         }
         if (visibleEnd < layout.size()) {
-            track(Button.builder(Component.literal("Próximo ›"), button -> {
+            track(new PhoneButton(panelX + panelWidth - 95, panelY + panelHeight - 29, 78, 20, "Próximo", "", "", button -> {
                 offset = visibleEnd;
                 rebuildButtons();
-            }).bounds(panelX + panelWidth - 95, panelY + panelHeight - 29, 78, 20).build());
+            }));
         }
+        track(new HomeButton(panelX + panelWidth / 2 - 25, panelY + panelHeight - 10));
     }
 
     private <T extends AbstractWidget> T track(T widget) {
@@ -274,6 +293,11 @@ public final class PhoneScreen extends Screen {
     private int rowY(int index) {
         int y = panelY + 39;
         for (int i = offset; i < index; i++) y += layout.get(i).height();
+        var elements = layout.get(index).elements();
+        if (index == layout.size() - 1 && elements.size() == 2
+                && elements.get(0).id().equals("travel") && elements.get(1).id().equals("open")) {
+            y = Math.max(y, panelY + panelHeight - 55);
+        }
         return y;
     }
 
@@ -336,9 +360,9 @@ public final class PhoneScreen extends Screen {
         }
         graphics.fill(panelX + 11, panelY + 11, panelX + panelWidth - 11, panelY + 34, color(theme.header()));
         graphics.fill(panelX + 11, panelY + 33, panelX + panelWidth - 11, panelY + 34, accent);
-        String title = font.plainSubstrByWidth(display(page.title()), panelWidth - 68);
+        String title = font.plainSubstrByWidth(display(page.title()), panelWidth - (dashboard() ? 68 : 100));
         graphics.drawCenteredString(font, title, panelX + panelWidth / 2, panelY + 19, 0xFFFFFFFF);
-        for (int i = 0; i < 4; i++) graphics.fill(panelX + 17 + i * 3, panelY + 25 - i * 2,
+        if (dashboard() || !PhoneClient.supportsHome()) for (int i = 0; i < 4; i++) graphics.fill(panelX + 17 + i * 3, panelY + 25 - i * 2,
                 panelX + 19 + i * 3, panelY + 27, 0xFFE5F8FF);
         graphics.renderOutline(panelX + panelWidth - 31, panelY + 18, 14, 8, 0xFFFFFFFF);
         graphics.fill(panelX + panelWidth - 29, panelY + 20, panelX + panelWidth - 19, panelY + 24, 0xFF8DEC65);
@@ -441,21 +465,23 @@ public final class PhoneScreen extends Screen {
             var scene = ResourceLocation.fromNamespaceAndPath("bigminecraftaddons", "textures/gui/trainer_valley.png");
             graphics.blit(scene, x + 1, y + 1, w - 2, h - 2, 0, 0, 416, 160, 416, 160);
         }
-        int size = Math.max(8, Math.min(w / 2, h - 4));
-        int portraitX = x + w - size - 5;
+        int avatarWidth = Math.max(18, Math.min(36, w / 5));
+        int avatarX = x + w - avatarWidth - 4;
+        int size = Math.max(8, Math.min(w / 3, h - 8));
+        int portraitX = avatarX - size + 3;
         int textX = x + 8, textWidth = Math.max(10, portraitX - textX - 2);
         if (h > 31) {
             graphics.pose().pushPose();
             graphics.pose().translate(textX, y + h / 2 - 13, 0);
             String name = display(trainer.value());
-            if (trainer.id().equals("trainer") && font.width("Olá, " + name + "!") * 1.25 <= textWidth)
-                name = "Olá, " + name + "!";
-            graphics.pose().scale(1.25F, 1.25F, 1);
-            graphics.drawString(font, font.plainSubstrByWidth(name, textWidth * 4 / 5), 0, 0, 0xFFFFFFFF);
+            if (trainer.id().equals("trainer")) name = "Olá, " + name + "!";
+            float nameScale = Math.min(1.25F, Math.max(.75F, (float) textWidth / Math.max(1, font.width(name))));
+            graphics.pose().scale(nameScale, nameScale, 1);
+            graphics.drawString(font, font.plainSubstrByWidth(name, (int) (textWidth / nameScale)), 0, 0, 0xFFFFFFFF);
             graphics.pose().popPose();
         }
         if (h > 52) {
-            String name = font.plainSubstrByWidth(PhonePokemonPortrait.caption(pokemon.value()), textWidth - 10);
+            String name = font.plainSubstrByWidth(PhonePokemonPortrait.caption(pokemon.value()), Math.max(1, textWidth - 10));
             int tagY = y + h / 2 + 4;
             TrainerCase.cut(graphics, textX, tagY, font.width(name)+10, 15, 3, accent);
             TrainerCase.cut(graphics, textX+1, tagY+1, font.width(name)+8, 13, 3, color(page.theme().header()));
@@ -464,6 +490,12 @@ public final class PhoneScreen extends Screen {
         boolean rotating = previousOrientation != null && previousOrientation != page.orientation() && transitionProgress() < 1;
         portraits.computeIfAbsent(pokemon.id(), ignored -> new PhonePokemonPortrait())
                 .render(graphics, pokemon.value(), portraitX, y + 2, size, !rotating);
+        if (!rotating && minecraft != null && minecraft.player != null && h > 31) {
+            int top = y + 4, bottom = y + h - 4;
+            int scale = Math.max(1, Math.min((bottom - top) / 2, avatarWidth));
+            InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, avatarX, top, avatarX + avatarWidth,
+                    bottom, scale, 0.0625F, avatarX + avatarWidth / 2F, top + (bottom - top) / 2F, minecraft.player);
+        }
         if (pokemon.actionable() && h > 30) graphics.drawString(font, "›", x + w - 12, y + h - 13, accent, false);
     }
 
@@ -534,6 +566,19 @@ public final class PhoneScreen extends Screen {
         return true;
     }
 
+    private final class HomeButton extends Button {
+        HomeButton(int x, int y) {
+            super(x, y, 50, 10, Component.literal("Início"), button -> MenuFiles.openDefault(minecraft), DEFAULT_NARRATION);
+            setTooltip(Tooltip.create(Component.literal("Início")));
+        }
+
+        @Override protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+            if (isHoveredOrFocused()) {
+                TrainerCase.cut(graphics, getX() + 9, getY() + 2, 32, 6, 2, color(page.theme().accent()));
+            }
+        }
+    }
+
     private final class PhoneButton extends Button {
         private final String icon;
 
@@ -564,7 +609,7 @@ public final class PhoneScreen extends Screen {
             String label = font.width(fullLabel) <= available ? fullLabel
                     : font.plainSubstrByWidth(fullLabel, Math.max(0, available - font.width("…"))) + "…";
             graphics.drawString(font, label, textX, y + 7, color(theme.text()), false);
-            graphics.drawString(font, "›", x + getWidth() - 11, y + 7, color(theme.muted()), false);
+            if (!fullLabel.startsWith("‹")) graphics.drawString(font, "›", x + getWidth() - 11, y + 7, color(theme.muted()), false);
         }
     }
 

@@ -90,7 +90,19 @@ public final class MenuFiles {
         open(client, DEFAULT, "servicos");
     }
 
+    static void openPhoneCentral(Minecraft client) {
+        open(client, DEFAULT, null, true);
+    }
+
+    static void openPhoneJourney(Minecraft client) {
+        open(client, DEFAULT, "jornada", true);
+    }
+
     private static void open(Minecraft client, String name, String initialTab) {
+        open(client, name, initialTab, false);
+    }
+
+    private static void open(Minecraft client, String name, String initialTab, boolean fromPhone) {
         if (client.player == null) {
             return;
         }
@@ -114,13 +126,13 @@ public final class MenuFiles {
                 if (initialTab != null) {
                     if (menu.tabs().stream().noneMatch(tab -> tab.id().equals(initialTab))) menu = bundled(DEFAULT);
                 }
-                show(client, menu, initialTab);
+                show(client, menu, initialTab, fromPhone);
             }
         } catch (IOException | IllegalArgumentException | JsonParseException error) {
             LOGGER.warn("Error loading menu {}: {}", file, error.getMessage());
             client.player.displayClientMessage(text("invalid_menu", file.getFileName()), false);
             if (DEFAULT.equals(name)) {
-                openBundled(client, initialTab);
+                openBundled(client, initialTab, fromPhone);
             }
         }
     }
@@ -134,16 +146,17 @@ public final class MenuFiles {
         }
     }
 
-    private static void openBundled(Minecraft client, String initialTab) {
+    private static void openBundled(Minecraft client, String initialTab, boolean fromPhone) {
         try {
-            show(client, bundled(DEFAULT), initialTab);
+            show(client, bundled(DEFAULT), initialTab, fromPhone);
         } catch (IOException | IllegalArgumentException | JsonParseException error) {
             LOGGER.error("Could not load bundled trainer menu", error);
         }
     }
 
-    private static void show(Minecraft client, MenuDefinition menu, String initialTab) {
-        client.setScreen(initialTab == null ? new MenuScreen(menu) : new MenuScreen(menu, menu.tab(initialTab)));
+    private static void show(Minecraft client, MenuDefinition menu, String initialTab, boolean fromPhone) {
+        var tab = initialTab == null ? menu.tabs().getFirst() : menu.tab(initialTab);
+        client.setScreen(new MenuScreen(menu, tab, fromPhone));
     }
 
     private static InputStream template(String name) throws IOException {

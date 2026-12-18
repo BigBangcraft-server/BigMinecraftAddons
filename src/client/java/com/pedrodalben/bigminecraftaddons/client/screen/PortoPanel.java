@@ -197,7 +197,7 @@ final class PortoPanel {
     private static final List<String> LABELS=List.of("Casa e proteção","Suprimentos e comércio","Equipe e viagens","Atividades do dia","Batalhas e Liga","Coleção e pesquisa");
     static String group(String key) {
         return switch (key) {
-            case "descoberta_s08","descoberta_v09","descoberta_s09","descoberta_v08" -> "base";
+            case "descoberta_s08","descoberta_v09","descoberta_s09" -> "base";
             case "porto_p04","porto_p05","porto_p06","porto_p09","descoberta_p02" -> "mercado";
             case "descoberta_p03","descoberta_r01","descoberta_s01","porto_p08","descoberta_e09" -> "equipe";
             case "porto_p07","descoberta_e01","descoberta_c04","descoberta_e08" -> "hoje";

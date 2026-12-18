@@ -56,6 +56,10 @@ O modelo [default.json](../src/main/resources/assets/bigminecraftaddons/phone/de
 
 Uma página pode declarar `"layout": "dashboard"` para usar a apresentação de celular com retrato, cartões de saldo e atalhos. O servidor continua escolhendo os componentes e sua ordem. No dashboard, um `value` seguido de `pokemon` forma o cartão de destaque; dois valores curtos consecutivos aparecem lado a lado; um `value` seguido de `progress` forma um cartão de progresso; e botões consecutivos aparecem em grupos de até quatro atalhos. Os demais componentes continuam disponíveis, e páginas maiores usam os botões de navegação. O layout padrão é `"list"`, usado quando o campo é omitido.
 
+A temporada Além das Ruínas tem uma configuração em [phone.json](../season/porto/phone.json) com Loja, PokéMarket e páginas de apresentação dos serviços. Cada página mantém o botão para abrir o serviço; onde há destino cadastrado, o botão de viagem usa o comando de warp do próprio jogador e respeita as permissões e regras existentes. Em clientes atualizados, dois botões finais consecutivos com os IDs `travel` e `open` ficam lado a lado na parte inferior. Clientes anteriores continuam mostrando os dois na lista.
+
+O detalhe iluminado no centro da borda inferior abre o início do celular, tanto nas páginas em pé quanto nos painéis deitados. No painel deitado, o botão `+` de um cartão abre suas informações completas; o restante do cartão continua executando sua ação original. O início fecha o menu de serviço antes de solicitar a página inicial ao servidor.
+
 ```json
 "layout": "dashboard",
 "elements": [

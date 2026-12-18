@@ -18,6 +18,12 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import org.lwjgl.glfw.GLFW;
 
 public final class BigMinecraftAddonsClient implements ClientModInitializer {
+    private static KeyMapping openPanel;
+
+    public static String phoneKeyName() {
+        return openPanel == null ? "" : openPanel.getTranslatedKeyMessage().getString();
+    }
+
     @Override
     public void onInitializeClient() {
         SafariBallModel.init();
@@ -45,7 +51,7 @@ public final class BigMinecraftAddonsClient implements ClientModInitializer {
         com.pedrodalben.bigminecraftaddons.client.screen.PhoneClient.register();
         PackHandshakeClient.register();
         MenuFiles.register();
-        KeyMapping openPanel = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        openPanel = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.bigminecraftaddons.trainer_panel", GLFW.GLFW_KEY_B, "key.categories.bigminecraftaddons"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ObjectiveHud.tick(client);

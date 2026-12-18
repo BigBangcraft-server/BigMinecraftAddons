@@ -1244,7 +1244,7 @@
       "id": "guia_recursos",
       "title": "06  Receitas e cultivo",
       "group": "guide",
-      "hint": "Pesquise o item no JEI para ver a receita. Aponte para um bloco e consulte o Jade para identificá-lo. Cultive apricorns para fabricar mais bolas.",
+      "hint": "Pesquise o item no JEI para ver a receita. Aponte para um bloco e consulte o Jade para identificá-lo.",
       "objective": {
         "type": "read",
         "count": 1

@@ -41,13 +41,19 @@ final class MenuScreen extends TrainerScreen {
     private PartySnapshot party;
     private int ticksSinceRefresh;
     private boolean journeyVisited;
+    private final boolean fromPhone;
 
     MenuScreen(MenuDefinition menu) {
         this(menu, menu.tabs().getFirst());
     }
 
     MenuScreen(MenuDefinition menu, MenuDefinition.Tab initial) {
+        this(menu, initial, false);
+    }
+
+    MenuScreen(MenuDefinition menu, MenuDefinition.Tab initial, boolean fromPhone) {
         super(menu.title().component());
+        this.fromPhone = fromPhone;
         this.menu = VipNavigation.withTab(menu);
         this.theme = menu.theme();
         this.selectedTab = this.menu.tab(initial.id());
@@ -69,6 +75,7 @@ final class MenuScreen extends TrainerScreen {
         int panelWidth = panelWidth();
         FlowLayout panel = Containers.verticalFlow(
                 Sizing.fixed(panelWidth), Sizing.fixed(journal ? panelHeight() : Math.min(220, panelHeight())));
+        phonePanel = panel;
         panel.gap(8);
         panel.padding(Insets.of(PANEL_PADDING));
         panel.surface(theme.frame(menu.accent()));
@@ -107,14 +114,20 @@ final class MenuScreen extends TrainerScreen {
         super.removed();
     }
 
+    @Override
+    public void onClose() {
+        if (!fromPhone || !PhoneClient.requestHome(minecraft)) super.onClose();
+    }
+
     private FlowLayout header(int availableWidth) {
         FlowLayout header = row(Sizing.fixed(26));
 
-        MutableComponent titleText = menu.title().component().withStyle(ChatFormatting.BOLD);
+        MutableComponent titleText = (fromPhone ? Component.literal("Celular do Treinador") : menu.title().component())
+                .withStyle(ChatFormatting.BOLD);
         LabelComponent title = label(fit(titleText, availableWidth - 88), theme.colors.text());
         title.horizontalSizing(Sizing.expand());
 
-        ButtonComponent close = Components.button(text("close"), button -> onClose())
+        ButtonComponent close = Components.button(fromPhone ? Component.literal("Voltar") : text("close"), button -> onClose())
                 .textShadow(false).renderer((context, button, delta) ->
                         theme.drawButton(context, button, MenuTheme.ButtonRole.STANDARD, menu.accent()));
         close.sizing(Sizing.fixed(46), Sizing.fixed(20));
@@ -180,6 +193,7 @@ final class MenuScreen extends TrainerScreen {
     }
 
     private void selectTab(MenuDefinition.Tab tab) {
+        if (fromPhone && tab.id().equals("inicio") && PhoneClient.requestHome(minecraft)) return;
         if (VipNavigation.isEntry(tab)) {
             VipNavigation.open(this, minecraft);
             return;

@@ -7,6 +7,27 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class PhoneTemplatesTest {
+    @Test void portoServicesHaveExplanationsAndWorkingDestinations() throws Exception {
+        try (var stream = getClass().getResourceAsStream("/porto/phone.json")) {
+            assertNotNull(stream);
+            var templates = PhoneTemplates.parse(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+            var home = templates.get("bigminecraftaddons:home");
+            var buttons = home.elements().stream().filter(e -> e.kind() == PhonePage.Kind.BUTTON).toList();
+            assertEquals(15, buttons.size());
+            assertTrue(buttons.stream().anyMatch(e -> e.id().equals("shop")));
+            assertTrue(buttons.stream().anyMatch(e -> e.id().equals("pokemarket")));
+            assertFalse(buttons.stream().anyMatch(e -> e.id().equals("choose_favorite")));
+            for (var button : buttons) {
+                var page = templates.get(button.page());
+                assertNotNull(page, button.id());
+                assertTrue(page.elements().stream().anyMatch(e -> e.kind() == PhonePage.Kind.TEXT && !e.value().isBlank()), button.id());
+                assertTrue(page.elements().stream().anyMatch(e -> e.id().equals("open") && (e.command() != null || e.action() != null)), button.id());
+            }
+            assertEquals("warp dungeon", templates.get("bigminecraftaddons:info_dungeon").elements().stream()
+                    .filter(e -> e.id().equals("travel")).findFirst().orElseThrow().command());
+        }
+    }
+
     @Test void bundledTemplateLoadsOnServer() throws Exception {
         try (var stream = getClass().getResourceAsStream("/assets/bigminecraftaddons/phone/default.json")) {
             assertNotNull(stream);
