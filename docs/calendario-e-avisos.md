@@ -32,7 +32,7 @@ Após o encerramento, registre os vencedores com `/bmaevents resultado torneio_d
 
 ## Avisos do treinador
 
-Abra **J → Início → Avisos** ou use `/avisos`. Clique num aviso para marcá-lo como lido. Em **Preferências de avisos**, cada categoria pode ficar só na caixa, aparecer também acima da barra rápida ou ficar desativada. O estado é individual e salvar as preferências mantém as outras categorias.
+Abra **Celular → Avisos** ou use `/avisos`. A lista mostra o nome de cada aviso. Clique para abrir os detalhes e marcá-lo como lido; avisos lidos continuam disponíveis para consulta. Os avisos de missão mostram a orientação e a situação conhecida. Uma visita registrada não significa que a atividade do local já foi realizada. Para uma diária antiga, o estado do resgate pode não estar mais disponível. Em **Preferências de avisos**, cada categoria pode ficar só na caixa, aparecer também acima da barra rápida ou ficar desativada. O estado é individual e salvar as preferências mantém as outras categorias.
 
 Missões concluídas, pesquisas prontas para resgatar, convites aceitos, conquistas, aprovações de ginásio, início de eventos e resultados alimentam a caixa. Os avisos ficam limitados aos 40 mais recentes. Avisos para jogadores offline ficam no mundo por até 30 dias. A conta recebe sua fila na próxima entrada, respeitando as preferências individuais.
 

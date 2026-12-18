@@ -765,6 +765,47 @@ public final class Missions {
         return JourneyBridge.profile(player);
     }
 
+    public record NoticeDetail(String description, String status, boolean visit, boolean daily) {}
+
+    /** Looks up the recipient's own progress without assigning a new daily board. */
+    public static java.util.Optional<NoticeDetail> noticeDetail(ServerPlayer player, String noticeId) {
+        var service = active;
+        if (player == null || service == null || service.server != player.getServer() || service.catalog == null)
+            return java.util.Optional.empty();
+        var state = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        long currentDay = service.cycleAt(Instant.now()).day();
+        return MissionNoticeLookup.find(service.catalog, state, noticeId, currentDay).map(result -> {
+            var mission = result.mission();
+            boolean visit = !result.daily() && PortoJourney.visit(mission.id());
+            String description = mission.hint().isBlank() ? objectiveDescription(mission) : mission.hint();
+            if (result.currentCatalog()) description = "Esta diária pode ter mudado. Orientação no catálogo atual: " + description;
+            return new NoticeDetail(description, MissionNoticeLookup.status(result), visit, result.daily());
+        });
+    }
+
+    private static String objectiveDescription(MissionDefinition mission) {
+        int count = mission.objective().count();
+        return switch (mission.objective().type()) {
+            case CAPTURE -> "Capture " + count + " Pokémon" + mission.objective().species().map(id -> " da espécie " + id.getPath().replace('_', ' ')).orElse("") + mission.objective().pokemonType().map(type -> " do tipo " + type).orElse("") + ".";
+            case BATTLE_WIN -> "Vença " + count + " batalha(s) contra " + switch (mission.objective().opponent()) {
+                case WILD -> "Pokémon selvagens"; case NPC -> "treinadores NPC";
+                case PLAYER -> "outros jogadores"; case ANY -> "adversários";
+            } + ".";
+            case EVOLVE -> "Evolua " + count + " Pokémon.";
+            case HATCH -> "Choque " + count + " ovo(s) de Pokémon.";
+            case TRADE -> "Faça " + count + " troca(s) de Pokémon.";
+            case FISH -> "Pesque " + count + " vez(es).";
+            case MEGA -> "Faça " + count + " megaevolução(ões).";
+            case LEVEL_UP -> "Faça seus Pokémon subirem de nível " + count + " vez(es).";
+            case RAID_ENTER -> "Entre em " + count + " raid(s).";
+            case RAID_WIN -> "Vença " + count + " raid(s).";
+            case OPEN_DIARY -> "Abra o Diário da Jornada.";
+            case PARTY -> "Prepare sua equipe de Pokémon.";
+            case READ -> "Leia as informações na Jornada.";
+            case MILESTONE, SIGNAL -> "Confira os detalhes e próximos objetivos na Jornada.";
+        };
+    }
+
     /** Server-selected next available objective and its current progress for the phone home. */
     public static String objectiveForPhone(ServerPlayer player) {
         var service = active;

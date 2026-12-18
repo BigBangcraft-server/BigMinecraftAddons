@@ -150,6 +150,11 @@ public final class PhoneConfig {
         }
     }
 
+    /** Opens the same journey destination as the phone's home shortcut. */
+    public static void openJourney(ServerPlayer player) {
+        openCentral(player, true);
+    }
+
     private static int openCommand(ServerPlayer player, String id) {
         if (open(player, id)) return 1;
         player.sendSystemMessage(Component.literal("Essa página do celular está indisponível."));
