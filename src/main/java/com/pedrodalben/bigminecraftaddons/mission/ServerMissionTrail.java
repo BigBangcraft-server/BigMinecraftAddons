@@ -25,7 +25,12 @@ final class ServerMissionTrail {
     private static final DustParticleOptions BLUE = new DustParticleOptions(new Vector3f(.06f, .56f, 1), 1.65f);
     private static final String RESOURCE = "/assets/bigminecraftaddons/porto.tsv";
     private final HashMap<UUID, Selection> selections = new HashMap<>();
+    private final HashMap<UUID, MissionPackets.MapGuide> maps = new HashMap<>();
+    private final java.util.HashSet<UUID> mapRefreshRequested = new java.util.HashSet<>();
     private PortoTrailMap map;
+    private static final java.util.Map<String, String> PLACES = java.util.Map.of(
+            "p01", "Praça dos Sinos", "p02", "Laboratório da Maré", "p03", "Centro Pokémon",
+            "p05", "Mercado", "p08", "Estação de Expedições", "f01", "Farol", "g01", "Ginásio de Água");
 
     void reload() throws IOException {
         var file = FabricLoader.getInstance().getConfigDir().resolve("bigminecraftaddons/porto.tsv");
@@ -54,14 +59,19 @@ final class ServerMissionTrail {
 
     void select(ServerPlayer player, String id) {
         if (id.isEmpty()) {
-            remove(player.getUUID());
+            // Keep the map snapshot/throttle; client focus invalidation hides the old route.
+            selections.remove(player.getUUID());
+            mapRefreshRequested.add(player.getUUID());
         } else if (id.matches("[a-z0-9_-]{1,48}") && ServerPlayNetworking.canSend(player, MissionPackets.TrailFocus.TYPE)) {
             selections.compute(player.getUUID(), (uuid, old) -> old != null && old.id.equals(id) ? old : new Selection(id));
+            mapRefreshRequested.add(player.getUUID());
         }
     }
 
     void remove(UUID id) {
         selections.remove(id);
+        maps.remove(id);
+        mapRefreshRequested.remove(id);
     }
 
     void tick(ServerPlayer player, MissionCatalog catalog, MissionState state, String retry) {
@@ -125,6 +135,40 @@ final class ServerMissionTrail {
                 world.sendParticles(player, dust, false, finish.x + Math.sin(angle), finish.y + .25,
                         finish.z + Math.cos(angle), 1, 0, 0, 0, 0);
             }
+        }
+    }
+
+    /** Labels are independent of HUD pinning; route is scoped to the current clinic visit. */
+    void tickMap(ServerPlayer player, boolean porto) {
+        if (!ServerPlayNetworking.canSend(player, MissionPackets.MapGuide.TYPE)) return;
+        var old = maps.get(player.getUUID());
+        // At most one changed snapshot every three seconds; focus invalidation hides routes immediately.
+        if (old != null && player.getServer().getTickCount() % 60 != 0) return;
+        var start = player.blockPosition();
+        boolean visible = porto && player.level().dimension() == Level.OVERWORLD
+                && !JourneyBridge.inExpedition(player);
+        boolean inPorto = start.getX() >= 1800 && start.getX() <= 2750 && start.getZ() >= -2850 && start.getZ() <= -2000;
+        var places = new java.util.ArrayList<MissionPackets.Place>();
+        if (visible) PLACES.entrySet().stream().sorted(java.util.Map.Entry.comparingByKey()).forEach(entry ->
+                PortoNpcLocations.find(entry.getKey()).filter(loc -> loc.dimension().equals(Level.OVERWORLD.location()))
+                        .ifPresent(loc -> places.add(new MissionPackets.Place(entry.getKey(), entry.getValue(), BlockPos.containing(loc.pos())))));
+        String objective = "";
+        List<BlockPos> route = List.of();
+        var selection = selections.get(player.getUUID());
+        if (visible && inPorto && map != null && selection != null && selection.id.equals("porto_p03")
+                && selection.sent != null && selection.sent.pos().isPresent()) {
+            var target = map.destination(selection.id);
+            if (target != null) {
+                objective = selection.id;
+                route = map.mapRoute(player.serverLevel(), start, map.moved(target, selection.sent.pos().get()));
+            }
+        }
+        var snapshot = new MissionPackets.MapGuide(objective, route, places);
+        // A world/connection refresh can clear client state even when the coordinates did not change.
+        boolean requested = mapRefreshRequested.remove(player.getUUID());
+        if (requested || !snapshot.equals(old)) {
+            ServerPlayNetworking.send(player, snapshot);
+            maps.put(player.getUUID(), snapshot);
         }
     }
 

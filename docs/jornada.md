@@ -153,3 +153,7 @@ A API `com.pedrodalben.bigminecraftaddons.mission.Missions.recordMilestone(Serve
 Confira os 54 IDs e o carregamento de `bigminecraftaddons:journey/route.json`. Ao mudar o mapa, edite os destinos nesse recurso e mova os NPCs persistentes correspondentes. A série do RCT e as missões precisam preservar os mesmos IDs, níveis e ordem. A API de missões recebe resultados no servidor. Os pacotes de interface não concedem vitórias.
 
 Teste a ordem das duas visitas, os bloqueios do limite 25, 50 e 70, a retomada após derrota e o desbloqueio do limite 100. O catálogo da campanha pressupõe personagens novos. Não aplique a progressão anterior sem uma migração.
+
+## Mapa visual do Porto
+
+Veja [caminho e nomes no JourneyMap](mapa-porto.md) para a orientação inicial Laboratório → Centro Pokémon, requisitos de atualização e limites de validação.
