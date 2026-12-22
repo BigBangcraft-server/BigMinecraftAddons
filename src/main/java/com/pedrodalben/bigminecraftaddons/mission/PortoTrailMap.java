@@ -152,6 +152,20 @@ public final class PortoTrailMap {
     }
 
     public List<BlockPos> route(Level level, BlockPos start, Destination target) {
+        return route(level, start, target, 16);
+    }
+
+    /** Complete surveyed route for the fullscreen map; particles retain their short horizon. */
+    public List<BlockPos> mapRoute(Level level, BlockPos start, Destination target) {
+        var route = route(level, start, target, 1024);
+        if (route.isEmpty() || route.size() > 1024) return List.of();
+        var result = new ArrayList<BlockPos>();
+        result.add(start);
+        result.addAll(route);
+        return List.copyOf(result);
+    }
+
+    private List<BlockPos> route(Level level, BlockPos start, Destination target, int limit) {
         var next = directions(target.entrance());
         var road = roads.get(key(start.getX(), start.getZ()));
         if (road != null && Math.abs(start.getY() - road.getY()) <= 1) start = road;
@@ -164,11 +178,11 @@ public final class PortoTrailMap {
         var result = next.containsKey(start) ? new ArrayList<BlockPos>() : walk(level, start, null, next);
         if (result == null) return List.of();
         var pos = result.isEmpty() ? start : result.getLast();
-        while (result.size() < 16 && !pos.equals(target.entrance())) {
+        while (result.size() < limit && !pos.equals(target.entrance())) {
             pos = next.get(pos);
             result.add(pos);
         }
-        if (pos.equals(target.entrance()) && pos.distManhattan(target.finish()) > 1 && result.size() < 16) {
+        if (pos.equals(target.entrance()) && pos.distManhattan(target.finish()) > 1 && result.size() < limit) {
             var end = walk(level, pos, target.finish(), next);
             if (end != null) result.addAll(end);
         }

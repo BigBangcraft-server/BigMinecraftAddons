@@ -1033,6 +1033,7 @@ public final class Missions {
                 var id = player.getUUID();
                 missionTrail.tick(player, Porto.enabled(catalog) && hudViewers.contains(id) ? catalog : null,
                         player.getAttachedOrElse(PROGRESS, MissionState.EMPTY), trailRetries.get(id));
+                missionTrail.tickMap(player, Porto.enabled(catalog));
             }
         }
         if (tick%20==0 && Porto.enabled(catalog)) {

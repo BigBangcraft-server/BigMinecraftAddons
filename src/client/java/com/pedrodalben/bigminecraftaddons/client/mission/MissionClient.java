@@ -34,6 +34,8 @@ public final class MissionClient {
 
     private MissionClient() {}
 
+    private static MissionPackets.MapGuide mapGuide;
+    public static MissionPackets.MapGuide mapGuide() { return mapGuide; }
     private static MissionPackets.TrailFocus trailFocus;
     private static String sentSelection;
     private static MissionPackets.Trail trail;
@@ -51,6 +53,8 @@ public final class MissionClient {
                 rewardLanguage = ClientLanguage.loadFrom(resources, List.of("pt_br"), false);
             }
         });
+        ClientPlayNetworking.registerGlobalReceiver(MissionPackets.MapGuide.TYPE,
+                (packet, context) -> mapGuide = packet);
         ClientPlayNetworking.registerGlobalReceiver(MissionPackets.TrailFocus.TYPE,
                 (packet, context) -> trailFocus = packet);
         ClientPlayNetworking.registerGlobalReceiver(MissionPackets.Trail.TYPE, (packet, context) -> trail = packet);
@@ -95,6 +99,7 @@ public final class MissionClient {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             trail = null;
             trailFocus = null;
+            mapGuide = null;
             sentSelection = null;
             watching = false;
             hudWatching = false;
@@ -171,6 +176,7 @@ public final class MissionClient {
 
     // A proxy transfer can replace ClientLevel without disconnecting the TCP connection.
     static void refreshWorld() {
+        mapGuide = null;
         sentSelection = null;
         trailFocus = null;
         board = null;

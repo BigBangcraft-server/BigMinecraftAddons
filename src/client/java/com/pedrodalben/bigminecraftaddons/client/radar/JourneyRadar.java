@@ -31,12 +31,14 @@ public final class JourneyRadar implements IClientPlugin {
     private final Map<UUID, Contact> contacts = new ConcurrentHashMap<>();
     private RadarIcons icons;
     private IClientAPI api;
+    private PortoMapOverlay porto;
     private boolean reportedError;
 
     @Override public String getModId() { return BigMinecraftAddons.MOD_ID; }
 
     @Override public void initialize(IClientAPI api) {
         this.api = api;
+        porto = new PortoMapOverlay(api);
         ObjectiveHud.setMinimapVisibility(api::minimapEnabled);
         ClientEventRegistry.ENTITY_RADAR_UPDATE_EVENT.subscribe(getModId(), event -> {
             var wrapped = event.getWrappedEntity();
@@ -97,7 +99,7 @@ public final class JourneyRadar implements IClientPlugin {
         var sprite=new RadarIcons.Sprite(pixels,24,24,12,12,16);
         var marker=new MarkerOverlay(getModId(),goal.pos(),sprite.marker(Minecraft.getInstance().getWindow().getGuiScale()));
         marker.setDimension(net.minecraft.world.level.Level.OVERWORLD)
-                .setActiveUIs(Context.UI.Minimap,Context.UI.Fullscreen).setTitle(goal.title());
+                .setActiveUIs(Context.UI.Minimap,Context.UI.Fullscreen).setTitle(goal.title()).setDisplayOrder(40);
         try { api.show(marker); destination=marker; }
         catch(Exception ex) {
             if (!reportedError) LoggerFactory.getLogger("MissionTrail").warn("Marcador indisponível",ex);
@@ -106,6 +108,7 @@ public final class JourneyRadar implements IClientPlugin {
     }
 
     private void clear() {
+        if (porto != null) porto.clear();
         updateGoal(null);
         // JourneyMap may synchronously publish another radar update while an overlay is removed.
         var previous = java.util.List.copyOf(contacts.values());
@@ -119,6 +122,7 @@ public final class JourneyRadar implements IClientPlugin {
             return;
         }
         updateGoal(MissionTrail.focus());
+        porto.tick(client);
         var now = System.nanoTime();
         double scale = client.getWindow().getGuiScale();
         // Drawing or hiding a marker can reenter the JourneyMap event callback on this thread.

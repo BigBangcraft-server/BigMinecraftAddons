@@ -18,6 +18,7 @@ public final class MissionPackets {
     static void register() {
         PayloadTypeRegistry.playC2S().register(TrailSelection.TYPE, TrailSelection.CODEC);
         PayloadTypeRegistry.playS2C().register(TrailFocus.TYPE, TrailFocus.CODEC);
+        PayloadTypeRegistry.playS2C().register(MapGuide.TYPE, MapGuide.CODEC);
         PayloadTypeRegistry.playC2S().register(Watch.TYPE, Watch.CODEC);
         PayloadTypeRegistry.playC2S().register(Claim.TYPE, Claim.CODEC);
         PayloadTypeRegistry.playC2S().register(HudWatch.TYPE, HudWatch.CODEC);
@@ -40,6 +41,28 @@ public final class MissionPackets {
                 ByteBufCodecs.stringUtf8(MissionDefinition.MAX_ID_LENGTH), TrailFocus::id,
                 ByteBufCodecs.optional(BlockPos.STREAM_CODEC), TrailFocus::pos, TrailFocus::new);
         @Override public Type<TrailFocus> type() { return TYPE; }
+    }
+
+    public record Place(String id, String name, BlockPos pos) {
+        static final StreamCodec<FriendlyByteBuf, Place> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(48), Place::id,
+                ByteBufCodecs.stringUtf8(80), Place::name, BlockPos.STREAM_CODEC, Place::pos, Place::new);
+    }
+
+    /** Optional additive packet. Older clients keep the existing trail and ! protocol. */
+    public record MapGuide(String objective, List<BlockPos> route, List<Place> places) implements CustomPacketPayload {
+        public static final MapGuide EMPTY = new MapGuide("", List.of(), List.of());
+        public static final Type<MapGuide> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(BigMinecraftAddons.MOD_ID, "missions/map_guide_v1"));
+        static final StreamCodec<FriendlyByteBuf, MapGuide> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(48), MapGuide::objective,
+                BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(1100)), MapGuide::route,
+                Place.CODEC.apply(ByteBufCodecs.list(16)), MapGuide::places, MapGuide::new);
+        public MapGuide {
+            route = List.copyOf(route);
+            places = List.copyOf(places);
+            if (route.size() > 1100 || places.size() > 16) throw new IllegalArgumentException("Mapa excede o limite");
+        }
+        @Override public Type<MapGuide> type() { return TYPE; }
     }
 
     public record ServerStatus(String title, int online, int capacity) implements CustomPacketPayload {
