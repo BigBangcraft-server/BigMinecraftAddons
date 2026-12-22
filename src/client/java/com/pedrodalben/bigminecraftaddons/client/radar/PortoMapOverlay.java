@@ -43,9 +43,8 @@ final class PortoMapOverlay {
         }
         if (System.nanoTime() < retryAt) return;
         var focus = MissionTrail.focus();
-        var route = focus != null && guide.objective().equals("porto_p03") && guide.objective().equals(focus.id())
-                && !guide.route().isEmpty() && guide.route().getLast().distSqr(focus.pos()) <= 4
-                ? guide.route() : List.<BlockPos>of();
+        var route = PortoMapRoute.visiblePath(guide.objective(), focus == null ? "" : focus.id(),
+                focus == null ? null : focus.pos(), guide.route());
         long now = System.nanoTime();
         boolean refresh = now >= nextCheck;
         if (refresh) nextCheck = now + 2_000_000_000L;
@@ -62,7 +61,7 @@ final class PortoMapOverlay {
                             .setTitle(place.name()).setLabel(place.name()).setDisplayOrder(20)
                             .setTextProperties(new TextProperties().setActiveUIs(Context.UI.Fullscreen)
                                     .setColor(0xfff0cf).setBackgroundColor(0x151c29).setBackgroundOpacity(.85f)
-                                    .setFontShadow(true).setOffsetY(place.id().equals("f01") ? 14 : -12).setMinZoom(0));
+                                    .setFontShadow(true).setOffsetY((place.id().equals("f01") || place.id().equals("treino_lago")) ? 14 : -12).setMinZoom(0));
                     show(marker, labels);
                 }
             } catch (Exception error) { error(error); remove(labels); places = List.of(); }
@@ -77,7 +76,7 @@ final class PortoMapOverlay {
                     var line = new PolygonOverlay(BigMinecraftAddons.MOD_ID, Level.OVERWORLD,
                             new ShapeProperties().setFillColor(0x39caff).setFillOpacity(.9f)
                                     .setStrokeColor(0x1177ba).setStrokeOpacity(.9f).setStrokeWidth(1), polygon);
-                    line.setActiveUIs(Context.UI.Fullscreen).setDisplayOrder(5).setTitle("Caminho até o Centro Pokémon");
+                    line.setActiveUIs(Context.UI.Fullscreen).setDisplayOrder(5).setTitle(PortoMapRoute.title(guide.objective()));
                     show(line, lines);
                 }
             } catch (Exception error) { error(error); remove(lines); path = List.of(); }

@@ -138,7 +138,7 @@ final class ServerMissionTrail {
         }
     }
 
-    /** Labels are independent of HUD pinning; route is scoped to the current clinic visit. */
+    /** Labels are independent of HUD pinning; routes follow supported pending objectives. */
     void tickMap(ServerPlayer player, boolean porto) {
         if (!ServerPlayNetworking.canSend(player, MissionPackets.MapGuide.TYPE)) return;
         var old = maps.get(player.getUUID());
@@ -152,10 +152,11 @@ final class ServerMissionTrail {
         if (visible) PLACES.entrySet().stream().sorted(java.util.Map.Entry.comparingByKey()).forEach(entry ->
                 PortoNpcLocations.find(entry.getKey()).filter(loc -> loc.dimension().equals(Level.OVERWORLD.location()))
                         .ifPresent(loc -> places.add(new MissionPackets.Place(entry.getKey(), entry.getValue(), BlockPos.containing(loc.pos())))));
+        if (visible) PortoMapRoute.bridgeGuard(map).ifPresent(places::add);
         String objective = "";
         List<BlockPos> route = List.of();
         var selection = selections.get(player.getUUID());
-        if (visible && inPorto && map != null && selection != null && selection.id.equals("porto_p03")
+        if (visible && inPorto && map != null && selection != null && !PortoMapRoute.title(selection.id).isEmpty()
                 && selection.sent != null && selection.sent.pos().isPresent()) {
             var target = map.destination(selection.id);
             if (target != null) {

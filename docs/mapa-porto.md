@@ -1,10 +1,10 @@
 # Caminho e nomes do Porto no JourneyMap
 
-A extensão desenha o caminho da visita ao Centro Pokémon (`porto_p03`) no mapa de tela cheia, aberto por J na configuração padrão. Os nomes Praça dos Sinos, Laboratório da Maré, Centro Pokémon, Mercado, Estação de Expedições, Farol e Ginásio de Água ficam no mapa, mesmo sem uma missão fixada. O minimapa conserva o ! existente.
+A extensão desenha os caminhos da visita ao Centro Pokémon (`porto_p03`) e do desafio do Vigia da Ponte (`treino_lago`) no mapa de tela cheia, aberto por J na configuração padrão. Os nomes Praça dos Sinos, Laboratório da Maré, Centro Pokémon, Mercado, Estação de Expedições, Farol, Ginásio de Água e Vigia da Ponte ficam no mapa, mesmo sem uma missão fixada. O minimapa conserva o ! existente.
 
-O servidor resolve as posições pelo serviço de NPCs do Essentials, o mesmo usado pelo !. Lugares cujo NPC não está disponível não recebem uma posição inventada. A rota segue a malha `config/bigminecraftaddons/porto.tsv` (ou a versão embutida) e usa a busca de colisão nos trechos interiores. Atualizar a malha ou mover um NPC repercute nos próximos dados enviados ao cliente. A renderização independe da opção Partículas.
+O servidor resolve os locais de serviços pelo cadastro de NPCs do Essentials, o mesmo usado pelo !. O Vigia usa o destino da missão na malha, conferido com a entidade e o cadastro da campanha. Lugares cujo NPC não está disponível não recebem uma posição inventada. A rota segue a malha `config/bigminecraftaddons/porto.tsv` (ou a versão embutida) e usa a busca de colisão nos trechos interiores. Atualizar a malha ou mover um NPC repercute nos próximos dados enviados ao cliente. A renderização independe da opção Partículas.
 
-Somente o objetivo pendente e acompanhado `porto_p03` recebe o caminho nesta primeira versão. Concluir, desafixar ou suspender a orientação remove a linha junto do foco; sair do mundo ou trocar de dimensão limpa as sobreposições. Os rótulos não criam waypoints permanentes nos arquivos do usuário. Farol e Estação têm deslocamentos de texto diferentes para reduzir sobreposição.
+Os objetivos pendentes e acompanhados `porto_p03` e `treino_lago` recebem o caminho. O Vigia da Ponte também recebe um nome fixo no mapa, mesmo fora dessa etapa; sua posição vem do destino `treino_lago` na malha do servidor, o mesmo usado pelo ! e pela trilha. O cadastro da campanha e a entidade em produção foram conferidos em 2072.5/68/-2310.5 (bloco 2072/68/-2311). Concluir, desafixar ou suspender a orientação remove a linha junto do foco; sair do mundo ou trocar de dimensão limpa as sobreposições. Os rótulos não criam waypoints permanentes nos arquivos do usuário. Farol e Estação têm deslocamentos de texto diferentes para reduzir sobreposição; o Vigia também usa uma posição de texto diferente do Ginásio de Água vizinho.
 
 ## Compatibilidade e instalação
 
@@ -25,3 +25,11 @@ O backup do servidor está em `ops/mapa-porto-20261221-2118/anterior` e inclui o
 - Renderização conferida no cliente com Cobblemon e JourneyMap 6.0.11, abrindo J no perfil PortoMapQA e mundo plano sintético: sete rótulos, caminho azul com Partículas Mínimas e Todas, remoção da linha ao retirar o foco e limpeza dos rótulos quando os dados são removidos.
 - A fixture injeta MapGuide e foco na mesma classe PortoMapOverlay usada no addon. Não testa o recebimento desses dados do backend nem a caminhada, colisões, balões ou B → Jornada no Porto real. Raid Dens, opcional para esta integração, foi excluído desse teste após falhar na própria inicialização do laboratório. A fixture e os mundos de teste ficam fora do JAR e do Git.
 - O fluxo completo com uma conta pelo proxy e a missão no mundo real continua pendente. Inicialização e configurações de produção foram verificadas separadamente; não equivalem à aprovação desse fluxo.
+
+A inclusão do Vigia requer atualizar o addon no servidor e no cliente: o protocolo de mapa continua o mesmo, mas o cliente antigo limita a linha ao Centro Pokémon. O nome do Vigia é persistente no mapa; a linha depende da missão pendente estar acompanhada.
+
+## Atualização do Vigia (0.8.9)
+
+O servidor e o perfil CurseForge receberam o JAR em disco para o próximo reinício, com backup, em 22/12/2026. Nenhum processo foi reiniciado ou fechado nesta atualização. A substituição foi atômica, preservando o nome do arquivo já aberto pelo processo; a versão interna do JAR é 0.8.9. Portanto, a versão em execução continua a anterior até reiniciar.
+
+A inclusão passou em 188 testes e iniciou/parou corretamente com Cobblemon em `runServer` num mundo local isolado (Raid Dens opcional excluído do laboratório). A malha liga o Centro à aproximação do Vigia por 129 pontos contíguos. O teste verifica que rótulo e rota usam o mesmo destino do !, além da ocultação da linha ao mudar ou remover o foco e quando o destino recebido está desatualizado. A visualização dessa ampliação no perfil pessoal e o fluxo completo em produção aguardam o próximo reinício.

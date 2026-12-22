@@ -9,6 +9,27 @@ public final class PortoMapRoute {
     private PortoMapRoute() {}
     public record Strip(BlockPos northWest, BlockPos southEast) {}
 
+    public static String title(String objective) {
+        if (objective == null) return "";
+        return switch (objective) {
+            case "porto_p03" -> "Caminho até o Centro Pokémon";
+            case "treino_lago" -> "Caminho até o Vigia da Ponte";
+            default -> "";
+        };
+    }
+
+    /** Use exactly the surveyed objective also used by the ! and particle trail. */
+    public static java.util.Optional<MissionPackets.Place> bridgeGuard(PortoTrailMap map) {
+        var target = map == null ? null : map.destination("treino_lago");
+        return target == null ? java.util.Optional.empty()
+                : java.util.Optional.of(new MissionPackets.Place("treino_lago", "Vigia da Ponte", target.finish()));
+    }
+
+    public static List<BlockPos> visiblePath(String objective, String focusId, BlockPos focus, List<BlockPos> path) {
+        return focus != null && !title(objective).isEmpty() && objective.equals(focusId)
+                && !path.isEmpty() && path.getLast().distSqr(focus) <= 4 ? path : List.of();
+    }
+
     public static List<Strip> strips(List<BlockPos> path) {
         if (path.size() < 2 || path.size() > 1100) return List.of();
         var result = new ArrayList<Strip>();
