@@ -2,6 +2,11 @@ package com.pedrodalben.bigminecraftaddons.client.dialogue;
 
 import com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions;
 import java.util.List;
+import java.util.ArrayDeque;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -10,9 +15,29 @@ import net.minecraft.util.FormattedCharSequence;
 import org.lwjgl.glfw.GLFW;
 
 public final class DialogueClient {
+    private static final ArrayDeque<String> COMPLETIONS = new ArrayDeque<>();
+    private static String completion;
+    private static int completionTicks;
+
     private DialogueClient() {}
 
     public static void init() {
+        ClientPlayNetworking.registerGlobalReceiver(DialogueSessions.Completion.TYPE, (packet, context) ->
+                context.client().execute(() -> COMPLETIONS.addLast(packet.text())));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            COMPLETIONS.clear();
+            completion = null;
+            completionTicks = 0;
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player == null || client.screen != null) return;
+            if (completion == null && !COMPLETIONS.isEmpty()) {
+                completion = COMPLETIONS.removeFirst();
+                completionTicks = 120;
+            }
+            if (completion != null && --completionTicks <= 0) completion = null;
+        });
+        HudRenderCallback.EVENT.register((graphics, delta) -> drawCompletion(graphics));
         ClientPlayNetworking.registerGlobalReceiver(DialogueSessions.Open.TYPE, (packet, context) ->
                 context.client().execute(() -> {
                     if (context.client().player == null) return;
@@ -35,6 +60,26 @@ public final class DialogueClient {
                     }
                     context.client().setScreen(new OptionsBubble(packet));
                 }));
+    }
+
+    private static void drawCompletion(GuiGraphics graphics) {
+        var client = Minecraft.getInstance();
+        if (completion == null || client.player == null || client.screen != null || client.options.hideGui) return;
+        int panelWidth = 212;
+        var lines = client.font.split(Component.literal(completion), panelWidth - 20);
+        int panelHeight = 27 + lines.size() * client.font.lineHeight;
+        int left = Math.max(4, (graphics.guiWidth() - panelWidth) / 2);
+        int top = Math.max(8, graphics.guiHeight() / 3 - panelHeight);
+        graphics.fill(left + 2, top + 3, left + panelWidth + 2, top + panelHeight + 3, 0x80000000);
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFFF1E6CF);
+        graphics.fill(left + 2, top + 2, left + panelWidth - 2, top + panelHeight - 2, 0xFF18283A);
+        graphics.fill(left + 3, top + 3, left + panelWidth - 3, top + 18, 0xFF2D4B5F);
+        graphics.drawString(client.font, "Missão concluída", left + 10, top + 6, 0xFFFFD984, false);
+        for (int i = 0; i < lines.size(); i++)
+            graphics.drawString(client.font, lines.get(i), left + 10, top + 22 + i * client.font.lineHeight, 0xFFF7F3E8, false);
+        int tail = left + panelWidth / 2;
+        graphics.fill(tail - 3, top + panelHeight, tail + 3, top + panelHeight + 3, 0xFFF1E6CF);
+        graphics.fill(tail - 1, top + panelHeight + 3, tail + 1, top + panelHeight + 6, 0xFFF1E6CF);
     }
 
     private static final class Bubble extends Screen {

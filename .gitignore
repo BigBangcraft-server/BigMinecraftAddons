@@ -10,3 +10,6 @@ runs/
 .project
 .classpath
 .settings/
+local/
+__pycache__/
+*.py[cod]

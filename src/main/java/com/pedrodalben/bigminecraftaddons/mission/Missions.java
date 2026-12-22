@@ -607,11 +607,8 @@ public final class Missions {
         return DialogueTexts.text("conclusao." + id, fallback);
     }
 
-    private void queueCompletion(ServerPlayer player, MissionDefinition mission, boolean daily) {
-        String nextStep = daily ? "Pressione a tecla B e abra Hoje para conferir suas tarefas diárias."
-                : "Pressione a tecla B e abra Jornada para conferir o próximo objetivo.";
-        String text = "Parabéns! Você concluiu a missão «" + mission.title() + "».\n\n"
-                + DialogueTexts.text("conclusao." + mission.id(), nextStep);
+    private void queueCompletion(ServerPlayer player, MissionDefinition mission) {
+        String text = "Parabéns! Você concluiu a missão «" + mission.title() + "».";
         var queued = new ArrayList<>(player.getAttachedOrElse(COMPLETED_MISSIONS, List.of()));
         queued.add(text);
         player.setAttached(COMPLETED_MISSIONS, List.copyOf(queued));
@@ -626,19 +623,15 @@ public final class Missions {
                     || com.cobblemon.mod.common.battles.BattleRegistry.getBattleByParticipatingPlayer(player) != null
                     || tick < completionRetry.getOrDefault(player.getUUID(), tick)) continue;
 
-            String text = queued.getFirst();
-            Runnable acknowledge = () -> {
-                var pending = player.getAttachedOrElse(COMPLETED_MISSIONS, List.of());
-                if (!pending.isEmpty() && pending.getFirst().equals(text)) {
-                    player.setAttached(COMPLETED_MISSIONS, List.copyOf(pending.subList(1, pending.size())));
-                }
-                completionRetry.remove(player.getUUID());
-            };
-            if (!DialogueSessions.openNarration(player, "Missão concluída", text, acknowledge,
-                    () -> completionRetry.put(player.getUUID(), server.getTickCount() + 40), acknowledge)) {
-                player.sendSystemMessage(Component.literal(text));
-                acknowledge.run();
+            // Older saved entries contained a second paragraph; do not redisplay it after upgrading.
+            String text = queued.getFirst().split("\\n\\s*\\n", 2)[0];
+            if (ServerPlayNetworking.canSend(player, DialogueSessions.Completion.TYPE) && text.length() <= 1000) {
+                ServerPlayNetworking.send(player, new DialogueSessions.Completion(text));
+            } else {
+                player.displayClientMessage(Component.literal(text), true);
             }
+            player.setAttached(COMPLETED_MISSIONS, List.copyOf(queued.subList(1, queued.size())));
+            completionRetry.put(player.getUUID(), tick + 120);
         }
     }
 
@@ -660,7 +653,7 @@ public final class Missions {
                 if (!id.equals("insignia_planta") && PortoJourney.victory(id) && !PortoJourney.tale(id).isEmpty())
                     queueStory(player, id, PortoJourney.tale(id));
             }
-            queueCompletion(player, mission, daily);
+            queueCompletion(player, mission);
             TrainerInbox.post(player, "mission", cycle + "/" + mission.id(), mission.title());
             if (daily || !PortoJourney.newVisit(id)) SeasonProgression.mission(player);
         }
@@ -924,7 +917,7 @@ public final class Missions {
         }
         if (mission.objective().type() == Kind.READ) {
             player.setAttached(PROGRESS, current.claim(mission.id(), false));
-            queueCompletion(player, mission, false);
+            queueCompletion(player, mission);
             return MissionPackets.Notice.READ;
         }
         if (JourneyBridge.inExpedition(player) || player.getTags().contains("bbg_league_active")) return MissionPackets.Notice.EXPEDITION;

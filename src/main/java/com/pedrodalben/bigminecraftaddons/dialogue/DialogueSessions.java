@@ -46,6 +46,14 @@ public final class DialogueSessions {
         @Override public Type<Open> type() { return TYPE; }
     }
 
+    /** Non-interactive mission completion balloon; older clients receive an action-bar fallback. */
+    public record Completion(String text) implements CustomPacketPayload {
+        public static final Type<Completion> TYPE = new Type<>(BigMinecraftAddons.id("dialogue/completion_v1"));
+        public static final StreamCodec<FriendlyByteBuf, Completion> CODEC = StreamCodec.of(
+                (buf, value) -> buf.writeUtf(value.text(), 1000), buf -> new Completion(buf.readUtf(1000)));
+        @Override public Type<Completion> type() { return TYPE; }
+    }
+
     public record Finish(UUID token, boolean completed) implements CustomPacketPayload {
         public static final Type<Finish> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(BigMinecraftAddons.MOD_ID, "dialogue/finish_v1"));
         public static final StreamCodec<FriendlyByteBuf, Finish> CODEC = StreamCodec.of((buf, value) -> {
@@ -97,6 +105,7 @@ public final class DialogueSessions {
 
     public static void init() {
         PayloadTypeRegistry.playS2C().register(Open.TYPE, Open.CODEC);
+        PayloadTypeRegistry.playS2C().register(Completion.TYPE, Completion.CODEC);
         PayloadTypeRegistry.playS2C().register(Options.TYPE, Options.CODEC);
         PayloadTypeRegistry.playC2S().register(Choose.TYPE, Choose.CODEC);
         PayloadTypeRegistry.playC2S().register(Finish.TYPE, Finish.CODEC);

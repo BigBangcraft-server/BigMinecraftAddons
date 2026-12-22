@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:item/handheld_rod",
+  "textures": {"layer0": "minecraft:item/fishing_rod"},
+  "overrides": [
+    {"predicate": {"cast": 1}, "model": "minecraft:item/fishing_rod_cast"},
+    {"predicate": {"custom_model_data": 731301}, "model": "bigminecraftaddons:item/fishing/porto"},
+    {"predicate": {"custom_model_data": 731301, "cast": 1}, "model": "bigminecraftaddons:item/fishing/porto_cast"},
+    {"predicate": {"custom_model_data": 731302}, "model": "bigminecraftaddons:item/fishing/vanilla"},
+    {"predicate": {"custom_model_data": 731302, "cast": 1}, "model": "minecraft:item/fishing_rod_cast"}
+  ]
+}
