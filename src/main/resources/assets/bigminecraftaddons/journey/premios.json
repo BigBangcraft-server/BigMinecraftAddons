@@ -1,0 +1,18 @@
+{
+  "claim": "Resgatar",
+  "stored": "Retirar",
+  "daily": "Diária",
+  "fixed": "Fixa",
+  "received": "Recebido",
+  "pending": "Pendentes",
+  "history": "Histórico",
+  "empty": "Nenhum prêmio pendente.",
+  "reset": "As diárias renovam em {horario}.",
+  "page": "Página {atual} de {total}",
+  "next": "Próximo",
+  "previous": "Anterior",
+  "back": "Voltar à Jornada",
+  "blocked": "As recompensas ficam guardadas durante a tentativa. Resgate ao sair.",
+  "unavailable": "Prêmios indisponíveis. Abra a Jornada novamente.",
+  "phone_help": "Selecione {abrir}, abra {aba} e use {acao} na missão concluída."
+}

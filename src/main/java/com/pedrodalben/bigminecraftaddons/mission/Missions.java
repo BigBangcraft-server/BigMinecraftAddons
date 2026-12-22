@@ -37,6 +37,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -86,6 +87,7 @@ public final class Missions {
     private final Map<UUID, MissionPackets.Notice> pending = new HashMap<>();
     private final ServerMissionTrail missionTrail = new ServerMissionTrail();
     private final Map<UUID, String> trailRetries = new HashMap<>();
+    private final Map<UUID, Integer> nextJourneyOpen = new HashMap<>();
     private final Map<UUID, Integer> completionRetry = new HashMap<>();
     private final Map<UUID, StoryTimer> stories = new HashMap<>();
     private static final class StoryTimer {
@@ -119,6 +121,7 @@ public final class Missions {
                 active.flush();
             }
         });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> JourneyRewards.sync(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             if (active != null && active.server == server) {
                 UUID id = handler.player.getUUID();
@@ -129,10 +132,21 @@ public final class Missions {
                 active.nextSync.remove(id);
                 active.nextInspection.remove(id);
                 active.nextClaim.remove(id);
+                active.nextJourneyOpen.remove(id);
                 active.missionTrail.remove(id);
                 active.trailRetries.remove(id);
                 active.stories.remove(id);
             }
+        });
+        ServerPlayNetworking.registerGlobalReceiver(MissionPackets.OpenJourney.TYPE, (payload, context) -> {
+            var service = missionService(context.player());
+            var player = context.player();
+            if (service == null || !JourneyRewards.supports(player) || !player.isAlive() || player.isSpectator()) return;
+            var id = player.getUUID();
+            int tick = service.server.getTickCount();
+            if (tick - service.nextJourneyOpen.getOrDefault(id, tick) < 0) return;
+            service.nextJourneyOpen.put(id, tick + 10);
+            com.pedrodalben.bigminecraftaddons.phone.PhoneConfig.openJourney(player);
         });
         ServerPlayNetworking.registerGlobalReceiver(MissionPackets.Watch.TYPE, (payload, context) -> {
             if (active != null && active.server == context.server()) {
@@ -381,6 +395,7 @@ public final class Missions {
     }
 
     private static void npcSpeech(ServerPlayer player, String text) {
+        text = JourneyRewards.orient(player, text);
         if (!com.pedrodalben.bigminecraftaddons.dialogue.DialogueSessions.append(player, text)) {
             player.sendSystemMessage(Component.literal(text));
         }
@@ -390,6 +405,7 @@ public final class Missions {
         var item = BuiltInRegistries.ITEM.get(mission.reward().item());
         var reward = FieldTools.bonusReward(player,new ItemStack(item,mission.reward().count()));
         var result = claim(player,new MissionPackets.Claim(mission.id(),false,0,revision));
+        if (JourneyRewards.supports(player)) return;
         String origin = PortoJourney.visit(mission.id()) ? "Descoberta • " + mission.title() + " • " : "";
         if (result == MissionPackets.Notice.CLAIMED) {
             player.displayClientMessage(Component.literal("§a"+origin+"Recebeu "+reward.getCount()+" × ").append(item.getDescription()), true);
@@ -404,7 +420,8 @@ public final class Missions {
         var ids = new ArrayList<>(saved);
         ids.add(id);
         player.setAttached(RESERVED,List.copyOf(ids));
-        player.displayClientMessage(Component.literal("§6Liga • Prêmio garantido para o fim da tentativa."), true);
+        if (!JourneyRewards.supports(player))
+            player.displayClientMessage(Component.literal("§6Liga • Prêmio garantido para o fim da tentativa."), true);
     }
 
     private void releaseLeague(ServerPlayer player) {
@@ -426,7 +443,12 @@ public final class Missions {
         }
         if (retry.size() == ids.size()) return;
         player.setAttached(RESERVED,List.copyOf(retry));
-        if (received > 0 || pendingSpace) player.displayClientMessage(Component.literal("§6Liga • "
+        if (JourneyRewards.supports(player)) {
+            if (received > 0) JourneyRewards.send(player, "league_received",
+                    Map.of("quantidade", Integer.toString(received)), ChatFormatting.GREEN);
+            if (pendingSpace) JourneyRewards.send(player, "league_stored",
+                    Map.of("caminho", JourneyRewards.route(true)), ChatFormatting.YELLOW);
+        } else if (received > 0 || pendingSpace) player.displayClientMessage(Component.literal("§6Liga • "
                 + (received > 0 ? "§aVocê recebeu " + received + " Great Balls. " : "")
                 + (pendingSpace ? "§eLibere espaço. " + MissionGuidance.STORED : "")), !pendingSpace);
         if (subscribed(player.getUUID())) queue(player.getUUID(), MissionPackets.Notice.NONE);
@@ -653,7 +675,24 @@ public final class Missions {
                 if (!id.equals("insignia_planta") && PortoJourney.victory(id) && !PortoJourney.tale(id).isEmpty())
                     queueStory(player, id, PortoJourney.tale(id));
             }
-            queueCompletion(player, mission);
+            if (JourneyRewards.supports(player)) {
+                var progress = player.getAttachedOrElse(PROGRESS, after).progress(id, daily);
+                if (progress.claimed()) {
+                    JourneyRewards.send(player, "received", Map.of("missao", mission.title()), ChatFormatting.GREEN);
+                } else if (!daily && player.getAttachedOrElse(RESERVED, List.of()).contains(id)) {
+                    JourneyRewards.send(player, "reserved", Map.of("missao", mission.title()), ChatFormatting.GOLD);
+                } else {
+                    boolean stored = MissionGuidance.automatic(id, daily);
+                    var route = JourneyRewards.route(stored);
+                    if (player.getTags().contains("bbg_league_active"))
+                        route = com.pedrodalben.bigminecraftaddons.phone.PhoneConfig.journeyTexts()
+                                .notice("after_league", Map.of("caminho", route));
+                    JourneyRewards.send(player, stored ? "stored" : daily ? "daily" : "fixed",
+                            Map.of("missao", mission.title(), "caminho", route), ChatFormatting.GREEN);
+                }
+            } else {
+                queueCompletion(player, mission);
+            }
             TrainerInbox.post(player, "mission", cycle + "/" + mission.id(), mission.title());
             if (daily || !PortoJourney.newVisit(id)) SeasonProgression.mission(player);
         }
@@ -787,7 +826,46 @@ public final class Missions {
         int tick = server.getTickCount();
         if (!viewers.contains(id) || tick - nextClaim.getOrDefault(id, tick) < 0) return;
         nextClaim.put(id, tick + 4);
-        queue(id, claim(player, request));
+        var result = claim(player, request);
+        if (JourneyRewards.supports(player)) JourneyRewards.result(player, result);
+        queue(id, result);
+    }
+
+    private static Missions missionService(ServerPlayer player) {
+        var service = active;
+        return service != null && service.server == player.getServer() && service.server.isSameThread()
+                && service.catalog != null ? service : null;
+    }
+
+    static MissionPackets.Board rewardBoard(ServerPlayer player) {
+        var service = missionService(player);
+        return service == null ? null : service.boardFor(player, Instant.now(), MissionPackets.Notice.NONE);
+    }
+
+    static boolean rewardClaimBlocked(ServerPlayer player) {
+        return JourneyBridge.inExpedition(player) || player.getTags().contains("bbg_league_active");
+    }
+
+    static void claimPhoneReward(ServerPlayer player, MissionPackets.Claim request) {
+        var service = missionService(player);
+        if (service == null || !JourneyRewards.supports(player) || !player.isAlive() || player.isSpectator()) return;
+        if (!request.daily()) {
+            var mission = service.catalog.fixedById.get(request.id());
+            if (mission == null || mission.reward().count() == 0) {
+                JourneyRewards.result(player, MissionPackets.Notice.CHANGED);
+                return;
+            }
+        }
+        var result = service.claim(player, request);
+        JourneyRewards.result(player, result);
+        if (service.subscribed(player.getUUID())) service.queue(player.getUUID(), MissionPackets.Notice.NONE);
+    }
+
+    public static void openedPhoneJourney(ServerPlayer player) {
+        var service = missionService(player);
+        if (service == null || JourneyBridge.inExpedition(player)) return;
+        if (Porto.enabled(service.catalog)) player.addTag("bma_ui_jornada");
+        service.advance(player, Kind.OPEN_DIARY, mission -> true);
     }
 
     public static String trainerRankSummary(ServerPlayer player) {
@@ -809,7 +887,9 @@ public final class Missions {
             String description = mission.hint().isBlank() ? objectiveDescription(mission)
                     : MissionGuidance.hint(mission.id(), result.daily(), mission.hint());
             if (result.currentCatalog()) description = "Esta diária pode ter mudado. Orientação no catálogo atual: " + description;
-            return new NoticeDetail(description, MissionNoticeLookup.status(result), visit, result.daily());
+            String status = MissionNoticeLookup.status(result);
+            return new NoticeDetail(JourneyRewards.orient(player, description),
+                    JourneyRewards.orient(player, status), visit, result.daily());
         });
     }
 
@@ -918,7 +998,7 @@ public final class Missions {
         }
         if (mission.objective().type() == Kind.READ) {
             player.setAttached(PROGRESS, current.claim(mission.id(), false));
-            queueCompletion(player, mission);
+            if (!JourneyRewards.supports(player)) queueCompletion(player, mission);
             return MissionPackets.Notice.READ;
         }
         if (JourneyBridge.inExpedition(player) || player.getTags().contains("bbg_league_active")) return MissionPackets.Notice.EXPEDITION;
@@ -1098,8 +1178,9 @@ public final class Missions {
         var daily = current.daily().orElseThrow();
         var entries = new ArrayList<MissionPackets.Entry>(daily.missions().size() + catalog.config.fixed().size());
         var bonuses=player.getAttachedOrElse(BONUSES,Map.of());
-        daily.missions().forEach(mission -> entries.add(entry(bonuses,mission, current.progress(mission.id(), true), true, "")));
-        catalog.config.fixed().forEach(mission -> entries.add(entry(bonuses,mission, current.progress(mission.id(), false), false, catalog.lockReason(current, mission))));
+        boolean legacy = !JourneyRewards.supports(player);
+        daily.missions().forEach(mission -> entries.add(entry(bonuses,mission, current.progress(mission.id(), true), true, "", legacy)));
+        catalog.config.fixed().forEach(mission -> entries.add(entry(bonuses,mission, current.progress(mission.id(), false), false, catalog.lockReason(current, mission), legacy)));
 
         var zone = catalog.config.timezone();
         Instant reset = daily.day() == cycle.day() ? cycle.resetsAt()
@@ -1108,11 +1189,12 @@ public final class Missions {
                 RESET_DATE.format(reset.atZone(zone)), notice, JourneyBridge.profile(player), entries);
     }
 
-    private static MissionPackets.Entry entry(Map<String,Integer> bonuses, MissionDefinition mission, MissionState.Progress progress, boolean daily, String lock) {
+    private static MissionPackets.Entry entry(Map<String,Integer> bonuses, MissionDefinition mission, MissionState.Progress progress, boolean daily, String lock, boolean legacy) {
         int goal = mission.objective().count();
         int count = progress.claimed() ? goal : Math.min(goal, progress.count());
         return new MissionPackets.Entry(mission.id(), daily, mission.title(), goal, count, mission.reward().item(),
                 progress.claimed() ? bonuses.getOrDefault((daily ? "daily/" : "")+mission.id(),mission.reward().count())
-                        : mission.reward().count(), progress.claimed(), mission.group(), mission.hint(), lock);
+                        : mission.reward().count(), progress.claimed(), mission.group(),
+                legacy ? MissionGuidance.legacyHint(mission.hint()) : mission.hint(), lock);
     }
 }

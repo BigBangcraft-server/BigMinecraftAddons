@@ -25,6 +25,7 @@ public final class MissionClient {
     private static final Pattern LEGACY_CARD = Pattern.compile("\\bCard\\b");
     private static MissionPackets.Board board;
     private static MissionPackets.ServerStatus serverStatus;
+    private static MissionPackets.Feedback feedback;
     private static ClientLanguage rewardLanguage;
     private static boolean watching;
     private static boolean hudWatching;
@@ -54,6 +55,9 @@ public final class MissionClient {
                 rewardLanguage = ClientLanguage.loadFrom(resources, List.of("pt_br"), false);
             }
         });
+        ClientPlayConnectionEvents.INIT.register((handler, client) -> feedback = null);
+        ClientPlayNetworking.registerGlobalReceiver(MissionPackets.Feedback.TYPE,
+                (packet, context) -> feedback = packet);
         ClientPlayNetworking.registerGlobalReceiver(MissionPackets.MapGuide.TYPE,
                 (packet, context) -> mapGuide = packet);
         ClientPlayNetworking.registerGlobalReceiver(MissionPackets.TrailFocus.TYPE,
@@ -74,7 +78,7 @@ public final class MissionClient {
             if (!watching && !hudWatching) {
                 return;
             }
-            if (board != null && board.revision() == packet.revision() && context.client().player != null) {
+            if (!serverFeedback() && board != null && board.revision() == packet.revision() && context.client().player != null) {
                 boolean leagueActive = packet.profile().startsWith(MissionPackets.LEAGUE_PROFILE);
                 for (var e : packet.missions()) {
                     if (MissionGuidance.automatic(e.id(), e.daily())) continue;
@@ -92,7 +96,7 @@ public final class MissionClient {
             if (packet.notice() != MissionPackets.Notice.NONE) {
                 claiming = false;
                 String key = packet.notice().name().toLowerCase(Locale.ROOT);
-                SystemToast.addOrUpdate(context.client().getToasts(), CLAIM_TOAST,
+                if (!serverFeedback()) SystemToast.addOrUpdate(context.client().getToasts(), CLAIM_TOAST,
                         text("title"), text("claim." + key));
             }
         });
@@ -107,7 +111,37 @@ public final class MissionClient {
             claiming = false;
             board = null;
             serverStatus = null;
+            feedback = null;
         });
+    }
+
+    private static boolean serverFeedback() {
+        return feedback != null && ClientPlayNetworking.canSend(MissionPackets.OpenJourney.TYPE);
+    }
+
+    static String claimRoute(MissionPackets.Entry entry) {
+        if (!serverFeedback()) return MissionGuidance.claim(entry.id(), entry.daily());
+        return MissionGuidance.automatic(entry.id(), entry.daily()) ? feedback.storedRoute() : feedback.claimRoute();
+    }
+
+    static String pendingRewardRoute() {
+        return serverFeedback() ? feedback.claimRoute() : MissionGuidance.CLAIM;
+    }
+
+    public static String storedRewardRoute() {
+        return serverFeedback() ? feedback.storedRoute() : MissionGuidance.STORED;
+    }
+
+    public static String missionHint(MissionPackets.Entry entry) {
+        var hint = MissionGuidance.hint(entry);
+        if (!serverFeedback()) return hint;
+        return MissionGuidance.presentRoutes(hint, feedback.claimRoute(), feedback.storedRoute(), feedback.campaignRoute());
+    }
+
+    public static boolean openJourney() {
+        if (!serverFeedback()) return false;
+        ClientPlayNetworking.send(new MissionPackets.OpenJourney());
+        return true;
     }
 
     /** Optional tutorial telemetry, never grants progress or items on the client. */

@@ -1,5 +1,6 @@
 package com.pedrodalben.bigminecraftaddons.mission;
 
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Prêmios lists all pending items, even before the first visit to Hoje (contracts tutorial). */
@@ -11,6 +12,18 @@ public final class MissionGuidance {
     private static final Pattern OLD_CLAIM = Pattern.compile(
             "(?:(?:B|Celular) → (?:Diárias|Hoje|Jornada|Pokémon|Desafios|Prêmios)|/jornada → Hoje) → Resgatar");
     private static final Pattern OLD_REWARD = Pattern.compile("Resgate em (?:(?:B|Celular) → Prêmios|Prêmios|B)\\.");
+
+    private static final Pattern PRESENTATION_ROUTE = Pattern.compile(
+            "/jornada → (?:Prêmios(?: → (?:Resgatar|Retirar))?|Hoje|Desafios)");
+
+    public static String presentRoutes(String text, String claim, String stored, String campaign) {
+        return PRESENTATION_ROUTE.matcher(text).replaceAll(match -> Matcher.quoteReplacement(switch (match.group()) {
+            case STORED -> stored;
+            case "/jornada → Hoje" -> campaign.equals("/jornada") ? campaign : campaign + " → Hoje";
+            case "/jornada → Desafios" -> campaign.equals("/jornada") ? campaign : campaign + " → Desafios";
+            default -> claim;
+        }));
+    }
 
     public static boolean automatic(String id, boolean daily) {
         return !daily && (PortoJourney.victory(id) || PortoJourney.visit(id));
@@ -36,6 +49,15 @@ public final class MissionGuidance {
 
     // The board has a byte budget. Expand short catalog hints and old saved daily snapshots
     // only for display. Never rewrite player data, the wire field or unrelated key bindings.
+    static String legacyHint(String text) {
+        var hint = OLD_CLAIM.matcher(text).replaceAll("/jornada → Prêmios")
+                .replace("Resgate em B.", "Use /jornada.")
+                .replace("B → Prêmios", "/jornada → Prêmios");
+        // The legacy catalog can already be close to the board's payload limit.
+        return hint.getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+                <= text.getBytes(java.nio.charset.StandardCharsets.UTF_8).length ? hint : text;
+    }
+
     static String directions(String text) {
         String hint = OLD_CLAIM.matcher(text).replaceAll(CLAIM)
                 .replace("Abra Resgate em", "Resgate em")

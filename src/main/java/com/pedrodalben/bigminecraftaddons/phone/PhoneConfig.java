@@ -1,6 +1,8 @@
 package com.pedrodalben.bigminecraftaddons.phone;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.pedrodalben.bigminecraftaddons.mission.JourneyRewards;
+import com.pedrodalben.bigminecraftaddons.mission.JourneyTexts;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -28,6 +30,9 @@ import org.slf4j.LoggerFactory;
 public final class PhoneConfig {
     private static final Logger LOGGER = LoggerFactory.getLogger("bigminecraftaddons");
     private static final String HOME = "bigminecraftaddons:home";
+    private static final String JOURNEY = "bigminecraftaddons:jornada";
+    private static final String REWARDS = "bigminecraftaddons:journey_rewards";
+    private static final String CAMPAIGN = "bigminecraftaddons:journey_legacy";
     private static final Map<String, Function<ServerPlayer, String>> VALUES = new HashMap<>();
     private static final Map<String, Consumer<ServerPlayer>> ACTIONS = new HashMap<>();
     private static final Map<String, BiConsumer<ServerPlayer, Map<String, String>>> FORM_ACTIONS = new HashMap<>();
@@ -36,6 +41,9 @@ public final class PhoneConfig {
     private static PhonePage.Theme theme = PhonePage.Theme.defaults();
     private static MinecraftServer server;
     private static int generation;
+    private static JourneyTexts journeyTexts = JourneyTexts.DEFAULT;
+
+    private record Configuration(PhoneTemplates.Snapshot phone, JourneyTexts texts) {}
 
     private PhoneConfig() {}
 
@@ -79,7 +87,9 @@ public final class PhoneConfig {
         registerValue("bigminecraftaddons:unread", com.pedrodalben.bigminecraftaddons.notice.TrainerInbox::unreadForPhone);
         registerCondition("bigminecraftaddons:operator", player -> player.createCommandSourceStack().hasPermission(2));
         registerAction("bigminecraftaddons:choose_favorite", com.pedrodalben.bigminecraftaddons.trainer.TrainerProfiles::chooseFavoriteFromPhone);
-        registerAction("bigminecraftaddons:journey", player -> openCentral(player, true));
+        registerAction("bigminecraftaddons:journey", PhoneConfig::openJourney);
+        registerAction(CAMPAIGN, player -> openCentral(player, true));
+        registerAction(REWARDS, JourneyRewards::open);
         registerAction("bigminecraftaddons:legacy_central", player -> openCentral(player, false));
         ServerLifecycleEvents.SERVER_STARTED.register(started -> {
             server = started;
@@ -94,6 +104,7 @@ public final class PhoneConfig {
                 server = null;
                 pages = Map.of();
                 theme = PhonePage.Theme.defaults();
+                journeyTexts = JourneyTexts.DEFAULT;
                 generation++;
             }
         });
@@ -113,7 +124,7 @@ public final class PhoneConfig {
                         .then(Commands.literal("validate").requires(source -> source.hasPermission(2)).executes(ctx -> {
                             try {
                                 var instance = ctx.getSource().getServer();
-                                var snapshot = readSnapshot(instance);
+                                var snapshot = readConfiguration(instance).phone();
                                 var warnings = PhoneDiagnostics.missing(snapshot, VALUES.keySet(), ACTIONS.keySet(),
                                         FORM_ACTIONS.keySet(), CONDITIONS.keySet(), root -> instance.getCommands()
                                                 .getDispatcher().getRoot().getChild(root) != null);
@@ -152,7 +163,46 @@ public final class PhoneConfig {
 
     /** Opens the same journey destination as the phone's home shortcut. */
     public static void openJourney(ServerPlayer player) {
+        if (JourneyRewards.supports(player) && openJourneyPage(player)) return;
         openCentral(player, true);
+    }
+
+    public static boolean openJourneyPage(ServerPlayer player) {
+        if (!open(player, JOURNEY)) return false;
+        com.pedrodalben.bigminecraftaddons.mission.Missions.openedPhoneJourney(player);
+        return true;
+    }
+
+    public static JourneyTexts journeyTexts() {
+        return journeyTexts;
+    }
+
+    public static String journeyRewardsLabel() {
+        var template = pages.get(JOURNEY);
+        return template == null ? "Prêmios" : rewardTab(template).label();
+    }
+
+    public static boolean journeyReady(ServerPlayer player) {
+        return server == player.getServer() && pages.containsKey(JOURNEY);
+    }
+
+    public static String journeyCampaignRoute(ServerPlayer player) {
+        var template = pages.get(JOURNEY);
+        if (template == null) return "/jornada";
+        return template.elements().stream().filter(entry -> entry.kind() == PhonePage.Kind.BUTTON
+                        && CAMPAIGN.equals(entry.action()) && visible(entry.visibleWhen(), player))
+                .map(entry -> "/jornada → " + entry.label()).findFirst().orElse("/jornada");
+    }
+
+    private static PhoneTemplates.Entry rewardTab(PhoneTemplates.Template template) {
+        var buttons = template.elements().stream().filter(e -> REWARDS.equals(e.action())).toList();
+        if (buttons.size() != 1 || buttons.getFirst().kind() != PhonePage.Kind.BUTTON
+                || buttons.getFirst().visibleWhen() != null || template.accessWhen() != null
+                || buttons.getFirst().label().isBlank() || buttons.getFirst().label().length() > 32
+                || buttons.getFirst().label().indexOf('§') >= 0) {
+            throw new IllegalArgumentException(JOURNEY + ": informe um botão de Prêmios sempre disponível com rótulo de até 32 caracteres");
+        }
+        return buttons.getFirst();
     }
 
     private static int openCommand(ServerPlayer player, String id) {
@@ -229,6 +279,16 @@ public final class PhoneConfig {
                     }
                 }
             }
+            if (template.id().equals("bigminecraftaddons:info_journey") && entry.id().equals("how")
+                    && JourneyRewards.supports(player)) {
+                var open = template.elements().stream().filter(button -> actions.containsKey(button.id())
+                        && "bigminecraftaddons:journey".equals(button.action()) && visible(button.visibleWhen(), player))
+                        .findFirst();
+                if (open.isPresent()) {
+                    value = journeyTexts.reward("phone_help", Map.of("abrir", open.get().label(),
+                            "aba", journeyRewardsLabel(), "acao", journeyTexts.reward("claim")));
+                }
+            }
             boolean actionable = entry.kind() == PhonePage.Kind.POKEMON
                     && (actions.containsKey(entry.id()) || formActions.containsKey(entry.id()));
             elements.add(new PhonePage.Element(entry.id(), entry.kind(), entry.label(), value, entry.icon(), actionable));
@@ -258,13 +318,15 @@ public final class PhoneConfig {
                 Files.copy(source, path);
             }
         }
-        var next = readSnapshot(instance);
-        pages = next.pages();
-        theme = next.theme();
+        var next = readConfiguration(instance);
+        pages = next.phone().pages();
+        theme = next.phone().theme();
+        journeyTexts = next.texts();
         generation++;
+        instance.getPlayerList().getPlayers().forEach(JourneyRewards::sync);
     }
 
-    private static PhoneTemplates.Snapshot readSnapshot(MinecraftServer instance) throws IOException {
+    private static Configuration readConfiguration(MinecraftServer instance) throws IOException {
         Path path = instance.getServerDirectory().resolve("config/bigminecraftaddons/phone.json");
         long size = Files.size(path);
         if (size > 256_000) throw new IllegalArgumentException("phone.json: arquivo grande demais");
@@ -292,6 +354,26 @@ public final class PhoneConfig {
                 sources.add(new PhoneTemplates.Source(name, Files.readString(file, StandardCharsets.UTF_8)));
             }
         }
-        return PhoneTemplates.parseSources(sources);
+        // The built-in Jornada page can be overridden at phone/pages/jornada/inicio.json.
+        if (sources.stream().noneMatch(source -> source.name().equals("phone/pages/jornada/inicio.json"))) {
+            try (var source = PhoneConfig.class.getResourceAsStream("/assets/bigminecraftaddons/phone/journey.json")) {
+                if (source == null) throw new IOException("modelo da Jornada ausente");
+                sources.add(new PhoneTemplates.Source("Jornada padrão", new String(source.readAllBytes(), StandardCharsets.UTF_8)));
+            }
+        }
+        var snapshot = PhoneTemplates.parseSources(sources);
+        var journey = snapshot.pages().get(JOURNEY);
+        if (journey == null) throw new IllegalArgumentException("phone/pages/jornada/inicio.json: página da Jornada ausente");
+        var reward = rewardTab(journey);
+        var texts = JourneyTexts.load(path.getParent());
+        var helpPage = snapshot.pages().get("bigminecraftaddons:info_journey");
+        if (helpPage != null) for (var button : helpPage.elements()) {
+            if ("bigminecraftaddons:journey".equals(button.action())) {
+                String hint = texts.reward("phone_help", Map.of("abrir", button.label(),
+                        "aba", reward.label(), "acao", texts.reward("claim")));
+                if (hint.length() > 240) throw new IllegalArgumentException("phone_help: orientação com rótulos excede 240 caracteres");
+            }
+        }
+        return new Configuration(snapshot, texts);
     }
 }

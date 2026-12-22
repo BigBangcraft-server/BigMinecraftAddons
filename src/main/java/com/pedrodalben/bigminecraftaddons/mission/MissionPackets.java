@@ -25,6 +25,23 @@ public final class MissionPackets {
         PayloadTypeRegistry.playS2C().register(Trail.TYPE, Trail.CODEC);
         PayloadTypeRegistry.playS2C().register(Board.TYPE, Board.CODEC);
         PayloadTypeRegistry.playS2C().register(ServerStatus.TYPE, ServerStatus.CODEC);
+        PayloadTypeRegistry.playS2C().register(Feedback.TYPE, Feedback.CODEC);
+        PayloadTypeRegistry.playC2S().register(OpenJourney.TYPE, StreamCodec.unit(new OpenJourney()));
+    }
+
+    /** Registering this receiver advertises support independently of phone page versions. */
+    public record Feedback(String claimRoute, String storedRoute, String campaignRoute) implements CustomPacketPayload {
+        public static final Type<Feedback> TYPE = new Type<>(BigMinecraftAddons.id("missions/feedback_v1"));
+        static final StreamCodec<FriendlyByteBuf, Feedback> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(240), Feedback::claimRoute,
+                ByteBufCodecs.stringUtf8(240), Feedback::storedRoute,
+                ByteBufCodecs.stringUtf8(240), Feedback::campaignRoute, Feedback::new);
+        @Override public Type<Feedback> type() { return TYPE; }
+    }
+
+    public record OpenJourney() implements CustomPacketPayload {
+        public static final Type<OpenJourney> TYPE = new Type<>(BigMinecraftAddons.id("missions/open_journey_v1"));
+        @Override public Type<OpenJourney> type() { return TYPE; }
     }
 
     /** Empty id clears the player's current selection, including a paused automatic objective. */

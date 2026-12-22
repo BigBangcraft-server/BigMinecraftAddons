@@ -3,6 +3,7 @@ package com.pedrodalben.bigminecraftaddons.notice;
 import com.pedrodalben.bigminecraftaddons.Modules;
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import com.pedrodalben.bigminecraftaddons.menu.ServerPage;
+import com.pedrodalben.bigminecraftaddons.mission.JourneyRewards;
 import com.pedrodalben.bigminecraftaddons.mission.Missions;
 import com.pedrodalben.bigminecraftaddons.phone.PhoneConfig;
 import com.pedrodalben.bigminecraftaddons.phone.PhoneText;
@@ -63,7 +64,8 @@ public final class TrainerInbox {
         var next = old.post(notice);
         if (old == next) return;
         recipient.setAttached(INBOX, next);
-        if (old.delivery(type) == InboxState.Delivery.ACTION_BAR) {
+        if (old.delivery(type) == InboxState.Delivery.ACTION_BAR
+                && !(type == InboxState.Category.MISSION && JourneyRewards.supports(recipient))) {
             recipient.displayClientMessage(Component.literal(notice.text()), true);
         }
     }
@@ -190,7 +192,8 @@ public final class TrainerInbox {
                         Component.literal("Esta missão pode ter mudado ou saído do catálogo. Confira a Jornada para ver os objetivos atuais."));
             }
             page.card(27, new ItemStack(Items.BOOK), Component.literal("Abrir Jornada"), () -> PhoneConfig.openJourney(viewer),
-                    Component.literal("Diárias em Hoje. Recompensas pendentes em Prêmios."));
+                    Component.literal(JourneyRewards.orient(viewer,
+                            "Diárias em /jornada → Hoje. Recompensas em /jornada → Prêmios → Resgatar.")));
         } else {
             textCards(page, viewer, 9, text("category." + category.getSerializedName()).getString(), notice.text());
         }

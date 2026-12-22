@@ -34,6 +34,18 @@ class MissionGuidanceTest {
         assertEquals(MissionGuidance.CLAIM, MissionGuidance.directions(MissionGuidance.CLAIM));
     }
 
+    @Test void presentsSavedRoutesWithTheServerLabels() {
+        String claim = "/jornada → Recompensas → Receber";
+        String stored = "/jornada → Recompensas → Recolher";
+        String campaign = "/jornada → Objetivos";
+        String original = "Use §a/jornada → Prêmios → Resgatar§f ou /jornada → Prêmios → Retirar."
+                + " Veja /jornada → Hoje ou /jornada → Desafios. Pressione B para abrir o relógio.";
+        assertEquals("Use §a" + claim + "§f ou " + stored
+                        + ". Veja " + campaign + " → Hoje ou " + campaign + " → Desafios. Pressione B para abrir o relógio.",
+                MissionGuidance.presentRoutes(original, claim, stored, campaign));
+        assertEquals("Veja /jornada.", MissionGuidance.presentRoutes("Veja /jornada → Hoje.", claim, stored, "/jornada"));
+    }
+
     @Test void adaptsOnlyMissionDirectionsInPersistedDialogues() throws Exception {
         var json = JsonParser.parseString("""
                 {"tutorial.contratos.licao2.texto":"Use B → Hoje → Resgatar.",

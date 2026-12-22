@@ -3,7 +3,6 @@ package com.pedrodalben.bigminecraftaddons.client.screen;
 import com.pedrodalben.bigminecraftaddons.client.mission.CampaignGuide;
 import com.pedrodalben.bigminecraftaddons.client.mission.MissionClient;
 import com.pedrodalben.bigminecraftaddons.client.mission.ObjectiveHud;
-import com.pedrodalben.bigminecraftaddons.mission.MissionGuidance;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets.Board;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets.Entry;
@@ -124,7 +123,7 @@ final class PortoPanel {
             if (!done(board,"boas_vindas")) line("Escolha seu parceiro, construa uma base e volte ao Porto para disputar a Liga.",false);
             if (current!=null) {
                 line(current.title(),true);
-                line(current.canClaim()?"Libere espaço para os suprimentos em Prêmios.":MissionGuidance.hint(current),false);
+                line(current.canClaim()?MissionClient.storedRewardRoute():MissionClient.missionHint(current),false);
             }
             tab("Abrir Jornada","jornada");
             status();

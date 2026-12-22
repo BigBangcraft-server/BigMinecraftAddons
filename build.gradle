@@ -173,9 +173,16 @@ tasks.register('journeyPack', Zip) {
     from('season/porto/dialogos.json') {
         into 'modelos/servidor/config/bigminecraftaddons'
     }
+    from('src/main/resources/assets/bigminecraftaddons/phone/journey.json') {
+        into 'modelos/servidor/config/bigminecraftaddons/phone/pages/jornada'
+        rename { 'inicio.json' }
+    }
+    from('src/main/resources/assets/bigminecraftaddons/journey') {
+        into 'modelos/servidor/config/bigminecraftaddons/textos/pt_br/jornada'
+    }
     from('docs') {
         into 'docs'
-        include 'jornada.md', 'missoes.md', 'menus-servicos.md', 'radar.md', 'mapa-porto.md'
+        include 'jornada.md', 'missoes.md', 'menus-servicos.md', 'radar.md', 'mapa-porto.md', 'jornada-premios.md'
         filteringCharset = 'UTF-8'
         filter { line -> line
                 .replace('../src/client/resources/assets/', '../modelos/cliente/config/')

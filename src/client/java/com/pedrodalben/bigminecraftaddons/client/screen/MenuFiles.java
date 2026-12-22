@@ -48,7 +48,10 @@ public final class MenuFiles {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(ClientCommandManager.literal("jornada").executes(context -> {
                 var client = context.getSource().getClient();
-                client.tell(() -> open(client, DEFAULT, "jornada"));
+                client.tell(() -> {
+                    if (!com.pedrodalben.bigminecraftaddons.client.mission.MissionClient.openJourney())
+                        open(client, DEFAULT, "jornada");
+                });
                 return 1;
             }));
             dispatcher.register(ClientCommandManager.literal("bmamenu")

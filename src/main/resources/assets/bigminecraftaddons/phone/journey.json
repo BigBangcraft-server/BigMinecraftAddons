@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "pages": [
+    {
+      "id": "bigminecraftaddons:jornada",
+      "title": "Jornada",
+      "orientation": "portrait",
+      "elements": [
+        {"id":"premios", "kind":"button", "label":"Prêmios", "action":"bigminecraftaddons:journey_rewards", "icon":"minecraft:chest"},
+        {"id":"campanha", "kind":"button", "label":"Campanha e diárias", "action":"bigminecraftaddons:journey_legacy", "icon":"minecraft:compass"}
+      ]
+    }
+  ]
+}

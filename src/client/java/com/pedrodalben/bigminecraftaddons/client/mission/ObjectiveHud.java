@@ -3,7 +3,6 @@ package com.pedrodalben.bigminecraftaddons.client.mission;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionHud;
-import com.pedrodalben.bigminecraftaddons.mission.MissionGuidance;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets;
 import com.pedrodalben.bigminecraftaddons.mission.ObjectivePins;
 import java.io.IOException;
@@ -163,7 +162,7 @@ public final class ObjectiveHud {
             describeRoute=false;
             var focus=MissionTrail.focus();
             String hint=focus!=null ? focus.title()+" • "+focus.pos().toShortString()
-                    : target!=null ? MissionGuidance.hint(target) : "Use /jornada → Prêmios para ver os itens pendentes.";
+                    : target!=null ? MissionClient.missionHint(target) : MissionClient.pendingRewardRoute();
             client.player.displayClientMessage(net.minecraft.network.chat.Component.literal("§bJornada §f• "+hint),false);
         }
     }

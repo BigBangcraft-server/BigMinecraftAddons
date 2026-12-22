@@ -176,7 +176,7 @@ final class MissionsWidget {
                 totals = "Tentativa atual: " + current.title() + "\n" + totals;
             } else if (current != null && CampaignGuide.onboard(current)) {
                 totals = current.canClaim()
-                        ? "Libere espaço e use a aba Prêmios.\n" + totals
+                        ? MissionClient.storedRewardRoute() + "\n" + totals
                         : "Celular → Jornada • A missão em destaque avança sozinha.\n" + totals;
             } else if (campaign && trail != null && (!guided || objective.equals(trail.objective()))) {
                 totals = MissionClient.catalogText(trail.status()) + "\n" + totals;
@@ -303,7 +303,7 @@ final class MissionsWidget {
             var labels = Containers.verticalFlow(compact ? Sizing.fill() : Sizing.expand(), Sizing.content()).gap(3);
             labels.child(title);
             if (!entry.hint().isBlank()) {
-                var hint = MenuScreen.label(Component.literal(MissionClient.catalogText(MissionGuidance.hint(entry))), theme.colors.muted());
+                var hint = MenuScreen.label(Component.literal(MissionClient.catalogText(MissionClient.missionHint(entry))), theme.colors.muted());
                 hint.horizontalSizing(Sizing.fill());
                 labels.child(hint);
             }

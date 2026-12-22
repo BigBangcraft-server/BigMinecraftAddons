@@ -2,6 +2,7 @@ package com.pedrodalben.bigminecraftaddons.tutorial;
 
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
 import com.pedrodalben.bigminecraftaddons.menu.ServerPage;
+import com.pedrodalben.bigminecraftaddons.mission.JourneyRewards;
 import com.pedrodalben.bigminecraftaddons.phone.PhoneConfig;
 import com.pedrodalben.bigminecraftaddons.phone.PhoneMenus;
 import com.pedrodalben.bigminecraftaddons.phone.PhonePage;
@@ -191,7 +192,9 @@ public final class Tutorials {
         var elements=new ArrayList<PhonePage.Element>();
         int number=0;
         for(var lesson:g.lessons()){
-            elements.add(new PhonePage.Element("lesson_"+number++,PhonePage.Kind.TEXT,lesson.title(),lesson.text(),lesson.item()));
+            String guidance = JourneyRewards.orient(p, lesson.text());
+            if (guidance.length() > 240) break;
+            elements.add(new PhonePage.Element("lesson_"+number++,PhonePage.Kind.TEXT,lesson.title(),guidance,lesson.item()));
         }
         String hint=!entry&&farol&&!read(p,"dungeon")?"Na primeira visita, fale com o Faroleiro em /warp dungeon."
                 :entry?"Você poderá rever em Celular → Guias.":"Todos os tutoriais";
@@ -201,11 +204,11 @@ public final class Tutorials {
         String action = entry ? "continue" : "back";
         elements.add(new PhonePage.Element(action,PhonePage.Kind.BUTTON,label,hint,
                 entry ? "minecraft:lime_dye" : "minecraft:arrow"));
-        if(openPhone(p,g.title(),elements,Map.of(action,complete)))return;
+        if(number==g.lessons().size()&&openPhone(p,g.title(),elements,Map.of(action,complete)))return;
         var page=new ServerPage(p,"tutorial",text(g.title()),()->true);
         int slot=10;
         for(var lesson:g.lessons()){
-            page.card(slot++,icon(lesson.item()),text(lesson.title()),null,text(lesson.text()));
+            page.card(slot++,icon(lesson.item()),text(lesson.title()),null,text(JourneyRewards.orient(p,lesson.text())));
         }
         if(!entry)page.back(() -> index(p, fromHome));
         page.card(31,new ItemStack(Items.LIME_DYE),text(label),complete,text(hint));

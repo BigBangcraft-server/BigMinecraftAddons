@@ -1,0 +1,18 @@
+{
+  "daily": "Diária concluída • {missao}\n{caminho}",
+  "fixed": "Objetivo concluído • {missao}\n{caminho}",
+  "stored": "Prêmio guardado • {missao}\n{caminho}",
+  "received": "Objetivo concluído • {missao}\nRecompensa entregue.",
+  "reserved": "Objetivo concluído • {missao}\nA recompensa será entregue ao fim da tentativa.",
+  "after_league": "Após a Liga, use {caminho}",
+  "league_received": "Liga • Você recebeu {quantidade} Great Balls.",
+  "league_stored": "Liga • Libere espaço para os prêmios guardados. {caminho}",
+  "claim_claimed": "Recompensa resgatada.",
+  "claim_read": "Leitura registrada.",
+  "claim_expedition": "Resgate após sair da dungeon, do Safári ou da Liga.",
+  "claim_full_inventory": "Libere espaço no inventário para resgatar.",
+  "claim_incomplete": "Conclua a missão para resgatar.",
+  "claim_already_claimed": "A recompensa já foi resgatada.",
+  "claim_changed": "A lista de missões mudou. Confira os prêmios atualizados.",
+  "claim_unavailable": "Recompensa indisponível."
+}
