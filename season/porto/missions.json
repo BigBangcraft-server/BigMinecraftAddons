@@ -37,7 +37,7 @@
       "id": "porto_p01",
       "title": "Encontre o sineiro na praça",
       "group": "intro",
-      "hint": "Na Praça dos Sinos, converse com o Sineiro para receber quatro Poké Bolas e entender sua graduação.",
+      "hint": "Vá à Praça dos Sinos e fale com o Sineiro. J abre o mapa; procure o ! da missão. Se remapeou J, use o controle do mapa do JourneyMap. A trilha azul ajuda. Atalho: /warp praca.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -54,7 +54,7 @@
       "id": "porto_p02",
       "title": "Visite o Laboratório da Maré",
       "group": "intro",
-      "hint": "Na orla, atravesse a passarela até o prédio da luneta ou use /warp laboratorio. Fale com a pesquisadora no balcão para escolher seu parceiro.",
+      "hint": "Vá ao Laboratório da Maré, a sudeste da Praça dos Sinos, e fale com a pesquisadora. J abre o mapa; procure o ! da missão (ou use o controle do mapa do JourneyMap se remapeou J). A trilha azul ajuda. Atalho: /warp laboratorio.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -88,7 +88,7 @@
       "id": "porto_p03",
       "title": "Conheça o Centro Pokémon",
       "group": "intro",
-      "hint": "Fale com a enfermeira no Centro Pokémon. A máquina cura. O PC guarda seus parceiros.",
+      "hint": "Centro Pokémon: a oeste e um pouco ao norte do Laboratório. Fale com a enfermeira. J abre o mapa; procure o ! da missão (controle do mapa do JourneyMap, se remapeado). A trilha azul ajuda. Atalho: /warp centro.",
       "objective": {
         "type": "signal",
         "count": 1

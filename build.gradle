@@ -175,7 +175,7 @@ tasks.register('journeyPack', Zip) {
     }
     from('docs') {
         into 'docs'
-        include 'jornada.md', 'missoes.md', 'menus-servicos.md', 'radar.md'
+        include 'jornada.md', 'missoes.md', 'menus-servicos.md', 'radar.md', 'mapa-porto.md'
         filteringCharset = 'UTF-8'
         filter { line -> line
                 .replace('../src/client/resources/assets/', '../modelos/cliente/config/')

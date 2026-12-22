@@ -34,8 +34,8 @@ final class Porto {
     static String dialogue(String npc) {
         String fallback = switch (npc) {
             case "spawn" -> "Aqui você pode construir uma casa e treinar uma equipe para a Liga. Abra o Celular do Treinador e selecione Jornada para encontrar o Sineiro.";
-            case "p01" -> "Você pode treinar seus Pokémon até o nível 10. Sua primeira captura libera a graduação Aprendiz.\n\nProcure a pesquisadora no laboratório.";
-            case "p02" -> "Pressione M para escolher seu primeiro parceiro. Depois, use /warp centro e fale com a enfermeira.";
+            case "p01" -> "Você pode treinar seus Pokémon até o nível 10. Sua primeira captura libera a graduação Aprendiz. Vá ao Laboratório da Maré, a sudeste da Praça dos Sinos. Fale com a pesquisadora no balcão. J abre o mapa; procure o ! da missão. Se remapeou J, use o controle do mapa do JourneyMap. A trilha azul também ajuda. Atalho: /warp laboratorio.";
+            case "p02" -> "Pressione M para escolher seu primeiro parceiro. Depois, Vá ao Centro Pokémon, a oeste e um pouco ao norte do Laboratório. Fale com a enfermeira. J abre o mapa; procure o ! da missão. Se remapeou J, use o controle do mapa do JourneyMap. A trilha azul também ajuda. Não vê a trilha? Use o mapa e procure o !; se quiser ver a trilha azul, confira Partículas nas opções de vídeo. Releia em B → Jornada. Atalho: /warp centro.";
             case "p06" -> "Aqui você pode ver os prêmios das caixas antes de abrir uma. A chave do Farol é diferente. O comandante da estação vai explicar.";
             case "p08" -> "Depois de vencer Marina, fale com o Faroleiro em /warp dungeon e use a chave no pedestal. O cofre de vitória pode conter uma chave de raid para usar no cristal do nível correspondente.";
             case "p07" -> "Aqui na Casa dos Contratos, você recebe três desafios por dia. Eles já estão ativos!\n§fSe a meta for capturar três Pokémon, cada captura conta automaticamente.\n§eAbra Celular → Hoje §fpara acompanhar cada meta e clicar em §aResgatar§f quando terminar. Os contratos mudam à meia-noite (Brasília).\n§bPara outras tarefas, abra Celular → Desafios.";
