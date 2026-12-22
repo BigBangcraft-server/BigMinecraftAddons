@@ -1,6 +1,6 @@
 # BigMonCraft — Guias de Além das Ruínas
 
-Aperte **B → Guias** para consultar uma atividade. Se você perdeu o rumo da campanha, abra **B → Jornada**, selecione a missão e clique em **Fixar**. Use `/trilha` para conferir o próximo adversário e o limite de treino.
+Aperte **B → Guias** para consultar uma atividade. Se você perdeu o rumo da campanha, abra **/jornada**, selecione a missão e clique em **Fixar**. Use `/trilha` para conferir o próximo adversário e o limite de treino.
 
 | Quero… | Onde começo? |
 |---|---|
@@ -8,7 +8,7 @@ Aperte **B → Guias** para consultar uma atividade. Se você perdeu o rumo da c
 | Capturar sem batalhar | [Safári](#safári) · `/warp safari` |
 | Enfrentar um chefe em grupo | [Raids](#raids) · **B → Chaves** |
 | Trocar CobbleDollars por coins | [Banco](#banco-do-porto) · `/banco` |
-| Ganhar recompensas ou novas chaves | [Contratos e diárias](#contratos-e-diárias) · **B → Diárias** ou `/dungeon contratos` |
+| Ganhar recompensas ou novas chaves | [Contratos e diárias](#contratos-e-diárias) · **/jornada → Prêmios** ou `/dungeon contratos` |
 | Desafiar a defesa de outro jogador | [Ginásios](#ginásios-comunitários) · `/ginasio` |
 | Disputar uma partida por pontos | [Ranqueada](#ranqueada-e-elo) · `/ranked` |
 | Proteger minha base | [Terrenos](#proteção-de-terrenos) · **Inventário → FTB Chunks** |
@@ -25,14 +25,14 @@ Você enfrenta grupos de inimigos, abre baús e desafia um treinador no final. A
 
 **Morri na primeira tentativa. E agora?** Você recebe seu inventário de volta, conserva o XP de expedição confirmado e mantém a visita registrada. O ataque e a defesa do seu equipamento na arena melhoram conforme sobe seu nível de expedição. Esse nível é independente do nível dos seus Pokémon. Consulte `/dungeon perfil` para acompanhar seu progresso.
 
-Se precisar sair, digite `/dungeon sair` e confirme. A chave usada continua consumida. Você pode seguir a campanha mesmo que não tenha vencido. Depois de recuperar seus itens, use **B → Jornada → Resgatar** e siga para o Safári.
+Se precisar sair, digite `/dungeon sair` e confirme. A chave usada continua consumida. Você pode seguir a campanha mesmo que não tenha vencido. Depois de recuperar seus itens, use **/jornada → Prêmios → Resgatar** e siga para o Safári.
 
 ## Safári
 
 Depois de Marina, use `/warp safari` e fale com a recepção. Em `/safari`, escolha uma das regiões abertas. Cada região tem suas próprias espécies. A primeira visita é gratuita, dá **cinco Safari Balls** e preserva seu ingresso diário.
 
 - Você tem **cinco minutos**. Selecione a bola no primeiro espaço, mire no Pokémon e use o botão direito. Cada lançamento gasta uma tentativa, mesmo que erre. Não é preciso batalhar.
-- Você volta automaticamente após o resultado da última bola. Para sair antes do fim, use `/safari sair`. Seu inventário volta e as capturas ficam na equipe ou no PC. A primeira visita vale para a Jornada mesmo sem capturas. Resgate em **B → Jornada**.
+- Você volta automaticamente após o resultado da última bola. Para sair antes do fim, use `/safari sair`. Seu inventário volta e as capturas ficam na equipe ou no PC. A primeira visita vale para a Jornada mesmo sem capturas. Use **/jornada → Prêmios → Resgatar**.
 - Para voltar, retire o ingresso diário em `/safari`. Cada visita seguinte usa um ingresso e inclui dez bolas durante a semana ou treze no fim de semana.
 
 ## Raids
@@ -54,7 +54,7 @@ O limite é de 1 a 100 CobbleDollars por operação, até 300 por dia. Consulte 
 
 ## Contratos e diárias
 
-**Diárias da Central.** Em `/warp contratos`, procure a escrivã. Abra **B → Diárias** para ver as três tarefas do dia. Elas começam automaticamente. Cumpra a quantidade indicada e clique em **Resgatar** em cada tarefa concluída antes da meia-noite de Brasília.
+**Diárias da Central.** Em `/warp contratos`, procure a escrivã. Abra **/jornada → Hoje** para ver as três tarefas do dia. Elas começam automaticamente. Cumpra a quantidade indicada e use **/jornada → Prêmios → Resgatar** em cada tarefa concluída antes da meia-noite de Brasília.
 
 **Contratos do Farol.** Use `/dungeon contratos` para escolher uma oferta e clique em **Aceitar** antes de começar. Leia a descrição da tarefa. Por exemplo, a pesca na costa só conta dentro da distância indicada do pedestal. Se o contrato pedir uma entrega, confira os itens e quantidades que serão retirados.
 

@@ -105,7 +105,7 @@
       "id": "primeira_captura",
       "title": "Capture seu primeiro selvagem",
       "group": "intro",
-      "hint": "Siga a trilha azul até o jardim perto da ponte. Mire no Pokémon com partículas verdes e use uma Poké Bola com o botão direito. Se ele sumir, aguarde ali. Qualquer captura selvagem vale. Depois, use Celular → Prêmios → Resgatar.",
+      "hint": "Siga a trilha azul até o jardim perto da ponte. Mire no Pokémon com partículas verdes e use uma Poké Bola com o botão direito. Se ele sumir, aguarde ali. Qualquer captura selvagem vale. Resgate em Prêmios.",
       "objective": {
         "type": "capture",
         "count": 1
@@ -139,7 +139,7 @@
       "id": "treino_lago",
       "title": "Vença Vigia da ponte · Nv. 5",
       "group": "intro",
-      "hint": "Leve o Cartão de Treinador e clique no Vigia da Ponte. Guarde os Pokémon acima do nível 10 no PC ao lado. Vença para treinar até o nível 15. Retire os Doces de EXP em Celular → Prêmios.",
+      "hint": "Leve o Cartão de Treinador e clique no Vigia da Ponte. Guarde os Pokémon acima do nível 10 no PC ao lado. Vença para treinar até o nível 15. Retire os Doces de EXP em /jornada → Prêmios.",
       "requires": [
         "rank_aprendiz"
       ],
@@ -156,7 +156,7 @@
       "id": "doces_ponte",
       "title": "Doces para o seu inicial",
       "group": "intro",
-      "hint": "Resgate os 5 Doces de EXP XS em Celular → Prêmios. Com um doce na mão, clique com o botão direito no ar e escolha seu inicial. Eles dão experiência. Se chegar ao nível 15, guarde as sobras.",
+      "hint": "Use /jornada → Prêmios → Resgatar para receber 5 Doces de EXP XS. Com um doce na mão, clique com o botão direito no ar e escolha seu inicial. Eles dão experiência. Se chegar ao nível 15, guarde as sobras.",
       "requires": [
         "treino_lago"
       ],
@@ -1206,7 +1206,7 @@
       "id": "porto_p07",
       "title": "Contratos diários",
       "group": "extras",
-      "hint": "Casa dos Contratos • Confira as três diárias em Celular → Hoje. Elas mudam à meia-noite de Brasília. Para Chaves do Farol, use /dungeon contratos.",
+      "hint": "Casa dos Contratos • Veja as diárias em /jornada → Hoje até meia-noite de Brasília. Para Chaves do Farol, use /dungeon contratos.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1697,7 +1697,7 @@
       "id": "base",
       "title": "Um lugar para voltar",
       "group": "extras",
-      "hint": "Com a licença, use /rtp e escolha onde construir. Abra o mapa de proteção do FTB Chunks e marque o terreno da base. Se a equipe já protege um terreno, reabra o Celular do Treinador. Vá a Desafios → Resgatar.",
+      "hint": "Com a licença, use /rtp e escolha onde construir. Abra o mapa de proteção do FTB Chunks e marque o terreno da base. Se a equipe já protege um terreno, reabra /jornada. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1759,7 +1759,7 @@
       "id": "medalha_local",
       "title": "Visitante de honra",
       "group": "extras",
-      "hint": "Com a licença, use /ginasio, escolha um ginásio de jogador e vença o desafio. Abra Resgate em Prêmios.",
+      "hint": "Com a licença, use /ginasio, escolha um ginásio de jogador e vença o desafio. Resgate em Prêmios.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -1776,7 +1776,7 @@
       "id": "raid",
       "title": "Dentro do cristal",
       "group": "extras",
-      "hint": "O cofre de vitória da dungeon pode dar chaves de raid. Confira em Celular → Chaves. Segure a chave na mão principal e clique no cristal do mesmo nível. Entre na raid e Resgate em Prêmios.",
+      "hint": "O cofre de vitória da dungeon pode dar chaves de raid. Confira em Celular → Chaves. Segure a chave na mão principal e clique no cristal do mesmo nível. Entre na raid. Resgate em Prêmios.",
       "objective": {
         "type": "raid_enter",
         "count": 1
@@ -1889,7 +1889,7 @@
       "id": "safari",
       "title": "Safári",
       "group": "extras",
-      "hint": "Use /warp safari e fale com a recepção. Escolha uma região. Mire em um selvagem e lance a bola do Safári com o botão direito. Capture um antes do fim do tempo. Ao sair, Resgate em Prêmios.",
+      "hint": "Use /warp safari e fale com a recepção. Escolha uma região. Mire em um selvagem e lance a bola do Safári com o botão direito. Capture um antes do fim do tempo. Ao sair, use /jornada → Prêmios → Resgatar.",
       "objective": {
         "type": "signal",
         "count": 1
@@ -2090,7 +2090,7 @@
       "id": "guia_tarefas",
       "title": "08  Missões diárias",
       "group": "guide",
-      "hint": "Celular → Hoje mostra três diárias. Resgate antes da meia-noite de Brasília.",
+      "hint": "Veja as diárias em /jornada → Hoje. Resgate em Prêmios antes da meia-noite de Brasília.",
       "objective": {
         "type": "read",
         "count": 1
@@ -2355,7 +2355,7 @@
     {
       "id": "farol_bau",
       "title": "Primeiro saque",
-      "hint": "Derrote todos os inimigos da primeira horda do Farol e clique no baú que aparecer para abrir a próxima etapa. Ao sair da dungeon, Resgate em Prêmios.",
+      "hint": "Derrote todos os inimigos da primeira horda do Farol e clique no baú que aparecer para abrir a próxima etapa. Resgate em Prêmios ao sair da dungeon.",
       "group": "extras",
       "objective": {
         "type": "signal",
@@ -2701,7 +2701,7 @@
         "item": "cobblemon:poke_ball",
         "count": 8
       },
-      "hint": "Capture 3 Pokémon. Lance Poké Bolas em Pokémon selvagens. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Capture 3 Pokémon. Lance Poké Bolas em Pokémon selvagens. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "capturas_agua",
@@ -2715,7 +2715,7 @@
         "item": "cobblemon:great_ball",
         "count": 3
       },
-      "hint": "Capture 2 Pokémon de Água. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Capture 2 Pokémon de Água. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "capturas_normal",
@@ -2729,7 +2729,7 @@
         "item": "cobblemon:oran_berry",
         "count": 4
       },
-      "hint": "Capture 2 Pokémon do tipo Normal. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Capture 2 Pokémon do tipo Normal. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "vitorias_selvagens",
@@ -2743,7 +2743,7 @@
         "item": "cobblemon:poke_ball",
         "count": 6
       },
-      "hint": "Vença 2 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Vença 2 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "vitoria_rapida",
@@ -2756,7 +2756,7 @@
         "item": "cobblemon:oran_berry",
         "count": 3
       },
-      "hint": "Vença uma batalha. Derrote o último Pokémon do adversário. Capturar ou fugir não conta como vitória. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Vença uma batalha. Derrote o último Pokémon do adversário. Capturar ou fugir não conta como vitória. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "sequencia_de_vitorias",
@@ -2769,7 +2769,7 @@
         "item": "cobblemon:great_ball",
         "count": 4
       },
-      "hint": "Vença 3 batalhas no dia. Derrote o último Pokémon do adversário. Capturar ou fugir não conta como vitória. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Vença 3 batalhas no dia. Derrote o último Pokémon do adversário. Capturar ou fugir não conta como vitória. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "dia_bug",
@@ -2783,7 +2783,7 @@
         "item": "cobblemon:great_ball",
         "count": 2
       },
-      "hint": "Capture um Pokémon do tipo Inseto. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Capture um Pokémon do tipo Inseto. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "dia_flying",
@@ -2797,7 +2797,7 @@
         "item": "cobblemon:great_ball",
         "count": 2
       },
-      "hint": "Capture um Pokémon do tipo Voador. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Capture um Pokémon do tipo Voador. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "dia_grass",
@@ -2811,7 +2811,7 @@
         "item": "cobblemon:great_ball",
         "count": 2
       },
-      "hint": "Capture um Pokémon do tipo Planta. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Capture um Pokémon do tipo Planta. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "dia_ground",
@@ -2825,7 +2825,7 @@
         "item": "cobblemon:great_ball",
         "count": 2
       },
-      "hint": "Capture um Pokémon do tipo Terra. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Capture um Pokémon do tipo Terra. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "dia_poison",
@@ -2839,7 +2839,7 @@
         "item": "cobblemon:great_ball",
         "count": 2
       },
-      "hint": "Capture um Pokémon do tipo Veneno. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Capture um Pokémon do tipo Veneno. Lance Poké Bolas em Pokémon selvagens. O tipo pedido pode ser o primeiro ou o segundo da espécie. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "dia_campo",
@@ -2853,7 +2853,7 @@
         "item": "cobblemon:great_ball",
         "count": 3
       },
-      "hint": "Vença 5 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Vença 5 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "dia_trilha",
@@ -2867,12 +2867,12 @@
         "item": "cobblemon:great_ball",
         "count": 3
       },
-      "hint": "Vença 4 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Resgate em Hoje antes da meia-noite de Brasília."
+      "hint": "Vença 4 batalhas selvagens. Derrote o Pokémon selvagem. Capturar ou fugir não conta como vitória. Resgate em Prêmios antes da meia-noite de Brasília."
     },
     {
       "id": "dia_treino_1",
       "title": "Treine sua equipe",
-      "hint": "Faça um Pokémon da equipe subir 1 nível. Resgate em Hoje antes da meia-noite de Brasília.",
+      "hint": "Faça um Pokémon da equipe subir 1 nível. Resgate em Prêmios antes da meia-noite de Brasília.",
       "objective": {
         "type": "level_up",
         "count": 1
@@ -2885,7 +2885,7 @@
     {
       "id": "dia_treino_2",
       "title": "Ganhe 2 níveis na equipe",
-      "hint": "Ganhe 2 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Resgate em Hoje antes da meia-noite de Brasília.",
+      "hint": "Ganhe 2 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Resgate em Prêmios antes da meia-noite de Brasília.",
       "objective": {
         "type": "level_up",
         "count": 2
@@ -2898,7 +2898,7 @@
     {
       "id": "dia_treino_3",
       "title": "Ganhe 3 níveis na equipe",
-      "hint": "Ganhe 3 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Resgate em Hoje antes da meia-noite de Brasília.",
+      "hint": "Ganhe 3 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Resgate em Prêmios antes da meia-noite de Brasília.",
       "objective": {
         "type": "level_up",
         "count": 3
@@ -2911,7 +2911,7 @@
     {
       "id": "dia_treino_4",
       "title": "Ganhe 4 níveis na equipe",
-      "hint": "Ganhe 4 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Resgate em Hoje antes da meia-noite de Brasília.",
+      "hint": "Ganhe 4 níveis no total com os Pokémon da equipe. Você pode dividir esses níveis entre vários parceiros. Resgate em Prêmios antes da meia-noite de Brasília.",
       "objective": {
         "type": "level_up",
         "count": 4
@@ -2924,7 +2924,7 @@
     {
       "id": "dia_pesca",
       "title": "Pescaria do dia",
-      "hint": "Pesque com uma vara do Cobblemon até aparecer um Pokémon. Pegar apenas itens não conta. Resgate em Hoje antes da meia-noite de Brasília.",
+      "hint": "Pesque com uma vara do Cobblemon até aparecer um Pokémon. Pegar apenas itens não conta. Resgate em Prêmios antes da meia-noite de Brasília.",
       "objective": {
         "type": "fish",
         "count": 1

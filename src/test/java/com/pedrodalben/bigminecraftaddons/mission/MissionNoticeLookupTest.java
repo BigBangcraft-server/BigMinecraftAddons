@@ -18,6 +18,14 @@ class MissionNoticeLookupTest {
                 "extras", hint, List.of(), 0);
     }
 
+    @Test void onlyPendingNoticesPointToTheCorrectButton() {
+        var pending = new MissionState.Progress(1, false);
+        var daily = new MissionNoticeLookup.Result(mission("dia_treino_1", ""), true, true, false, pending);
+        var stored = new MissionNoticeLookup.Result(mission("porto_p07", ""), false, true, false, pending);
+        assertEquals("Concluída. " + MissionGuidance.CLAIM, MissionNoticeLookup.status(daily));
+        assertTrue(MissionNoticeLookup.status(stored).endsWith(MissionGuidance.STORED));
+    }
+
     @Test void resolvesTheFixedNoticeAndItsOwnClaimState() {
         var fixed = mission("porto_p04", "Troque moedas no banco.");
         var catalog = new MissionCatalog(new MissionConfig(ZoneId.of("UTC"), LocalTime.MIDNIGHT, List.of(fixed), List.of()));

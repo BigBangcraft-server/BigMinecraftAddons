@@ -2,11 +2,11 @@
 
 Na versão 0.4.2, a missão fixa `farol_raid_vitoria` concede duas Ultra Balls pela primeira vitória em raid paga. O evento `raid_win` exige a confirmação de vitória pelo Raid Dens para o chefe da tentativa paga. Cada participante tem seu próprio recibo. A entrada conta apenas para `raid_enter`. O comando de marcos não concede esta vitória. Em instalações existentes, inclua a nova definição de `mission_defaults.json` em `fixed` no arquivo `missions.json` e use `/bmamissions reload`.
 
-O Diário abre com **B** ou **/jornada**. Há abas próprias para a campanha, o guia de serviços, pesquisas de Pokémon, desafios e as três diárias. O contador usa o relógio do servidor. Passe o cursor sobre ele para ver a data, a hora e o deslocamento do fuso. Consulte [a instalação da temporada](jornada.md) para configurar as provas, os NPCs e os ranks.
+Abra **/jornada**. Para diárias e fixas, escolha **Prêmios → Resgatar**. Retire as diárias antes da renovação. Se uma entrega automática ficou guardada, use **Retirar** em **Prêmios**. Há abas próprias para a campanha, o guia de serviços, pesquisas de Pokémon, desafios e as três diárias. O contador usa o relógio do servidor. Passe o cursor sobre ele para ver a data, a hora e o deslocamento do fuso. Consulte [a instalação da temporada](jornada.md) para configurar as provas, os NPCs e os ranks.
 
 ## Temporada do Porto
 
-O catálogo da temporada tem 174 missões fixas e 18 modelos de diárias. O servidor valida a proximidade e a interação com o guia. As seis visitas existentes conservam seus identificadores e a regra de XP. As 20 novas descobertas concedem itens e zero XP de passe. As vitórias da Liga ficam registradas durante a tentativa. A liberação usa o mesmo recibo da vitória, inclusive após uma reconexão. A falta de espaço mantém o direito em **B → Prêmios**. A reconciliação de uma vitória antiga recupera o direito de retirada sem gerar novo XP.
+O catálogo da temporada tem 174 missões fixas e 18 modelos de diárias. O servidor valida a proximidade e a interação com o guia. As seis visitas existentes conservam seus identificadores e a regra de XP. As 20 novas descobertas concedem itens e zero XP de passe. As vitórias da Liga ficam registradas durante a tentativa. A liberação usa o mesmo recibo da vitória, inclusive após uma reconexão. A falta de espaço mantém o direito em **/jornada → Prêmios**. A reconciliação de uma vitória antiga recupera o direito de retirada sem gerar novo XP.
 
 ## Configurar no servidor
 

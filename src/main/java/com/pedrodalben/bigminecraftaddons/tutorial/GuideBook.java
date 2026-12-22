@@ -25,7 +25,7 @@ public final class GuideBook {
         new Guide("safari", "Safári", "minecraft:spyglass", List.of(
             lesson("Sua primeira visita", "Depois de Marina, escolha uma região aberta em /safari. Sua primeira visita é grátis e inclui cinco Safari Balls. Entrar já vale para a Jornada.", "map"),
             lesson("Mire e lance", "Selecione a bola do primeiro espaço e use o botão direito mirando no Pokémon. Aqui você captura sem batalha. Cada arremesso conta, mesmo se errar.", "snowball"),
-            lesson("Volte com as capturas", "Você volta após a última bola ou em cinco minutos. Para sair antes, use /safari sair. Seus itens voltam e as capturas ficam com você. Resgate em Celular → Prêmios.", "clock"),
+            lesson("Volte com as capturas", "Você volta após a última bola ou em cinco minutos. Para sair antes, use /safari sair. Seus itens voltam e as capturas ficam com você. Use /jornada → Prêmios → Resgatar.", "clock"),
             lesson("Como voltar", "Retire o ingresso diário em /safari. Cada nova visita usa um ingresso e dá dez bolas, com três extras no fim de semana. Confira as regiões abertas.", "paper")
         )),
         new Guide("raids", "Raids", "minecraft:amethyst_cluster", List.of(
@@ -41,8 +41,8 @@ public final class GuideBook {
             lesson("Confira o recibo", "Consulte /banco historico para ver suas trocas. Se uma operação ficar pendente, guarde o recibo e peça ajuda à equipe antes de repetir.", "writable_book")
         )),
         new Guide("contratos", "Contratos e diárias", "minecraft:writable_book", List.of(
-            lesson("Casa dos Contratos", "Em /warp contratos, a escrivã explica os desafios do dia. Abra Celular → Hoje para ver suas três tarefas. Elas já estão ativas.", "oak_sign"),
-            lesson("Resgate no prazo", "Confira a quantidade pedida em cada tarefa. Ao terminar, use Celular → Hoje → Resgatar antes da meia-noite de Brasília, quando a lista muda.", "clock"),
+            lesson("Casa dos Contratos", "Em /warp contratos, a escrivã explica os desafios do dia. Use /jornada → Hoje para ver suas três tarefas. Elas já estão ativas.", "oak_sign"),
+            lesson("Resgate no prazo", "Confira a quantidade pedida em cada tarefa. Ao terminar, use /jornada → Prêmios → Resgatar antes da meia-noite de Brasília, quando a lista muda.", "clock"),
             lesson("Chaves do Farol", "Para conseguir mais entradas na dungeon, abra /dungeon contratos. Escolha e aceite um contrato do Farol antes de começar a tarefa.", "tripwire_hook"),
             lesson("Cumpra o combinado", "Cumpra a tarefa, como pescar na costa. Volte a /dungeon contratos, clique em Concluir e confirme. Retire a chave em /dungeon resgates.", "fishing_rod")
         )),

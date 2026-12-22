@@ -1,6 +1,6 @@
 # Diário do Treinador · BigMonCraft — Além das Ruínas
 
-Pressione **B** para abrir a Central ou use **/jornada**. O tutorial termina com a entrega da licença. O Cartão orienta e a vitória libera o próximo desafio.
+Use **/jornada** ou clique com o botão direito no ar com o **Celular do Treinador** na mão. Selecione **Jornada** e, se aparecer a página de explicação, clique em **Abrir**. No painel, escolha **Prêmios → Resgatar** na missão concluída. A aba **Hoje** mostra as diárias e pode pedir o tutorial de contratos no primeiro acesso. O tutorial termina com a entrega da licença. O Cartão orienta e a vitória libera o próximo desafio.
 
 ## O que o jogador encontra
 
@@ -19,9 +19,9 @@ Pressione **B** para abrir a Central ou use **/jornada**. O tutorial termina com
 
 ### Como se joga
 
-1. Fale com Lia em **/spawn** e abra **B → Jornada**. Visite o sineiro, fale com a pesquisadora em **/warp laboratorio** e escolha seu inicial com **M**. Visite a enfermeira em **/warp centro**. O roteiro inicial entrega dez Poké Bolas.
+1. Fale com Lia em **/spawn** e abra **/jornada**. Visite o sineiro, fale com a pesquisadora em **/warp laboratorio** e escolha seu inicial com **M**. Visite a enfermeira em **/warp centro**. O roteiro inicial entrega dez Poké Bolas.
 2. Capture um Pokémon selvagem na grama perto da ponte. O servidor entrega o Cartão de Treinador. Leve-o no inventário. O limite de treino indica até que nível você pode treinar cada parceiro. Guarde os que ultrapassarem esse limite no PC.
-3. Vença o Vigia da Ponte, resgate os doces em **B → Prêmios** e desafie Marina. Use **/warp dungeon** e clique no pedestal com a Chave do Farol. Entre no Fácil. Se vencer, o cofre pode conter uma chave de raid. Use a chave de raid no cristal do mesmo nível.
+3. Vença o Vigia da Ponte, resgate os doces em **/jornada → Prêmios** e desafie Marina. Use **/warp dungeon** e clique no pedestal com a Chave do Farol. Entre no Fácil. Se vencer, o cofre pode conter uma chave de raid. Use a chave de raid no cristal do mesmo nível.
 4. Na recepção de **/warp safari**, entre em uma região. Na primeira visita você recebe cinco Safari Balls. Mire e clique com o botão direito. Ao terminar a última bola, o retorno é automático. Use **/safari sair** para voltar antes. Você pode visitar a dungeon e o Safári em qualquer ordem. Basta entrar em ambos para liberar Iara.
 5. Vença Iara e use **/warp laboratorio**. Deixe sete espaços vazios no inventário e fale com a pesquisadora. O kit tem ferramentas de ferro, uma cama, oito Poké Bolas, três poções e 16 pães. A licença permite desafiar ginásios de jogadores e explorar com **/rtp**.
 6. Explore planícies ou florestas. Vença Bia para chegar ao limite 27. Volte ao Porto para desafiar Bento após Miro. A graduação Veterano permite disputar a ranqueada.

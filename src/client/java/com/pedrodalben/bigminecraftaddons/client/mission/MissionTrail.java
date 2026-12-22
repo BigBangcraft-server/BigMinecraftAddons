@@ -56,18 +56,6 @@ public final class MissionTrail {
         return !id.equals("primeira_captura") && BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString().equals("rctmod:trainer");
     }
 
-    public static String claim(Entry e) {
-        if (!e.daily() && (com.pedrodalben.bigminecraftaddons.mission.PortoJourney.victory(e.id())
-                || com.pedrodalben.bigminecraftaddons.mission.PortoJourney.visit(e.id()))) return "Celular → Prêmios";
-        String tab = e.daily() ? "Hoje" : switch(e.group()) {
-            case "extras" -> "Desafios";
-            case "pokemon" -> "Pokémon";
-            case "intro","league" -> "Prêmios";
-            default -> "Jornada";
-        };
-        return "Celular → " + tab + " → Resgatar";
-    }
-
     private static PortoTrailMap load() {
         var file = FabricLoader.getInstance().getConfigDir().resolve("bigminecraftaddons/porto.tsv");
         if (Files.isRegularFile(file)) {

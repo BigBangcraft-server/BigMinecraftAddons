@@ -1,6 +1,7 @@
 package com.pedrodalben.bigminecraftaddons.client.mission;
 
 import com.pedrodalben.bigminecraftaddons.BigMinecraftAddons;
+import com.pedrodalben.bigminecraftaddons.mission.MissionGuidance;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets;
 import java.util.List;
 import java.util.Locale;
@@ -76,13 +77,12 @@ public final class MissionClient {
             if (board != null && board.revision() == packet.revision() && context.client().player != null) {
                 boolean leagueActive = packet.profile().startsWith(MissionPackets.LEAGUE_PROFILE);
                 for (var e : packet.missions()) {
-                    if (!e.daily() && (com.pedrodalben.bigminecraftaddons.mission.PortoJourney.victory(e.id())
-                            || com.pedrodalben.bigminecraftaddons.mission.PortoJourney.visit(e.id()))) continue;
+                    if (MissionGuidance.automatic(e.id(), e.daily())) continue;
                     if (e.reading() || !e.canClaim() || (e.daily() && board.day()!=packet.day())) continue;
                     if (board.missions().stream().anyMatch(old -> old.id().equals(e.id())
                             && old.daily()==e.daily() && old.progress()<old.goal())) {
                         context.client().player.displayClientMessage(Component.literal(
-                                "Objetivo concluído • " + catalogText(e.title()) + "  |  " + (leagueActive ? "Após a Liga, use " : "") + MissionTrail.claim(e))
+                                MissionGuidance.completion(catalogText(e.title()), e.daily(), leagueActive))
                                 .withStyle(net.minecraft.ChatFormatting.GREEN),false);
                     }
                 }

@@ -190,7 +190,7 @@ public final class TrainerInbox {
                         Component.literal("Esta missão pode ter mudado ou saído do catálogo. Confira a Jornada para ver os objetivos atuais."));
             }
             page.card(27, new ItemStack(Items.BOOK), Component.literal("Abrir Jornada"), () -> PhoneConfig.openJourney(viewer),
-                    Component.literal("Para diárias, abra Hoje na Jornada."));
+                    Component.literal("Diárias em Hoje. Recompensas pendentes em Prêmios."));
         } else {
             textCards(page, viewer, 9, text("category." + category.getSerializedName()).getString(), notice.text());
         }

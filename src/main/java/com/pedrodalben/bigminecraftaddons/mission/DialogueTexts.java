@@ -55,6 +55,10 @@ public final class DialogueTexts {
                             && (message.length() > 80 || message.contains("\n")))) {
                 throw new IOException("Texto vazio ou longo em dialogos.json: " + key);
             }
+            switch (key) {
+                case "visita.p07", "tutorial.contratos.licao1.texto", "tutorial.contratos.licao2.texto",
+                        "tutorial.safari.licao3.texto" -> message = MissionGuidance.directions(message);
+            }
             values.put(key, message);
         }
         return Map.copyOf(values);

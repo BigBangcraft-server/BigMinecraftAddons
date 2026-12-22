@@ -109,7 +109,7 @@ class PortoTest {
             if (PortoJourney.victory(m.id()) || PortoJourney.visit(m.id()) || m.id().equals("licenca_porto")) {
                 assertFalse(m.hint().contains("Resgat"),m.id());
             } else if (m.objective().type()!=Kind.READ && !Porto.TOUR.contains(m.id())) {
-                assertTrue(m.hint().contains("Resgat"),m.id());
+                assertTrue(MissionGuidance.hint(m.id(),false,m.hint()).contains(MissionGuidance.CLAIM),m.id());
             }
             if (m.objective().type()!=Kind.MILESTONE && m.objective().type()!=Kind.READ) {
                 for (int i=0;i<m.objective().count();i++) {
@@ -124,7 +124,7 @@ class PortoTest {
         }
         assertEquals(173,state.fixed().size());
         for (var m : catalog.config.daily()) {
-            assertTrue(m.hint().contains("Resgate em Hoje"),m.id());
+            assertTrue(MissionGuidance.hint(m.id(),true,m.hint()).contains(MissionGuidance.CLAIM),m.id());
             var day=new MissionState.DailyBoard(1,List.of(m), Map.of());
             var today=state.withDaily(day);
             for (int i=0;i<m.objective().count();i++) {

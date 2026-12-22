@@ -360,7 +360,7 @@ public final class Missions {
         for (String id : PortoJourney.visits(npc)) {
             var discovery = service.catalog.fixedById.get(id);
             if (discovery != null && !service.catalog.complete(state,id)) {
-                npcSpeech(player, DialogueTexts.text("descoberta." + id, discovery.hint()));
+                npcSpeech(player, MissionGuidance.directions(DialogueTexts.text("descoberta." + id, discovery.hint())));
                 recordMilestone(player,id);
             }
         }
@@ -371,7 +371,7 @@ public final class Missions {
         if(service.catalog.complete(state,step)) return false;
         if (!step.equals(goal)) {
             npcSpeech(player, DialogueTexts.text("proxima." + goal,
-                    "Antes desta visita • " + service.catalog.fixedById.get(goal).hint()));
+                    "Antes desta visita • " + MissionGuidance.directions(service.catalog.fixedById.get(goal).hint())));
             return true;
         }
         if (JourneyBridge.inExpedition(player)) return true;
@@ -428,7 +428,7 @@ public final class Missions {
         player.setAttached(RESERVED,List.copyOf(retry));
         if (received > 0 || pendingSpace) player.displayClientMessage(Component.literal("§6Liga • "
                 + (received > 0 ? "§aVocê recebeu " + received + " Great Balls. " : "")
-                + (pendingSpace ? "§eLibere espaço e retire o restante em Celular → Prêmios." : "")), true);
+                + (pendingSpace ? "§eLibere espaço. " + MissionGuidance.STORED : "")), !pendingSpace);
         if (subscribed(player.getUUID())) queue(player.getUUID(), MissionPackets.Notice.NONE);
     }
 
@@ -806,7 +806,8 @@ public final class Missions {
         return MissionNoticeLookup.find(service.catalog, state, noticeId, currentDay).map(result -> {
             var mission = result.mission();
             boolean visit = !result.daily() && PortoJourney.visit(mission.id());
-            String description = mission.hint().isBlank() ? objectiveDescription(mission) : mission.hint();
+            String description = mission.hint().isBlank() ? objectiveDescription(mission)
+                    : MissionGuidance.hint(mission.id(), result.daily(), mission.hint());
             if (result.currentCatalog()) description = "Esta diária pode ter mudado. Orientação no catálogo atual: " + description;
             return new NoticeDetail(description, MissionNoticeLookup.status(result), visit, result.daily());
         });

@@ -13,7 +13,7 @@ final class MissionNoticeLookup {
         if (!result.sameCycle()) status = "O estado do resgate desta diária não está disponível.";
         else if (result.progress().claimed()) status = "Recompensa resgatada.";
         else if (result.progress().count() >= mission.objective().count() && mission.reward().count() > 0)
-            status = "Concluída. Confira o resgate na Jornada.";
+            status = "Concluída. " + MissionGuidance.claim(mission.id(), result.daily());
         else status = "Conclusão registrada neste aviso.";
         return visit ? "Visita registrada. As atividades descritas podem ser feitas depois. " + status : status;
     }

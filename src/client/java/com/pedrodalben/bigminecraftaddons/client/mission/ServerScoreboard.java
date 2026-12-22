@@ -4,6 +4,7 @@ import static com.pedrodalben.bigminecraftaddons.client.mission.MissionClient.te
 
 import com.cobblemon.mod.common.client.CobblemonClient;
 import com.pedrodalben.bigminecraftaddons.client.dungeon.ExpeditionHud;
+import com.pedrodalben.bigminecraftaddons.mission.MissionGuidance;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets;
 import com.pedrodalben.bigminecraftaddons.mission.ObjectivePins;
 import java.util.ArrayList;
@@ -146,7 +147,7 @@ final class ServerScoreboard {
     }
 
     private static String instruction(MissionPackets.Entry entry) {
-        if (entry.canClaim()) return "\n" + MissionTrail.claim(entry);
+        if (entry.canClaim() && !entry.reading()) return "\n" + MissionGuidance.claim(entry.id(), entry.daily());
         if (com.pedrodalben.bigminecraftaddons.mission.PortoJourney.visit(entry.id())) return "\nConverse com o guia";
         if (!CampaignGuide.story(entry)) return "";
         return switch (entry.id()) {

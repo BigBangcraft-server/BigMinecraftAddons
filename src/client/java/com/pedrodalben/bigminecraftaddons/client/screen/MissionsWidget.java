@@ -5,6 +5,7 @@ import static com.pedrodalben.bigminecraftaddons.client.mission.MissionClient.te
 import com.pedrodalben.bigminecraftaddons.client.mission.CampaignGuide;
 import com.pedrodalben.bigminecraftaddons.client.mission.MissionClient;
 import com.pedrodalben.bigminecraftaddons.client.mission.ObjectiveHud;
+import com.pedrodalben.bigminecraftaddons.mission.MissionGuidance;
 import com.pedrodalben.bigminecraftaddons.mission.MissionPackets;
 import com.pedrodalben.bigminecraftaddons.mission.PortoJourney;
 import io.wispforest.owo.ui.component.BoxComponent;
@@ -175,7 +176,7 @@ final class MissionsWidget {
                 totals = "Tentativa atual: " + current.title() + "\n" + totals;
             } else if (current != null && CampaignGuide.onboard(current)) {
                 totals = current.canClaim()
-                        ? "Libere espaço e resgate os suprimentos em Jornada.\n" + totals
+                        ? "Libere espaço e use a aba Prêmios.\n" + totals
                         : "Celular → Jornada • A missão em destaque avança sozinha.\n" + totals;
             } else if (campaign && trail != null && (!guided || objective.equals(trail.objective()))) {
                 totals = MissionClient.catalogText(trail.status()) + "\n" + totals;
@@ -302,7 +303,7 @@ final class MissionsWidget {
             var labels = Containers.verticalFlow(compact ? Sizing.fill() : Sizing.expand(), Sizing.content()).gap(3);
             labels.child(title);
             if (!entry.hint().isBlank()) {
-                var hint = MenuScreen.label(Component.literal(MissionClient.catalogText(entry.hint())), theme.colors.muted());
+                var hint = MenuScreen.label(Component.literal(MissionClient.catalogText(MissionGuidance.hint(entry))), theme.colors.muted());
                 hint.horizontalSizing(Sizing.fill());
                 labels.child(hint);
             }
@@ -362,7 +363,7 @@ final class MissionsWidget {
 
         void updateProgress() {
             boolean reserved = displayed.profile().startsWith(MissionPackets.LEAGUE_PROFILE) && PortoJourney.LEAGUE.contains(entry.id());
-            boolean automatic = !entry.daily() && (PortoJourney.visit(entry.id()) || PortoJourney.victory(entry.id()));
+            boolean automatic = MissionGuidance.automatic(entry.id(), entry.daily());
             String prize = entry.rewardCount() + "× " + rewardName.getString();
             details.text(entry.title().startsWith("Revanche · ") ? Component.literal("Repetição sem novo prêmio")
                     : entry.claimed() ? Component.literal("Recebido • " + prize)
@@ -383,7 +384,7 @@ final class MissionsWidget {
             boolean expired = entry.daily() && MissionClient.secondsUntilReset() == 0;
             boolean blocked = displayed.profile().startsWith(MissionPackets.LEAGUE_PROFILE) && !entry.reading();
             claim.active(entry.canClaim() && !MissionClient.claiming() && !expired && !blocked);
-            if (!entry.reading() && !entry.daily() && (PortoJourney.visit(entry.id()) || PortoJourney.victory(entry.id()))) {
+            if (!entry.reading() && MissionGuidance.automatic(entry.id(), entry.daily())) {
                 claim.setMessage(Component.literal(entry.claimed() ? "Recebido" : entry.canClaim() ? blocked ? "Guardado" : "Retirar"
                         : entry.title().startsWith("Revanche · ") ? "Repetição" : "Automático"));
             }
