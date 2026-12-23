@@ -212,7 +212,8 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     @Override public boolean mouseClicked(double x,double y,int button) {
         if (enlarged) { enlarged=false; return true; }
         // A second click on the old card must not activate a new page underneath it.
-        if (menu.vip && contentVisibleAt>=0 && net.minecraft.Util.getMillis()-contentVisibleAt<350) return true;
+        if (contentVisibleAt >= 0 && net.minecraft.Util.getMillis() - contentVisibleAt < 350
+                && (menu.vip || findRole("action") >= 0)) return true;
         return super.mouseClicked(x,y,button);
     }
 
@@ -281,6 +282,53 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         return font.plainSubstrByWidth(value, Math.max(0, available - font.width("…"))) + "…";
     }
 
+    // Optional server hints on service_v1. Untagged menus retain their existing layout.
+    private String role(int slot) {
+        if (!menu.page.getNamespace().equals("bigbangessentials") || !menu.page.getPath().equals("menu")) return "";
+        var data = item(slot).get(DataComponents.CUSTOM_DATA);
+        return data == null ? "" : data.copyTag().getString("bma_role");
+    }
+
+    private int findRole(String role) {
+        for (int slot = 0; slot < menu.size; slot++) {
+            if (role.equals(role(slot)) && !item(slot).isEmpty()) return slot;
+        }
+        return -1;
+    }
+
+    private ButtonComponent controlButton(int slot, int width, boolean primary) {
+        var control = button(Component.literal(fit(name(slot), width - 10)), width, () -> send(slot, 0), primary);
+        control.active(allows(slot, 0));
+        var hint = new ArrayList<Component>();
+        hint.add(Component.literal(name(slot)));
+        for (var line : lore(slot)) hint.add(Component.literal(line.getString()));
+        control.tooltip(hint);
+        return control;
+    }
+
+    private void toolbar(int search) {
+        var tools = row(Sizing.fixed(22)).gap(GAP);
+        tools.child(controlButton(search, 82, false));
+        int results = findRole("results");
+        if (results >= 0) {
+            var count = label(Component.literal(name(results)), theme.colors.text());
+            count.horizontalSizing(Sizing.expand());
+            count.horizontalTextAlignment(HorizontalAlignment.CENTER);
+            tools.child(count);
+        }
+        int clear = findRole("clear_filters");
+        if (clear >= 0) tools.child(controlButton(clear, 54, false));
+        panel.child(tools);
+    }
+
+    private void footer(List<Integer> slots) {
+        if (slots.isEmpty()) return;
+        var footer = row(Sizing.fixed(22)).gap(GAP);
+        int width = (bodyWidth - GAP * (slots.size() - 1)) / slots.size();
+        for (int slot : slots) footer.child(controlButton(slot, width, role(slot).equals("apply")));
+        panel.child(footer);
+    }
+
     private void redraw() {
         revision = menu.revision();
         panel.clearChildren();
@@ -293,6 +341,8 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         if (revision == 0 && privateView == null) return;
         if (contentVisibleAt < 0) contentVisibleAt = net.minecraft.Util.getMillis();
 
+        int search = detail < 0 ? findRole("search") : -1;
+        if (search >= 0) toolbar(search);
         var body = Containers.verticalFlow(Sizing.fill(), Sizing.content()).gap(GAP);
         var scroll = Containers.verticalScroll(Sizing.fill(), Sizing.expand(), body);
         scroll.padding(Insets.right(5));
@@ -332,7 +382,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
 
         // Measure only when the content changes. Short menus fit their cards.
         body.inflate(Size.of(bodyWidth, height));
-        int footer = panel.children().size() > 2 ? 29 : 0;
+        int footer = Math.max(0, panel.children().size() - 2) * 29;
         int desired = (menu.vip && bodyWidth < 304 ? 81 : 56) + body.height() + footer;
         if (menu.vip) {
             int limit = Math.min(height - 24, menu.ticket.isEmpty() ? 292 : 360);
@@ -355,6 +405,45 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
                     && lore(i).isEmpty() && !allows(i, 0) && !allows(i, 1)) continue;
             remaining.add(i);
         }
+        var navigationSlots = new ArrayList<Integer>();
+        for (String role : List.of("back", "previous", "clear_filters", "next", "apply")) {
+            int slot = findRole(role);
+            if (remaining.remove(slot) && allows(slot, 0) && !(role.equals("clear_filters") && findRole("search") >= 0))
+                navigationSlots.add(slot);
+        }
+        remaining.remove(findRole("close"));
+        remaining.remove(findRole("search"));
+        remaining.remove(findRole("results"));
+        var tabs = remaining.stream().filter(i -> role(i).equals("tab") || role(i).equals("selected")).toList();
+        if (!tabs.isEmpty()) {
+            int columns = bodyWidth >= 320 ? 5 : 3;
+            int width = (bodyWidth - GAP * (columns - 1)) / columns;
+            for (int i = 0; i < tabs.size(); i += columns) {
+                var tabRow = row(Sizing.fixed(22)).gap(GAP);
+                for (int slot : tabs.subList(i, Math.min(i + columns, tabs.size())))
+                    tabRow.child(controlButton(slot, width, role(slot).equals("selected")));
+                body.child(tabRow);
+            }
+            remaining.removeAll(tabs);
+        }
+        var fields = remaining.stream().filter(i -> role(i).equals("field")).toList();
+        if (!fields.isEmpty()) {
+            int width = (bodyWidth - GAP) / 2;
+            for (int i = 0; i < fields.size(); i += 2) {
+                var pair = row(Sizing.fixed(23)).gap(GAP);
+                pair.child(controlButton(fields.get(i), width, false));
+                if (i + 1 < fields.size()) pair.child(controlButton(fields.get(i + 1), width, false));
+                body.child(pair);
+            }
+            remaining.removeAll(fields);
+        }
+        var contentSlots = remaining.stream().filter(i -> role(i).equals("info") || role(i).equals("listing")).toList();
+        cards(body, contentSlots, 1, 20, false);
+        remaining.removeAll(contentSlots);
+        var actions = remaining.stream().filter(i -> role(i).equals("action")).toList();
+        for (int slot : actions) body.child(controlButton(slot, bodyWidth, false));
+        remaining.removeAll(actions);
+        footer(navigationSlots);
         for (var group : page.groups()) {
             var slots = group.slots().stream().filter(remaining::remove).toList();
             if (slots.isEmpty()) continue;
@@ -416,6 +505,11 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         breadcrumb.tooltip(layout.title().component());
         headings.child(breadcrumb);
         String heading = ChatFormatting.stripFormatting(title.getString());
+        if (findRole("search") >= 0 && heading.contains(" · ")) {
+            int split = heading.indexOf(" · ");
+            breadcrumb.text(Component.literal(fit(heading.substring(split + 3), available)));
+            heading = heading.substring(0, split);
+        }
         if (privateView != null && !privateView.amount.isEmpty()) heading = "Pix · " + privateView.amount;
         var caption = label(Component.literal(fit(heading, available - 12)).withStyle(ChatFormatting.BOLD),
                 theme.colors.text());
@@ -580,7 +674,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     private final class Card extends ButtonComponent {
         private int cardAccent = accent;
         private final int slot;
-        private final boolean primary, secondary, highlight, inspectable;
+        private final boolean primary, secondary, highlight, inspectable, listing;
         private final List<String> lines;
         private final String caption;
         private final long deadline;
@@ -610,8 +704,16 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             String description = lore(slot).stream().map(Component::getString)
                     .filter(line -> !line.isBlank()).collect(Collectors.joining("  •  "));
             var wrapped = font.getSplitter().splitLines(Component.literal(description), textWidth, Style.EMPTY);
-            inspectable = menu.vip && (menu.previewMask & (1L << slot)) != 0 || secondary
-                    || !caption.equals(name(slot)) || !description.isBlank();
+            listing = role(slot).equals("listing");
+            boolean structured = listing || role(slot).equals("info");
+            if (structured) {
+                wrapped = new ArrayList<>();
+                for (var line : lore(slot)) if (!line.getString().isBlank())
+                    wrapped.addAll(font.getSplitter().splitLines(Component.literal(line.getString()), textWidth, Style.EMPTY));
+            }
+            inspectable = !structured && (menu.vip && (menu.previewMask & (1L << slot)) != 0 || secondary
+                    || !caption.equals(name(slot)) || !description.isBlank());
+            if (structured && !caption.equals(name(slot))) tooltip(Component.literal(name(slot)));
             lines = new ArrayList<>(maxLines);
             for (int i = 0; i < Math.min(maxLines, wrapped.size()); i++) {
                 String line = wrapped.get(i).getString().strip();
@@ -631,7 +733,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         }
 
         int heightNeeded() {
-            return Math.max(highlight ? 44 : 34, 23 + 11 * (lines.size() + (deadline == 0 ? 0 : 1)));
+            return Math.max(highlight ? 44 : 34, (listing ? 19 : 23) + 11 * (lines.size() + (deadline == 0 ? 0 : 1)));
         }
 
         @Override public boolean mouseClicked(double x, double y, int button) {
@@ -674,9 +776,11 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
                 context.renderItemDecorations(font,item(slot), x+8,center-8,String.valueOf(item(slot).getCount()));
             int top = center - (8 + (lines.size() + (deadline == 0 ? 0 : 1)) * 11) / 2;
             context.drawString(font, caption, x + 31, top, highlight || cardAccent != accent ? cardAccent : palette.text(), false);
+            boolean price = listing;
             for (var line : lines) {
                 top += 11;
-                context.drawString(font, line, x + 31, top, highlight ? palette.text() : palette.muted(), false);
+                context.drawString(font, line, x + 31, top, price ? accent : highlight ? palette.text() : palette.muted(), false);
+                price = false;
             }
             if (deadline != 0) {
                 long seconds = Math.max(0L, (deadline - menu.serverClock() + 999L) / 1000L);
