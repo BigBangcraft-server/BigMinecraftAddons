@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -48,6 +49,7 @@ public final class WingServer implements ModInitializer {
         int selected = -1;
         int blockedUntil;
         int nextRequest;
+        long revision;
         boolean flight;
         boolean gliding;
     }
@@ -127,8 +129,12 @@ public final class WingServer implements ModInitializer {
         ONLINE.put(p.getUUID(), s);
         s.blockedUntil = p.server.getTickCount() + 100;
         int saved = Wings.index(p.getAttached(CHOICE));
-        if (supports(p)) s.selected = Wings.display(saved, saved > 0 ? GemRights.read(p.getUUID()).mask() : 1);
+        if (supports(p)) s.selected = Wings.display(saved, 1);
         broadcast(p);
+        if (saved > 0 && supports(p)) query(p, s, rights -> {
+            s.selected = Wings.display(saved, rights.mask());
+            broadcast(p);
+        });
         if (supports(p)) for (var other : p.serverLevel().players())
             if (other != p && PlayerLookup.tracking(other).contains(p)) show(other, p);
     }
@@ -161,6 +167,18 @@ public final class WingServer implements ModInitializer {
         return 0;
     }
 
+    private static void query(ServerPlayer p, Session s, Consumer<GemRights> apply) {
+        UUID id = p.getUUID();
+        long revision = ++s.revision;
+        var server = p.server;
+        GemRights.read(id).thenAccept(rights -> server.execute(() -> {
+            // Reject stale results after a newer request, reload, respawn, disconnect or UUID reuse.
+            if (s.revision != revision || ONLINE.get(id) != s || server.getPlayerList().getPlayer(id) != p
+                    || !p.isAlive() || !supports(p)) return;
+            apply.accept(rights);
+        }));
+    }
+
     private static int request(ServerPlayer p, String action) {
         Session s = ONLINE.get(p.getUUID());
         if (s == null || !supports(p)) {
@@ -169,16 +187,28 @@ public final class WingServer implements ModInitializer {
         }
         if (!p.isAlive() || p.isChangingDimension() || p.server.getTickCount() < s.nextRequest) return 0;
         s.nextRequest = p.server.getTickCount() + 3;
-        GemRights rights = GemRights.read(p.getUUID());
+        // Disabling is immediate even when the shop is slow or unavailable.
+        if ("".equals(action)) {
+            p.removeAttached(CHOICE);
+            s.selected = -1;
+            s.flight = false;
+            stop(p, s);
+            broadcast(p);
+        }
+        var world = p.serverLevel();
+        query(p, s, rights -> {
+            if (!p.isChangingDimension() && p.serverLevel() == world) applyRequest(p, s, action, rights);
+        });
+        return 1;
+    }
+
+    private static void applyRequest(ServerPlayer p, Session s, String action, GemRights rights) {
         int old = s.selected;
         int saved = Wings.index(p.getAttached(CHOICE));
         s.selected = Wings.display(saved, rights.mask());
-        if (action != null) {
+        if (action != null && !action.isEmpty()) {
             int desired = Wings.index(action);
-            if (action.isEmpty()) {
-                p.removeAttached(CHOICE);
-                s.selected = -1;
-            } else if (!Wings.owned(rights.mask(), desired)) {
+            if (!Wings.owned(rights.mask(), desired)) {
                 p.sendSystemMessage(Component.literal("Esta asa não está na sua coleção."));
             } else if (!p.onGround() || p.isPassenger() || p.containerMenu != p.inventoryMenu
                     || !p.containerMenu.getCarried().isEmpty() || p.isFallFlying()) {
@@ -196,7 +226,6 @@ public final class WingServer implements ModInitializer {
         }
         ServerPlayNetworking.send(p, new WingFrame(p.getUUID(), s.selected, s.flight, rights.mask(),
                 rights.available(), status));
-        return 1;
     }
 
     private static void broadcast(ServerPlayer p) {

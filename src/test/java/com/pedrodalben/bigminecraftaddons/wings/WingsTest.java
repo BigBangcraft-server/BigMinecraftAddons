@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
@@ -27,22 +28,34 @@ class WingsTest {
     static final UUID OWNER = UUID.randomUUID();
     public static class Contract {
         public static int version() { return 1; }
-        public static Set<String> wings(UUID uuid) {
-            if (uuid == null) throw new IllegalStateException("Storage unavailable");
-            return OWNER.equals(uuid) ? Set.of("wing_01", "wing_15", "unknown") : Set.of();
+        public static CompletableFuture<Set<String>> wingsAsync(UUID uuid) {
+            if (uuid == null) return CompletableFuture.failedFuture(new IllegalStateException("Storage unavailable"));
+            return CompletableFuture.completedFuture(OWNER.equals(uuid) ? Set.of("wing_01", "wing_15", "unknown") : Set.of());
         }
     }
     public static final class Future extends Contract {
         public static int version() { return 2; }
     }
 
+    public static final class Slow extends Contract {
+        static final CompletableFuture<Set<String>> RESULT = new CompletableFuture<>();
+        public static CompletableFuture<Set<String>> wingsAsync(UUID uuid) { return RESULT; }
+    }
+
+    @Test void shopDoesNotBlockTickOrAssumeAReceipt() {
+        var pending = GemRights.query(OWNER,Slow.class.getName());
+        assertFalse(pending.isDone());
+        Slow.RESULT.complete(Set.of("wing_03"));
+        assertEquals(new GemRights(9,true), pending.getNow(null));
+    }
+
     @Test void contractIsVersionedAndDoesNotShareRights() {
         String api = Contract.class.getName();
-        assertEquals(new GemRights(0x8003, true), GemRights.query(OWNER,api));
-        assertEquals(new GemRights(1, true), GemRights.query(UUID.randomUUID(),api));
-        assertEquals(new GemRights(1, false), GemRights.query(OWNER,Future.class.getName()));
-        assertEquals(new GemRights(1, false), GemRights.query(null,api));
-        assertEquals(new GemRights(1, false), GemRights.query(OWNER,"absent.GemsApi"));
+        assertEquals(new GemRights(0x8003, true), GemRights.query(OWNER,api).getNow(null));
+        assertEquals(new GemRights(1, true), GemRights.query(UUID.randomUUID(),api).getNow(null));
+        assertEquals(new GemRights(1, false), GemRights.query(OWNER,Future.class.getName()).getNow(null));
+        assertEquals(new GemRights(1, false), GemRights.query(null,api).getNow(null));
+        assertEquals(new GemRights(1, false), GemRights.query(OWNER,"absent.GemsApi").getNow(null));
     }
 
     @Test void cosmeticRightsCannotActivateOrTerminateFlight() {
