@@ -1,24 +1,41 @@
-# Resultado do candidato consolidado das asas
+# Resultado consolidado das asas com Essentials 1615
 
-24/12/2026 • **NO-GO para a rede e para venda**. Uso restrito ao laboratório. O plano de instalação e reversão, as bases e os hashes estão em [asas-instalacao.md](asas-instalacao.md). Não instalar os artefatos intermediários de `local/wing-results`. Os registros `networkN/` e `networkN.log` citados abaixo ficam nesse diretório.
+24/12/2026 • **GO local para a combinação 1615 e a partida em mapa preparado. NO-GO para produção e venda**. A geração do terreno e a partida com mapa preparado são cenários distintos. Ver [instalação e reversão](asas-instalacao.md) e `manifest.json` no pacote. A única combinação candidata desta entrega é o par Addons 0.8.16+asas.1 com BigBangEssentials 1615. Os builds 1612 e 1613 permanecem descartados.
 
-## Escopo da validação
+## Versões e escopo
 
-O build isolado de `ed0f340` passou em 197 testes, sem falhas, erros ou omissões. O Addons final é o par de JARs integrado às bases instaladas de cada lado. A loja usa o candidato Essentials 1613 do projeto irmão, sem modificações. O laboratório utilizou rede isolada por `unshare -Urn`, Java 21, servidor dedicado Fabric, identidades fictícias sem OP e Xvfb. Os arquivos de jogo temporários são descartados. A lista e os hashes por ensaio estão em `manifest.txt`. Somente o servidor escolhe a aparência a partir das concessões do Essentials. A capacidade declarada no canal de renderização nunca concede propriedade.
+- A correção do Essentials em `de5e44e973992d14759c0ebabfb133e2b199f458` restaurou a compatibilidade com BigBangGyms 0.5.4. O JAR do ZIP de origem e o usado no teste têm SHA-256 `1635be34b9306caa0c0a31ca3565df675909a205268cb48a659dc93ca7ba38c3`. A evidência do responsável pela loja registra 128 testes aprovados e 16 controles com o cliente, incluindo /sellall bloqueado e liberado. Ele simulou uma trava de compra no Gyms. A nova prova do Bingo usa inscrição pelo comando do jogador.
+- O Addons conserva os dois hashes do pacote anterior, com 197 testes do código em `ed0f340`. O empacotamento repetido conferiu as 4.692 entradas preservadas em cada lado. A correção não mudou a carteira ou o protocolo de asas. As capturas de dois clientes, cliente anterior e voo com foguete na pasta `historico` são da rodada anterior. Não foram repetidos os ensaios independentes.
+- O manifesto de laboratório registra os artefatos e respectivas somas. O servidor usou todos os IDs de mods com suporte a servidor no diretório local `servidor-teste/mods`, com substituições pelos candidatos explícitos e inclusão dos módulos de proteção e do Bingo. O Fabric informou 213 módulos, incluindo dependências e a sonda de laboratório. A lista de hashes inclui também o Addons do cliente e o cliente anterior, que não foi conectado nesta etapa. A inspeção anterior do backend público registrou 237 módulos. Os 213 módulos locais não comprovam paridade integral com a rede.
+- A fronteira do Porto e a Jornada ficaram ativas. O ensaio validou os 114 hashes de rotas e RCT, a configuração do Gyms e a carga do Bingo 0.4.1. Permissões locais com LuckPerms, sem OP na conta, sem alteração no perfil pessoal, sem venda externa e sem desativar proteções na partida. Em rede privada de loopback, o mundo plano usou `allow-flight=false`, dificuldade pacífica e distâncias reduzidas. A conta sintética recebeu o registro de licença do Porto antes da rodada, o avanço Idade do Ferro e 50 gemas de teste. A sonda não inseriu o jogador na competição nem mudou o controle da arena, a elegibilidade de voo, o direito a uma asa ou o saldo. O crédito foi feito pelo comando administrativo da carteira no laboratório.
 
-## Bloqueio de inicialização
+## Mundo novo e mapa preparado
 
-Os testes `network9` com BigBangGyms 0.5.1 e `network12` com BigBangGyms 0.5.4 abortaram na inicialização. A injeção obrigatória `bigbanggyms.mixins.json:AdminShopGate` usa a assinatura anterior de `AdminShopTransactionService.runSingleTransactionPipeline`. O Essentials 1613, que traz /sellall, acrescenta um parâmetro `InventorySale$Line` entre a quantidade e o retorno da injeção. O Mixin rejeita a assinatura antes do primeiro jogador. Esse erro impede a inicialização mesmo com a regra de voo falsa.
+Em `network15`, a loja abriu e a Andorinha estava autorizada antes da competição. O cliente recebeu a confirmação de `/bingo entrar`, mas a thread do servidor parou de responder. A observação por `jcmd Thread.print` mostrou a espera pelo carregamento de chunk em `FluidInteractionRegistry.canInteract`, durante a colocação de água por `BingoTerrain.generate` na linha 143, com o callback de geração na linha 57. O servidor incluía Porting Lib Fluids 3.1.0-beta.47 e Raid Dens. A amostra localiza a espera, sem demonstrar qual projeto a causou. O último estado disponível ainda era do Porto. Não há evidência de que voo ou compra tenham sido liberados na arena. Uma condição de diagnóstico do coordenador também falhou ao tentar consultar uma variável fora de escopo. O coordenador foi corrigido para as rodadas seguintes.
 
-A cópia de BigBangGyms 0.5.4 em `correcao-pedestal-20261219` tem SHA-256 `0da7e5685cd8b18d5e0d6dfe230dd667917bd3a123f154e805fe88ecce072b50`. As duas versões incluem o mesmo `AdminShopGate.class` com SHA-256 `041e611b1a6732a3db4cf024bf70944b789c50238782b26e6eea1ab85799e9d2`.
+Para separar a geração inicial da autorização, a etapa de preparo criou os chunks com o gerador oficial do mesmo Bingo em um processo separado de geração, sem logins, com Fabric API, Cobblemon, core de eventos e Bingo. Somente os arquivos de região da dimensão foram reaproveitados. O servidor da partida conservou o conjunto completo do ensaio anterior. O preparo não é uma correção do travamento nem autorização para instalar o mapa.
 
-No controle `network13`, o mesmo BigBangGyms 0.5.4 iniciou com o Essentials anterior 1611, SHA-256 `9bdc1ddb1d2682392c2a03b6a58f2b2756c6bc4b0a174faec687fb93ec38e112`. Passaram **31/31 verificações**, inclusive bloqueio e restauração ao simular uma vaga na fila local de ginásios. Esse controle isola o problema de compatibilidade e não substitui o 1613, que contém a loja e /sellall. A configuração de laboratório usou o perfil padrão de ginásios sem a campanha completa.
+## Entrada, bloqueio e saída da competição
 
-A correção deve ser coordenada com os responsáveis por Gyms e Essentials. Preservar o bloqueio da loja durante partidas tanto na transação simples quanto na venda em lote. Homologar inicialização, bloqueio e desbloqueio, cancelamento, confirmação de /sellall e saldo antes de qualquer instalação. Não desabilitar o mixin, remover a proteção de compra ou liberar a rede sem os ginásios. Nenhum dos dois projetos foi alterado.
+Em `network16`, o participante entrou pelo comando normal, ficou impedido de planar e de abrir a loja e recuperou seu inventário no retorno. A compra foi debitada uma vez e o cliente mostrou 2/16. Passaram 27 de 28 verificações. O comando final de seleção não equipou a asa. A rotina de teclado do laboratório digitava o código físico de menos sem pressionar Shift para produzir o sublinhado. A repetição `network17` usou a digitação corrigida na tentativa sem direito e o botão Equipar no fim da partida.
 
-## Loja, propriedade e movimento
+| Momento | O que o servidor e o cliente registraram |
+|---|---|
+| Antes | A tentativa de equipar `wing_01` sem compra manteve a seleção vazia. A Andorinha ficou equipada com o voo inicialmente desligado. A regra foi ativada só no laboratório, depois do avanço comum. O servidor autorizou o voo, e a vitrine abriu com 50 gemas. |
+| Durante | Após `bingo iniciar` no console e `/bingo entrar` pelo jogador sem OP, a inscrição foi confirmada, a dimensão passou a `bigbangcobbleevents:bingo` e o cofre substituiu sete barras de ouro e o celular pelo kit. Depois da pausa de teleporte, o servidor continuou sem autorizar voo. A tentativa direta em queda retornou `falling=true started=false flying=false`. |
+| Compra bloqueada | A API da arena registrou `active=true shop=false exit=true`. O comando `/gemas asas` não abriu o menu. A conta conservou saldo e disponibilidade de 50, reserva zero e nenhum débito. A proteção se aplica às regras de comando e inventário da arena. Não é uma trava geral de todas as modalidades no serviço financeiro. |
+| Saída | `/bingo sair` devolveu o jogador ao Porto. A lista de itens voltou idêntica à inicial. Após o tempo de segurança o voo gratuito estava autorizado e o servidor voltou a permitir a loja. |
+| Depois | O jogador abriu a vitrine e confirmou Monarca Solar por 50 gemas. O extrato mostrou um único débito de `wing_01`, saldo zero e reserva zero. A seleção pelo menu mudou para `skin=1` e a mesma autorização de voo continuou ativa. |
 
-A rodada `network8` com o precursor `e236db4` passou nos 66 controles antes do acréscimo da fila de ginásios e da recuperação de arena. A rodada final `network11` usou os hashes da entrega, com BigBangEventos 0.4.0, Regions 1.2.0 e Instances 1.0.0. O mundo desta rodada usa PvP ligado e `allow-flight=false`. A prova anterior na configuração de movimento observada na rede está documentada separadamente. O resultado bruto da rodada final foi **79/80**, com uma falha na amostragem da vida. Não houve modificação retroativa dos resultados.
+A rodada `network17` passou em **29/29 verificações** com os mesmos três JARs da entrega. A rodada avalia permissão, tentativa de decolagem negada em queda, compra e restauração. A medição de propulsão com foguete pertence à homologação anterior. Não houve alteração no binário do Addons entre essas provas.
+
+## Histórico de controles reaproveitados
+
+As rodadas anteriores usaram o mesmo Addons e outra versão do Essentials. Os resultados abaixo documentam o alcance dos testes anteriores e não compõem a contagem de 29 verificações do candidato atual.
+
+### Loja, propriedade e movimento
+
+A rodada `network8` com o precursor `e236db4` passou nos 66 controles antes do acréscimo da fila de ginásios e da recuperação de arena. A rodada `network11` usou o Essentials 1613 e o par de Addons da entrega, com BigBangEventos 0.4.0, Regions 1.2.0 e Instances 1.0.0. O mundo desta rodada usa PvP ligado e `allow-flight=false`. A prova anterior na configuração de movimento observada na rede está documentada separadamente. O resultado bruto da rodada final foi **79/80**, com uma falha na amostragem da vida. Não houve modificação retroativa dos resultados.
 
 - **Carteira.** A conta AsaSol recebeu 50 gemas de laboratório. Pela vitrine `/gemas asas` confirmou a Monarca Solar, abriu Minhas asas e equipou pelo menu. O extrato registrou um único débito de 50 para `wing_01`, saldo e reserva zero. A carteira manteve o recibo e a preferência após reinicialização completa do servidor local. A coleção exibiu 2/16. O cliente publicado anterior, `0.8.15+map.1.market.1`, recebeu o pedido de atualização e permaneceu com 50 disponíveis, reserva zero e sem débito.
 - **Dois clientes.** A conta AsaLua entrou depois e recebeu o visual já equipado. A tentativa de equipar `wing_01` diretamente sem direito foi recusada. Os dois viram os respectivos visuais e o desaparecimento durante o isolamento de instância. Fechar a sessão restaurou as visões. Desativar pelo comando retirou a asa remota.
@@ -26,9 +43,9 @@ A rodada `network8` com o precursor `e236db4` passou nos 66 controles antes do a
 - **PvP.** O golpe interrompeu a autorização de ambos até o fim da pausa. A vítima foi de Z 2,7 para 4,7. A verificação `pvp hit` procurava vida abaixo de 20 em amostras de quatro ticks no modo pacífico. A leitura ficou em 20. Os arquivos vanilla dos UUIDs descartáveis, preservados em `damage.json`, registraram `minecraft:damage_dealt=10` para AsaSol e `minecraft:damage_taken=10` para AsaLua. Esse contador usa décimos de ponto de vida. A sonda seguinte observa diretamente `AFTER_DAMAGE`. A repetição `network14` confirmou o golpe no evento direto, o bloqueio de ambos e a retomada. Passaram **16/16** verificações com os mesmos JARs 1613 e 0.8.16+asas.1.
 - **Movimento.** Em queda com a marca competitiva, salto e solicitação direta de planeio foram recusados. O teste local submeteu um deslocamento inválido no chão e outro durante o voo. O servidor rejeitou ambos e interrompeu o planeio após a correção. Nenhum aviso nas janelas dos voos válidos. Dos cinco alertas, dois pertencem aos testes negativos e três ocorreram no mesmo segundo de teleportes administrativos do respectivo jogador. Ver `alerts.json`. Essa correlação não exclui a necessidade de revalidar com a latência da rede.
 
-## Modos e atividades
+### Modos e atividades
 
-A rodada `network10` passou nas **29 verificações** e isolou as demais integrações com os JARs finais e sem BigBangGyms. O servidor estava em sobrevivência. O jogador escolheu a Andorinha com `/asas equipar basic`, recebeu o avanço de teste e permaneceu sem voo até a autorização explícita. Os adaptadores consultam o estado atual no servidor em cada decisão. Na presença de um módulo que deveria responder, erros de resolução ou de execução bloqueiam o voo até reavaliação por reload ou reinício. Respostas booleanas ambíguas são tratadas como restrição.
+A rodada `network10` passou nas **29 verificações** e isolou as demais integrações com o Essentials 1613 e sem BigBangGyms. O servidor estava em sobrevivência. O jogador escolheu a Andorinha com `/asas equipar basic`, recebeu o avanço de teste e permaneceu sem voo até a autorização explícita. Os adaptadores consultam o estado atual no servidor em cada decisão. Na presença de um módulo que deveria responder, erros de resolução ou de execução bloqueiam o voo até reavaliação por reload ou reinício. Respostas booleanas ambíguas são tratadas como restrição.
 
 | Sistema | Evidência e limite |
 |---|---|
@@ -42,21 +59,21 @@ A rodada `network10` passou nas **29 verificações** e isolou as demais integra
 
 Os testes de associação direta foram realizados dentro de um tick no servidor. A sonda instalou estados restritivos temporários em coleções reais ou chamou APIs dos módulos, leu `WingServer.flightStatus` para a entidade conectada e restaurou os dados em `finally`. Essas provas verificam as decisões de autorização. Não simulam uma temporada completa, os arquivos de todas as arenas ou o mapa público. O evento de mundo usou comandos reais. Nenhum desses testes cria direitos na loja.
 
-## Critérios ainda abertos
+## Limites e decisão
 
-- Corrigir a incompatibilidade de inicialização e repetir o conjunto com os binários definitivos. Confirmar a instalação real de cada proteção, os dados do mapa, as regras da largada ao encerramento e a recuperação após desconexão. Modalidades sem integração ou marcador confirmado mantêm o voo global desligado.
-- Repetir testes de equilíbrio com armadura, fuga, provas de coleta e travessia no mapa real de homologação. O teste sintético de esmeralda e os ensaios anteriores de movimento estão em [asas.md](asas.md) e [asas-homologacao.md](asas-homologacao.md). O inventário anterior da rota não encontrou Grim. Uma mudança de anticheat exige nova validação, sem isenção ampla.
-- Validar o conjunto completo do modpack e o transporte autenticado, revisar as regras comerciais oficiais e a economia antes de qualquer oferta. O mesmo progresso gratuito e a mesma mecânica valem para todos. Sem preço em dinheiro, venda, publicação, push, instalação ou reinício na rede.
+A inicialização com Gyms está resolvida. Ainda faltam corrigir e validar a geração sob demanda na pilha completa, o reset de 1.024 chunks, o comportamento em desconexão e recuperação dentro da arena, partidas de outras modalidades e compras durante uma luta real de ginásio. Também falta validar a rota pública equivalente de autenticação, latência, anticheat, mundo, configurações de todas as arenas, catálogo e demais regras de economia. O log do pacote de teste também registrou erros de tabela de loot de LegendaryMonuments e receitas de Supplementaries. A validação não cobriu esses conteúdos. A inspeção anterior da rota não encontrou Grim. Se a proteção de movimento mudar, repetir a prova sem isenções.
 
-## Reprodução em ambiente descartável
+O voo fica desligado por padrão. Sem proteção confirmada para todas as atividades, manter `bigWingFlight false` e a loja suspensa. O preço de laboratório permanece 50 gemas por aparência permanente. A Andorinha usa o mesmo progresso e a mesma física. Não há preço em dinheiro ou aprovação de monetização. Nenhuma alteração em produção, instalação, reinício da rede, publicação ou push.
 
-Na raiz do Addons, usar as bibliotecas locais de Java 21, Fabric e Cobblemon e os utilitários indicados em [asas-homologacao.md](asas-homologacao.md). Compilar um arquivo Git isolado de `ed0f340` com `./gradlew --offline --no-daemon --max-workers 2 -Pmod_version=0.8.9+wings.ed0f340 build`. Usar o JAR remapeado do build isolado para `$ASAS`, as bases conferidas para `$BASE_SERVIDOR` e `$BASE_CLIENTE` e o candidato 1613 para `$ESSENTIALS`. Executar as ferramentas do commit `9305825` com diretórios novos, fora do modpack pessoal e da instalação da rede.
+## Reprodução local
+
+As entradas do empacotador constam em [asas-instalacao.md](asas-instalacao.md). Na raiz do Addons, com os caches e insumos locais descritos no coordenador, usar diretórios inéditos. O JAR do Essentials deve ter ao lado o `config-rotas.sha256` do candidato da loja.
 
 ```sh
 python3 -B tools/wings-network/package.py "$ASAS" "$BASE_SERVIDOR" "$BASE_CLIENTE" "$ESSENTIALS" "$SAIDA"
 (cd "$SAIDA" && sha256sum -c SHA256SUMS)
 /home/pedro/.local/bin/codex-minecraft -- unshare -Urn python3 -B tools/wings-network/run.py \
-  "$SAIDA"/server/*-server.jar "$ESSENTIALS" "$BASE_CLIENTE" "$RESULTADOS" "$SAIDA"/client/*-client.jar
+  "$SAIDA"/server/*-server.jar "$ESSENTIALS" "$BASE_CLIENTE" "$RESULTADOS" "$SAIDA"/client/*-client.jar --bingo-map
 ```
 
-Cada execução usa um `$RESULTADOS` inédito. Acrescentar `--activities` para a bateria de atividades independentes, `--with-gyms` para incluir o Gyms 0.5.4 ou `--pvp` para repetir até o fim da pausa de combate. O teste sem opção cobre loja, dois clientes simultâneos, PvP, movimento, áreas, reinício e cliente anterior. Em todos os casos, conferir `checks.json`, `manifest.txt`, a saída do coordenador e os registros do servidor, inclusive em caso de interrupção antes dos testes. Os resultados anteriores constituem evidência histórica e não substituem a repetição com a combinação corrigida.
+A opção `--bingo` testa o mundo novo com risco de travamento, restrita ao laboratório. Logs integrais em `local/wing-results/networkN` e saída do coordenador em `networkN.log`. Os artefatos de teste não integram os JARs de entrega.

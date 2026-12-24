@@ -9,10 +9,10 @@ Na raiz da entrega extraída, conferir `sha256sum -c SHA256SUMS`. Em caso de div
 | Destino | Arquivo | SHA-256 |
 |---|---|---|
 | Servidor | `server/big-minecraft-addons-0.8.16+asas.1-server.jar` | `da8e6bae948a5d444c2478f50989453dc180d5eb8b24fecead2ba9ff6ec9fb4b` |
-| Servidor | `server/bigbangessentials-fabric-1.0.2.6+build.1613.jar` | `b33c623fb832b0aa777c673480af6c08c9f162b06b04f4fb875130bc0e74a28f` |
+| Servidor | `server/bigbangessentials-fabric-1.0.2.6+build.1615.jar` | `1635be34b9306caa0c0a31ca3565df675909a205268cb48a659dc93ca7ba38c3` |
 | Cliente | `client/big-minecraft-addons-0.8.16+asas.1-client.jar` | `72ed5a2d938925a551092314bee3feb20ea8a7929dc9e2054cb6b10237ff752f` |
 
-O servidor parte de `0.8.14+map.1.rct.rc2.leave.1` e o cliente da versão `0.8.15+map.1.market.1` presente no Technic 1.0.12. O código das asas vem de `ed0f3401085ffd6abe9f04598393f5512621d337`, compilado via Gradle Wrapper em arquivo Git isolado. A ferramenta `tools/wings-network/package.py` exige os hashes de entrada, acrescenta 49 entradas incluindo 32 PNGs, altera apenas `fabric.mod.json` entre as entradas anteriores e compara as 4.692 restantes de cada base byte a byte. Combinação binária do código das asas com os artefatos verificados. As bases contêm mudanças paralelas ausentes do commit isolado. Compilar apenas aquele commit não recompõe mapa, RCT e PokéMarket. O Essentials 1613 vem do candidato da loja em `14a9f218`, com /sellall. Não há sonda de laboratório na entrega.
+O servidor parte de `0.8.14+map.1.rct.rc2.leave.1` e o cliente da versão `0.8.15+map.1.market.1` presente no Technic 1.0.12. O código das asas vem de `ed0f3401085ffd6abe9f04598393f5512621d337`, compilado via Gradle Wrapper em arquivo Git isolado. A ferramenta `tools/wings-network/package.py` exige os hashes de entrada, acrescenta 49 entradas incluindo 32 PNGs, altera apenas `fabric.mod.json` entre as entradas anteriores e compara as 4.692 restantes de cada base byte a byte. Combinação binária do código das asas com os artefatos verificados. As bases contêm mudanças paralelas ausentes do commit isolado. Compilar apenas aquele commit não recompõe mapa, RCT e PokéMarket. O Essentials 1615 incorpora a correção de compatibilidade com Gyms em `de5e44e9`, com /sellall. Não há sonda de laboratório na entrega.
 
 ## Sequência para manutenção futura autorizada
 
@@ -23,5 +23,7 @@ O servidor parte de `0.8.14+map.1.rct.rc2.leave.1` e o cliente da versão `0.8.1
 5. Somente em área e janela aprovadas para avaliação, testar `/gamerule bigWingFlight true` após o avanço Idade do Ferro. Pular em queda e usar foguete. Comparar Andorinha e asa paga com o mesmo equipamento. Conferir as restrições em cada percurso e nas transições de inscrição, largada, recuperação e saída. Usar a tag de servidor `bma_no_wing_flight` durante toda atividade sem integração própria e confirmar que foi aplicada pela API. Se faltar essa confirmação, manter a regra global desligada. Não criar exceções de anticheat. Finalizar a avaliação com a regra falsa.
 
 ## Reversão
+
+Os builds 1612 e 1613 são incompatíveis com a injeção do Gyms e ficam descartados para instalação ou reversão. O backup verificado pelo responsável do Essentials é o 1611. Reconfirmar o estado e o hash autorizados no momento da manutenção.
 
 Voltar primeiro a `/gamerule bigWingFlight false` e suspender novas compras. Recolher o extrato e aguardar as transações em curso. Tirar uma cópia consistente atualizada antes de parar. Restaurar em conjunto os JARs e configurações anteriores de cada lado e o manifesto anterior do cliente. Confirmar no log os hashes e as versões de retorno. Conservar todos os direitos adquiridos e preferências em backup, inclusive para versões anteriores que não os leem. Conciliar recibos por UUID e produto. Restaurar somente saldos ou apagar o histórico pode duplicar ou perder direitos. Não reabrir o tráfego até concluir a conciliação e os testes de conexão e inventário.
