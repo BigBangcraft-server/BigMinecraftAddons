@@ -1,5 +1,5 @@
 """Offline-only dedicated acceptance for the compiled Addons/Essentials pair.
-codex-minecraft -- unshare -Urn python3 -B tools/wings-network/run.py SERVER ESSENTIALS OLD RESULTS [CLIENT] [--activities|--with-gyms|--movement]
+codex-minecraft -- unshare -Urn python3 -B tools/wings-network/run.py SERVER ESSENTIALS OLD RESULTS [CLIENT] [--activities|--with-gyms|--movement|--pvp]
 """
 import ctypes, hashlib, json, os, re, select, shutil, socket, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
@@ -295,6 +295,10 @@ def run(root):
         time.sleep(5.3)
         state('AsaSol','authorized=true','attacker recovered')
         state('AsaLua','authorized=true','target recovered')
+        if sys.argv[-1]=='--pvp':
+            b.leave()
+            a.leave()
+            return
         a.cmd('/gemas asas')
         state('AsaSol','authorized=false','chest menu blocks')
         a.key('Escape')
