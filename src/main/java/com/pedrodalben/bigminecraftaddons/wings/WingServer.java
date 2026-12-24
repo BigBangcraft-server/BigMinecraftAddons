@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
@@ -66,7 +67,11 @@ public final class WingServer implements ModInitializer {
             server.getPlayerList().getPlayers().forEach(WingServer::restore);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> restore(handler.player));
-        ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> restore(player));
+        // Fabric copies persistent attachments in the default AFTER_RESPAWN phase.
+        // Restore only afterwards, regardless of mod initialization order.
+        var afterCopy = ResourceLocation.fromNamespaceAndPath("bigminecraftaddons", "after_wing_copy");
+        ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, afterCopy);
+        ServerPlayerEvents.AFTER_RESPAWN.register(afterCopy, (old, player, alive) -> restore(player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             interrupt(handler.player);
             ONLINE.remove(handler.player.getUUID());
