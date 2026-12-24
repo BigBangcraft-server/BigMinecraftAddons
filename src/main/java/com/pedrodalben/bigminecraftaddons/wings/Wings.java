@@ -35,6 +35,12 @@ public record Wings(String id, String name) {
         return mask;
     }
 
+    /** A missing receipt can change the appearance only, never the common activation. */
+    static int display(int saved, int mask) {
+        if (saved < 0 || saved >= ALL.size()) return -1;
+        return owned(mask, saved) ? saved : 0;
+    }
+
     public static boolean owned(int mask, int index) {
         return index >= 0 && index < ALL.size() && (mask & (1 << index)) != 0;
     }

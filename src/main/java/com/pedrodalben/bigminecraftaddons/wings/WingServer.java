@@ -89,7 +89,7 @@ public final class WingServer implements ModInitializer {
         EntityElytraEvents.CUSTOM.register((entity, tick) -> {
             if (!(entity instanceof ServerPlayer p)) return false;
             Session s = ONLINE.get(p.getUUID());
-            if (s == null || s.selected < 0 || !s.flight || status(p, s) != 0) return false;
+            if (s == null || s.selected < 0 || !s.flight || flightStatus(p, s.blockedUntil) != 0) return false;
             s.gliding = true;
             if (tick && (p.getFallFlyingTicks() + 1) % 10 == 0) p.gameEvent(GameEvent.ELYTRA_GLIDE);
             return true;
@@ -99,7 +99,7 @@ public final class WingServer implements ModInitializer {
                 Session s = ONLINE.get(p.getUUID());
                 if (s == null || s.selected < 0) continue;
                 if (s.gliding && !p.isFallFlying()) s.gliding = false;
-                boolean allowed = status(p, s) == 0;
+                boolean allowed = flightStatus(p, s.blockedUntil) == 0;
                 if (!allowed) stop(p, s);
                 if (s.flight != allowed) {
                     s.flight = allowed;
@@ -127,8 +127,7 @@ public final class WingServer implements ModInitializer {
         ONLINE.put(p.getUUID(), s);
         s.blockedUntil = p.server.getTickCount() + 100;
         int saved = Wings.index(p.getAttached(CHOICE));
-        if (supports(p) && (saved == 0 || saved > 0 && Wings.owned(GemRights.read(p.getUUID()).mask(), saved)))
-            s.selected = saved;
+        if (supports(p)) s.selected = Wings.display(saved, saved > 0 ? GemRights.read(p.getUUID()).mask() : 1);
         broadcast(p);
         if (supports(p)) for (var other : p.serverLevel().players())
             if (other != p && PlayerLookup.tracking(other).contains(p)) show(other, p);
@@ -146,12 +145,13 @@ public final class WingServer implements ModInitializer {
         s.gliding = false;
     }
 
-    private static int status(ServerPlayer p, Session s) {
+    // Common flight contract. No access to the selected appearance, receipts, price, balance or VIP.
+    private static int flightStatus(ServerPlayer p, int blockedUntil) {
         if (!p.server.getGameRules().getBoolean(ENABLED)) return 1;
         var advancement = p.server.getAdvancements().get(IRON);
         if (advancement == null || !p.getAdvancements().getOrStartProgress(advancement).isDone()) return 2;
         if (p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) return 3;
-        if (p.server.getTickCount() < s.blockedUntil || !p.isAlive() || p.isSleeping() || p.isPassenger()
+        if (p.server.getTickCount() < blockedUntil || !p.isAlive() || p.isSleeping() || p.isPassenger()
                 || p.isChangingDimension() || p.level().dimension() != Level.OVERWORLD
                 || p.gameMode.getGameModeForPlayer() != GameType.SURVIVAL || p.getAbilities().flying
                 || p.containerMenu != p.inventoryMenu || !p.containerMenu.getCarried().isEmpty()
@@ -172,7 +172,7 @@ public final class WingServer implements ModInitializer {
         GemRights rights = GemRights.read(p.getUUID());
         int old = s.selected;
         int saved = Wings.index(p.getAttached(CHOICE));
-        s.selected = Wings.owned(rights.mask(), saved) ? saved : -1;
+        s.selected = Wings.display(saved, rights.mask());
         if (action != null) {
             int desired = Wings.index(action);
             if (action.isEmpty()) {
@@ -188,10 +188,10 @@ public final class WingServer implements ModInitializer {
                 s.selected = desired;
             }
         }
-        int status = status(p, s);
+        int status = flightStatus(p, s.blockedUntil);
         s.flight = s.selected >= 0 && status == 0;
         if (s.selected != old) {
-            stop(p, s);
+            if (s.selected < 0) stop(p, s);
             broadcast(p);
         }
         ServerPlayNetworking.send(p, new WingFrame(p.getUUID(), s.selected, s.flight, rights.mask(),

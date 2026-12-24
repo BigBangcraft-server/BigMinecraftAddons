@@ -3,6 +3,11 @@ package com.pedrodalben.bigminecraftaddons.client.wings;
 import java.io.File;
 import java.io.IOException;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -24,6 +29,8 @@ public final class WingLab implements ClientModInitializer {
     private boolean created, reconnect;
     private int ticks;
     private long start;
+    private double crossingStart;
+    private int collectionStart, emeralds;
     @Override public void onInitializeClient() {
         start = System.nanoTime();
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -103,12 +110,16 @@ public final class WingLab implements ClientModInitializer {
                 case 594 -> mc.options.keyJump.setDown(true);
                 case 597 -> mc.options.keyJump.setDown(false);
                 case 604 -> {
+                    crossingStart = mc.player.getZ();
                     shot(mc,"planando");
                     if (!mc.player.isFallFlying()) throw new AssertionError("not gliding");
                     mc.gameMode.useItem(mc.player,InteractionHand.MAIN_HAND);
                 }
                 case 627 -> {
                     shot(mc,"foguete");
+                    double distance = mc.player.getZ()-crossingStart;
+                    if (distance < 20 || mc.player.horizontalCollision) throw new AssertionError("crossing " + distance);
+                    System.out.println("WINGLAB CROSSING PASS " + distance + " blocks / 23 client ticks");
                     if (!mc.player.isFallFlying() || mc.player.getMainHandItem().getCount()!=2
                             || mc.player.getAbilities().flying) throw new AssertionError("rocket");
                     var server = mc.getSingleplayerServer();
@@ -124,16 +135,81 @@ public final class WingLab implements ClientModInitializer {
                 }
                 case 640 -> {
                     if (mc.player.isFallFlying()) throw new AssertionError("teleport");
+                    platform(mc);
+                }
+                case 765 -> command(mc,"setblock ~ 129 ~ minecraft:air");
+                case 773 -> mc.options.keyJump.setDown(true);
+                case 776 -> mc.options.keyJump.setDown(false);
+                case 785 -> server(mc,p -> {
+                    if (!p.isFallFlying()) throw new AssertionError("pre-PvP");
+                    var opponent = FakePlayer.get(p.serverLevel());
+                    opponent.setPos(p.getX()+1,p.getY(),p.getZ());
+                    float hp = p.getHealth();
+                    if (!p.hurt(p.damageSources().playerAttack(opponent), 2f) || p.getHealth() >= hp
+                            || p.isFallFlying() || p.tryToStartFallFlying()) throw new AssertionError("PvP");
+                    System.out.println("WINGLAB PVP PASS damage " + hp + " -> " + p.getHealth()
+                            + ", glide stopped and restart denied");
+                });
+                case 796 -> {
+                    if (mc.player.isFallFlying()) throw new AssertionError("combat interrupt not synced");
+                    platform(mc);
+                }
+                case 915 -> {
+                    command(mc,"tag @s add bma_no_wing_flight");
+                    server(mc,p -> {
+                        collectionStart = p.server.getTickCount();
+                        emeralds = p.getInventory().countItem(Items.EMERALD);
+                        var item = new ItemEntity(p.serverLevel(),p.getX(),p.getY(),p.getZ(),
+                                new ItemStack(Items.EMERALD),0,0,0);
+                        item.setNoPickUpDelay();
+                        p.serverLevel().addFreshEntity(item);
+                    });
+                }
+                case 935 -> server(mc,p -> {
+                    int elapsed = p.server.getTickCount() - collectionStart;
+                    if (elapsed <= 0 || elapsed > 40 || p.getInventory().countItem(Items.EMERALD) != emeralds+1
+                            || !p.getTags().contains("bma_no_wing_flight")) throw new AssertionError("timed pickup");
+                    System.out.println("WINGLAB COLLECTION PASS +1 emerald in <= " + elapsed + " server ticks");
+                });
+                case 940 -> command(mc,"setblock ~ 129 ~ minecraft:air");
+                case 949 -> mc.options.keyJump.setDown(true);
+                case 952 -> mc.options.keyJump.setDown(false);
+                case 955 -> server(mc,p -> {
+                    if (p.onGround() || p.isFallFlying() || p.tryToStartFallFlying())
+                        throw new AssertionError("restricted event accepted flight");
+                    System.out.println("WINGLAB RESTRICTION PASS denied midair");
+                });
+                case 960 -> command(mc,"tag @s remove bma_no_wing_flight");
+                case 966 -> mc.options.keyJump.setDown(true);
+                case 969 -> mc.options.keyJump.setDown(false);
+                case 975 -> {
+                    if (!mc.player.isFallFlying()) throw new AssertionError("flight not restored");
                     command(mc,"asas desativar");
                 }
-                case 660 -> {
+                case 990 -> {
                     check(mc,-1);
+                    if (mc.player.isFallFlying()) throw new AssertionError("disable");
                     System.out.println("WINGLAB PASS");
                     mc.stop();
                 }
             }
         });
     }
+    private static void platform(Minecraft mc) {
+        command(mc,"setblock 0 129 0 minecraft:stone");
+        command(mc,"tp @s 0.5 130 0.5 0 0");
+        server(mc,p -> {
+            p.setDeltaMovement(0,0,0);
+            p.hurtMarked = true;
+            p.fallDistance = 0;
+        });
+    }
+
+    private static void server(Minecraft mc, java.util.function.Consumer<ServerPlayer> action) {
+        var server = mc.getSingleplayerServer();
+        server.execute(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+    }
+
     private static void command(Minecraft mc, String text) { mc.getConnection().sendCommand(text); }
     private static void check(Minecraft mc, int expected) {
         if (!(mc.screen instanceof WingScreen) || WingClient.DISPLAY.getOrDefault(mc.player.getUUID(),-1) != expected)

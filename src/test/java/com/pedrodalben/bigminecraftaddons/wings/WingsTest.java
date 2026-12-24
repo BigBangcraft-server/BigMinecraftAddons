@@ -45,6 +45,18 @@ class WingsTest {
         assertEquals(new GemRights(1, false), GemRights.query(OWNER,"absent.GemsApi"));
     }
 
+    @Test void cosmeticRightsCannotActivateOrTerminateFlight() {
+        for (int mask : new int[]{1, 0x8001, 0xFFFF}) {
+            assertEquals(-1, Wings.display(-1, mask));
+            assertEquals(-1, Wings.display(16, mask));
+            for (int saved = 0; saved < Wings.ALL.size(); saved++) {
+                int display = Wings.display(saved, mask);
+                assertTrue(display >= 0);
+                assertEquals(Wings.owned(mask, saved) ? saved : 0, display);
+            }
+        }
+    }
+
     @Test void regionRestrictions() {
         assertTrue(FlightZones.permits(Map.of(),true));
         assertFalse(FlightZones.permits(Map.of(),false));

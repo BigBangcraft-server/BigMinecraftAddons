@@ -8,5 +8,7 @@ printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'renderDistance:2' 'simu
 export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 ALSOFT_DRIVERS=null
 xvfb-run -a -s '-screen 0 1280x800x24' ./gradlew --offline --project-cache-dir local/wing-cache --no-daemon --max-workers 2 -Dorg.gradle.jvmargs=-Xmx1100m -I tools/wings-lab.init.gradle runClient
 grep -q 'WINGLAB PASS persistence' local/wing-sandbox/logs/latest.log
-grep -q 'WINGLAB SERVER PASS' local/wing-sandbox/logs/latest.log
+for stage in SERVER CROSSING PVP COLLECTION RESTRICTION; do
+    grep -q "WINGLAB $stage PASS" local/wing-sandbox/logs/latest.log
+done
 grep -q 'WINGLAB PASS$' local/wing-sandbox/logs/latest.log

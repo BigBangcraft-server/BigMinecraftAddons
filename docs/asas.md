@@ -35,15 +35,42 @@ O contrato `docs/modules/gems/INTEGRACAO_ASAS.md` do Essentials define `GemsApi.
 
 Clientes com o canal `bigminecraftaddons:wings/state_v1` recebem o visual dos jogadores rastreados. Somente o dono recebe a coleção e a indicação de voo. Clientes sem esse canal recebem um aviso de atualização pelo comando e não ativam o recurso. No cliente antigo a loja do Essentials precisa comunicar o requisito do Addons antes de vender.
 
+## Contrato de voo independente da compra
+
+A coleção responde à pergunta “qual aparência mostrar?”. A política de voo responde a “este jogador pode planar agora?”. A primeira usa os direitos da loja. A segunda recebe apenas o jogador e o prazo de bloqueio. O cliente recebe a permissão para prever a ação e o servidor revalida o voo na partida e em cada tick. O serviço de gemas não fornece, acelera ou prolonga o voo.
+
+| Situação | Aparência | Voo |
+| --- | --- | --- |
+| Desativada ou cliente sem canal | Nenhuma | Desligado |
+| Andorinha ativa | Andorinha | Regra comum |
+| Compra confirmada e par ativo | Aparência adquirida | Mesma regra comum |
+| Preferência paga salva, direito indisponível na consulta | Andorinha até nova consulta válida | Mesma regra comum |
+| Tentativa de equipar sem direito | Mantém a seleção válida anterior | Não ativa voo |
+
+Uma indisponibilidade da loja não apaga a preferência paga nem derruba o jogador. A passagem para a aparência básica não acrescenta itens ao inventário. O desbloqueio comum de Idade do Ferro é uma proposta para avaliação. Não oferecer atalhos pagos, nem mesmo por meio de saldo, kit, VIP ou avanço concedido por compra.
+
 ## Voo e equilíbrio
 
 Instalar a mesma versão do Addons no servidor e no cliente e reiniciar em manutenção autorizada. O comando administrativo `/gamerule bigWingFlight true` habilita o voo gratuito. O padrão é falso. A regra pode ser revertida para falso sem apagar compras. Após concluir o avanço vanilla de fundir ferro (`minecraft:story/smelt_iron`), todos os jogadores elegíveis podem usar a Andorinha ou qualquer outro par adquirido. Pressione pulo em queda e use foguete normalmente. O Fabric verifica a autorização no início e durante o voo. Minecraft continua responsável pela trajetória, colisão, dano, impulso e consumo. Uma elytra física tem precedência e segue as próprias regras de desgaste.
 
-A configuração inicial limita o voo a sobrevivência no mundo principal, sem montaria, água, lava, container aberto, item no cursor, batalha Cobblemon ou instância. Entrada, renascimento, recarga, teleporte e combate causam pausa de cinco segundos de jogo. As APIs opcionais de Regions e Instances bloqueiam o voo se falharem. A região resolvida deve permitir elytra e voo, e visitantes precisam de autorização explícita. O Addons não concede permissões ao anticheat. Validar o ambiente real com armadura no peitoral, PvP, corridas, áreas competitivas e regras de movimento antes de ativar. Se o anticheat exigir elytra física ou se o voo prejudicar o progresso ou o equilíbrio, manter a regra desligada nessas condições.
+A configuração inicial limita o voo a sobrevivência no mundo principal, sem montaria, água, lava, container aberto, item no cursor, batalha Cobblemon ou instância. Entrada, renascimento, recarga, teleporte e combate causam pausa de cinco segundos de jogo. As APIs opcionais de Regions, Instances e BigBangEventos bloqueiam o voo se falharem. Uma sessão ativa de evento identificada por BigBangEventos.api().getSessionByPlayer(UUID) também o bloqueia. A região resolvida deve permitir elytra e voo, e visitantes precisam de autorização explícita. O Addons não concede permissões ao anticheat. Validar o ambiente real com armadura no peitoral, PvP, corridas, áreas competitivas e regras de movimento antes de ativar. Se o anticheat exigir elytra física ou se o voo prejudicar o progresso ou o equilíbrio, manter a regra desligada nessas condições.
+
+### Coleta cronometrada, travessia e combate
+
+Para provas fora do BigBangEventos, aplicar a tag de servidor `bma_no_wing_flight` antes da largada e removê-la no encerramento ou cancelamento. Exemplo para um participante de laboratório, com permissão de operador:
+
+```mcfunction
+tag WingLab add bma_no_wing_flight
+tag WingLab remove bma_no_wing_flight
+```
+
+A tag desliga apenas o voo virtual. Uma competição a pé também deve restringir a elytra convencional, montarias e demais formas de deslocamento pelas próprias regras. Aplicar o bloqueio em terra, pois não há imunidade à queda. Em combate, o dano entre entidades interrompe o voo do atacante e da vítima e bloqueia nova decolagem por 100 ticks. O sistema não desfaz o impulso de movimento anterior nem elimina a vantagem de aproximação antes do primeiro golpe. Proibir voo nas arenas inteiras quando necessário.
 
 ## Comercialização
 
 As [diretrizes de uso do Minecraft](https://www.minecraft.net/en-us/usage-guidelines) nas seções *Servers and hosting* e *Extended functionality and modifications* proíbem vantagens competitivas pagas e cosméticos que imitem capas. Os dois apêndices se abrem lateralmente e não substituem a capa. A compra não libera nem acelera o voo. A regra gratuita igual para todos deve ser preservada. Rever a forma visual e a política antes da venda, pois a interpretação final cabe à Mojang. Não há aprovação comercial presumida.
+
+O [suporte oficial de Pokémon](https://support.pokemon.com/hc/en-us/articles/360000634094-Can-I-use-Pok%C3%A9mon-images-or-materials) solicita que nomes, personagens e desenhos da marca não sejam usados nem associados a projetos. Dragão de Jade e Véu Fantasma usam ilustrações e nomes próprios. A oferta futura deve manter os desenhos e os títulos próprios, sem associar o produto a uma franquia. Revisar também as imagens de divulgação e a apresentação completa antes da venda.
 
 As gemas não podem ter valor resgatável, conversão em dinheiro, transferência entre servidores ou associação enganosa com Minecoins. Exigir contas legítimas, preços e condições disponíveis antes da entrada, histórico on-line das compras em dinheiro, privacidade e conteúdo adequado a todas as idades. Não atrelar benefícios à posse de produto externo. O valor em dinheiro de uma gema permanece indefinido.
 
@@ -52,3 +79,11 @@ As gemas não podem ter valor resgatável, conversão em dinheiro, transferênci
 - `python3 tools/generate_wings.py` usa Pillow para gerar o catálogo, as texturas e os ícones originais.
 - `./gradlew --no-daemon build` inclui os testes de IDs, máscaras, regiões e silhuetas.
 - `/home/pedro/.local/bin/codex-minecraft -- bash tools/wings-lab.sh` abre o cliente Loom sob Xvfb com mundo plano descartável. Não usar o perfil pessoal. O script exige a vaga normal do coordenador local e caches Gradle preparados. Os resultados ficam em `local/wing-results`. O código do laboratório não entra no JAR.
+
+### Resultado da homologação local de equilíbrio
+
+No mundo plano descartável, o jogador de sobrevivência com Andorinha, peitoral vazio e avanço Idade do Ferro percorreu 36,04 blocos em 23 ticks do cliente após usar um foguete. O servidor confirmou o consumo de 3 para 2. Essa medição depende da trajetória e não representa velocidade garantida. Um ataque de jogador simulado pelo Fabric reduziu a vida de 20 para 18, encerrou o planeio e negou nova decolagem imediata.
+
+Com a tag de bloqueio, a coleta normal de uma esmeralda foi confirmada em até 20 ticks do servidor, dentro da janela de 40. Na mesma prova o cliente e a tentativa direta no servidor não conseguiram iniciar o voo em queda. Remover o bloqueio permitiu planar de novo. Desativar a asa em voo interrompeu o movimento de elytra.
+
+O teste não substitui a homologação com dois clientes reais, o servidor dedicado de compra, as APIs opcionais instaladas e o anticheat da rede. Os testes de contrato verificam a separação de direitos para os 15 visuais sem simular nem lançar uma cobrança real. A decisão sobre venda continua pendente.

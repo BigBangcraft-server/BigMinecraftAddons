@@ -3,6 +3,7 @@ package com.pedrodalben.bigminecraftaddons.wings;
 import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -15,12 +16,17 @@ import org.slf4j.LoggerFactory;
 final class FlightZones {
     private static final String REGIONS = "com.bigbangcraft.regions.";
     private static final String INSTANCES = "br.com.bigbangcraft.instances.api.";
+    private Method events, eventOf;
     private Method regions, find, flags, owner, members, service, session;
     private boolean failed;
 
     FlightZones() {
         try {
             var loader = FabricLoader.getInstance();
+            if (loader.isModLoaded("bigbangeventos")) {
+                events = Class.forName("com.pedrodalben.bigbangeventos.BigBangEventos").getMethod("api");
+                eventOf = events.getReturnType().getMethod("getSessionByPlayer", UUID.class);
+            }
             if (loader.isModLoaded("bigbangregions")) {
                 regions = Class.forName(REGIONS + "BigBangRegions").getMethod("getApi");
                 find = regions.getReturnType().getMethod("getRegionAt", ServerLevel.class, BlockPos.class);
@@ -47,8 +53,10 @@ final class FlightZones {
     }
 
     boolean allows(ServerPlayer player) {
-        if (failed) return false;
+        if (failed || player.getTags().contains("bma_no_wing_flight")) return false;
         try {
+            if (events != null && ((Optional<?>) eventOf.invoke(events.invoke(null), player.getUUID())).isPresent())
+                return false;
             if (service != null && ((Optional<?>) session.invoke(service.invoke(null, player.server), player)).isPresent())
                 return false;
             if (regions != null) {
