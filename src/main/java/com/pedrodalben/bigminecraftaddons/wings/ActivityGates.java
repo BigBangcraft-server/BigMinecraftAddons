@@ -31,7 +31,22 @@ final class ActivityGates {
         var loader = FabricLoader.getInstance();
         if (loader.isModLoaded("bigbangessentials"))
             playerGate("com.pedrodalben.bigbangessentials.teleportation.CombatTracker", "isInCombat");
+        var events = loader.getModContainer("bigbangeventos");
+        if (events.isPresent() && !"0.4.0-SNAPSHOT".equals(
+                events.get().getMetadata().getVersion().getFriendlyString())) {
+            // The 0.4.0 core predates EventArena. Later versions also retain recovery locks.
+            var arena = Class.forName("com.pedrodalben.bigbangeventos.fabric.arena.EventArena");
+            var run = arena.getMethod("inRun", Player.class);
+            gates.add(p -> denied(run.invoke(null, p)));
+        }
         if (loader.isModLoaded("bigbanggyms")) {
+            var hub = field(Class.forName("com.bigbangcraft.gyms.Hooks"), "hub");
+            var local = field(hub.getType(), "local");
+            var queued = method(local.getType(), "queued", UUID.class);
+            gates.add(p -> {
+                Object current = hub.get(null);
+                return current == null || denied(queued.invoke(local.get(current), p.getUUID()));
+            });
             playerGate("com.bigbangcraft.gyms.Hooks", "locked");
             playerGate("com.bigbangcraft.gyms.Hooks", "blockedTravel");
         }
