@@ -1,0 +1,146 @@
+package com.pedrodalben.bigminecraftaddons.wings;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+/** Optional server integrations. Resolve once, always read live state on the server thread.
+ * A broken installed integration propagates to FlightZones, which denies flight until reload.
+ */
+final class ActivityGates {
+    @FunctionalInterface
+    interface Gate {
+        boolean blocked(ServerPlayer player) throws ReflectiveOperationException;
+    }
+
+    private final List<Gate> gates = new ArrayList<>();
+
+    ActivityGates() throws ReflectiveOperationException {
+        var loader = FabricLoader.getInstance();
+        if (loader.isModLoaded("bigbangessentials"))
+            playerGate("com.pedrodalben.bigbangessentials.teleportation.CombatTracker", "isInCombat");
+        if (loader.isModLoaded("bigbanggyms")) {
+            playerGate("com.bigbangcraft.gyms.Hooks", "locked");
+            playerGate("com.bigbangcraft.gyms.Hooks", "blockedTravel");
+        }
+        if (loader.isModLoaded("mirrortrainers")) {
+            var ranked = "de.blackovergod.mirrortrainers.ranked.RankedManager";
+            uuidGate(ranked, "inQueue");
+            uuidGate(ranked, "inMatch");
+        }
+        if (loader.isModLoaded("bigbang_tournaments")) {
+            String service = "com.bigbang_tournaments.service.";
+            uuidGate(service + "TournamentBattleService", "isPlayerInBattleSession");
+            var roster = Class.forName(service + "TournamentStateService")
+                    .getMethod("isPartyLockedForTournament", MinecraftServer.class, UUID.class);
+            gates.add(p -> denied(roster.invoke(null, p.server, p.getUUID())));
+        }
+        if (loader.isModLoaded("cobblemon_battle_tower")) {
+            uuidGate("battle.tower.data.ActivePlayerTracker", "hasActiveSession");
+            uuidGate("battle.tower.battle.BattleTowerManager", "hasActiveSession");
+            uuidGate("battle.tower.battle.BattleTowerManager", "isPlayerInActiveBossEncounter");
+        }
+        if (loader.isModLoaded("cobblemonraiddens")) {
+            var membership = Class.forName("com.necro.raid.dens.common.raids.helpers.RaidJoinHelper")
+                    .getMethod("isParticipatingOrInQueue", Player.class, boolean.class);
+            gates.add(p -> denied(membership.invoke(null, p, false)));
+        }
+        if (loader.isModLoaded("bigbangdungeon")) {
+            uuidGate("com.bigbangcraft.dungeon.DungeonApi", "isInExpedition");
+            // The public membership API excludes unregistered visitors to a loaded arena.
+            var dungeon = Class.forName("com.bigbangcraft.dungeon.Dungeon");
+            var live = field(dungeon, "live");
+            var inside = method(dungeon, "inside", Level.class, BlockPos.class);
+            gates.add(p -> denied(inside.invoke(live.get(null), p.level(), p.blockPosition())));
+        }
+        if (loader.isModLoaded("bigbangsafari")) {
+            var safari = Class.forName("com.bigbangcraft.safari.BigBangSafari");
+            var active = field(safari, "active");
+            var config = field(safari, "config");
+            var member = safari.getMethod("inRun", ServerPlayer.class);
+            var inside = method(safari, "protectedArea", Level.class, Vec3.class);
+            gates.add(p -> {
+                Object service = active.get(null);
+                return service == null || config.get(service) == null || denied(member.invoke(null, p))
+                        || denied(inside.invoke(service, p.level(), p.position()));
+            });
+        }
+        if (loader.isModLoaded("bigbangcobbleevents")) gates.add(worldEvent(loader));
+    }
+
+    boolean blocked(ServerPlayer p) throws ReflectiveOperationException {
+        for (var gate : gates) if (gate.blocked(p)) return true;
+        return false;
+    }
+
+    static boolean denied(Object value) {
+        return !Boolean.FALSE.equals(value);
+    }
+
+    private void playerGate(String type, String name) throws ReflectiveOperationException {
+        Method check = Class.forName(type).getMethod(name, ServerPlayer.class);
+        gates.add(p -> denied(check.invoke(null, p)));
+    }
+
+    private void uuidGate(String type, String name) throws ReflectiveOperationException {
+        Method check = Class.forName(type).getMethod(name, UUID.class);
+        gates.add(p -> denied(check.invoke(null, p.getUUID())));
+    }
+
+    private static Field field(Class<?> type, String name) throws ReflectiveOperationException {
+        var result = type.getDeclaredField(name);
+        result.setAccessible(true);
+        return result;
+    }
+
+    private static Method method(Class<?> type, String name, Class<?>... args) throws ReflectiveOperationException {
+        var result = type.getDeclaredMethod(name, args);
+        result.setAccessible(true);
+        return result;
+    }
+
+    // BigBangCobbleEvents uses its own journal outside BigBangEventos. It currently exposes
+    // no public read API. Resolve the exact schema or deny. Never edit the journal.
+    private static Gate worldEvent(FabricLoader loader) throws ReflectiveOperationException {
+        String base = "br.com.bigbangcraft.cobbleevents.";
+        var mod = loader.getEntrypointContainers("main", ModInitializer.class).stream()
+                .filter(e -> e.getProvider().getMetadata().getId().equals("bigbangcobbleevents"))
+                .findFirst().orElseThrow().getEntrypoint();
+        var modules = (List<?>) field(mod.getClass(), "modules").get(mod);
+        var module = modules.stream().filter(m -> m.getClass().getName().equals(base + "WorldModule"))
+                .findFirst().orElseThrow();
+        var events = field(module.getClass(), "events");
+        var service = events.getType();
+        var faulted = field(service, "faulted");
+        var journal = field(service, "journal");
+        var active = method(journal.getType(), "active");
+        var players = field(active.getReturnType(), "players");
+        var profile = field(active.getReturnType(), "profile");
+        var points = method(profile.getType(), "points");
+        var near = method(service, "near", Entity.class, profile.getType(), Class.forName(base + "EventConfig$Point"));
+        return p -> {
+            Object state = events.get(module);
+            if (state == null || faulted.getBoolean(state)) return true;
+            var run = active.invoke(journal.get(state));
+            if (run == null) return false;
+            if (((Map<?, ?>) players.get(run)).containsKey(p.getUUID())) return true;
+            var area = profile.get(run);
+            var locations = (List<?>) points.invoke(area);
+            if (locations.isEmpty()) return true;
+            for (Object point : locations) if (denied(near.invoke(null, p, area, point))) return true;
+            return false;
+        };
+    }
+}

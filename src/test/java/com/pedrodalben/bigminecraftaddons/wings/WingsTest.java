@@ -13,6 +13,13 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 class WingsTest {
+    @Test void integrationsMustExplicitlyReportNoRestriction() {
+        assertFalse(ActivityGates.denied(Boolean.FALSE));
+        assertTrue(ActivityGates.denied(Boolean.TRUE));
+        assertTrue(ActivityGates.denied(null));
+        assertTrue(ActivityGates.denied("false"));
+    }
+
     @Test void stableKeysAndNoClientGrants() {
         assertEquals(16, Wings.ALL.size());
         assertEquals(0, Wings.index("basic"));

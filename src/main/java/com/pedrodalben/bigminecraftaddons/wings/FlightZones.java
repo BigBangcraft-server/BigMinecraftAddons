@@ -19,10 +19,12 @@ final class FlightZones {
     private Method events, eventOf;
     private Method regions, find, flags, owner, members, service, session;
     private boolean failed;
+    private ActivityGates activities;
 
     FlightZones() {
         try {
             var loader = FabricLoader.getInstance();
+            activities = new ActivityGates();
             if (loader.isModLoaded("bigbangeventos")) {
                 events = Class.forName("com.pedrodalben.bigbangeventos.BigBangEventos").getMethod("api");
                 eventOf = events.getReturnType().getMethod("getSessionByPlayer", UUID.class);
@@ -55,6 +57,7 @@ final class FlightZones {
     boolean allows(ServerPlayer player) {
         if (failed || player.getTags().contains("bma_no_wing_flight")) return false;
         try {
+            if (activities.blocked(player) || player.getTags().contains("bbg_league_active")) return false;
             if (events != null && ((Optional<?>) eventOf.invoke(events.invoke(null), player.getUUID())).isPresent())
                 return false;
             if (service != null && ((Optional<?>) session.invoke(service.invoke(null, player.server), player)).isPresent())
