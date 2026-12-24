@@ -10,6 +10,7 @@ import com.pedrodalben.bigbangeventos.definition.*;
 import br.com.bigbangcraft.instances.api.*;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.class_1937;
 import net.minecraft.class_238;
 import net.minecraft.class_1304;
@@ -24,6 +25,12 @@ public final class LabServer implements ModInitializer {
     private int tick;
 
     public void onInitialize() {
+        // Peaceful regeneration can erase a hit between the four-tick state samples.
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+            if (entity instanceof class_3222 victim && source.method_5529() instanceof class_3222 attacker)
+                System.out.println("WING_PVP " + attacker.method_7334().getName() + " -> "
+                    + victim.method_7334().getName() + " applied=" + (taken > 0 && !blocked));
+        });
         ServerTickEvents.END_SERVER_TICK.register(mc -> {
             if (++tick % 4 != 0) return;
             try {

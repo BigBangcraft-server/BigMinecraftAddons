@@ -287,10 +287,11 @@ def run(root):
         time.sleep(5.4)
         state('AsaSol','authorized=true','attacker ready')
         state('AsaLua','authorized=true','target ready')
+        hit_offset=serverlog.stat().st_size
         mouse(a.display,None,None,1,.1)
         state('AsaSol','authorized=false','pvp attacker blocked')
         state('AsaLua','authorized=false','pvp target blocked')
-        check('pvp hit',bool(re.search(r'WING_STATE AsaLua .*health=1[0-9]\.',serverlog.read_text())))
+        check('pvp hit',b'WING_PVP AsaSol -> AsaLua applied=true' in serverlog.read_bytes()[hit_offset:])
         time.sleep(5.3)
         state('AsaSol','authorized=true','attacker recovered')
         state('AsaLua','authorized=true','target recovered')
