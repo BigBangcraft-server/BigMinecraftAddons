@@ -1,6 +1,6 @@
 # Coleção de asas
 
-Fabric 1.21.1 com Java 21 e Cobblemon 1.8.4. Prévia local. Não ativado na rede.
+Fabric 1.21.1 com Java 21 e Cobblemon 1.8.4. Candidato local [0.8.16+asas.1](asas-entrega.md) com [manifesto e reversão](asas-instalacao.md). Voo desligado por padrão. Sem ativação na rede.
 
 `/asas` abre a coleção. Clique no desenho e escolha **Costas**, **Frente** ou **Voo** para testar o visual com a própria skin. **Equipar** troca o único par ativo quando o jogador está no chão. **Desativar** remove a seleção. A asa básica Andorinha é gratuita. Um visual bloqueado abre a vitrine `/gemas asas` se a integração estiver disponível. Após a compra, reabra `/asas`. A compra é permanente, sem desgaste, expiração, entrega de item ou ocupação de slot.
 
@@ -33,7 +33,7 @@ BigBangEssentials controla os 15 produtos a 50 gemas cada por padrão e é o ún
 
 O contrato `docs/modules/gems/INTEGRACAO_ASAS.md` do Essentials define `GemsApi.version() == 1` e `wingsAsync(UUID)`. A resposta volta à thread do servidor e exige a mesma sessão, o mesmo UUID e a solicitação mais recente. Uma espera além de cinco segundos resulta em modo gratuito. A desativação é imediata. Builds antigos do contrato sem a consulta assíncrona ficam em modo gratuito. O servidor consulta os direitos ao restaurar o visual pago, abrir a coleção e efetuar uma ação. Uma falha da API bloqueia as skins pagas na consulta e preserva a preferência salva. O anexo persistente Fabric `bigminecraftaddons:wing` guarda só a seleção. Não há pacote de concessão, nem escrita no Essentials. `/asas equipar <id>` e `/asas desativar` usam o jogador da conexão. A coleção usa 16 bits, com a asa grátis no bit zero. Uma expansão além de 16 entradas requer novo protocolo.
 
-Clientes com o canal `bigminecraftaddons:wings/state_v1` recebem o visual dos jogadores rastreados. Somente o dono recebe a coleção e a indicação de voo. Clientes sem esse canal recebem um aviso de atualização pelo comando e não ativam o recurso. A versão candidata do Essentials 1612 consulta o canal antes de abrir a vitrine e ao autorizar a compra. Sem o canal, a loja deve orientar a atualização e impedir a transação.
+Clientes com o canal `bigminecraftaddons:wings/state_v1` recebem o visual dos jogadores rastreados. Somente o dono recebe a coleção e a indicação de voo. Clientes sem esse canal recebem um aviso de atualização pelo comando e não ativam o recurso. A versão candidata do Essentials 1613 consulta o canal antes de abrir a vitrine e ao autorizar a compra. Sem o canal, a loja deve orientar a atualização e impedir a transação.
 
 ## Contrato de voo independente da compra
 
@@ -55,9 +55,11 @@ Instalar a mesma versão do Addons no servidor e no cliente e reiniciar em manut
 
 A configuração inicial limita o voo a sobrevivência no mundo principal, sem montaria, água, lava, container aberto, item no cursor, batalha Cobblemon ou instância. Entrada, renascimento, recarga, teleporte e combate causam pausa de cinco segundos de jogo. As APIs opcionais de Regions, Instances e BigBangEventos bloqueiam o voo se falharem. Uma sessão ativa de evento identificada por BigBangEventos.api().getSessionByPlayer(UUID) também o bloqueia. A região resolvida deve permitir elytra e voo, e visitantes precisam de autorização explícita. O Addons não concede permissões ao anticheat. Validar o ambiente real com armadura no peitoral, PvP, corridas, áreas competitivas e regras de movimento antes de ativar. Se o anticheat exigir elytra física ou se o voo prejudicar o progresso ou o equilíbrio, manter a regra desligada nessas condições.
 
+O candidato também consulta o combate do Essentials, as filas e batalhas de ginásio e ranqueada, a Liga, a equipe travada e a sessão de torneio, a recuperação de arena, as expedições de dungeon e safári, os eventos mundiais e as sessões de torre ou raid. O [relatório de entrega](asas-entrega.md) especifica os cenários exercitados, as dependências opcionais e o bloqueio de compatibilidade do Gyms. O voo da Andorinha e o de cada aparência paga passam pela mesma decisão do servidor.
+
 ### Coleta cronometrada, travessia e combate
 
-Para provas fora do BigBangEventos, o módulo da prova deve aplicar a tag de entidade `bma_no_wing_flight` na thread do servidor antes da largada. No ensaio com o Essentials 1611, o console rejeitou `tag`, inclusive via `execute as` e `minecraft:tag`. Não confiar no envio de um comando como confirmação. Conferir a presença da marca no jogador, aplicar o mesmo controle ao reconectar ou renascer e suspender a largada se a proteção não estiver presente.
+Para provas sem integração própria, o módulo da prova deve aplicar a tag de entidade `bma_no_wing_flight` na thread do servidor antes da largada. No ensaio com o Essentials 1611, o console rejeitou `tag`, inclusive via `execute as` e `minecraft:tag`. Não confiar no envio de um comando como confirmação. Conferir a presença da marca no jogador, aplicar o mesmo controle ao reconectar ou renascer e suspender a largada se a proteção não estiver presente.
 
 ```java
 // ServerPlayer player, na thread do servidor

@@ -2,6 +2,8 @@
 
 24 de dezembro de 2026 · ambiente local descartável · Minecraft 1.21.1
 
+Este documento preserva o histórico anterior à montagem do par de JARs. Consultar o [relatório consolidado do candidato](asas-entrega.md) para a decisão atual.
+
 **GO para seguir com os testes locais da coleção. NO-GO para ativar o voo na rede, publicar ou vender.** Manter `bigWingFlight false`. A regra desliga o planeio virtual sem apagar a seleção nem os direitos da carteira. As condições comerciais continuam em [Coleção de asas](asas.md#comercialização).
 
 ## Pacote e isolamento
@@ -88,6 +90,6 @@ O coordenador depende dos utilitários locais de `BigBangEssentials/tools/bigmon
   tools/wings-network/run.py "$ADDONS" "$ESSENTIALS" "$ANTIGO" "$RESULTADOS"
 ```
 
-A configuração atual usa o BigBangEventos 0.4.0-SNAPSHOT. O ensaio encerra com erro se alguma verificação falhar, inclusive alertas de movimento. Os resultados locais ficam em `local/wing-results/network1`, `network2` e `network3`. Consultar `manifest.txt`, `checks.json`, `server.log`, os logs individuais e as capturas de cada conta. Para movimento, usar a terceira rodada. Na primeira a sonda registrava uma amostra vertical no terceiro campo da posição e esse campo foi descartado. A partir da segunda, a sonda usa a coordenada Z do servidor. As mensagens de serviços de autenticação indisponíveis são esperadas na rede isolada.
+A configuração das rodadas iniciais usa o BigBangEventos 0.4.0-SNAPSHOT. O ensaio encerra com erro se alguma verificação falhar, inclusive alertas de movimento. Os resultados locais ficam em `local/wing-results/network1`, `network2` e `network3`. Consultar `manifest.txt`, `checks.json`, `server.log`, os logs individuais e as capturas de cada conta. Para movimento, usar a terceira rodada. Na primeira a sonda registrava uma amostra vertical no terceiro campo da posição e esse campo foi descartado. A partir da segunda, a sonda usa a coordenada Z do servidor. As mensagens de serviços de autenticação indisponíveis são esperadas na rede isolada.
 
 Para a prova de movimento, usar a mesma invocação com `--movement` ao final e apontar `$ESSENTIALS` para a cópia verificada do build 1611. O argumento `$ANTIGO` não é carregado nesse modo. Além dos logs e do manifesto, o teste registra `lab.properties` e `phases.json` com os intervalos de bytes e os alertas por etapa. Os três ensaios de movimento são `network4`, `network5` e `network6`. A injeção de entrada inválida ocorre apenas no manipulador local de teste com um deslocamento fixo. Nenhum cliente envia pacotes forjados pela rede e não há código de ensaio no JAR do Addons.
