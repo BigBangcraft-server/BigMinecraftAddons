@@ -33,7 +33,7 @@ BigBangEssentials controla os 15 produtos a 50 gemas cada por padrão e é o ún
 
 O contrato `docs/modules/gems/INTEGRACAO_ASAS.md` do Essentials define `GemsApi.version() == 1` e `wingsAsync(UUID)`. A resposta volta à thread do servidor e exige a mesma sessão, o mesmo UUID e a solicitação mais recente. Uma espera além de cinco segundos resulta em modo gratuito. A desativação é imediata. Builds antigos do contrato sem a consulta assíncrona ficam em modo gratuito. O servidor consulta os direitos ao restaurar o visual pago, abrir a coleção e efetuar uma ação. Uma falha da API bloqueia as skins pagas na consulta e preserva a preferência salva. O anexo persistente Fabric `bigminecraftaddons:wing` guarda só a seleção. Não há pacote de concessão, nem escrita no Essentials. `/asas equipar <id>` e `/asas desativar` usam o jogador da conexão. A coleção usa 16 bits, com a asa grátis no bit zero. Uma expansão além de 16 entradas requer novo protocolo.
 
-Clientes com o canal `bigminecraftaddons:wings/state_v1` recebem o visual dos jogadores rastreados. Somente o dono recebe a coleção e a indicação de voo. Clientes sem esse canal recebem um aviso de atualização pelo comando e não ativam o recurso. No cliente antigo a loja do Essentials precisa comunicar o requisito do Addons antes de vender.
+Clientes com o canal `bigminecraftaddons:wings/state_v1` recebem o visual dos jogadores rastreados. Somente o dono recebe a coleção e a indicação de voo. Clientes sem esse canal recebem um aviso de atualização pelo comando e não ativam o recurso. A versão candidata do Essentials 1612 consulta o canal antes de abrir a vitrine e ao autorizar a compra. Sem o canal, a loja deve orientar a atualização e impedir a transação.
 
 ## Contrato de voo independente da compra
 
@@ -57,12 +57,15 @@ A configuração inicial limita o voo a sobrevivência no mundo principal, sem m
 
 ### Coleta cronometrada, travessia e combate
 
-Para provas fora do BigBangEventos, aplicar a tag de servidor `bma_no_wing_flight` antes da largada e removê-la no encerramento ou cancelamento. Exemplo para um participante de laboratório, com permissão de operador:
+Para provas fora do BigBangEventos, o módulo da prova deve aplicar a tag de entidade `bma_no_wing_flight` na thread do servidor antes da largada. No ensaio com o Essentials 1611, o console rejeitou `tag`, inclusive via `execute as` e `minecraft:tag`. Não confiar no envio de um comando como confirmação. Conferir a presença da marca no jogador, aplicar o mesmo controle ao reconectar ou renascer e suspender a largada se a proteção não estiver presente.
 
-```mcfunction
-tag WingLab add bma_no_wing_flight
-tag WingLab remove bma_no_wing_flight
+```java
+// ServerPlayer player, na thread do servidor
+player.addTag("bma_no_wing_flight");
+boolean bloqueado = player.getTags().contains("bma_no_wing_flight");
 ```
+
+No encerramento ou cancelamento, o módulo que controla a prova deve chamar `player.removeTag("bma_no_wing_flight")` somente se não houver outro bloqueio ativo. A integração com cada modalidade ainda precisa de validação. Sem integração, manter o voo virtual desligado durante a prova.
 
 A tag desliga apenas o voo virtual. Uma competição a pé também deve restringir a elytra convencional, montarias e demais formas de deslocamento pelas próprias regras. Aplicar o bloqueio em terra, pois não há imunidade à queda. Em combate, o dano entre entidades interrompe o voo do atacante e da vítima e bloqueia nova decolagem por 100 ticks. O sistema não desfaz o impulso de movimento anterior nem elimina a vantagem de aproximação antes do primeiro golpe. Proibir voo nas arenas inteiras quando necessário.
 

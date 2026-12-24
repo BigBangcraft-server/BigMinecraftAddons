@@ -14,9 +14,10 @@ import net.minecraft.class_1937;
 import net.minecraft.class_238;
 import net.minecraft.class_1304;
 import net.minecraft.class_3222;
+import net.minecraft.class_2828;
 import net.minecraft.server.MinecraftServer;
 
-/** Disposable test fixture. Observe the real mod without modifying rights, state or movement. */
+/** Disposable test fixture. Observation and negative server tests. No permission grants or live connections. */
 public final class LabServer implements ModInitializer {
     private static final Path COMMAND = Path.of("test-action");
     private SessionId session;
@@ -61,6 +62,28 @@ public final class LabServer implements ModInitializer {
     private void apply(MinecraftServer server,class_3222 p,String command) {
         UUID id=p.method_5667();
         switch(command) {
+            case "mark", "unmark", "inspect" -> {
+                String tag = "bma_no_wing_flight";
+                if (command.equals("mark")) p.method_5780(tag);
+                if (command.equals("unmark")) p.method_5738(tag);
+                System.out.println("WING_MARK " + p.method_5752().contains(tag));
+            }
+            case "forbidden" -> {
+                // Run the ordinary vanilla request on the server thread during a restricted fall.
+                boolean falling = !p.method_24828() && !p.method_6128();
+                boolean started = p.method_23668();
+                System.out.println("WING_FORBIDDEN falling=" + falling + " started=" + started
+                    + " flying=" + p.method_6128());
+            }
+            case "invalid_ground", "invalid_glide" -> {
+                // Fixed local regression fixture. No client mod or network sender.
+                double x = p.method_23317();
+                boolean flying = p.method_6128();
+                p.field_13987.method_12063(new class_2828.class_2829(
+                    x + 256.0, p.method_23318(), p.method_23321(), p.method_24828()));
+                System.out.println("WING_INVALID " + command + " flying=" + flying
+                    + " rejected=" + (Math.abs(p.method_23317() - x) < 0.01));
+            }
             case "region" -> {
                 var area=new RegionBounds("minecraft:overworld",-32,-64,-32,32,300,150);
                 var region=new Region("wingtest","Wing Test",RegionType.ADMIN_REGION,area,99,null,id,1,1,"ACTIVE");

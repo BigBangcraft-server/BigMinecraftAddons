@@ -26,7 +26,7 @@
 | Dimensão | A entrada no Nether foi confirmada por comando condicional de dimensão. Voo negado mesmo após a pausa de teleporte. A volta ao mundo principal restaurou a autorização. |
 | Cliente anterior | `/asas` avisou sobre a atualização. Mesmo com Idade do Ferro, `/asas equipar basic` não equipou nem autorizou voo. A loja mostrou o requisito de atualização no botão verde. Cancelar deixou o crédito fictício de 50 intacto. |
 
-**Pendência para o Essentials.** A confirmação continua disponível no cliente antigo. O ensaio parou antes de confirmar nessa conta. Para impedir uma compra sem uso imediato, a loja pode verificar o canal `bigminecraftaddons:wings/state_v1` no jogador antes de mostrar a confirmação e antes de lançar o débito de um produto `wing_*`. Esse sinal serve só para compatibilidade. Propriedade e autorização continuam no servidor. A leitura de direitos via contrato v1 funcionou e o Essentials não foi editado.
+**Cliente antigo e loja.** A confirmação ainda aparecia no Essentials 1607. O ensaio parou antes de confirmar nessa conta. O Essentials corrigiu o controle de compatibilidade em `14a9f218` (build 1612). Nas evidências de `gemas-20261224/compatibilidade/integrado`, os estados antes e depois da categoria, do atalho em cliente antigo e da perda do canal durante a compra são idênticos. O cliente novo manteve `wing_01` após reinício. Essa rodada da loja usou o Addons 0.8.10+map.1, cuja classe `WingFrame` tem SHA-256 igual à do candidato `d4f1f3b`. Repetir com os JARs consolidados antes da ativação. Compatibilidade declarada não concede propriedade ou voo.
 
 ## Regressão de renascimento
 
@@ -40,10 +40,42 @@ Na rodada corrigida, o jogador renasceu com 20 de vida, `skin=1`, pausa de voo a
 
 Em `network3`, 59 das 60 verificações passaram. O verificador estrito de ausência de alertas no log completo reprovou. Os quatro registros `moved too quickly` ocorreram no mesmo segundo de teleportes longos pelo console. Ver linhas 885, 1216, 2245 e 2304 de `network3/server.log`. Os dois primeiros precedem a seleção da asa de cada jogador. Não houve aviso no intervalo entre a queda da plataforma e o teleporte que encerrou o voo com foguete. Os registros não bastam para atribuir a causa dos alertas às asas nem para descartar interrupções em outros cenários.
 
+## Proteção de movimento na rota BigMonCraft
+
+Em 24/12/2026, o inventário em modo de leitura do backend Fabric que atende a rota BigMonCraft e do proxy Velocity dessa rota não mostrou o Grim. Foram consultados os nomes dos JARs, classes do pacote do Grim e os registros de inicialização. No backend havia 100 JARs, 237 módulos carregados pelo Fabric, nenhum diretório de configuração do Grim e nenhuma indicação do anticheat no log atual. No proxy havia 14 plugins. O registro de PacketEvents 2.15.1-SNAPSHOT vinha do nLogin. PacketEvents sozinho não comprova a instalação do Grim. A inspeção se limita a essa rota e a esse instante.
+
+Por isso não há uma versão ou configuração real do Grim nessa amostra para reproduzir. O repositório local em `3a9cdf10c` não identifica uma instalação. Não foi criado adaptador nem concedida exceção. Se a proteção mudar, o voo deve continuar desligado até um ensaio com o binário e a configuração correspondentes. Um eventual suporte precisaria distinguir a elegibilidade do começo efetivo do planeio, consultar o estado autorizado do servidor a cada transição e preservar todas as verificações de trajetória e impulso. Não aceitar o estado alegado pelo cliente, forjar peitoral ou isentar o jogador inteiro.
+
+### Configuração reproduzida
+
+- Minecraft 1.21.1, Fabric Loader 0.20.1, Fabric API 0.116.19, Cobblemon 1.8.4, Lithium 0.15.4 com `mixin.world.chunk_access=false`, LuckPerms 5.4.140, owo 0.12.15.4, Instances 1.0.0 e Eventos 0.4.0-SNAPSHOT. Foram comparados os SHA-256 de Fabric API, Cobblemon, Lithium, LuckPerms, owo, Instances, Eventos e Essentials. Regions estava ausente no backend e foi omitido do servidor deste ensaio.
+- Sobrevivência, dificuldade normal, distâncias de visão 9 e simulação 6, `pvp=false`, `allow-flight=true` e `disableElytraMovementCheck=false`, conforme a leitura do backend. A permissão global de voo preexistente na rota afeta a fiscalização vanilla de flutuação. A regra de movimento de elytra permanece ativa. A rodada anterior com `allow-flight=false`, PvP ativo e Regions é complementar.
+- O arquivo do Essentials com sufixo 1606 no servidor tem versão interna 1611 e SHA-256 `9bdc1ddb1d2682392c2a03b6a58f2b2756c6bc4b0a174faec687fb93ec38e112`. O JAR foi usado sem alterações, com dados descartáveis. Sem a classe GemsApi, a prova de movimento usou a Andorinha gratuita. A compra pertence ao ensaio anterior da versão candidata da loja.
+- O pacote de referência tinha Addons `0.8.14+map.1.rct.rc2.leave.1`. O laboratório usou o candidato `d4f1f3b` nos dois clientes e no dedicado. A réplica cobre a configuração de movimento num mundo plano isolado, sem importar perfis, credenciais, proxy, mundo principal ou o restante do modpack. Não certifica o conjunto completo de produção ou uma versão futura consolidada do Addons.
+
+### Ensaios negativos e controle físico
+
+Em `network4` o console rejeitou o comando de tag e o jogador permaneceu autorizado. A sonda não deveria ter tratado o envio do comando como confirmação. Outra medição leu a aparência depois de o piloto sair do alcance de rastreamento do observador. A correção de movimento interrompeu o voo, o jogador recebeu dano fatal de queda ao ser teleportado para a plataforma e invalidou a comparação posterior com a elytra. Nenhuma imunidade foi concedida.
+
+Em `network5`, o ensaio passou a consultar a marca na própria entidade antes da queda, medir a visibilidade dentro do alcance e usar água para amortecer quedas entre medições. As variantes de console `execute as` e `minecraft:tag` também falharam. A aplicação por `ServerPlayer.addTag` funcionou. O voo foi negado na queda e ambos os movimentos inválidos foram corrigidos. Passaram 55 de 56 verificações. A única falha foi tratar a imersão em água como pouso físico. O indicador vanilla de voo da elytra ainda estava ativo durante a imersão, com a autorização de voo virtual desativada.
+
+Em `network6`, **59 de 59 verificações passaram** com dois clientes conectados. O teste de pouso físico passou a exigir chão sólido após o contato com a água. O jogador chegou com 20 de vida e sem planeio. Os oito alertas de movimento foram separados por etapa no log.
+
+| Etapa | Alertas de movimento | Resultado |
+| --- | ---: | --- |
+| Andorinha com peitoral de diamante, dois trechos | 0 | Cada impulso consumiu um foguete de três. Dano do peitoral permaneceu zero. |
+| Elytra física | 0 | Um foguete consumido. Autorização virtual desligada. Desgaste vanilla observado. |
+| Movimento inválido em solo | 1 | Pedido de deslocamento instantâneo de 256 blocos recusado. A posição horizontal foi preservada. |
+| Mesmo movimento inválido em pleno voo autorizado | 1 | Posição recusada e planeio interrompido pela correção. |
+| Queda com bloqueio de competição confirmado | 0 | Tecla de salto e tentativa direta no servidor não iniciaram o planeio. Após remover a marca, o voo voltou. |
+| Teleportes pelo console | 6 | Todos no mesmo segundo de um comando de teleporte. Inclui o retorno da elytra convencional. |
+
+O controle negativo foi exercitado diretamente no manipulador do servidor em ambiente isolado. Esse resultado confirma a rejeição da entrada testada. Não demonstra cobertura de todo movimento inválido ou de clientes modificados. Os registros de referência são `network6/server.log`, linhas 1272–1273, 1416, 1479, 1616, 1743–1744, 1765, 1784, 1916 e 1938, e `network6/phases.json`. As janelas de teleporte permanecem registradas e são conferidas separadamente. Não há filtro ou permissão de exceção no produto.
+
 ## Limites e decisão antes de ativar
 
-1. Conferir a combinação exata de mods, anticheat, configuração e latência da rede numa réplica autorizada. O diretório de teste local tem `allow-flight=true` e não forneceu um JAR externo de anticheat. O ensaio manteve `allow-flight=false`, sem exceções de movimento ou permissões de bypass. Essa configuração não certifica anticheat de terceiros.
-2. O código local do Grim em `3a9cdf10c` exige elytra física utilizável em `GrimPlayer.canGlide()` no 1.21.1. O teste experimental `ElytraD` identifica o planeio sem o item. É um risco de incompatibilidade por inspeção do código. Não foi confirmado o uso dessa revisão na rede. Se a proteção em uso não suportar planeio virtual autorizado, manter o recurso desligado. Não simular equipamento nem desabilitar a fiscalização.
+1. Repetir no pacote final com latência e rota de autenticação equivalentes às da rede. Separar os alertas de teleporte dos alertas de trajetória. Conferir as regras de flutuação e de deslocamento sem criar exceções globais.
+2. O código local do Grim em `3a9cdf10c` exige elytra física utilizável em `GrimPlayer.canGlide()` no 1.21.1. O teste experimental `ElytraD` identifica o planeio sem o item. É um risco de incompatibilidade por inspeção do código. O Grim não foi encontrado na rota verificada. Se a proteção em uso não suportar planeio virtual autorizado, manter o recurso desligado. Não simular equipamento nem desabilitar a fiscalização.
 3. Validar em cada arena e modalidade competitiva o acesso antes da largada, durante a prova e no encerramento. Instâncias e inscrições do BigBangEventos foram exercitadas com dados de laboratório. Eventos de mundo aberto fora dessa API precisam aplicar o bloqueio específico ou a tag `bma_no_wing_flight`. O teste anterior de esmeralda é uma prova sintética de coleta. Não representa cada torneio, missão ou batalha da rede. Confirmar o equilíbrio de aproximação e fuga com armadura e a progressão comum sem atalhos pagos.
 4. A atualização do Addons deve estar claramente sinalizada antes de qualquer oferta. Revalidar a política de comercialização, a distinção visual em relação a capas e a ausência de vantagem paga. A loja e o voo dependem de decisões separadas. O preço usado é de laboratório e não define valor em dinheiro.
 
@@ -57,3 +89,5 @@ O coordenador depende dos utilitários locais de `BigBangEssentials/tools/bigmon
 ```
 
 A configuração atual usa o BigBangEventos 0.4.0-SNAPSHOT. O ensaio encerra com erro se alguma verificação falhar, inclusive alertas de movimento. Os resultados locais ficam em `local/wing-results/network1`, `network2` e `network3`. Consultar `manifest.txt`, `checks.json`, `server.log`, os logs individuais e as capturas de cada conta. Para movimento, usar a terceira rodada. Na primeira a sonda registrava uma amostra vertical no terceiro campo da posição e esse campo foi descartado. A partir da segunda, a sonda usa a coordenada Z do servidor. As mensagens de serviços de autenticação indisponíveis são esperadas na rede isolada.
+
+Para a prova de movimento, usar a mesma invocação com `--movement` ao final e apontar `$ESSENTIALS` para a cópia verificada do build 1611. O argumento `$ANTIGO` não é carregado nesse modo. Além dos logs e do manifesto, o teste registra `lab.properties` e `phases.json` com os intervalos de bytes e os alertas por etapa. Os três ensaios de movimento são `network4`, `network5` e `network6`. A injeção de entrada inválida ocorre apenas no manipulador local de teste com um deslocamento fixo. Nenhum cliente envia pacotes forjados pela rede e não há código de ensaio no JAR do Addons.

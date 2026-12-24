@@ -12,7 +12,8 @@ import ensaio_vip_local as runtime
 import ensaio_gemas_local as shop
 
 source = Path.home()/'Documentos/ChatGPT/bigbangcraft/cobblemon/servidor-teste/mods'
-addons, essentials, old, evidence = [Path(arg).resolve() for arg in sys.argv[1:]]
+movement = sys.argv[-1] == '--movement'
+addons, essentials, old, evidence = [Path(arg).resolve() for arg in sys.argv[1:5]]
 serverlog = evidence/'server.log'
 shared = [next(source.glob('fabric-api-*.jar')),source/'Cobblemon-fabric-1.8.4+1.21.1.jar',
           source/'owo-lib-0.12.15.4+1.21.jar']
@@ -127,10 +128,18 @@ class Client:
         time.sleep(1)
 
 def run(root):
-    copy([addons]+shared+extra,root/'mods')
+    server_mods = extra
+    if movement:
+        # No Regions on the observed backend. Keep it on the fixture's compile path only.
+        server_mods = [p for p in extra if 'bigbang-regions-' not in p.name]
+        server_mods += [source/'lithium-fabric-0.15.4+mc1.21.1.jar',
+                        source/'fabric-language-kotlin-1.14.4-kotlin.2.5.0.jar']
+        (root/'config').mkdir()
+        (root/'config/lithium.properties').write_text('mixin.world.chunk_access=false\n')
+    copy([addons]+shared+server_mods,root/'mods')
     shutil.copytree(source/'luckperms/libs',root/'mods/luckperms/libs',ignore=shutil.ignore_patterns('*.db'))
     (evidence/'manifest.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n'
-        for p in [addons,old]+shared+extra))
+        for p in [addons]+([] if movement else [old])+shared+server_mods))
     cfg=root/'world/serverconfig/bigbangessentials/config.json'
     cfg.parent.mkdir(parents=True)
     data=json.loads((JAVA/'BigBangEssentials/common/src/main/resources/data/config/bigbangessentials/config.json').read_text())
@@ -140,6 +149,13 @@ def run(root):
     (root/'server.properties').write_text('server-ip=127.0.0.1\nserver-port=26180\nonline-mode=false\n'
         'enforce-secure-profile=false\nview-distance=2\nsimulation-distance=3\ndifficulty=peaceful\n'
         'level-type=minecraft:flat\ngenerate-structures=false\nallow-flight=false\nspawn-protection=0\n')
+    if movement:
+        properties = root/'server.properties'
+        properties.write_text('server-ip=127.0.0.1\nserver-port=26180\nonline-mode=false\n'
+            'enforce-secure-profile=false\nview-distance=9\nsimulation-distance=6\ndifficulty=normal\n'
+            'level-type=minecraft:flat\ngenerate-structures=false\nallow-flight=true\npvp=false\n'
+            'gamemode=survival\nmax-tick-time=120000\nspawn-protection=0\n')
+        shutil.copyfile(properties,evidence/'lab.properties')
     args=runtime.client_command(root)
     cp=args[args.index('-cp')+1].split(':')
     fixture(root,cp)
@@ -164,12 +180,18 @@ def run(root):
         check(label,expected in latest)
         return latest
     def action(name):
+        offset = serverlog.stat().st_size
         (root/'next').write_text(name)
         (root/'next').rename(root/'test-action')
         time.sleep(1)
-        check('setup '+name,'WING_ACTION '+name in serverlog.read_text(errors='replace'))
+        label = 'setup ' + name
+        if label in checks: label += ' #' + str(len(checks))
+        check(label, 'WING_ACTION ' + name in serverlog.read_bytes()[offset:].decode(errors='replace'))
     try:
         runtime.wait(serverlog,'For help, type "help"',timeout=150,process=server)
+        if movement:
+            from movement import exercise
+            return exercise(root, Client, mouse, cmd, action, state, check, serverlog, movement_warnings)
         for n in ['balance','history']:
             cmd('lp group default permission set bigbangessentials.gems.'+n+' true')
         cmd('gamerule doDaylightCycle false')
