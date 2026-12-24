@@ -1,0 +1,74 @@
+package com.pedrodalben.bigminecraftaddons.wings;
+
+import static org.junit.jupiter.api.Assertions.*;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.Test;
+
+class WingsTest {
+    @Test void stableKeysAndNoClientGrants() {
+        assertEquals(16, Wings.ALL.size());
+        assertEquals(0, Wings.index("basic"));
+        for (int n=1; n<=15; n++) assertEquals(n,Wings.index(String.format(Locale.ROOT,"wing_%02d",n)));
+        assertEquals(16, Wings.ALL.stream().map(Wings::name).distinct().count());
+        assertEquals(-1,Wings.index(null));
+        assertEquals(-1,Wings.index("wing_01 "));
+        int mask = Wings.mask(Set.of("wing_03","wing_15","wing_16","WING_06","basic","vip"));
+        for (int i=-1; i<=33; i++) assertEquals(i==0 || i==3 || i==15, Wings.owned(mask,i));
+        assertEquals(1,Wings.mask(Set.of()));
+    }
+
+    static final UUID OWNER = UUID.randomUUID();
+    public static class Contract {
+        public static int version() { return 1; }
+        public static Set<String> wings(UUID uuid) {
+            if (uuid == null) throw new IllegalStateException("Storage unavailable");
+            return OWNER.equals(uuid) ? Set.of("wing_01", "wing_15", "unknown") : Set.of();
+        }
+    }
+    public static final class Future extends Contract {
+        public static int version() { return 2; }
+    }
+
+    @Test void contractIsVersionedAndDoesNotShareRights() {
+        String api = Contract.class.getName();
+        assertEquals(new GemRights(0x8003, true), GemRights.query(OWNER,api));
+        assertEquals(new GemRights(1, true), GemRights.query(UUID.randomUUID(),api));
+        assertEquals(new GemRights(1, false), GemRights.query(OWNER,Future.class.getName()));
+        assertEquals(new GemRights(1, false), GemRights.query(null,api));
+        assertEquals(new GemRights(1, false), GemRights.query(OWNER,"absent.GemsApi"));
+    }
+
+    @Test void regionRestrictions() {
+        assertTrue(FlightZones.permits(Map.of(),true));
+        assertFalse(FlightZones.permits(Map.of(),false));
+        assertTrue(FlightZones.permits(Map.of("visitor-flight","ALLOW"),false));
+        assertFalse(FlightZones.permits(Map.of("allow-elytra","DENY"),true));
+        assertFalse(FlightZones.permits(Map.of("allow-flight-inside","DENY","allow-elytra","ALLOW"),true));
+        assertFalse(FlightZones.permits(Map.of("allow-elytra","invalid"),true));
+    }
+
+    @Test void eachWingHasItsOwnSilhouetteAndIcon() throws IOException {
+        var textures = Path.of(System.getProperty("expedition.art"),"wings");
+        var silhouettes = new HashSet<String>();
+        for (var wing : Wings.ALL) {
+            var image = ImageIO.read(textures.resolve(wing.id()+".png").toFile());
+            var icon = ImageIO.read(textures.resolve(wing.id()+"_icon.png").toFile());
+            assertEquals(40,image.getWidth());
+            assertEquals(48,image.getHeight());
+            assertEquals(48,icon.getWidth());
+            assertEquals(32,icon.getHeight());
+            StringBuilder shape = new StringBuilder();
+            for (int x=0; x<40; x++) for (int y=0; y<48; y++)
+                shape.append(image.getRGB(x,y)>>>24 == 0 ? ' ' : '#');
+            assertTrue(shape.toString().chars().filter(c -> c=='#').count() > 140);
+            assertTrue(silhouettes.add(shape.toString()),wing.id());
+        }
+    }
+}

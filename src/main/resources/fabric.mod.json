@@ -13,11 +13,12 @@
   "environment": "*",
   "entrypoints": {
     "bigbangdungeon:display_v1": ["com.pedrodalben.bigminecraftaddons.dungeon.DungeonDisplay"],
-    "main": ["com.pedrodalben.bigminecraftaddons.BigMinecraftAddons", "com.pedrodalben.bigminecraftaddons.radar.RadarServer", "com.pedrodalben.bigminecraftaddons.notice.FirstJoinAnnouncements"],
-    "client": ["com.pedrodalben.bigminecraftaddons.client.BigMinecraftAddonsClient", "com.pedrodalben.bigminecraftaddons.client.radar.RadarClient"],
+    "main": ["com.pedrodalben.bigminecraftaddons.wings.WingServer", "com.pedrodalben.bigminecraftaddons.BigMinecraftAddons", "com.pedrodalben.bigminecraftaddons.radar.RadarServer", "com.pedrodalben.bigminecraftaddons.notice.FirstJoinAnnouncements"],
+    "client": ["com.pedrodalben.bigminecraftaddons.client.wings.WingClient", "com.pedrodalben.bigminecraftaddons.client.BigMinecraftAddonsClient", "com.pedrodalben.bigminecraftaddons.client.radar.RadarClient"],
     "journeymap": ["com.pedrodalben.bigminecraftaddons.client.radar.JourneyRadar"]
   },
   "mixins": [
+    "bigminecraftaddons.wings.mixins.json",
     "bigminecraftaddons.mixins.json",
     {
       "config": "bigminecraftaddons.client.mixins.json",

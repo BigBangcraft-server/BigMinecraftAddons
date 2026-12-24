@@ -6,6 +6,10 @@ A missão que dependia de profissões foi retirada. Para concluir Dois Marcos, v
 
 Mod Java de código aberto com extensões para o Cobblemon no Fabric.
 
+## Coleção de asas
+
+Use `/asas` para pré-visualizar, equipar ou desativar as asas. A Andorinha é gratuita. As 15 aparências permanentes usam a loja de gemas do BigBangEssentials. O voo gratuito requer ativação pelo operador e o avanço Idade do Ferro. Veja [catálogo, integração e homologação](docs/asas.md).
+
 ## Radar da Pokédex
 
 O [radar no JourneyMap](docs/radar.md) identifica as espécies já vistas ou obtidas e mostra uma interrogação para as demais. O Addons já inclui as imagens do Maxi. A equipe pode ocultar espécies temporariamente durante caças.

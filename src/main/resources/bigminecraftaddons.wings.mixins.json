@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.pedrodalben.bigminecraftaddons.mixin.wings",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["WingTeleportMixin"],
+  "injectors": {"defaultRequire": 1}
+}

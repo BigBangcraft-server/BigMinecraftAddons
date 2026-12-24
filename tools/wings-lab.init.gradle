@@ -1,0 +1,20 @@
+beforeProject { p ->
+    if (p.projectDir.name == 'BigMinecraftAddons') p.layout.buildDirectory.set(p.file('local/wing-build'))
+}
+afterProject { p ->
+    if (p.projectDir.name != 'BigMinecraftAddons') return
+    p.sourceSets.client.java.srcDir('tools/wings-lab')
+    p.loom.runs.client.runDir('local/wing-sandbox')
+    p.loom.runs.client.vmArg('-Xmx4800m')
+    p.loom.runs.client.vmArg('-XX:ActiveProcessorCount=3')
+    p.loom.runs.client.vmArg('-Dfabric.debug.disableModIds=cobblemonraiddens,asymmetricbattles')
+    p.loom.runs.client.programArgs('--username','WingLab','--width','1160','--height','720')
+    p.tasks.named('processResources').configure {
+        doLast {
+            def f = new File(destinationDir,'fabric.mod.json')
+            def d = new groovy.json.JsonSlurper().parse(f)
+            d.entrypoints.client.add('com.pedrodalben.bigminecraftaddons.client.wings.WingLab')
+            f.text = groovy.json.JsonOutput.toJson(d)
+        }
+    }
+}
