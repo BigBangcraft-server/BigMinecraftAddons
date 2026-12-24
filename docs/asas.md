@@ -86,4 +86,4 @@ No mundo plano descartável, o jogador de sobrevivência com Andorinha, peitoral
 
 Com a tag de bloqueio, a coleta normal de uma esmeralda foi confirmada em até 20 ticks do servidor, dentro da janela de 40. Na mesma prova o cliente e a tentativa direta no servidor não conseguiram iniciar o voo em queda. Remover o bloqueio permitiu planar de novo. Desativar a asa em voo interrompeu o movimento de elytra.
 
-O teste não substitui a homologação com dois clientes reais, o servidor dedicado de compra, as APIs opcionais instaladas e o anticheat da rede. Os testes de contrato verificam a separação de direitos para os 15 visuais sem simular nem lançar uma cobrança real. A decisão sobre venda continua pendente.
+A [homologação no servidor dedicado](asas-homologacao.md) cobre a compra com créditos fictícios, dois clientes simultâneos, um cliente antigo e os módulos de proteção. A decisão de ativar o voo e oferecer os produtos na rede continua pendente.
