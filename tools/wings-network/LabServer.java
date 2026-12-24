@@ -59,8 +59,12 @@ public final class LabServer implements ModInitializer {
         return f.get(object);
     }
 
-    private void apply(MinecraftServer server,class_3222 p,String command) {
+    private void apply(MinecraftServer server,class_3222 p,String command) throws Exception {
         UUID id=p.method_5667();
+        if (command.startsWith("gate_")) {
+            new ActivityChecks(p).test(server,command.substring(5));
+            return;
+        }
         switch(command) {
             case "mark", "unmark", "inspect" -> {
                 String tag = "bma_no_wing_flight";

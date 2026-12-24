@@ -1,5 +1,5 @@
 """Offline-only dedicated acceptance for the compiled Addons/Essentials pair.
-codex-minecraft -- unshare -Urn python3 -B tools/wings-network/run.py ADDONS ESSENTIALS OLD RESULTS
+codex-minecraft -- unshare -Urn python3 -B tools/wings-network/run.py SERVER ESSENTIALS OLD RESULTS [CLIENT] [--activities|--with-gyms|--movement]
 """
 import ctypes, hashlib, json, os, re, select, shutil, socket, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
@@ -14,6 +14,9 @@ import ensaio_gemas_local as shop
 source = Path.home()/'Documentos/ChatGPT/bigbangcraft/cobblemon/servidor-teste/mods'
 movement = sys.argv[-1] == '--movement'
 addons, essentials, old, evidence = [Path(arg).resolve() for arg in sys.argv[1:5]]
+client_addons = Path(sys.argv[5]).resolve() if len(sys.argv)>5 and sys.argv[5].endswith('.jar') else addons
+activities = sys.argv[-1] in ('--activities','--with-gyms')
+with_gyms = sys.argv[-1] == '--with-gyms'
 serverlog = evidence/'server.log'
 shared = [next(source.glob('fabric-api-*.jar')),source/'Cobblemon-fabric-1.8.4+1.21.1.jar',
           source/'owo-lib-0.12.15.4+1.21.jar']
@@ -21,6 +24,21 @@ extra = [essentials, next(source.glob('LuckPerms-Fabric-*.jar')),
          JAVA/'BigBangRegions/build/libs/bigbang-regions-1.2.0.jar',
          JAVA/'BigBangInstances/build/libs/bigbang-instances-1.0.0.jar',
          source/'bigbangeventos-0.4.0-SNAPSHOT.jar']
+if activities:
+    extra[-1]=JAVA/'BigBangEventos/build/libs/bigbangeventos-0.4.1-SNAPSHOT.jar'
+    for project,artifact in [('BigBangDungeon','bigbangdungeon-1.7.4.jar'),
+                             ('BigBangSafari','bigbangsafari-0.1.2.jar'),
+                             ('BigBangCobbleEvents','BigBangCobbleEvents-0.3.3.jar')]:
+        extra.append(JAVA/project/'build/libs'/artifact)
+    if with_gyms:
+        extra.append(source.parents[1]/'correcao-pedestal-20261219/bigbanggyms-0.5.4.jar')
+    extra.append(source/'bigbang_tournaments-fabric-1.1.0.jar')
+    for pattern in ['fabric-language-kotlin','cobblemon-multi-battle','architectury','cloth-config',
+                    'ftb-library','ftb-chunks','ftb-teams','accessories','CobbleDollars','rctmod',
+                    'rctapi','ForgeConfigAPIPort','wild_battle_api','cobblemon_battle_tower',
+                    'asymmetricbattles','geckolib','cobblemonraiddens','mega_showdown']:
+        path, = source.glob(pattern+'-*.jar')
+        shared.append(path)
 processes = []
 checks = {}
 movement_warnings = ('moved wrongly', 'moved too quickly', 'flying is not enabled', 'floating too long')
@@ -44,7 +62,7 @@ def fixture(root,cp):
                 (out/Path(name).name).write_bytes(z.read(name))
     classpath = [runtime.INTERMEDIARY, *cp,*out.glob('*.jar'),*extra]
     subprocess.run(['javac','-proc:none','--release','21','-cp',':'.join(map(str,classpath)),
-                    '-d',str(out),*HERE.glob('Lab*.java')],check=True)
+                    '-d',str(out),*HERE.glob('*.java')],check=True)
     for side,entrypoint in [('Server','main'),('Client','client')]:
         meta = dict(schemaVersion=1,id='wingtest',version='1',environment=side.lower(),
                     entrypoints={entrypoint:['wingtest.Lab'+side]})
@@ -52,6 +70,8 @@ def fixture(root,cp):
             jar.writestr('fabric.mod.json',json.dumps(meta))
             name = 'wingtest/Lab'+side+'.class'
             jar.write(out/name,name)
+            if side=='Server':
+                jar.write(out/'wingtest/ActivityChecks.class','wingtest/ActivityChecks.class')
 
 def start(args,path,log,**kwargs):
     with log.open('a') as out:
@@ -87,7 +107,7 @@ class Client:
         self.path=root/name
         self.path.mkdir(exist_ok=True)
         self.log=evidence/(name+'.log')
-        copy(shared+([old] if legacy else [addons,root/'Client.jar']),self.path/'mods')
+        copy(shared+([old] if legacy else [client_addons,root/'Client.jar']),self.path/'mods')
         (self.path/'options.txt').write_text('version:3955\nlang:pt_br\nguiScale:2\nrenderDistance:2\nmaxFps:22\n'
             'enableVsync:false\nskipMultiplayerWarning:true\nonboardAccessibility:false\ntutorialStep:none\n'
             'pauseOnLostFocus:false\nsoundCategory_master:0.0\ngraphicsMode:0\n')
@@ -100,7 +120,7 @@ class Client:
         os.close(r)
         runtime.PLAYER=name
         args=runtime.client_command(self.path)
-        args[2:4]=['-Xmx2650m','-XX:ActiveProcessorCount=2','-XX:+UseSerialGC']
+        args[2:4]=['-Xmx3450m' if activities else '-Xmx2650m','-XX:ActiveProcessorCount=2','-XX:+UseSerialGC']
         pos=runtime.nlines(serverlog)
         self.proc=start(args,self.path,self.log,env=dict(os.environ,DISPLAY=self.display,
             LP_NUM_THREADS='2',LIBGL_ALWAYS_SOFTWARE='1',ALSOFT_DRIVERS='null'))
@@ -128,6 +148,19 @@ class Client:
         time.sleep(1)
 
 def run(root):
+    if activities:
+        directory=root/'config/bigbangeventos/modules/bigbangcobbleevents'
+        directory.mkdir(parents=True)
+        config=json.loads((JAVA/'BigBangCobbleEvents/examples/laboratorio.json').read_text())
+        config['profiles']['enxame']['points'][0]['y']=130
+        (directory/'events.json').write_text(json.dumps(config))
+        for cfg in (JAVA/'BigBangGyms/examples').glob('cobblemon*.json'):
+            shutil.copyfile(cfg,root/'config'/cfg.name)
+        safari=json.loads((JAVA/'BigBangSafari/src/main/resources/bigbangsafari-default.json').read_text())
+        def pos(x,y,z): return dict(x=x,y=y,z=z)
+        safari['regions'][0]['pads']=[dict(id='teste',dimension='minecraft:overworld',
+            min=pos(32,120,-8), max=pos(48,140,8), entry=pos(40,130,0), encounter=pos(43,130,0))]
+        (root/'config/bigbangsafari.json').write_text(json.dumps(safari))
     server_mods = extra
     if movement:
         # No Regions on the observed backend. Keep it on the fixture's compile path only.
@@ -139,7 +172,7 @@ def run(root):
     copy([addons]+shared+server_mods,root/'mods')
     shutil.copytree(source/'luckperms/libs',root/'mods/luckperms/libs',ignore=shutil.ignore_patterns('*.db'))
     (evidence/'manifest.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n'
-        for p in [addons]+([] if movement else [old])+shared+server_mods))
+        for p in [addons,client_addons]+([] if movement else [old])+shared+server_mods))
     cfg=root/'world/serverconfig/bigbangessentials/config.json'
     cfg.parent.mkdir(parents=True)
     data=json.loads((JAVA/'BigBangEssentials/common/src/main/resources/data/config/bigbangessentials/config.json').read_text())
@@ -165,9 +198,10 @@ def run(root):
         for name in z.namelist():
             if name.startswith(('META-INF/versions/','META-INF/libraries/')) and name.endswith('.jar'):
                 cp.append(z.extract(name,root))
-    server=start(['java','-Xmx2700m','-XX:ActiveProcessorCount=2','-XX:+UseSerialGC','-Duser.home='+str(root),
+    def launch(): return start(['java','-Xmx3750m' if activities else '-Xmx2700m','-XX:ActiveProcessorCount=2','-XX:+UseSerialGC','-Duser.home='+str(root),
                   '-cp',':'.join(cp),'net.fabricmc.loader.impl.launch.knot.KnotServer','nogui'],
                  root,serverlog,stdin=subprocess.PIPE,text=True)
+    server=launch()
     def cmd(line,delay=.55):
         server.stdin.write(line+'\n')
         server.stdin.flush()
@@ -189,6 +223,12 @@ def run(root):
         check(label, 'WING_ACTION ' + name in serverlog.read_bytes()[offset:].decode(errors='replace'))
     try:
         runtime.wait(serverlog,'For help, type "help"',timeout=150,process=server)
+        if activities:
+            from activities import exercise
+            time.sleep(9)
+            if server.poll() is not None or 'Encountered an unexpected exception' in serverlog.read_text():
+                raise RuntimeError('Dedicated activity module failed during startup')
+            return exercise(root, Client, mouse, cmd, action, state, check, serverlog, with_gyms)
         if movement:
             from movement import exercise
             return exercise(root, Client, mouse, cmd, action, state, check, serverlog, movement_warnings)
@@ -223,6 +263,9 @@ def run(root):
         b=Client(root,'AsaLua')
         b.view(1,'null')
         cmd('tp AsaLua 0.5 130 5.5 180 0')
+        b.cmd('/asas equipar wing_01')
+        state('AsaLua','skin=-1 authorized=false','unowned visual denied')
+        b.key('Escape')
         b.cmd('/asas')
         b.snap('free')
         mouse(b.display,640,483)
@@ -267,6 +310,23 @@ def run(root):
             time.sleep(5.3)
             state('AsaSol','skin=1 authorized=true','restore '+name)
             b.view(1,0)
+        cmd('tp AsaLua 0.5 130 5.5 0 0')
+        cmd('item replace entity AsaLua weapon.mainhand with minecraft:firework_rocket 3')
+        b.key('F5')
+        time.sleep(5.4)
+        state('AsaLua','skin=0 authorized=true','free takeoff ready')
+        begin=serverlog.stat().st_size
+        cmd('fill -5 129 4 5 129 9 minecraft:air',.48)
+        mouse(b.display,None,None,0,.18)
+        mouse(b.display,None,None,3,.1)
+        state('AsaLua','skin=0 authorized=true flying=true','free powered flight')
+        b.snap('free-rocket')
+        cmd('data get entity AsaLua SelectedItem')
+        log=serverlog.read_bytes()[begin:].decode()
+        check('free rocket consumed','{count: 2, id: "minecraft:firework_rocket"}' in log)
+        check('free flight clean',not any(x in log.lower() for x in movement_warnings))
+        cmd('tp AsaLua 0.5 130 2.7 180 0')
+        state('AsaLua','flying=false','teleport interrupts free glide')
         b.cmd('/asas desativar')
         a.view(1,'null')
         b.key('Escape')
@@ -282,6 +342,8 @@ def run(root):
         state('AsaSol','skin=1 authorized=false','death cooldown')
         state('AsaSol','health=20.0','respawn alive')
         a.view(1,'null')
+        action('invalid_ground')
+        check('ground displacement rejected','WING_INVALID invalid_ground flying=false rejected=true' in serverlog.read_text())
         cmd('item replace entity AsaSol armor.chest with minecraft:elytra')
         time.sleep(5.5)
         state('AsaSol','skin=1 authorized=false','physical priority')
@@ -291,6 +353,18 @@ def run(root):
         cmd('item replace entity AsaSol weapon.mainhand with minecraft:firework_rocket 3')
         time.sleep(5.5)
         state('AsaSol','authorized=true','armored takeoff ready')
+        cmd('fill -3 97 -3 3 101 3 minecraft:stone')
+        cmd('fill -2 98 -2 2 101 2 minecraft:water')
+        action('mark')
+        state('AsaSol','authorized=false','competition restriction')
+        cmd('fill -5 129 -5 5 129 9 minecraft:air',.45)
+        mouse(a.display,None,None,0,.15)
+        action('forbidden')
+        check('unauthorized start refused','WING_FORBIDDEN falling=true started=false flying=false' in serverlog.read_text())
+        action('unmark')
+        cmd('fill -5 129 -5 5 129 9 minecraft:stone')
+        cmd('tp AsaSol 0.5 130 0.5 0 0',6)
+        state('AsaSol','authorized=true','takeoff after competition')
         start_glide=serverlog.stat().st_size
         cmd('fill -5 129 -5 5 129 9 minecraft:air',.48)
         mouse(a.display,None,None,0,.18)
@@ -304,11 +378,27 @@ def run(root):
         check('distance over 15 blocks',bool(line) and float(line.split('xyz=')[1].split()[0].split(',')[2])>15.5)
         glide=serverlog.read_bytes()[start_glide:].decode(errors='replace').lower()
         check('no glide warnings','flying=true' in glide and not any(x in glide for x in movement_warnings))
-        cmd('tp AsaSol 0.5 -60 0.5 0 0')
+        action('invalid_glide')
+        check('flight displacement rejected','WING_INVALID invalid_glide flying=true rejected=true' in serverlog.read_text())
+        state('AsaSol','flying=false','correction interrupts flight')
+        cmd('tp AsaSol 0.5 100.5 0.5 0 0',1.25)
+        cmd('fill -5 129 -5 5 129 9 minecraft:stone')
+        cmd('tp AsaSol 0.5 130 0.5 0 0')
         state('AsaSol','flying=false','teleport stops glide')
         a.leave()
+        runtime.stop(server,'stop')
+        offset=runtime.nlines(serverlog)
+        server=launch()
+        runtime.wait(serverlog,'For help, type "help"',offset,150,server)
         a=Client(root,'AsaSol')
-        state('AsaSol','skin=1','paid rejoin')
+        state('AsaSol','skin=1 authorized=true','paid after server restart')
+        cmd('gems admin balance AsaSol')
+        cmd('gems admin history AsaSol')
+        log='\n'.join(serverlog.read_text().splitlines()[offset:])
+        check('persist debit once',log.count('DEBIT (✦ 50)')==1 and 'wing_01' in log and 'Total: §f✦ 0' in log)
+        a.cmd('/asas')
+        a.snap('persisted')
+        a.key('Escape')
         a.view(1,'null')
         a.leave()
         c=Client(root,'AsaOld',True)
@@ -320,22 +410,34 @@ def run(root):
         c.cmd('/asas equipar basic')
         state('AsaOld','skin=-1 authorized=false','old direct equip denied')
         cmd('gems admin give AsaOld 50 lab')
+        before=runtime.nlines(c.log)
         c.cmd('/gemas asas')
         c.snap('store')
-        shop.click(c.display,11)
-        time.sleep(1)
-        mouse(c.display,516,260,None)
-        c.snap('requirement')
-        c.key('Escape')
+        check('legacy denied by store','Atualize o Big Minecraft Addons' in '\n'.join(c.log.read_text().splitlines()[before:]))
         cmd('gems admin balance AsaOld')
-        check('legacy keeps credit','Total: §f✦ 50' in serverlog.read_text().split('AsaOld[/127.0.0.1')[-1])
+        cmd('gems admin history AsaOld')
+        legacy=serverlog.read_text().split('AsaOld[/127.0.0.1')[-1]
+        check('legacy keeps credit','Total: §f✦ 50§e | Available: §f✦ 50§e | Reserved: §f✦ 0' in legacy and 'DEBIT' not in legacy)
         c.leave()
         log=serverlog.read_text(errors='replace')
-        check('no movement warnings',not any(x in log.lower() for x in movement_warnings))
-        check('no probe errors','WING_ERROR' not in log)
+        alerts=[]
+        lines=log.splitlines()
+        for i,line in enumerate(lines):
+            if any(x in line.lower() for x in movement_warnings):
+                player=re.search(r'(AsaSol|AsaLua|AsaOld) moved too quickly',line)
+                tp=bool(player and any(x[:10]==line[:10] and 'Teleported '+player[1]+' to ' in x
+                                      for x in lines[max(0,i-10):i]))
+                negative='AsaSol moved too quickly! 256.0,0.0,0.0' in line and any(
+                    'WING_INVALID' in x and 'rejected=true' in x for x in lines[i+1:i+4])
+                alerts.append(dict(line=line,console_tp_same_second=tp,negative_test=negative))
+        (evidence/'alerts.json').write_text(json.dumps(alerts,indent=2))
+        check('no unexplained movement warnings',all(a['console_tp_same_second'] or a['negative_test'] for a in alerts))
+        check('two movement corrections',sum(a['negative_test'] for a in alerts)==2)
+        check('no probe errors','WING_ERROR' not in log and 'Wing flight blocked' not in log)
         check('no crash',server.poll() is None)
     finally:
-        for process in reversed(processes[1:]): runtime.stop(process)
+        for process in reversed(processes[1:]):
+            if process is not server: runtime.stop(process)
         runtime.stop(server,'stop')
 
 if __name__=='__main__':
