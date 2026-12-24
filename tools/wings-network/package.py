@@ -1,5 +1,5 @@
 """Offline packaging against the two pinned, divergent Addons installations.
-Usage: python3 package.py WINGS_JAR SERVER_BASE CLIENT_BASE ESSENTIALS_1613 NEW_DIR
+Usage: python3 package.py WINGS_JAR SERVER_BASE CLIENT_BASE ESSENTIALS_1615 NEW_DIR
 """
 import hashlib
 import json
@@ -16,7 +16,7 @@ MIXIN = "bigminecraftaddons.wings.mixins.json"
 PINS = {
     "server": "5ef69b550b20dec568a3e57f4e939f63fad05666eb7acc419f4852b88096648a",
     "client": "742c8cff08a8965bb13aac21b9b7738ebb5e4a4b1a4eacab15565f58ce449435",
-    "essentials": "b33c623fb832b0aa777c673480af6c08c9f162b06b04f4fb875130bc0e74a28f",
+    "essentials": "1635be34b9306caa0c0a31ca3565df675909a205268cb48a659dc93ca7ba38c3",
 }
 
 def sha(file):

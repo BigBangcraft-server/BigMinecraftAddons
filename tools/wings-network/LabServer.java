@@ -95,6 +95,28 @@ public final class LabServer implements ModInitializer {
                 System.out.println("WING_INVALID " + command + " flying=" + flying
                     + " rejected=" + (Math.abs(p.method_23317() - x) < 0.01));
             }
+            case "journey_profile" -> {
+                // Synthetic licensed survivor, created before registration in a disposable world.
+                // No edits to arena membership, Gyms restrictions, wallet, wing choice or receipt.
+                var missions=Class.forName("com.pedrodalben.bigminecraftaddons.mission.Missions");
+                var type=Class.forName("com.pedrodalben.bigminecraftaddons.mission.MissionState");
+                var progress=Class.forName(type.getName()+"$Progress").getDeclaredConstructor(int.class,boolean.class);
+                progress.setAccessible(true);
+                var constructor=type.getDeclaredConstructor(Map.class,Optional.class);
+                constructor.setAccessible(true);
+                var profile=constructor.newInstance(Map.of("licenca_porto",progress.newInstance(1,true)),Optional.empty());
+                var target=Class.forName("net.fabricmc.fabric.api.attachment.v1.AttachmentTarget");
+                var attachment=Class.forName("net.fabricmc.fabric.api.attachment.v1.AttachmentType");
+                target.getMethod("setAttached",attachment,Object.class).invoke(p,read(missions,null,"PROGRESS"),profile);
+                System.out.println("WING_PROFILE "+missions.getMethod("journeyProgress",class_3222.class).invoke(null,p));
+            }
+            case "arena_status" -> {
+                var arena=Class.forName("com.pedrodalben.bigbangeventos.fabric.arena.EventArena");
+                var permitted=arena.getMethod("allowsCommand",class_3222.class,String.class);
+                System.out.println("WING_ARENA active="+arena.getMethod("inRun",net.minecraft.class_1657.class).invoke(null,p)
+                    +" shop="+permitted.invoke(null,p,"gemas asas")+" exit="+permitted.invoke(null,p,"bingo sair")
+                    +" menu="+(p.field_7512!=p.field_7498)+" world="+p.method_37908().method_27983().method_29177());
+            }
             case "region" -> {
                 var area=new RegionBounds("minecraft:overworld",-32,-64,-32,32,300,150);
                 var region=new Region("wingtest","Wing Test",RegionType.ADMIN_REGION,area,99,null,id,1,1,"ACTIVE");

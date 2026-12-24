@@ -1,5 +1,5 @@
 """Offline-only dedicated acceptance for the compiled Addons/Essentials pair.
-codex-minecraft -- unshare -Urn python3 -B tools/wings-network/run.py SERVER ESSENTIALS OLD RESULTS [CLIENT] [--activities|--with-gyms|--movement|--pvp]
+codex-minecraft -- unshare -Urn python3 -B tools/wings-network/run.py SERVER ESSENTIALS OLD RESULTS [CLIENT] [--activities|--with-gyms|--movement|--pvp|--bingo|--bingo-map]
 """
 import ctypes, hashlib, json, os, re, select, shutil, socket, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
@@ -15,8 +15,9 @@ source = Path.home()/'Documentos/ChatGPT/bigbangcraft/cobblemon/servidor-teste/m
 movement = sys.argv[-1] == '--movement'
 addons, essentials, old, evidence = [Path(arg).resolve() for arg in sys.argv[1:5]]
 client_addons = Path(sys.argv[5]).resolve() if len(sys.argv)>5 and sys.argv[5].endswith('.jar') else addons
-activities = sys.argv[-1] in ('--activities','--with-gyms')
-with_gyms = sys.argv[-1] == '--with-gyms'
+bingo = sys.argv[-1] in ('--bingo','--bingo-map')
+activities = bingo or sys.argv[-1] in ('--activities','--with-gyms')
+with_gyms = bingo or sys.argv[-1] == '--with-gyms'
 serverlog = evidence/'server.log'
 shared = [next(source.glob('fabric-api-*.jar')),source/'Cobblemon-fabric-1.8.4+1.21.1.jar',
           source/'owo-lib-0.12.15.4+1.21.jar']
@@ -39,6 +40,9 @@ if activities:
                     'asymmetricbattles','geckolib','cobblemonraiddens','mega_showdown']:
         path, = source.glob(pattern+'-*.jar')
         shared.append(path)
+if bingo:
+    from bingo import expand_mods
+    expand_mods(JAVA,source,shared,extra,addons,evidence)
 processes = []
 checks = {}
 movement_warnings = ('moved wrongly', 'moved too quickly', 'flying is not enabled', 'floating too long')
@@ -120,7 +124,7 @@ class Client:
         os.close(r)
         runtime.PLAYER=name
         args=runtime.client_command(self.path)
-        args[2:4]=['-Xmx3450m' if activities else '-Xmx2650m','-XX:ActiveProcessorCount=2','-XX:+UseSerialGC']
+        args[2:4]=['-Xmx4100m' if bingo else '-Xmx3450m' if activities else '-Xmx2650m','-XX:ActiveProcessorCount=2','-XX:+UseSerialGC']
         pos=runtime.nlines(serverlog)
         self.proc=start(args,self.path,self.log,env=dict(os.environ,DISPLAY=self.display,
             LP_NUM_THREADS='2',LIBGL_ALWAYS_SOFTWARE='1',ALSOFT_DRIVERS='null'))
@@ -132,7 +136,34 @@ class Client:
         ImageGrab.grab(xdisplay=self.display).save(evidence/(self.name+'-'+label+'.png'))
         print(self.name,label,flush=True)
     def cmd(self,text):
-        runtime.client_input(self.display,text=text)
+        if '_' not in text:
+            runtime.client_input(self.display,text=text)
+        else:
+            # The shared helper presses the bare minus key for US-layout underscore.
+            runtime.client_input(self.display,key='t')
+            time.sleep(.25)
+            x=ctypes.CDLL('libX11.so.6')
+            xt=ctypes.CDLL('libXtst.so.6')
+            x.XOpenDisplay.restype=ctypes.c_void_p
+            d=ctypes.c_void_p(x.XOpenDisplay(self.display.encode()))
+            if not d: raise RuntimeError('display')
+            try:
+                def send(key,down):
+                    code=x.XKeysymToKeycode(d,key)
+                    if not code: raise RuntimeError('unmapped key')
+                    xt.XTestFakeKeyEvent(d,code,down,0)
+                    x.XSync(d,0)
+                for ch in text:
+                    if ch=='_': send(0xffe1,1)
+                    send(ord(ch),1)
+                    send(ord(ch),0)
+                    if ch=='_': send(0xffe1,0)
+                    time.sleep(.03)
+                if self.name=='AsaSol': self.snap('typed')
+                send(0xff0d,1)
+                send(0xff0d,0)
+            finally:
+                x.XCloseDisplay(d)
         time.sleep(1)
     def key(self,key):
         runtime.client_input(self.display,key=key)
@@ -189,6 +220,9 @@ def run(root):
             'level-type=minecraft:flat\ngenerate-structures=false\nallow-flight=true\npvp=false\n'
             'gamemode=survival\nmax-tick-time=120000\nspawn-protection=0\n')
         shutil.copyfile(properties,evidence/'lab.properties')
+    if bingo:
+        from bingo import configure
+        configure(root,source,evidence,essentials)
     args=runtime.client_command(root)
     cp=args[args.index('-cp')+1].split(':')
     fixture(root,cp)
@@ -198,9 +232,12 @@ def run(root):
         for name in z.namelist():
             if name.startswith(('META-INF/versions/','META-INF/libraries/')) and name.endswith('.jar'):
                 cp.append(z.extract(name,root))
-    def launch(): return start(['java','-Xmx3750m' if activities else '-Xmx2700m','-XX:ActiveProcessorCount=2','-XX:+UseSerialGC','-Duser.home='+str(root),
+    def launch(): return start(['java','-Xmx4150m' if bingo else '-Xmx3750m' if activities else '-Xmx2700m','-XX:ActiveProcessorCount=2','-XX:+UseSerialGC','-Duser.home='+str(root),
                   '-cp',':'.join(cp),'net.fabricmc.loader.impl.launch.knot.KnotServer','nogui'],
                  root,serverlog,stdin=subprocess.PIPE,text=True)
+    if sys.argv[-1]=='--bingo-map':
+        from bingo import make_map
+        make_map(root,cp,shared[:2]+[p for p in extra if 'bigbangeventos-' in p.name],runtime,evidence)
     server=launch()
     def cmd(line,delay=.55):
         server.stdin.write(line+'\n')
@@ -228,6 +265,9 @@ def run(root):
             time.sleep(9)
             if server.poll() is not None or 'Encountered an unexpected exception' in serverlog.read_text():
                 raise RuntimeError('Dedicated activity module failed during startup')
+            if bingo:
+                from bingo import round_trip
+                return round_trip(root, Client, mouse, cmd, action, state, check, serverlog, shop, checks)
             return exercise(root, Client, mouse, cmd, action, state, check, serverlog, with_gyms)
         if movement:
             from movement import exercise
