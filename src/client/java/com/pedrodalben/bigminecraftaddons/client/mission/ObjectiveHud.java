@@ -120,6 +120,8 @@ public final class ObjectiveHud {
         });
     }
 
+    public static boolean reservePortoMap() { return minimapVisible.getAsBoolean(); }
+
     public static void setMinimapVisibility(BooleanSupplier visible) {
         minimapVisible = visible;
     }
