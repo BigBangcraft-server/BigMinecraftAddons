@@ -70,6 +70,7 @@ public final class ObjectiveHud {
     private ObjectiveHud() {}
 
     public static void init() {
+        NativeSidebar.register();
         HudRenderCallback.EVENT.register((graphics, counter) ->
                 ServerScoreboard.render(Minecraft.getInstance(), graphics, settings, displayed, progress, entries,
                         minimapVisible));
@@ -127,12 +128,14 @@ public final class ObjectiveHud {
         if (client.player == null || client.level == null) return;
         if (client.level != world) {
             world = client.level;
+            NativeSidebar.reset();
             resetRoute();
             MissionClient.refreshWorld();
         }
         if (file == null) load(client);
         MissionClient.watchHud(settings.visible());
         MissionClient.tick();
+        NativeSidebar.update(client, settings);
 
         var board = MissionClient.board();
         if (board != null && board.revision() == 0) board = null;

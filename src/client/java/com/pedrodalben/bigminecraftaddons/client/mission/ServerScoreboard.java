@@ -97,13 +97,18 @@ final class ServerScoreboard {
             }
         }
 
+        // Keep local mission pins and navigation when Essentials owns the statistics.
+        if (NativeSidebar.managed(client)) {
+            if (pins.isEmpty()) return;
+            rows.clear();
+        }
         int screenHeight = graphics.guiHeight();
         int halfWidth = graphics.guiWidth() / 2;
         int left = MARGIN;
         int width = Math.min(settings.width(), halfWidth - MARGIN - left);
         if (width < 96 || screenHeight <= 36) return;
         var layout = measure(font, pins, width, screenHeight, rows.size());
-        boolean right = settings.corner().endsWith("right") && client.player.level().getScoreboard()
+        boolean right = !rows.isEmpty() && settings.corner().endsWith("right") && client.player.level().getScoreboard()
                 .getDisplayObjective(DisplaySlot.SIDEBAR) == null;
         boolean reserveMinimap = settings.corner().equals("middle_right") && minimapVisible.getAsBoolean();
         // The modpack's upper-right map needs space for its labels below the frame.
@@ -166,7 +171,7 @@ final class ServerScoreboard {
 
     private static Layout measure(Font font, List<MissionPackets.Entry> pins, int width, int screenHeight, int rowCount) {
         var missions = new ArrayList<PinnedMission>(pins.size());
-        int fixedHeight = STATS_TOP;
+        int fixedHeight = rowCount == 0 ? 0 : STATS_TOP;
         if (!pins.isEmpty()) fixedHeight += PIN_GAP + PIN_HEADING;
         for (var entry : pins) {
             String count = entry.progress() + "/" + entry.goal();
@@ -179,17 +184,18 @@ final class ServerScoreboard {
             fixedHeight += pin.height();
         }
         // Keep pinned titles intact. Drop secondary statistics before scaling on short windows.
-        int visibleRows = Math.clamp((screenHeight - 56 - fixedHeight) / ROW, 1, rowCount);
+        int visibleRows = Math.clamp((screenHeight - 56 - fixedHeight) / ROW, Math.min(1, rowCount), rowCount);
         return new Layout(fixedHeight + visibleRows * ROW, visibleRows, missions);
     }
 
     private static void drawContents(GuiGraphics graphics, Font font, String server, String subtitle,
                                      List<Info> rows, Layout layout, int width, int trackColor) {
-        var title = Component.literal(fit(font, server, width - 8)).withStyle(ChatFormatting.BOLD);
-        graphics.drawString(font, title, 0, 0, GOLD, true);
-        graphics.drawString(font, fit(font, subtitle, width), 0, ROW, MUTED, true);
-
-        int lineY = STATS_TOP;
+        if (!rows.isEmpty()) {
+            var title = Component.literal(fit(font, server, width - 8)).withStyle(ChatFormatting.BOLD);
+            graphics.drawString(font, title, 0, 0, GOLD, true);
+            graphics.drawString(font, fit(font, subtitle, width), 0, ROW, MUTED, true);
+        }
+        int lineY = rows.isEmpty() ? 0 : STATS_TOP;
         for (var row : rows.subList(0, layout.visibleRows())) {
             String value = fit(font, row.value(), width / 2);
             int valueWidth = font.width(value);
