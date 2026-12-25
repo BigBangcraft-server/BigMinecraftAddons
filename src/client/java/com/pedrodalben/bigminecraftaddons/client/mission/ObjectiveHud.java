@@ -147,6 +147,7 @@ public final class ObjectiveHud {
             if (displayed == null) {
                 progress = null;
                 entries = List.of();
+                NativeSidebar.pins(null, entries, null);
                 target = null;
                 MissionClient.selectTrail(null);
                 MissionTrail.reset();
@@ -158,6 +159,7 @@ public final class ObjectiveHud {
             else refreshEntries();
         }
         var selection = settings.visible() && !ExpeditionHud.active() ? target : null;
+        NativeSidebar.pins(displayed, entries, target);
         MissionClient.selectTrail(selection);
         MissionTrail.tick(client, selection);
         if (describeRoute && displayed!=null && (!MissionClient.serverTrail() || selection == null

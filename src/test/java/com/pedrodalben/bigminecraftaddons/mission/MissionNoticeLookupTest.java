@@ -18,6 +18,20 @@ class MissionNoticeLookupTest {
                 "extras", hint, List.of(), 0);
     }
 
+    @Test void pinsUseOwnSnapshotUntilClaimOrRollover() {
+        var m = mission("fish", "Pesque");
+        var catalog = new MissionCatalog(new MissionConfig(ZoneId.of("UTC"), LocalTime.MIDNIGHT, List.of(m), List.of()));
+        var pending = new MissionState.Progress(1, false);
+        var state = new MissionState(Map.of("fish", pending), Optional.of(
+                new MissionState.DailyBoard(42, List.of(m), Map.of("fish", pending))));
+        assertEquals(pending, MissionNoticeLookup.pin(catalog,state,"fixed/fish",42).orElseThrow().progress());
+        assertEquals(pending, MissionNoticeLookup.pin(catalog,state,"42/fish",42).orElseThrow().progress());
+        assertTrue(MissionNoticeLookup.pin(catalog,state,"42/fish",43).isEmpty());
+        assertTrue(MissionNoticeLookup.pin(catalog,state,"fixed/not_found",42).isEmpty());
+        var claimed = new MissionState(Map.of("fish", new MissionState.Progress(1,true)), Optional.empty());
+        assertTrue(MissionNoticeLookup.pin(catalog,claimed,"fixed/fish",42).isEmpty());
+    }
+
     @Test void onlyPendingNoticesPointToTheCorrectButton() {
         var pending = new MissionState.Progress(1, false);
         var daily = new MissionNoticeLookup.Result(mission("dia_treino_1", ""), true, true, false, pending);

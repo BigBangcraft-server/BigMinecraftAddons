@@ -872,6 +872,23 @@ public final class Missions {
         return JourneyBridge.profile(player);
     }
 
+    /** Read-only, recipient-scoped lookup for the optional server sidebar. Never creates a daily board. */
+    public static List<String> sidebarObjective(ServerPlayer player, String key) {
+        var service = missionService(player);
+        if (service == null || service.catalog == null || !service.server.isSameThread()) return List.of();
+        var state = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        return MissionNoticeLookup.pin(service.catalog, state, key, service.cycleAt(Instant.now()).day())
+                .map(result -> {
+                    var mission = result.mission();
+                    int goal = mission.objective().count();
+                    int current = Math.min(goal, result.progress().count());
+                    String hint = current >= goal ? MissionGuidance.claim(mission.id(), result.daily())
+                            : mission.hint().isBlank() ? objectiveDescription(mission)
+                            : MissionGuidance.hint(mission.id(), result.daily(), mission.hint());
+                    return List.of(mission.title(), current + "/" + goal, JourneyRewards.orient(player, hint));
+                }).orElse(List.of());
+    }
+
     public record NoticeDetail(String description, String status, boolean visit, boolean daily) {}
 
     /** Looks up the recipient's own progress without assigning a new daily board. */

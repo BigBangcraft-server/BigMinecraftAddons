@@ -6,6 +6,12 @@ import java.util.Optional;
 final class MissionNoticeLookup {
     record Result(MissionDefinition mission, boolean daily, boolean sameCycle, boolean currentCatalog, MissionState.Progress progress) {}
 
+    static Optional<Result> pin(MissionCatalog catalog, MissionState state, String key, long day) {
+        return find(catalog, state, key, day).filter(r -> r.sameCycle() && !r.currentCatalog()
+                && !r.progress().claimed() && r.mission().reward().count() > 0
+                && (r.daily() || catalog.unlocked(state, r.mission())));
+    }
+
     static String status(Result result) {
         var mission = result.mission();
         boolean visit = !result.daily() && PortoJourney.visit(mission.id());

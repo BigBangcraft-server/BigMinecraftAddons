@@ -99,7 +99,7 @@ final class ServerScoreboard {
 
         // Keep local mission pins and navigation when Essentials owns the statistics.
         if (NativeSidebar.managed(client)) {
-            if (pins.isEmpty()) return;
+            if (pins.isEmpty() || client.level.getScoreboard().getObjective("bbe_pins") != null) return;
             rows.clear();
         }
         int screenHeight = graphics.guiHeight();
