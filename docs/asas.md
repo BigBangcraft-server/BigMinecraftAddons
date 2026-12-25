@@ -1,5 +1,7 @@
 # Coleção de asas
 
+> **BigMonCraft 1.0.13 em preparação** • Consulte a [integração Porto](porto-1.0.13.md). Para esse pacote, use as variantes separadas de cliente e servidor. O build genérico não inclui todas as integrações das bases instaladas.
+
 Fabric 1.21.1 com Java 21 e Cobblemon 1.8.4. Candidato local [0.8.16+asas.1](asas-entrega.md) com [manifesto e reversão](asas-instalacao.md). Voo desligado por padrão. Sem ativação na rede.
 
 `/asas` abre a coleção. Clique no desenho e escolha **Costas**, **Frente** ou **Voo** para testar o visual com a própria skin. **Equipar** troca o único par ativo quando o jogador está no chão. **Desativar** remove a seleção. A asa básica Andorinha é gratuita. Um visual bloqueado abre a vitrine `/gemas asas` se a integração estiver disponível. Após a compra, reabra `/asas`. A compra é permanente, sem desgaste, expiração, entrega de item ou ocupação de slot.

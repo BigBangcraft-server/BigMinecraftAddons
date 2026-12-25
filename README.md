@@ -1,5 +1,7 @@
 # Big Minecraft Addons
 
+> **BigMonCraft 1.0.13 em preparação** • Consulte a [integração Porto](docs/porto-1.0.13.md). Para esse pacote, use as variantes separadas de cliente e servidor. O build genérico não inclui todas as integrações das bases instaladas.
+
 No BigMonCraft, abra **B → VIPs** ou use `/vips` para ver os planos, conferir as prévias, retirar kits e consultar suas compras. A [Central VIP](docs/menus-servicos.md#central-vip) recebe do servidor o conteúdo de cada tela.
 
 A missão que dependia de profissões foi retirada. Para concluir Dois Marcos, visite a Serra e registre 20 capturas. Os contratos das expedições continuam independentes. Atualize o JAR do cliente e do servidor em conjunto e revise missões personalizadas já instaladas.

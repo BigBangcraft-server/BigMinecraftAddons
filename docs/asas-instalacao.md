@@ -1,5 +1,7 @@
 # Asas • candidato local de 24/12/2026
 
+> **BigMonCraft 1.0.13 em preparação** • Consulte a [integração Porto](porto-1.0.13.md). Para esse pacote, use as variantes separadas de cliente e servidor. O build genérico não inclui todas as integrações das bases instaladas.
+
 **Somente homologação.** Sem autorização para instalar, publicar, reiniciar a rede, vender ou ativar o voo. Proposta para uma próxima versão pública do BigMonCraft, **1.0.13**, sujeita a reserva do número e revisão do pacote completo. Mod Fabric 1.21.1 com Java 21 e Cobblemon 1.8.4. O cliente e o servidor trazem Addons **0.8.16+asas.1**. Os arquivos de cada lado são diferentes.
 
 ## Conferência e composição

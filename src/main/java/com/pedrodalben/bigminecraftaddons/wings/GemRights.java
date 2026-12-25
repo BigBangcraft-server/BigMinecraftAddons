@@ -23,10 +23,19 @@ record GemRights(int mask, boolean available) {
             Class<?> api = Class.forName(contract);
             if (!Integer.valueOf(1).equals(api.getMethod("version").invoke(null))) return CompletableFuture.completedFuture(OFFLINE);
             var rights = (CompletableFuture<?>) api.getMethod("wingsAsync", UUID.class).invoke(null, player);
-            return rights.thenApply(value -> new GemRights(Wings.mask((Set<?>) value), true))
+            return rights.thenApply(value -> new GemRights(Wings.mask((Set<?>) value), salesEnabled(api)))
                     .orTimeout(5, TimeUnit.SECONDS).exceptionally(GemRights::failure);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
             return CompletableFuture.completedFuture(failure(error));
+        }
+    }
+
+    // An older contract may expose receipts but cannot confirm an open storefront.
+    private static boolean salesEnabled(Class<?> api) {
+        try {
+            return Boolean.TRUE.equals(api.getMethod("salesEnabled").invoke(null));
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException unavailable) {
+            return false;
         }
     }
 

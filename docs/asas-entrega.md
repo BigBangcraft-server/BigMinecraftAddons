@@ -1,5 +1,7 @@
 # Resultado consolidado das asas com Essentials 1615
 
+> **BigMonCraft 1.0.13 em preparação** • Consulte a [integração Porto](porto-1.0.13.md). Para esse pacote, use as variantes separadas de cliente e servidor. O build genérico não inclui todas as integrações das bases instaladas.
+
 24/12/2026 • **GO local para a combinação 1615 e a partida em mapa preparado. NO-GO para produção e venda**. A geração do terreno e a partida com mapa preparado são cenários distintos. Ver [instalação e reversão](asas-instalacao.md) e `manifest.json` no pacote. A única combinação candidata desta entrega é o par Addons 0.8.16+asas.1 com BigBangEssentials 1615. Os builds 1612 e 1613 permanecem descartados.
 
 ## Versões e escopo

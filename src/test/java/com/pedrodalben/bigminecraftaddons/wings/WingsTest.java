@@ -13,6 +13,24 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 class WingsTest {
+    private static final class Legacy { private static Object events; }
+    private static final class Modular {
+        private final Object events = new Object();
+        private final java.util.List<Object> modules = java.util.List.of(events);
+    }
+
+    @Test void eventLayoutsAreExplicitAndNeverAssumeNoEvent() throws Exception {
+        var legacy = new Legacy();
+        var modular = new Modular();
+        String name = Object.class.getName();
+        assertSame(legacy, ActivityGates.resolveWorldModule(legacy, "0.1.0", name));
+        assertSame(modular.events, ActivityGates.resolveWorldModule(modular, "0.3.3", name));
+        assertThrows(NoSuchFieldException.class, () -> ActivityGates.resolveWorldModule(legacy, "future", name));
+        assertThrows(NoSuchFieldException.class, () -> ActivityGates.resolveWorldModule(modular, "0.1.0", name));
+        assertThrows(java.util.NoSuchElementException.class,
+            () -> ActivityGates.resolveWorldModule(modular, "0.3.3", "invalid"));
+    }
+
     @Test void integrationsMustExplicitlyReportNoRestriction() {
         assertFalse(ActivityGates.denied(Boolean.FALSE));
         assertTrue(ActivityGates.denied(Boolean.TRUE));
@@ -34,6 +52,7 @@ class WingsTest {
 
     static final UUID OWNER = UUID.randomUUID();
     public static class Contract {
+        public static boolean salesEnabled() { return true; }
         public static int version() { return 1; }
         public static CompletableFuture<Set<String>> wingsAsync(UUID uuid) {
             if (uuid == null) return CompletableFuture.failedFuture(new IllegalStateException("Storage unavailable"));
@@ -42,6 +61,14 @@ class WingsTest {
     }
     public static final class Future extends Contract {
         public static int version() { return 2; }
+    }
+
+    public static final class Closed extends Contract {
+        public static boolean salesEnabled() { return false; }
+    }
+
+    @Test void closingShopPreservesOwnedSkins() {
+        assertEquals(new GemRights(0x8003, false), GemRights.query(OWNER, Closed.class.getName()).join());
     }
 
     public static final class Slow extends Contract {

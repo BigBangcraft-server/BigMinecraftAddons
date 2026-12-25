@@ -126,6 +126,20 @@ final class ActivityGates {
         return result;
     }
 
+    // The 0.1.0 backend keeps a static WorldEvents service on its main entrypoint.
+    // Do not fall back to that layout for unknown releases or an empty module list.
+    static Object resolveWorldModule(Object mod, String version, String expected)
+            throws ReflectiveOperationException {
+        if ("0.1.0".equals(version)) {
+            if (!java.lang.reflect.Modifier.isStatic(field(mod.getClass(), "events").getModifiers()))
+                throw new NoSuchFieldException("Expected static WorldEvents on 0.1.0");
+            return mod;
+        }
+        var modules = (List<?>) field(mod.getClass(), "modules").get(mod);
+        return modules.stream().filter(m -> m.getClass().getName().equals(expected))
+                .findFirst().orElseThrow();
+    }
+
     // BigBangCobbleEvents uses its own journal outside BigBangEventos. It currently exposes
     // no public read API. Resolve the exact schema or deny. Never edit the journal.
     private static Gate worldEvent(FabricLoader loader) throws ReflectiveOperationException {
@@ -133,9 +147,9 @@ final class ActivityGates {
         var mod = loader.getEntrypointContainers("main", ModInitializer.class).stream()
                 .filter(e -> e.getProvider().getMetadata().getId().equals("bigbangcobbleevents"))
                 .findFirst().orElseThrow().getEntrypoint();
-        var modules = (List<?>) field(mod.getClass(), "modules").get(mod);
-        var module = modules.stream().filter(m -> m.getClass().getName().equals(base + "WorldModule"))
-                .findFirst().orElseThrow();
+        var version = loader.getModContainer("bigbangcobbleevents").orElseThrow()
+                .getMetadata().getVersion().getFriendlyString();
+        Object module = resolveWorldModule(mod, version, base + "WorldModule");
         var events = field(module.getClass(), "events");
         var service = events.getType();
         var faulted = field(service, "faulted");
