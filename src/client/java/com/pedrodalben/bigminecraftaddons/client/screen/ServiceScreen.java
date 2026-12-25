@@ -707,7 +707,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     private final class Card extends ButtonComponent {
         private int cardAccent = accent;
         private final int slot;
-        private final boolean primary, secondary, highlight, inspectable, listing, category;
+        private final boolean primary, secondary, highlight, inspectable, listing, choice;
         private final List<String> lines;
         private final String caption;
         private final long deadline;
@@ -724,8 +724,8 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             primary = allows(slot, 0) || privateView != null && privateView.links.containsKey(slot);
             secondary = allows(slot, 1);
             String kind = role(slot);
-            boolean choice = kind.equals("sale_checked") || kind.equals("sale_unchecked");
-            category = kind.equals("category");
+            choice = kind.equals("sale_checked") || kind.equals("sale_unchecked");
+            boolean category = kind.equals("category");
             this.highlight = highlight || kind.equals("sale_checked") || Boolean.TRUE.equals(item(slot).get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE))
                     && !item(slot).getItem().components().has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
             textWidth = width - 51;
@@ -793,7 +793,8 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             int x = getX(), y = getY(), right = x + getWidth(), h = getHeight();
             var palette = theme.colors;
             boolean over = active && isHoveredOrFocused();
-            int fill = highlight ? (over ? palette.emphasizedHover() : palette.emphasizedButton())
+            int fill = choice && highlight ? (over ? palette.buttonHover() : palette.button())
+                    : highlight ? (over ? palette.emphasizedHover() : palette.emphasizedButton())
                     : over ? palette.buttonHover() : primary ? palette.card() : palette.emptySlot();
             context.fill(x, y, right, y + h, fill);
             context.renderOutline(x, y, getWidth(), h, over || highlight ? cardAccent : palette.border());
@@ -836,15 +837,13 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
                 }
                 context.drawString(font, countdown, x + 31, top + 11, accent, false);
             }
-            if (category)
-                context.drawString(font, ">", right - 14, center - 4, accent, false);
             if (inspectable) {
                 context.fill(right - 17, center - 8, right - 3, center + 8, palette.track());
                 context.drawString(font, "+", right - 13, center - 4, accent, false);
                 if (mouseX >= right - 19 && mouseX < right && mouseY >= y && mouseY < y + h) {
                     context.renderTooltip(font, Component.literal("Ver informações"), mouseX, mouseY);
                 }
-            } else if (primary) {
+            } else if (primary && !choice) {
                 context.drawString(font, "›", right - 12, center - 4, accent, false);
             }
         }
