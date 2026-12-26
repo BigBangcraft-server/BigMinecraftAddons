@@ -4,6 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.pedrodalben.bigminecraftaddons.effects.Effect;
 import com.pedrodalben.bigminecraftaddons.effects.EffectFrame;
+import com.pedrodalben.bigminecraftaddons.effects.ObservedEffect;
+import net.minecraft.world.entity.player.Player;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
@@ -23,6 +28,16 @@ public final class EffectClient implements ClientModInitializer {
     private record Spark(Effect effect, Vec3 origin, int start, int seed) {}
     private final List<Spark> live = new ArrayList<>(16);
     private ClientLevel world;
+    private UUID observed;
+
+    private Player actor(Minecraft mc) {
+        if (observed == null) return mc.player;
+        if (mc.level == null || mc.player == null) return null;
+        var p = mc.level.getPlayerByUUID(observed);
+        if (p == null || p == mc.player || p.isRemoved() || !p.isAlive() || p.isInvisible()
+                || p.isSpectator() || p.distanceToSqr(mc.player) > 100) return null;
+        return p;
+    }
     private Vec3 last;
     private Effect aura, trail;
     private int time, expiry, sequence, nextPulse;
@@ -31,7 +46,27 @@ public final class EffectClient implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(EffectFrame.TYPE, (frame, ctx) -> receive(ctx.client(), frame));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset(null));
+        // Two nearby emitters maximum, both subject to the same visibility and particle preferences.
+        Map<UUID, EffectClient> peers = new HashMap<>();
+        ClientPlayNetworking.registerGlobalReceiver(ObservedEffect.TYPE, (event, ctx) -> {
+            if (event.visual().pulse().equals("clear")) {
+                peers.remove(event.owner());
+                return;
+            }
+            if (limit(ctx.client()) == 0 || peers.size() >= 2 && !peers.containsKey(event.owner())) return;
+            var peer = peers.computeIfAbsent(event.owner(), id -> new EffectClient());
+            peer.observed = event.owner();
+            peer.receive(ctx.client(), event.visual());
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            peers.clear();
+            reset(null);
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> peers.values().removeIf(peer -> {
+            peer.tick(mc);
+            return peer.expiry == 0;
+        }));
+        WorldRenderEvents.AFTER_ENTITIES.register(ctx -> peers.values().forEach(peer -> peer.render(ctx)));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         WorldRenderEvents.AFTER_ENTITIES.register(this::render);
     }
@@ -57,7 +92,8 @@ public final class EffectClient implements ClientModInitializer {
     private void receive(Minecraft mc, EffectFrame frame) {
         if (world != mc.level) reset(mc.level);
         int cap = limit(mc);
-        if (world == null || cap == 0 || !world.dimension().location().equals(frame.world())) return;
+        Player source = actor(mc);
+        if (source == null || world == null || cap == 0 || !world.dimension().location().equals(frame.world())) return;
         Effect a = Effect.lookup(frame.aura()), t = Effect.lookup(frame.trail());
         aura = a != null && a.slot == Effect.Slot.AURA ? a : null;
         trail = t != null && t.slot == Effect.Slot.TRAIL ? t : null;
@@ -69,7 +105,7 @@ public final class EffectClient implements ClientModInitializer {
                 && time >= nextPulse) {
             nextPulse = time + 15;
             for (int i = 0; i < (cap == 5 ? 3 : 8) && live.size() < cap; i++)
-                live.add(new Spark(pulse, mc.player.position(), time, i));
+                live.add(new Spark(pulse, source.position(), time, i));
         }
         if (frame.pulse().equals("clear")) reset(world);
     }
@@ -77,11 +113,12 @@ public final class EffectClient implements ClientModInitializer {
     private void tick(Minecraft mc) {
         time++;
         int cap = limit(mc);
-        if (world != mc.level || cap == 0 || time >= expiry) {
+        Player source = actor(mc);
+        if (source == null || world != mc.level || cap == 0 || time >= expiry) {
             reset(mc.level);
             return;
         }
-        Vec3 pos = mc.player.position();
+        Vec3 pos = source.position();
         live.removeIf(s -> time - s.start >= 18 || s.origin.distanceToSqr(pos) > 16);
         while (live.size() > cap) live.removeFirst();
         int period = cap == 5 ? 10 : 5;
@@ -89,7 +126,7 @@ public final class EffectClient implements ClientModInitializer {
             live.add(new Spark(aura, pos, time, sequence++));
         if (trail != null && last != null && time % period == 2 && live.size() < cap) {
             double d = last.distanceToSqr(pos);
-            if (d > .0025 && d < 1 && mc.player.onGround())
+            if (d > .0025 && d < 1 && source.onGround())
                 live.add(new Spark(trail, last, time, sequence++));
         }
         last = pos;
@@ -98,10 +135,12 @@ public final class EffectClient implements ClientModInitializer {
     private void render(WorldRenderContext ctx) {
         Minecraft mc = Minecraft.getInstance();
         if (live.isEmpty() || world != mc.level || limit(mc) == 0 || ctx.consumers() == null) return;
+        Player source = actor(mc);
+        if (source == null) return;
         PoseStack stack = ctx.matrixStack();
         float delta = ctx.tickCounter().getGameTimeDeltaPartialTick(false);
         for (Spark s : live) {
-            Vec3 anchor = s.effect.slot == Effect.Slot.AURA ? mc.player.getPosition(delta) : s.origin;
+            Vec3 anchor = s.effect.slot == Effect.Slot.AURA ? source.getPosition(delta) : s.origin;
             Effect.Mote m = s.effect.pose(s.seed, (time - s.start + delta) / 18.0);
             Vec3 v = anchor.add(m.x(), m.y(), m.z()).subtract(ctx.camera().getPosition());
             if (v.lengthSqr() < .72 || v.lengthSqr() > 100) continue;

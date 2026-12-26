@@ -34,4 +34,20 @@ final class FittingRoomTest {
         assertEquals(Map.of("effects_aura","effects_brasa"), room.worn());
         assertThrows(UnsupportedOperationException.class, () -> room.worn().clear());
     }
+
+    @Test void savedPreferencesRequireCurrentReceiptsOnEveryRestore() {
+        var saved = Map.of("head", "head_rally", "mochila", "mochila_raio");
+        var verified = FittingRoom.refresh(SLOTS, Set.of("head_rally"), saved, "");
+        assertEquals(Map.of("head", "head_rally"), verified.worn());
+        assertTrue(FittingRoom.refresh(SLOTS, Set.of(), saved, "").worn().isEmpty());
+        assertTrue(FittingRoom.refresh(SLOTS, SLOTS.keySet(), Map.of(), "").worn().isEmpty());
+    }
+
+    @Test void previewDoesNotChangePublicAppearanceOrExposeOtherSlots() {
+        var id = java.util.UUID.randomUUID();
+        var before = Map.of("head", "head_gala", "effects_aura", "effects_brasa");
+        var room = FittingRoom.refresh(SLOTS, Set.copyOf(before.values()), before, "mochila_raio");
+        assertEquals(new AppearanceFrame(id, "head_gala", ""), AppearanceFrame.from(id, room.worn()));
+        assertEquals(AppearanceFrame.from(id, before), AppearanceFrame.from(id, room.worn()));
+    }
 }

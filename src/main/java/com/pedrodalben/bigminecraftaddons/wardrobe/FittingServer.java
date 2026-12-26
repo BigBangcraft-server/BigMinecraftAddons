@@ -1,6 +1,12 @@
 package com.pedrodalben.bigminecraftaddons.wardrobe;
 
 import com.cobblemon.mod.common.battles.BattleRegistry;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.Event;
+import net.minecraft.resources.ResourceLocation;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.pedrodalben.bigminecraftaddons.effects.EffectServer;
 import java.util.HashMap;
@@ -17,6 +23,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class FittingServer implements ModInitializer {
+    // Persist preferences only. A saved ID can never grant ownership.
+    private static final AttachmentType<Map<String, String>> CHOICE = AttachmentRegistry.create(
+        ResourceLocation.fromNamespaceAndPath("bigminecraftaddons", "wardrobe_choices"),
+        builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING)).copyOnDeath());
+    private final boolean multiplayer = Boolean.getBoolean("bigminecraftaddons.wardrobe.multiplayer");
+
     private static final class Session {
         Map<String, String> worn = Map.of();
         int next;
@@ -27,6 +39,7 @@ public final class FittingServer implements ModInitializer {
 
     @Override public void onInitialize() {
         PayloadTypeRegistry.playS2C().register(FittingFrame.TYPE, FittingFrame.CODEC);
+        PayloadTypeRegistry.playS2C().register(AppearanceFrame.TYPE, AppearanceFrame.CODEC);
         if (!Boolean.getBoolean("bigminecraftaddons.wardrobe.preview")) return;
         try {
             slots = FittingRoom.catalog();
@@ -39,6 +52,21 @@ public final class FittingServer implements ModInitializer {
             return s == null || s.worn.isEmpty() || BattleRegistry.getBattleByParticipatingPlayer(p) != null
                 ? null : s.worn;
         });
+        if (multiplayer) {
+            ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> restore(handler.player));
+            var afterCopy = ResourceLocation.fromNamespaceAndPath("bigminecraftaddons", "after_wardrobe_copy");
+            ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, afterCopy);
+            ServerPlayerEvents.AFTER_RESPAWN.register(afterCopy, (old, player, alive) -> restore(player));
+            EntityTrackingEvents.START_TRACKING.register((entity, viewer) -> {
+                if (entity instanceof ServerPlayer owner && viewer != owner) {
+                    Session s = sessions.get(owner.getUUID());
+                    if (s != null && !s.worn.isEmpty()) show(owner, viewer, s.worn);
+                }
+            });
+            EntityTrackingEvents.STOP_TRACKING.register((entity, viewer) -> {
+                if (entity instanceof ServerPlayer owner && viewer != owner) show(owner, viewer, Map.of());
+            });
+        }
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> sessions.remove(handler.player.getUUID()));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> sessions.clear());
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) ->
@@ -49,31 +77,70 @@ public final class FittingServer implements ModInitializer {
                     request(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "id"))))));
     }
 
-    private static boolean supported(ServerPlayer player) {
-        return player.connection != null && ServerPlayNetworking.canSend(player, FittingFrame.TYPE);
+    private static void show(ServerPlayer owner, ServerPlayer viewer, Map<String, String> worn) {
+        if (viewer.connection != null && ServerPlayNetworking.canSend(viewer, AppearanceFrame.TYPE))
+            ServerPlayNetworking.send(viewer, AppearanceFrame.from(owner.getUUID(), worn));
+    }
+
+    private void publish(ServerPlayer player, Session session, Map<String, String> before) {
+        if (!multiplayer) return;
+        show(player, player, session.worn);
+        // A private browse must not emit an observer packet, even for an empty collection.
+        if (AppearanceFrame.from(player.getUUID(), before).equals(AppearanceFrame.from(player.getUUID(), session.worn))) return;
+        for (var viewer : PlayerLookup.tracking(player))
+            if (viewer != player) show(player, viewer, session.worn);
+    }
+
+    private void restore(ServerPlayer player) {
+        Session old = sessions.remove(player.getUUID());
+        if (!supported(player)) return;
+        if (old != null && !old.worn.isEmpty()) publish(player, new Session(), old.worn);
+        if (!player.getAttachedOrElse(CHOICE, Map.of()).isEmpty()) {
+            // Silent restoration must not open the private menu.
+            request(player, "", false);
+        }
+    }
+
+    private boolean supported(ServerPlayer player) {
+        return player.connection != null && ServerPlayNetworking.canSend(player, FittingFrame.TYPE)
+            && (!multiplayer || ServerPlayNetworking.canSend(player, AppearanceFrame.TYPE));
     }
 
     private int request(ServerPlayer player, String toggle) {
+        return request(player, toggle, true);
+    }
+
+    private int request(ServerPlayer player, String toggle, boolean open) {
         if (!supported(player) || !toggle.isEmpty() && !slots.containsKey(toggle)) return 0;
         var server = player.server;
         UUID id = player.getUUID();
         Session s = sessions.computeIfAbsent(id, key -> new Session());
         if (s.pending || server.getTickCount() < s.next) return 0;
         s.pending = true;
-        s.next = server.getTickCount() + 10;
+        if (open) s.next = server.getTickCount() + 10;
         CompletableFuture.supplyAsync(() -> FittingRoom.receipts(id)).orTimeout(5, TimeUnit.SECONDS)
             .whenComplete((rights, error) -> server.execute(() -> {
                 if (sessions.get(id) != s) return;
                 s.pending = false;
                 if (server.getPlayerList().getPlayer(id) != player || !supported(player)) return;
+                var before = s.worn;
                 if (rights == null || error != null) {
                     s.worn = Map.of();
+                    publish(player, s, before);
+                    if (!open) return;
                     ServerPlayNetworking.send(player, new FittingFrame(java.util.List.of()));
                     player.sendSystemMessage(Component.literal("Não foi possível consultar a coleção."));
                     return;
                 }
-                var room = FittingRoom.refresh(slots, rights, s.worn, toggle);
+                var previous = multiplayer ? player.getAttachedOrElse(CHOICE, Map.<String, String>of()) : s.worn;
+                var room = FittingRoom.refresh(slots, rights, previous, toggle);
                 s.worn = room.worn();
+                if (multiplayer && !previous.equals(s.worn)) {
+                    if (s.worn.isEmpty()) player.removeAttached(CHOICE);
+                    else player.setAttached(CHOICE, s.worn);
+                }
+                publish(player, s, before);
+                if (!open) return;
                 var items = slots.keySet().stream().sorted().map(item ->
                     new FittingFrame.Item(item, room.owned().contains(item), s.worn.containsValue(item))).toList();
                 ServerPlayNetworking.send(player, new FittingFrame(items));

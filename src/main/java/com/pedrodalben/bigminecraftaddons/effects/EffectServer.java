@@ -17,17 +17,20 @@ public final class EffectServer implements ModInitializer {
     public interface Authority {
         Map<String, String> permittedSelections(ServerPlayer player);
     }
+    private static final boolean OBSERVERS = Boolean.getBoolean("bigminecraftaddons.wardrobe.preview")
+        && Boolean.getBoolean("bigminecraftaddons.wardrobe.multiplayer");
     private static Authority authority = player -> null;
     public static void bind(Authority source) { authority = java.util.Objects.requireNonNull(source); }
 
     private static final Map<UUID, Session> sessions = new HashMap<>();
     private static final class Session {
         final EffectTiming timing = new EffectTiming();
-        int pulseUntil, refresh;
+        int pulseUntil, refresh, nextObserver;
         boolean showing;
     }
 
     @Override public void onInitialize() {
+        PayloadTypeRegistry.playS2C().register(ObservedEffect.TYPE, ObservedEffect.CODEC);
         PayloadTypeRegistry.playS2C().register(EffectFrame.TYPE, EffectFrame.CODEC);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> sessions.clear());
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> sessions.remove(handler.player.getUUID()));
@@ -80,7 +83,16 @@ public final class EffectServer implements ModInitializer {
         if (selected == null) s.pulseUntil = 0;
         boolean active = now < s.pulseUntil || !aura.isEmpty() || !trail.isEmpty();
         if (active || s.showing || !pulse.isEmpty()) {
-            ServerPlayNetworking.send(p, new EffectFrame(p.level().dimension().location(), aura, trail, active ? pulse : "clear"));
+            var visual = new EffectFrame(p.level().dimension().location(), aura, trail, active ? pulse : "clear");
+            ServerPlayNetworking.send(p, visual);
+            if (OBSERVERS && (now >= s.nextObserver || !pulse.isEmpty() || !active)) {
+                s.nextObserver = now + 15;
+                var event = new ObservedEffect(p.getUUID(), visual);
+                for (var viewer : PlayerLookup.tracking(p)) {
+                    if (viewer != p && viewer.distanceToSqr(p) <= 100 && ServerPlayNetworking.canSend(viewer, ObservedEffect.TYPE))
+                        ServerPlayNetworking.send(viewer, event);
+                }
+            }
         }
         s.showing = active;
     }

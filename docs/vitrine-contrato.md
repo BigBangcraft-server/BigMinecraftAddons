@@ -6,7 +6,11 @@ Desligado por padrão. O servidor de ensaio precisa de `-Dbigminecraftaddons.war
 
 O servidor lê o catálogo de Wardrobe.Category e consulta GemsApi.entitlements por UUID fora da thread do jogo a cada abertura e troca. O quadro S2C é privado, limitado a 36 itens e enviado após conferir a conexão. Uma falha de leitura limpa a seleção. Somente uma consulta fica pendente por sessão.
 
-FittingClient registra as duas camadas e mostra apenas os itens do próprio jogador. As setas usam a arte de prévia de cabeça, o ícone da mochila e as curvas de EffectPreview. A navegação não altera a seleção. Equipar e remover exigem nova leitura do recibo. A seleção dura até a desconexão. O provador não cria recibos, não debita gemas e não concede benefícios.
+FittingClient registra as duas camadas e mostra apenas os itens do próprio jogador. As setas usam a arte de prévia de cabeça, o ícone da mochila e as curvas de EffectPreview. A navegação não altera a seleção. Equipar e remover exigem nova leitura do recibo. No modo privado a seleção dura até a desconexão. O provador não cria recibos, não debita gemas e não concede benefícios.
+
+## Ensaio multijogador opcional
+
+Com preview e multiplayer explicitamente ligados, o servidor guarda somente a preferência nos dados Fabric do jogador. Ao entrar ou renascer, cruza os IDs salvos com recibos atuais antes de transmitir qualquer aparência. O canal appearance_v1 envia cabeça e mochila aos clientes compatíveis que rastreiam o jogador. O canal observed_v1 reutiliza efeitos autorizados a até dez blocos, com limite de dois emissores remotos por cliente. Capacete, asa ou élitro podem ocultar a peça sem removê-la. A prévia de um cartão permanece local. Ver [aceite com dois clientes](aceite-colecao-36.md).
 
 ## Antes da liberação pública
 
