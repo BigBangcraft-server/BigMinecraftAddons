@@ -155,8 +155,23 @@ public final class WingServer implements ModInitializer {
         s.gliding = false;
     }
 
+    /** Server-only candidate for a separate Essentials receipt and region check.
+     * Never authorizes flight, a purchase or a benefit on its own. */
+    public static String benefitCandidateV1(ServerPlayer p) {
+        if (!p.server.isSameThread() || p.server.getPlayerList().getPlayer(p.getUUID()) != p) return "";
+        Session s = ONLINE.get(p.getUUID());
+        if (s == null || s.selected <= 0 || s.selected >= Wings.ALL.size()) return "";
+        String id = Wings.ALL.get(s.selected).id();
+        boolean swimming = id.equals("wing_07") && p.isSwimming() && p.isInWater();
+        return status(p, s, swimming) == 0 ? id : "";
+    }
+
     // The selection becomes active only after a verified permanent receipt.
     private static int flightStatus(ServerPlayer p, Session s) {
+        return status(p, s, false);
+    }
+
+    private static int status(ServerPlayer p, Session s, boolean swimming) {
         if (!p.server.getGameRules().getBoolean(ENABLED)) return 1;
         if (s.selected <= 0) return 2;
         if (p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) return 3;
@@ -164,7 +179,7 @@ public final class WingServer implements ModInitializer {
                 || p.isChangingDimension() || p.level().dimension() != Level.OVERWORLD
                 || p.gameMode.getGameModeForPlayer() != GameType.SURVIVAL || p.getAbilities().flying
                 || p.containerMenu != p.inventoryMenu || !p.containerMenu.getCarried().isEmpty()
-                || p.isInWaterOrBubble() || p.isInLava() || !supports(p)
+                || (!swimming && p.isInWaterOrBubble()) || p.isInLava() || !supports(p)
                 || BattleRegistry.getBattleByParticipatingPlayer(p) != null || zones == null || !zones.allows(p))
             return 4;
         return 0;
