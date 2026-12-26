@@ -29,7 +29,12 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Items;
 
-record MissionConfig(ZoneId timezone, LocalTime resetTime, List<MissionDefinition> fixed, List<MissionDefinition> daily) {
+record MissionConfig(ZoneId timezone, LocalTime resetTime, List<MissionDefinition> fixed, List<MissionDefinition> daily,
+                     int dailyRaidKeys) {
+    MissionConfig(ZoneId zone, LocalTime time, List<MissionDefinition> fixed, List<MissionDefinition> daily) {
+        this(zone, time, fixed, daily, 0);
+    }
+
     static final int DAILY_COUNT = 3;
     static final int MAX_FIXED = 192;
     private static final Codec<ZoneId> ZONE = Codec.STRING.comapFlatMap(text -> parse(text, ZoneId::of), ZoneId::getId);
@@ -39,7 +44,8 @@ record MissionConfig(ZoneId timezone, LocalTime resetTime, List<MissionDefinitio
             ZONE.fieldOf("timezone").forGetter(MissionConfig::timezone),
             TIME.fieldOf("reset_time").forGetter(MissionConfig::resetTime),
             MissionDefinition.CODEC.listOf(0, MAX_FIXED).optionalFieldOf("fixed", List.of()).forGetter(MissionConfig::fixed),
-            MissionDefinition.CODEC.listOf(DAILY_COUNT, 256).fieldOf("daily").forGetter(MissionConfig::daily)
+            MissionDefinition.CODEC.listOf(DAILY_COUNT, 256).fieldOf("daily").forGetter(MissionConfig::daily),
+            Codec.intRange(0, 2).optionalFieldOf("daily_raid_keys", 0).forGetter(MissionConfig::dailyRaidKeys)
     ).apply(instance, MissionConfig::new)).validate(MissionConfig::validate);
     private static final String TEMPLATE = "/data/" + BigMinecraftAddons.MOD_ID + "/mission_defaults.json";
 

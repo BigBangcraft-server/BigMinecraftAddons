@@ -89,7 +89,7 @@ Consulte as [metas coletivas e o passe](docs/temporadas.md) para configurar as r
 
 ## Chaves de raid
 
-Com o [Cobblemon Raid Dens 0.14.7](https://modrinth.com/mod/cobblemonraiddens/version/oXoTfJXD) instalado, cada treinador precisa **clicar com o botão direito no cristal com a chave do nível exato na mão principal** e mantê-la equipada até o aceite. Uma chave guardada ou na mão secundária não libera a entrada. Use `/give @s bigminecraftaddons:raid_key_1 1` e troque o nível de 1 a 7. As chaves são entregues por comando e substituem o custo nativo dos cristais, inclusive a Raidita. O servidor consome uma unidade por entrada aceita. Sair, desconectar ou perder não devolve a chave.
+Com o [Cobblemon Raid Dens 0.14.7](https://modrinth.com/mod/cobblemonraiddens/version/oXoTfJXD) instalado, cada treinador precisa **clicar com o botão direito no cristal com a chave do nível exato na mão principal** e mantê-la equipada até o aceite. Uma chave guardada ou na mão secundária não libera a entrada. Use `/give @s bigminecraftaddons:raid_key_1 1` e troque o nível de 1 a 7. No Porto, há chaves em missões fixas e no cofre da dungeon. O bônus opcional de diárias permite escolher as estrelas em /jornada → Prêmios. As chaves substituem o custo nativo dos cristais, inclusive a Raidita. O servidor consome uma unidade por entrada aceita. Sair, desconectar ou perder não devolve a chave.
 
 [Instalação, comandos e testes das chaves](docs/chaves-de-raid.md)
 

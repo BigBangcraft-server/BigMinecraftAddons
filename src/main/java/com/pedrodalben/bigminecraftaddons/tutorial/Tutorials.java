@@ -196,6 +196,16 @@ public final class Tutorials {
             if (guidance.length() > 240) break;
             elements.add(new PhonePage.Element("lesson_"+number++,PhonePage.Kind.TEXT,lesson.title(),guidance,lesson.item()));
         }
+        if (g.id().equals("contratos") && JourneyRewards.supports(p)) {
+            int limit = com.pedrodalben.bigminecraftaddons.mission.Missions.dailyRaidLimit(p);
+            if (limit > 0 && elements.size() >= 2) {
+                String goals = limit == 2 ? "na primeira e na terceira tarefas" : "na primeira tarefa";
+                String path = com.pedrodalben.bigminecraftaddons.phone.PhoneConfig.journeyRewardsLabel();
+                elements.set(1, PhonePage.Element.text("lesson_1", "Chaves de raid",
+                        "Ganhe uma chave " + goals + ". Em /jornada → " + path
+                        + ", resgate os itens e escolha as estrelas da chave até meia-noite de Brasília."));
+            }
+        }
         String hint=!entry&&farol&&!read(p,"dungeon")?"Na primeira visita, fale com o Faroleiro em /warp dungeon."
                 :entry?"Você poderá rever em Celular → Guias.":"Todos os tutoriais";
         if(!entry&&farol&&!read(p,"dungeon")){

@@ -29,7 +29,7 @@ record MissionState(Map<String, MissionState.Progress> fixed, Optional<MissionSt
         Progress claimed = new Progress(old.count, true);
         if (isDaily) {
             DailyBoard oldBoard = daily.orElseThrow();
-            return withDaily(new DailyBoard(oldBoard.day, oldBoard.missions, updated(oldBoard.progress, id, claimed)));
+            return withDaily(new DailyBoard(oldBoard.day, oldBoard.missions, updated(oldBoard.progress, id, claimed), oldBoard.raidKeys));
         }
         return new MissionState(updated(fixed, id, claimed), daily);
     }
@@ -41,7 +41,7 @@ record MissionState(Map<String, MissionState.Progress> fixed, Optional<MissionSt
         if (fixedProgress == fixed && dailyProgress == board.progress) {
             return this;
         }
-        return new MissionState(fixedProgress, Optional.of(new DailyBoard(board.day, board.missions, dailyProgress)));
+        return new MissionState(fixedProgress, Optional.of(new DailyBoard(board.day, board.missions, dailyProgress, board.raidKeys)));
     }
 
     private static Map<String, Progress> advance(Map<String, Progress> existing, List<MissionDefinition> candidates,
@@ -74,12 +74,35 @@ record MissionState(Map<String, MissionState.Progress> fixed, Optional<MissionSt
         static final Codec<Map<String, Progress>> MAP_CODEC = Codec.unboundedMap(MissionDefinition.ID, CODEC);
     }
 
-    record DailyBoard(long day, List<MissionDefinition> missions, Map<String, Progress> progress) {
+    record DailyBoard(long day, List<MissionDefinition> missions, Map<String, Progress> progress, List<Integer> raidKeys) {
+        DailyBoard(long day, List<MissionDefinition> missions, Map<String, Progress> progress) {
+            this(day, missions, progress, List.of());
+        }
+
+        int completed() {
+            return (int) missions.stream().filter(m -> progress.getOrDefault(m.id(), Progress.EMPTY).count()
+                    >= m.objective().count()).count();
+        }
+
+        int earned(int limit) {
+            int done = completed();
+            return Math.min(limit, done == missions.size() ? 2 : done > 0 ? 1 : 0);
+        }
+
+        DailyBoard redeem(int limit, long expectedDay, int ordinal, int tier, int maxTier) {
+            if (expectedDay != day || ordinal != raidKeys.size() || ordinal >= earned(limit)
+                    || tier < 1 || tier > maxTier || tier > DailyRaidKeys.MAX_TIER) return this;
+            var receipts = new java.util.ArrayList<>(raidKeys);
+            receipts.add(tier);
+            return new DailyBoard(day, missions, progress, List.copyOf(receipts));
+        }
+
         static final Codec<DailyBoard> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.LONG.fieldOf("day").forGetter(DailyBoard::day),
                 MissionDefinition.CODEC.listOf(MissionConfig.DAILY_COUNT, MissionConfig.DAILY_COUNT)
                         .fieldOf("missions").forGetter(DailyBoard::missions),
-                Progress.MAP_CODEC.optionalFieldOf("progress", Map.of()).forGetter(DailyBoard::progress)
+                Progress.MAP_CODEC.optionalFieldOf("progress", Map.of()).forGetter(DailyBoard::progress),
+                Codec.intRange(1, 7).listOf(0, 2).optionalFieldOf("raid_keys", List.of()).forGetter(DailyBoard::raidKeys)
         ).apply(instance, DailyBoard::new));
     }
 }

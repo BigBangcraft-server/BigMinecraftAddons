@@ -2,6 +2,21 @@
 
 Cada treinador gasta **uma chave do nível exato por entrada**. Selecione a chave na barra de atalhos e **clique com o botão direito no cristal com a chave na mão principal**. Se o jogador estiver de mão vazia, com outro item ou com a chave só no inventário ou na mão secundária, o servidor bloqueia a entrada e indica o nível exigido acima da barra de atalhos. Pilhas guardam até 16 unidades do mesmo nível. Uma chave maior não substitui uma menor.
 
+## Roteiro do Porto para gravação
+
+1. Use `/warp contratos` e fale com a Escrivã na Casa dos Contratos. As três diárias já estão ativas. Confira as metas em **/jornada → Campanha e diárias → Hoje**. O sorteio inclui uma captura e uma vitória.
+2. Conclua uma delas. Em **/jornada → Prêmios**, retire a recompensa normal em **Resgatar**. O perfil original paga Poké Bolas, Grandes Bolas ou Frutas Oran.
+3. **Somente com o bônus habilitado**, use **Escolher chave de raid** em Prêmios. Selecione **Retirar 1 chave** com as estrelas desejadas. No modo de duas chaves, complete as três diárias e repita a escolha. A ordem dos resgates comuns é livre. Voltar preserva a escolha pendente. Com inventário cheio, libere uma vaga e tente de novo antes de 00h de Brasília.
+4. Confira **Celular → Chaves**. Conclua o guia de raids se solicitado e clique novamente no cristal. Todos os participantes devem manter a chave correspondente na mão principal até o aceite. A admissão consome uma unidade, mesmo se o jogador sair ou perder.
+
+Outras fontes no Porto incluem Pesquisador das ruínas (1★), Campeão das ruínas (3★) e Ruínas do Farol nas dificuldades Fácil, Médio, Difícil e Impossível (1★ a 4★). O cofre de vitória da dungeon também pode sortear uma chave de raid. Use `/dungeon resgates` para pendências. Os contratos em `/dungeon contratos` dão entradas do Farol, que servem no pedestal da dungeon.
+
+## Configuração do bônus opcional
+
+No servidor, em `config/bigminecraftaddons/missions.json`, o campo inteiro `daily_raid_keys` na raiz aceita 0 (padrão, desligado), 1 (primeira diária concluída) ou 2 (primeira diária e conjunto de três). O perfil deve ser Porto, com `timezone` igual a `America/Sao_Paulo` e `reset_time` igual a `00:00`. Instale a versão de servidor em uma janela normal. Depois do teste com cliente compatível, aplique a configuração com `/bmamissions reload`. Para suspender, volte a 0 e recarregue. Os recibos permanecem até a troca de dia.
+
+A tabela é uma política do bônus. A leitura vem da série bigmoncraft do RCT. Os limites de treino 10, 20, 35, 45 e 75 liberam respectivamente 1★, 2★, 3★, 4★ e 5★, incluindo as opções anteriores. Ficam reservados às demais fontes os tiers 6★ e 7★. Sem série válida, durante carregamento ou sem Raid Dens e Asymmetric Battles, o seletor não oferece retirada. A concessão usa o item físico `bigminecraftaddons:raid_key_N`, sem multiplicadores. O recibo guarda no progresso diário do jogador o tier de cada retirada. O menu perde validade no reset e na recarga do catálogo.
+
 ## Instalação
 
 Instale o mesmo JAR do Big Minecraft Addons no cliente e no servidor, junto com as [dependências básicas](../README.md#compatibilidade). Para habilitar raids, use estes arquivos Fabric para Minecraft 1.21.1 nos dois lados.

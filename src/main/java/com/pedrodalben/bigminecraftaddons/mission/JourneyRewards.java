@@ -71,6 +71,7 @@ public final class JourneyRewards {
 
         var actions = new LinkedHashMap<String, Runnable>();
         actions.put("back", () -> PhoneConfig.openJourney(player));
+        actions.put("raid_keys", () -> DailyRaidKeys.open(player, board));
         if (page > 0) actions.put("previous", () -> open(player, page - 1));
         if (page < last) actions.put("next", () -> open(player, page + 1));
         for (int i = 0; i < rows.size(); i++) {
@@ -111,6 +112,12 @@ public final class JourneyRewards {
 
         out.add(PhonePage.Element.text("reset", "", copy.reward("reset", Map.of("horario", live.resetTime()))));
         boolean blocked = Missions.rewardClaimBlocked(player);
+        var offer = Missions.raidOffer(player, opened);
+        if (offer != null) {
+            out.add(PhonePage.Element.text("raid_progress", "Chaves de raid", offer.progress()));
+            if (!blocked && offer.available()) out.add(PhonePage.Element.button("raid_keys",
+                    "Escolher chave de raid", "bigminecraftaddons:raid_key_1"));
+        }
         if (blocked) out.add(PhonePage.Element.text("blocked", "", copy.reward("blocked")));
         if (rows.isEmpty()) out.add(PhonePage.Element.text("empty", "", copy.reward("empty")));
         if (last > 0) {

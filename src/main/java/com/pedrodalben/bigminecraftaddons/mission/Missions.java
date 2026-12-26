@@ -606,6 +606,13 @@ public final class Missions {
                 }
             }
             if (current.daily() != updated.daily()) {
+                int limit = raidLimit();
+                if (limit > 0 && JourneyRewards.supports(player)
+                        && updated.daily().orElseThrow().earned(limit) > current.daily().orElseThrow().earned(limit)) {
+                    player.sendSystemMessage(Component.literal("Chave de raid disponível em /jornada → "
+                            + com.pedrodalben.bigminecraftaddons.phone.PhoneConfig.journeyRewardsLabel() + " → Escolher chave de raid. Resgate até meia-noite de Brasília.")
+                            .withStyle(ChatFormatting.GOLD));
+                }
                 updated.daily().ifPresent(board -> board.missions().forEach(mission ->
                         notifyCompletion(player, current, updated, mission, true)));
             }
@@ -840,6 +847,48 @@ public final class Missions {
     static MissionPackets.Board rewardBoard(ServerPlayer player) {
         var service = missionService(player);
         return service == null ? null : service.boardFor(player, Instant.now(), MissionPackets.Notice.NONE);
+    }
+
+    private int raidLimit() {
+        if (!Porto.enabled(catalog)) return 0;
+        var config = catalog.config;
+        return config.timezone().getId().equals("America/Sao_Paulo")
+                && config.resetTime().equals(java.time.LocalTime.MIDNIGHT) ? config.dailyRaidKeys() : 0;
+    }
+
+    public static int dailyRaidLimit(ServerPlayer player) {
+        var service = missionService(player);
+        return service == null ? 0 : service.raidLimit();
+    }
+
+    static DailyRaidKeys.Offer raidOffer(ServerPlayer player, MissionPackets.Board opened) {
+        var service = missionService(player);
+        if (service == null || service.raidLimit() == 0 || service.revision != opened.revision()
+                || service.cycleAt(Instant.now()).day() != opened.day()) return null;
+        var daily = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY).daily().orElse(null);
+        return daily == null || daily.day() != opened.day() ? null
+                : new DailyRaidKeys.Offer(daily, service.raidLimit());
+    }
+
+    static MissionPackets.Notice claimRaidKey(ServerPlayer player, MissionPackets.Board opened, int ordinal, int tier) {
+        if (!permanentInventoryAvailable(player) || !player.isAlive() || player.isSpectator()
+                || !JourneyRewards.supports(player)) return MissionPackets.Notice.EXPEDITION;
+        var offer = raidOffer(player, opened);
+        if (offer == null) return MissionPackets.Notice.CHANGED;
+        return deliverRaidKey(player, offer, ordinal, tier, DailyRaidKeys.maxTier(player));
+    }
+
+    private static MissionPackets.Notice deliverRaidKey(ServerPlayer player, DailyRaidKeys.Offer offer,
+                                                         int ordinal, int tier, int maxTier) {
+        var current = player.getAttachedOrElse(PROGRESS, MissionState.EMPTY);
+        if (current.daily().orElse(null) != offer.board()) return MissionPackets.Notice.CHANGED;
+        var next = offer.board().redeem(offer.limit(), offer.board().day(), ordinal, tier, maxTier);
+        if (next == offer.board()) return MissionPackets.Notice.CHANGED;
+        var state = current.withDaily(next);
+        var key = new ItemStack(com.pedrodalben.bigminecraftaddons.raid.RaidKeyItem.forTier(tier));
+        if (!deliverReward(player.getInventory(), key)) return MissionPackets.Notice.FULL_INVENTORY;
+        player.setAttached(PROGRESS, state);
+        return MissionPackets.Notice.CLAIMED;
     }
 
     static boolean rewardClaimBlocked(ServerPlayer player) {

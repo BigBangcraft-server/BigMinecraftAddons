@@ -80,4 +80,47 @@ class MissionStateTest {
         var reward = new MissionDefinition.Reward(ResourceLocation.withDefaultNamespace("bread"), 1);
         return new MissionDefinition(id, id, objective, reward);
     }
+
+    @Test
+    void dailyRaidKeysAreOptionalBoundedAndIndependentFromNormalClaims() {
+        var doc = MissionConfig.CODEC.encodeStart(JsonOps.INSTANCE, CATALOG.config).getOrThrow().getAsJsonObject();
+        assertEquals(0, MissionConfig.CODEC.parse(JsonOps.INSTANCE, doc).getOrThrow().dailyRaidKeys());
+        doc.addProperty("daily_raid_keys", 3);
+        assertTrue(MissionConfig.CODEC.parse(JsonOps.INSTANCE, doc).error().isPresent());
+        var state = MissionState.EMPTY.withDaily(CATALOG.assign(PLAYER, 20));
+        var empty = state.daily().orElseThrow();
+        assertSame(empty, empty.redeem(2, 20, 0, 1, 1));
+        state = state.advance(List.of(), m -> m == CAPTURE_ONE);
+        var one = state.daily().orElseThrow();
+        assertSame(one, one.redeem(0, 20, 0, 1, 1));
+        assertSame(one, one.redeem(2, 20, 0, 2, 1));
+        assertSame(one, one.redeem(2, 20, 0, 0, 1));
+        assertSame(one, one.redeem(2, 19, 0, 1, 1));
+        assertEquals(1, one.earned(2));
+        state = state.withDaily(one.redeem(2, 20, 0, 1, 1)).claim(CAPTURE_ONE.id(), true)
+                .advance(List.of(), m -> true);
+        assertEquals(1, state.daily().orElseThrow().earned(2));
+        state = state.advance(List.of(), m -> true);
+        var saved = MissionState.CODEC.encodeStart(NbtOps.INSTANCE, state).getOrThrow();
+        var all = MissionState.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().daily().orElseThrow();
+        assertEquals(2, all.earned(2));
+        assertSame(all, all.redeem(1, 20, 1, 1, 5));
+        assertSame(all, all.redeem(2, 20, 0, 3, 5));
+        assertSame(all, all.redeem(2, 20, 1, 6, 7));
+        var done = all.redeem(2, 20, 1, 4, 5);
+        assertEquals(List.of(1, 4), done.raidKeys());
+        assertSame(done, done.redeem(2, 20, 2, 1, 5));
+        assertTrue(CATALOG.assign(PLAYER, 21).raidKeys().isEmpty());
+    }
+
+    @Test
+    void dailyTierRequiresTrainingCap() {
+        int[] thresholds = {10, 20, 35, 45, 75};
+        for (int i = 0; i < thresholds.length; i++) {
+            assertEquals(i, DailyRaidKeys.unlocked(thresholds[i] - 1));
+            assertEquals(i + 1, DailyRaidKeys.unlocked(thresholds[i]));
+        }
+        assertEquals(5, DailyRaidKeys.unlocked(100));
+        assertEquals(0, DailyRaidKeys.unlocked(101));
+    }
 }
