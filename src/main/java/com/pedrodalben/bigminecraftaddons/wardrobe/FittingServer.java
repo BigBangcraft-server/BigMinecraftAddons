@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.*;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,8 @@ public final class FittingServer implements ModInitializer {
         Map<String, String> worn = Map.of();
         int next;
         boolean pending;
+        ServerPlayer owner;
+        long verifiedAt;
     }
     private final Map<UUID, Session> sessions = new HashMap<>();
     private Map<String, String> slots;
@@ -53,6 +56,7 @@ public final class FittingServer implements ModInitializer {
                 ? null : s.worn;
         });
         if (multiplayer) {
+            bindHeadSelection();
             ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> restore(handler.player));
             var afterCopy = ResourceLocation.fromNamespaceAndPath("bigminecraftaddons", "after_wardrobe_copy");
             ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, afterCopy);
@@ -75,6 +79,43 @@ public final class FittingServer implements ModInitializer {
                 .executes(ctx -> request(ctx.getSource().getPlayerOrException(), ""))
                 .then(Commands.argument("id", StringArgumentType.word()).executes(ctx ->
                     request(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "id"))))));
+    }
+
+    // Optional server bridge. Only a validated multiplayer session can supply a selection.
+    private void bindHeadSelection() {
+        try {
+            var api = Class.forName("com.pedrodalben.bigbangessentials.economy.gems.shop.HeadSkillXp");
+            java.util.function.Function<UUID, String> current = this::verifiedHead;
+            if (!Boolean.getBoolean("bigbangessentials.gems.headXp.preview23")
+                    || !Boolean.getBoolean("bigbangessentials.gems.headXp.enabled")) return;
+            api.getMethod("bind", java.util.function.Function.class).invoke(null, current);
+            // Stagger renewals so infrequent events do not always hit an expired snapshot.
+            ServerTickEvents.END_SERVER_TICK.register(server -> {
+                if (server.getTickCount() % 20 != 0) return;
+                long now = System.nanoTime();
+                sessions.forEach((id, s) -> {
+                    if (s.owner == null || s.pending || !s.worn.containsKey("head")) return;
+                    if (now - s.verifiedAt < TimeUnit.SECONDS.toNanos(20 + Math.floorMod(id.hashCode(), 6))) return;
+                    if (server.getPlayerList().getPlayer(id) == s.owner) request(s.owner, "", false);
+                });
+            });
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError unavailable) {
+            // A legacy Essentials still supports its existing fitting room.
+        }
+    }
+
+    private String verifiedHead(UUID id) {
+        Session s = sessions.get(id);
+        if (s == null || s.pending || s.owner == null || !s.worn.containsKey("head")) return null;
+        var player = s.owner;
+        if (!player.server.isSameThread() || player.server.getPlayerList().getPlayer(id) != player
+                || !supported(player)) return null;
+        // Refresh on demand outside the tick thread. Discard XP eligibility while stale.
+        if (System.nanoTime() - s.verifiedAt >= TimeUnit.SECONDS.toNanos(30)) {
+            request(player, "", false);
+            return null;
+        }
+        return s.worn.get("head");
     }
 
     private static void show(ServerPlayer owner, ServerPlayer viewer, Map<String, String> worn) {
@@ -117,6 +158,7 @@ public final class FittingServer implements ModInitializer {
         Session s = sessions.computeIfAbsent(id, key -> new Session());
         if (s.pending || server.getTickCount() < s.next) return 0;
         s.pending = true;
+        s.owner = null;
         if (open) s.next = server.getTickCount() + 10;
         CompletableFuture.supplyAsync(() -> FittingRoom.receipts(id)).orTimeout(5, TimeUnit.SECONDS)
             .whenComplete((rights, error) -> server.execute(() -> {
@@ -135,6 +177,8 @@ public final class FittingServer implements ModInitializer {
                 var previous = multiplayer ? player.getAttachedOrElse(CHOICE, Map.<String, String>of()) : s.worn;
                 var room = FittingRoom.refresh(slots, rights, previous, toggle);
                 s.worn = room.worn();
+                s.owner = player;
+                s.verifiedAt = System.nanoTime();
                 if (multiplayer && !previous.equals(s.worn)) {
                     if (s.worn.isEmpty()) player.removeAttached(CHOICE);
                     else player.setAttached(CHOICE, s.worn);

@@ -4,74 +4,163 @@
     {
       "id": "head_rally",
       "name": "Boné Circuito BigMon",
+      "skill": "trainer",
       "icon": "bigminecraftaddons:textures/head/head_rally_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_rally_preview.png"
     },
     {
       "id": "head_atlas",
       "name": "Explorador do Cerrado",
+      "skill": "hunter",
       "icon": "bigminecraftaddons:textures/head/head_atlas_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_atlas_preview.png"
     },
     {
       "id": "head_wisp",
       "name": "Meia-máscara Vulto",
+      "skill": "unarmed",
       "icon": "bigminecraftaddons:textures/head/head_wisp_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_wisp_preview.png"
     },
     {
       "id": "head_wyrm",
       "name": "Coroa Dracônica",
+      "skill": "swords",
       "icon": "bigminecraftaddons:textures/head/head_wyrm_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_wyrm_preview.png"
     },
     {
       "id": "head_pulse",
       "name": "Tiara Faísca",
+      "skill": "taming",
       "icon": "bigminecraftaddons:textures/head/head_pulse_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_pulse_preview.png"
     },
     {
       "id": "head_reef",
       "name": "Elmo Recife",
+      "skill": "tridents",
       "icon": "bigminecraftaddons:textures/head/head_reef_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_reef_preview.png"
     },
     {
       "id": "head_gala",
       "name": "Cartola Meia-noite",
+      "skill": "salvage",
       "icon": "bigminecraftaddons:textures/head/head_gala_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_gala_preview.png"
     },
     {
       "id": "head_lotus",
       "name": "Grampo Flor da Névoa",
+      "skill": "breeder",
       "icon": "bigminecraftaddons:textures/head/head_lotus_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_lotus_preview.png"
     },
     {
       "id": "head_orbit",
       "name": "Fones Órbita",
+      "skill": "repair",
       "icon": "bigminecraftaddons:textures/head/head_orbit_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_orbit_preview.png"
     },
     {
       "id": "head_spore",
       "name": "Boina Esporinho",
+      "skill": "herbalism",
       "icon": "bigminecraftaddons:textures/head/head_spore_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_spore_preview.png"
     },
     {
       "id": "head_comet",
       "name": "Aro Cometa",
+      "skill": "smelting",
       "icon": "bigminecraftaddons:textures/head/head_comet_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_comet_preview.png"
     },
     {
       "id": "head_pilot",
       "name": "Óculos Aeropostal",
+      "skill": "acrobatics",
       "icon": "bigminecraftaddons:textures/head/head_pilot_icon.png",
       "preview": "bigminecraftaddons:textures/head/head_pilot_preview.png"
+    },
+    {
+      "id": "head_brew",
+      "name": "Chapéu Infusão Lunar",
+      "skill": "alchemy",
+      "icon": "bigminecraftaddons:textures/head/head_brew_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_brew_preview.png"
+    },
+    {
+      "id": "head_quiver",
+      "name": "Pluma do Arqueiro",
+      "skill": "archery",
+      "icon": "bigminecraftaddons:textures/head/head_quiver_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_quiver_preview.png"
+    },
+    {
+      "id": "head_tusk",
+      "name": "Elmo Presa Rubra",
+      "skill": "axes",
+      "icon": "bigminecraftaddons:textures/head/head_tusk_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_tusk_preview.png"
+    },
+    {
+      "id": "head_bolt",
+      "name": "Mira de Cobalto",
+      "skill": "crossbows",
+      "icon": "bigminecraftaddons:textures/head/head_bolt_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_bolt_preview.png"
+    },
+    {
+      "id": "head_dune",
+      "name": "Lenço das Ruínas",
+      "skill": "excavation",
+      "icon": "bigminecraftaddons:textures/head/head_dune_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_dune_preview.png"
+    },
+    {
+      "id": "head_fly",
+      "name": "Pescador de Marés",
+      "skill": "fishing",
+      "icon": "bigminecraftaddons:textures/head/head_fly_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_fly_preview.png"
+    },
+    {
+      "id": "head_forge",
+      "name": "Cimeira do Malho",
+      "skill": "maces",
+      "icon": "bigminecraftaddons:textures/head/head_forge_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_forge_preview.png"
+    },
+    {
+      "id": "head_lamp",
+      "name": "Lanterna de Âmbar",
+      "skill": "mining",
+      "icon": "bigminecraftaddons:textures/head/head_lamp_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_lamp_preview.png"
+    },
+    {
+      "id": "head_lance",
+      "name": "Guarda do Vento",
+      "skill": "spears",
+      "icon": "bigminecraftaddons:textures/head/head_lance_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_lance_preview.png"
+    },
+    {
+      "id": "head_pine",
+      "name": "Gorro Pinhal",
+      "skill": "woodcutting",
+      "icon": "bigminecraftaddons:textures/head/head_pine_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_pine_preview.png"
+    },
+    {
+      "id": "head_scale",
+      "name": "Boina do Observatório",
+      "skill": "researcher",
+      "icon": "bigminecraftaddons:textures/head/head_scale_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_scale_preview.png"
     }
   ]
 }

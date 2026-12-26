@@ -46,7 +46,8 @@ for item in catalog['items']:
                 assert item[kind] == 'bigminecraftaddons:'+path
                 x,y,right,bottom = image.getchannel('A').getbbox()
                 assert min(x,y)>0 and right<size[0] and bottom<size[1]
-assert len(ids)==12
+assert len(ids)==23
+assert len({i["skill"] for i in catalog["items"]}) == 23
 if jar:
     assert 'com/pedrodalben/bigminecraftaddons/client/head/HeadCosmetics.class' in jar.namelist()
-print('OK: 12 models, 36 textures, catalog and bounds')
+print('OK: 23 models, 69 textures, catalog and bounds')
