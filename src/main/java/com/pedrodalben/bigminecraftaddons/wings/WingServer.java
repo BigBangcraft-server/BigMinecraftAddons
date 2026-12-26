@@ -42,7 +42,6 @@ public final class WingServer implements ModInitializer {
         builder -> builder.persistent(Codec.STRING).copyOnDeath());
     private static final GameRules.Key<GameRules.BooleanValue> ENABLED = GameRuleRegistry.register(
         "bigWingFlight", GameRules.Category.PLAYER, GameRuleFactory.createBooleanRule(false));
-    private static final ResourceLocation IRON = ResourceLocation.withDefaultNamespace("story/smelt_iron");
     private static final Map<UUID, Session> ONLINE = new HashMap<>();
     private static FlightZones zones;
 
@@ -96,7 +95,7 @@ public final class WingServer implements ModInitializer {
         EntityElytraEvents.CUSTOM.register((entity, tick) -> {
             if (!(entity instanceof ServerPlayer p)) return false;
             Session s = ONLINE.get(p.getUUID());
-            if (s == null || s.selected < 0 || !s.flight || flightStatus(p, s.blockedUntil) != 0) return false;
+            if (s == null || s.selected < 0 || !s.flight || flightStatus(p, s) != 0) return false;
             s.gliding = true;
             if (tick && (p.getFallFlyingTicks() + 1) % 10 == 0) p.gameEvent(GameEvent.ELYTRA_GLIDE);
             return true;
@@ -106,7 +105,7 @@ public final class WingServer implements ModInitializer {
                 Session s = ONLINE.get(p.getUUID());
                 if (s == null || s.selected < 0) continue;
                 if (s.gliding && !p.isFallFlying()) s.gliding = false;
-                boolean allowed = flightStatus(p, s.blockedUntil) == 0;
+                boolean allowed = flightStatus(p, s) == 0;
                 if (!allowed) stop(p, s);
                 if (s.flight != allowed) {
                     s.flight = allowed;
@@ -134,7 +133,7 @@ public final class WingServer implements ModInitializer {
         ONLINE.put(p.getUUID(), s);
         s.blockedUntil = p.server.getTickCount() + 100;
         int saved = Wings.index(p.getAttached(CHOICE));
-        if (supports(p)) s.selected = Wings.display(saved, 1);
+        if (saved == 0) p.removeAttached(CHOICE);
         broadcast(p);
         if (saved > 0 && supports(p)) query(p, s, rights -> {
             s.selected = Wings.display(saved, rights.mask());
@@ -156,13 +155,12 @@ public final class WingServer implements ModInitializer {
         s.gliding = false;
     }
 
-    // Common flight contract. No access to the selected appearance, receipts, price, balance or VIP.
-    private static int flightStatus(ServerPlayer p, int blockedUntil) {
+    // The selection becomes active only after a verified permanent receipt.
+    private static int flightStatus(ServerPlayer p, Session s) {
         if (!p.server.getGameRules().getBoolean(ENABLED)) return 1;
-        var advancement = p.server.getAdvancements().get(IRON);
-        if (advancement == null || !p.getAdvancements().getOrStartProgress(advancement).isDone()) return 2;
+        if (s.selected <= 0) return 2;
         if (p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) return 3;
-        if (p.server.getTickCount() < blockedUntil || !p.isAlive() || p.isSleeping() || p.isPassenger()
+        if (p.server.getTickCount() < s.blockedUntil || !p.isAlive() || p.isSleeping() || p.isPassenger()
                 || p.isChangingDimension() || p.level().dimension() != Level.OVERWORLD
                 || p.gameMode.getGameModeForPlayer() != GameType.SURVIVAL || p.getAbilities().flying
                 || p.containerMenu != p.inventoryMenu || !p.containerMenu.getCarried().isEmpty()
@@ -223,14 +221,19 @@ public final class WingServer implements ModInitializer {
                 s.selected = desired;
             }
         }
-        int status = flightStatus(p, s.blockedUntil);
+        int status = flightStatus(p, s);
         s.flight = s.selected >= 0 && status == 0;
         if (s.selected != old) {
             if (s.selected < 0) stop(p, s);
             broadcast(p);
         }
+        if (rights.mask() == 0 && action == null) {
+            p.sendSystemMessage(Component.literal(rights.available()
+                ? "Sua coleção está vazia. Use /gemas asas para comprar por 50 gemas."
+                : "Sua coleção está vazia ou indisponível."));
+        }
         ServerPlayNetworking.send(p, new WingFrame(p.getUUID(), s.selected, s.flight, rights.mask(),
-                rights.available(), status));
+                rights.available(), status | (rights.mask() == 0 ? WingFrame.COLLECTION : 0)));
     }
 
     private static void broadcast(ServerPlayer p) {

@@ -1,18 +1,19 @@
 """Offline-only dedicated acceptance for the compiled Addons/Essentials pair.
-codex-minecraft -- unshare -Urn python3 -B tools/wings-network/run.py SERVER ESSENTIALS OLD RESULTS [CLIENT] [--activities|--with-gyms|--movement|--pvp|--bingo|--bingo-map]
+codex-minecraft -- unshare -Urn python3 -B tools/wings-network/run.py SERVER ESSENTIALS OLD RESULTS [CLIENT] [--activities|--with-gyms|--movement|--pvp|--bingo|--bingo-map|--paid|--paid-legacy]
 """
 import ctypes, hashlib, json, os, re, select, shutil, socket, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
 from PIL import ImageGrab
 
 HERE = Path(__file__).resolve().parent
-JAVA = HERE.parents[2]
+JAVA = Path(os.environ.get('BMC_LAB_PROJECTS', HERE.parents[2]))
 sys.path.insert(0,str(JAVA/'BigBangEssentials/tools/bigmoncraft'))
 import ensaio_vip_local as runtime
 import ensaio_gemas_local as shop
 
 source = Path.home()/'Documentos/ChatGPT/bigbangcraft/cobblemon/servidor-teste/mods'
 movement = sys.argv[-1] == '--movement'
+paid = sys.argv[-1] in ('--paid', '--paid-legacy')
 addons, essentials, old, evidence = [Path(arg).resolve() for arg in sys.argv[1:5]]
 client_addons = Path(sys.argv[5]).resolve() if len(sys.argv)>5 and sys.argv[5].endswith('.jar') else addons
 bingo = sys.argv[-1] in ('--bingo','--bingo-map')
@@ -232,7 +233,7 @@ def run(root):
         for name in z.namelist():
             if name.startswith(('META-INF/versions/','META-INF/libraries/')) and name.endswith('.jar'):
                 cp.append(z.extract(name,root))
-    def launch(): return start(['java','-Xmx4150m' if bingo else '-Xmx3750m' if activities else '-Xmx2700m','-XX:ActiveProcessorCount=2','-XX:+UseSerialGC','-Duser.home='+str(root),
+    def launch(): return start(['java',*(['-Dbigbangessentials.gems.shop=true'] if paid else []),'-Xmx4150m' if bingo else '-Xmx3750m' if activities else '-Xmx2700m','-XX:ActiveProcessorCount=2','-XX:+UseSerialGC','-Duser.home='+str(root),
                   '-cp',':'.join(cp),'net.fabricmc.loader.impl.launch.knot.KnotServer','nogui'],
                  root,serverlog,stdin=subprocess.PIPE,text=True)
     if sys.argv[-1]=='--bingo-map':
@@ -269,6 +270,11 @@ def run(root):
                 from bingo import round_trip
                 return round_trip(root, Client, mouse, cmd, action, state, check, serverlog, shop, checks)
             return exercise(root, Client, mouse, cmd, action, state, check, serverlog, with_gyms)
+        if paid:
+            from paid import exercise, legacy
+            if sys.argv[-1] == '--paid-legacy':
+                return legacy(root, Client, mouse, cmd, state, check, serverlog, shop)
+            return exercise(root, Client, mouse, cmd, action, state, check, serverlog, shop)
         if movement:
             from movement import exercise
             return exercise(root, Client, mouse, cmd, action, state, check, serverlog, movement_warnings)

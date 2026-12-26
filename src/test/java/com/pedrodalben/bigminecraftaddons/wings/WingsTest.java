@@ -46,8 +46,8 @@ class WingsTest {
         assertEquals(-1,Wings.index(null));
         assertEquals(-1,Wings.index("wing_01 "));
         int mask = Wings.mask(Set.of("wing_03","wing_15","wing_16","WING_06","basic","vip"));
-        for (int i=-1; i<=33; i++) assertEquals(i==0 || i==3 || i==15, Wings.owned(mask,i));
-        assertEquals(1,Wings.mask(Set.of()));
+        for (int i=-1; i<=33; i++) assertEquals(i==3 || i==15, Wings.owned(mask,i));
+        assertEquals(0,Wings.mask(Set.of()));
     }
 
     static final UUID OWNER = UUID.randomUUID();
@@ -68,7 +68,7 @@ class WingsTest {
     }
 
     @Test void closingShopPreservesOwnedSkins() {
-        assertEquals(new GemRights(0x8003, false), GemRights.query(OWNER, Closed.class.getName()).join());
+        assertEquals(new GemRights(0x8002, false), GemRights.query(OWNER, Closed.class.getName()).join());
     }
 
     public static final class Slow extends Contract {
@@ -80,28 +80,35 @@ class WingsTest {
         var pending = GemRights.query(OWNER,Slow.class.getName());
         assertFalse(pending.isDone());
         Slow.RESULT.complete(Set.of("wing_03"));
-        assertEquals(new GemRights(9,true), pending.getNow(null));
+        assertEquals(new GemRights(8,true), pending.getNow(null));
     }
 
     @Test void contractIsVersionedAndDoesNotShareRights() {
         String api = Contract.class.getName();
-        assertEquals(new GemRights(0x8003, true), GemRights.query(OWNER,api).getNow(null));
-        assertEquals(new GemRights(1, true), GemRights.query(UUID.randomUUID(),api).getNow(null));
-        assertEquals(new GemRights(1, false), GemRights.query(OWNER,Future.class.getName()).getNow(null));
-        assertEquals(new GemRights(1, false), GemRights.query(null,api).getNow(null));
-        assertEquals(new GemRights(1, false), GemRights.query(OWNER,"absent.GemsApi").getNow(null));
+        assertEquals(new GemRights(0x8002, true), GemRights.query(OWNER,api).getNow(null));
+        assertEquals(new GemRights(0, true), GemRights.query(UUID.randomUUID(),api).getNow(null));
+        assertEquals(new GemRights(0, false), GemRights.query(OWNER,Future.class.getName()).getNow(null));
+        assertEquals(new GemRights(0, false), GemRights.query(null,api).getNow(null));
+        assertEquals(new GemRights(0, false), GemRights.query(OWNER,"absent.GemsApi").getNow(null));
     }
 
-    @Test void cosmeticRightsCannotActivateOrTerminateFlight() {
-        for (int mask : new int[]{1, 0x8001, 0xFFFF}) {
+    @Test void onlyAnOwnedAppearanceCanBeRestored() {
+        for (int mask : new int[]{0, 1, 0x8000, 0xFFFF}) {
             assertEquals(-1, Wings.display(-1, mask));
             assertEquals(-1, Wings.display(16, mask));
             for (int saved = 0; saved < Wings.ALL.size(); saved++) {
                 int display = Wings.display(saved, mask);
-                assertTrue(display >= 0);
-                assertEquals(Wings.owned(mask, saved) ? saved : 0, display);
+                assertEquals(Wings.owned(mask, saved) ? saved : -1, display);
             }
         }
+    }
+
+    @Test void collectionReplyCanCarryAnEmptyCollectionWithoutGrantingAnyWing() {
+        var reply = new WingFrame(OWNER, -1, false, 0, true, WingFrame.COLLECTION | 2);
+        assertTrue(reply.opensCollection());
+        assertEquals(0, reply.mask());
+        assertEquals(2, reply.flightStatus());
+        assertFalse(new WingFrame(OWNER, -1, false, 0, false, 0).opensCollection());
     }
 
     @Test void regionRestrictions() {

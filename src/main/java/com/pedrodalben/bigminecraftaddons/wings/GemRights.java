@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 
 /** Read-only bridge. Nothing from the player save or network is a purchase receipt. */
 record GemRights(int mask, boolean available) {
-    private static final GemRights OFFLINE = new GemRights(1, false);
+    private static final GemRights OFFLINE = new GemRights(0, false);
     private static final AtomicBoolean WARNED = new AtomicBoolean();
 
     static CompletableFuture<GemRights> read(UUID player) {

@@ -26,7 +26,7 @@ final class WingScreen extends Screen {
     WingScreen(WingFrame frame) {
         super(Component.literal("Coleção de asas"));
         this.frame = frame;
-        focus = Math.max(0, frame.selection());
+        focus = Math.max(1, frame.selection());
     }
 
     static final class Mannequin extends RemotePlayer {
@@ -59,9 +59,9 @@ final class WingScreen extends Screen {
     private void rebuild() {
         clearWidgets();
         int mid = left+16+4*cell;
-        for (int i = 0; i < Wings.ALL.size(); i++) {
+        for (int i = 1; i < Wings.ALL.size(); i++) {
             int index = i;
-            int x = left+8+i%4*cell, y = top+34+i/4*37;
+            int x = left+8+(i-1)%4*cell, y = top+34+(i-1)/4*37;
             addRenderableWidget(new Tile(x,y,cell-2,35,Wings.ALL.get(i).name(),index, b -> {
                 focus = index;
                 rebuild();
@@ -99,16 +99,16 @@ final class WingScreen extends Screen {
         g.fill(left-1,top-1,left+w+1,top+227,0xff486080);
         g.fillGradient(left,top,left+w,top+226,0xff15243e,0xff0c1424);
         g.drawString(font,"ASAS",left+9,top+11,GOLD);
-        g.drawString(font,"Coleção   " + Integer.bitCount(frame.mask()) + " / 16",left+46,top+11,PAPER);
+        g.drawString(font,"Coleção   " + Integer.bitCount(frame.mask() & ~1) + " / 15",left+46,top+11,PAPER);
         g.fill(left+8,top+26,end,top+27,0xff344966);
         g.fillGradient(mid,top+34,end,top+157,0xff101827,0xff203853);
         g.drawCenteredString(font,Wings.ALL.get(focus).name(),cx,top+40,PAPER);
         boolean owned = Wings.owned(frame.mask(),focus);
-        g.drawCenteredString(font,focus==0 ? "Grátis" : owned ? "Na coleção" : "Prévia",cx,top+143,owned?MINT:GOLD);
-        String status = switch(frame.status()) {
-            case 0 -> "Voo liberado com qualquer asa equipada";
+        g.drawCenteredString(font,owned ? "Na coleção" : "Prévia",cx,top+143,owned?MINT:GOLD);
+        String status = switch(frame.flightStatus()) {
+            case 0 -> "Planeio liberado com a asa equipada";
             case 1 -> "Voo desativado neste servidor";
-            case 2 -> "Voo grátis ao concluir o avanço de fundir ferro";
+            case 2 -> "Equipe uma asa da sua coleção para planar";
             case 3 -> "Remova a elytra para exibir as asas";
             default -> "Voo temporariamente bloqueado";
         };

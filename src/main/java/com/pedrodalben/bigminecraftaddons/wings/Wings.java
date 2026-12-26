@@ -3,7 +3,7 @@ package com.pedrodalben.bigminecraftaddons.wings;
 import java.util.List;
 import java.util.Set;
 
-/** Append-only wire order. Index zero is the free model, -1 means unequipped. */
+/** Append-only wire order. Index zero is reserved for compatibility, -1 means unequipped. */
 public record Wings(String id, String name) {
     public static final List<Wings> ALL = List.of(
         new Wings("basic", "Andorinha"),
@@ -30,18 +30,18 @@ public record Wings(String id, String name) {
     }
 
     public static int mask(Set<?> rights) {
-        int mask = 1;
+        int mask = 0;
         for (int i = 1; i < ALL.size(); i++) if (rights.contains(ALL.get(i).id)) mask |= 1 << i;
         return mask;
     }
 
-    /** A missing receipt can change the appearance only, never the common activation. */
+    /** An unowned or retired selection does not provide flight or appearance. */
     static int display(int saved, int mask) {
         if (saved < 0 || saved >= ALL.size()) return -1;
-        return owned(mask, saved) ? saved : 0;
+        return owned(mask, saved) ? saved : -1;
     }
 
     public static boolean owned(int mask, int index) {
-        return index >= 0 && index < ALL.size() && (mask & (1 << index)) != 0;
+        return index > 0 && index < ALL.size() && (mask & (1 << index)) != 0;
     }
 }

@@ -9,12 +9,12 @@ import sys
 import zipfile
 from pathlib import Path
 
-VERSION = "0.8.17+porto.4"
+VERSION = "0.8.17+porto.5"
 PINS = {
     "server": "da8e6bae948a5d444c2478f50989453dc180d5eb8b24fecead2ba9ff6ec9fb4b",
     "client": "72ed5a2d938925a551092314bee3feb20ea8a7929dc9e2054cb6b10237ff752f",
 }
-CLASS = re.compile(r"com/pedrodalben/bigminecraftaddons/(?:client/mission/(?:NativeSidebar|ObjectiveHud|ServerScoreboard|PortoLayout)|client/screen/ServiceScreen|client/mixin/PortoMapClearance|mission/(?:MissionNoticeLookup|Missions)|wings/(?:GemRights|ActivityGates))(?:\$[\w$]+)?\.class")
+CLASS = re.compile(r"com/pedrodalben/bigminecraftaddons/(?:client/mission/(?:NativeSidebar|ObjectiveHud|ServerScoreboard|PortoLayout)|client/screen/ServiceScreen|client/wings/(?:WingClient|WingScreen)|client/mixin/PortoMapClearance|mission/(?:MissionNoticeLookup|Missions)|wings/(?:GemRights|ActivityGates|Wings|WingServer|WingFrame))(?:\$[\w$]+)?\.class")
 META = 'fabric.mod.json'
 
 
@@ -31,7 +31,7 @@ def assemble(source, base, out):
         before = set(old.namelist())
         selected = {n: jar.read(n) for n in jar.namelist() if CLASS.fullmatch(n)}
         if not all(any(n.endswith('/'+k+'.class') for n in selected)
-                   for k in ('ServiceScreen','PortoLayout','PortoMapClearance','NativeSidebar','ObjectiveHud','ServerScoreboard','MissionNoticeLookup','Missions','GemRights')):
+                   for k in ('ServiceScreen','PortoLayout','PortoMapClearance','NativeSidebar','ObjectiveHud','ServerScoreboard','MissionNoticeLookup','Missions','GemRights','Wings','WingServer','WingFrame','WingClient','WingScreen')):
             raise ValueError('missing classes')
         if any(n not in selected for n in before if CLASS.fullmatch(n)):
             raise ValueError('stale nested classes')

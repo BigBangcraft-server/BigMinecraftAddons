@@ -6,9 +6,15 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** Only the owner receives the collection (mask != 0). No custom serverbound payload. */
+/** Only the owner receives collection replies. No custom serverbound payload. */
 public record WingFrame(UUID player, int selection, boolean flight, int mask, boolean shop, int status)
         implements CustomPacketPayload {
+    public static final int COLLECTION = 0x40;
+
+    public boolean opensCollection() { return mask != 0 || (status & COLLECTION) != 0; }
+
+    public int flightStatus() { return status & ~COLLECTION; }
+
     public static final Type<WingFrame> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(
         "bigminecraftaddons", "wings/state_v1"));
     static final StreamCodec<FriendlyByteBuf, WingFrame> CODEC = StreamCodec.of((buf, frame) -> {

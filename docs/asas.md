@@ -4,7 +4,7 @@
 
 Fabric 1.21.1 com Java 21 e Cobblemon 1.8.4. Candidato local [0.8.16+asas.1](asas-entrega.md) com [manifesto e reversão](asas-instalacao.md). Voo desligado por padrão. Sem ativação na rede.
 
-`/asas` abre a coleção. Clique no desenho e escolha **Costas**, **Frente** ou **Voo** para testar o visual com a própria skin. **Equipar** troca o único par ativo quando o jogador está no chão. **Desativar** remove a seleção. A asa básica Andorinha é gratuita. Um visual bloqueado abre a vitrine `/gemas asas` se a integração estiver disponível. Após a compra, reabra `/asas`. A compra é permanente, sem desgaste, expiração, entrega de item ou ocupação de slot.
+`/asas` abre a coleção. Clique no desenho e escolha **Costas**, **Frente** ou **Voo** para testar o visual com a própria skin. **Equipar** troca o único par ativo quando o jogador está no chão. **Desativar** remove a seleção. A coleção contém somente os 15 modelos adquiríveis. Um visual bloqueado abre a vitrine `/gemas asas` se a integração estiver disponível. Após a compra, reabra `/asas`. A compra é permanente, sem desgaste, expiração, entrega de item ou ocupação de slot.
 
 ![Andorinha seguida pelos 15 modelos, da esquerda para a direita](asas.png)
 
@@ -33,31 +33,21 @@ Veja também [Monarca Solar](asas/monarca.png), [Véu Fantasma](asas/fantasma.pn
 
 BigBangEssentials controla os 15 produtos a 50 gemas cada por padrão e é o único responsável por preço, saldo, débito, transação e propriedade. Usar esses nomes no catálogo `gem_shop.json`, preservando os IDs. Os PNGs de `textures/wings/<id>_icon.png` são imagens da coleção do Addons. O campo de item da loja do Essentials requer um identificador de item registrado. Não registrar essas texturas como itens.
 
-O contrato `docs/modules/gems/INTEGRACAO_ASAS.md` do Essentials define `GemsApi.version() == 1` e `wingsAsync(UUID)`. A resposta volta à thread do servidor e exige a mesma sessão, o mesmo UUID e a solicitação mais recente. Uma espera além de cinco segundos resulta em modo gratuito. A desativação é imediata. Builds antigos do contrato sem a consulta assíncrona ficam em modo gratuito. O servidor consulta os direitos ao restaurar o visual pago, abrir a coleção e efetuar uma ação. Uma falha da API bloqueia as skins pagas na consulta e preserva a preferência salva. O anexo persistente Fabric `bigminecraftaddons:wing` guarda só a seleção. Não há pacote de concessão, nem escrita no Essentials. `/asas equipar <id>` e `/asas desativar` usam o jogador da conexão. A coleção usa 16 bits, com a asa grátis no bit zero. Uma expansão além de 16 entradas requer novo protocolo.
+O contrato `docs/modules/gems/INTEGRACAO_ASAS.md` do Essentials define `GemsApi.version() == 1` e `wingsAsync(UUID)`. A resposta volta à thread do servidor e exige a mesma sessão, o mesmo UUID e a solicitação mais recente. Uma espera além de cinco segundos não concede direitos. A desativação é imediata. Um contrato sem consulta assíncrona não autoriza equipar. O servidor consulta os direitos ao restaurar o visual pago, abrir a coleção e efetuar uma ação. Uma falha da API bloqueia as skins pagas na consulta e preserva a preferência salva. O anexo persistente Fabric `bigminecraftaddons:wing` guarda só a seleção. Não há pacote de concessão, nem escrita no Essentials. `/asas equipar <id>` e `/asas desativar` usam o jogador da conexão. A coleção usa 16 bits. O bit zero da antiga Andorinha fica reservado e nunca é concedido; índices de 1 a 15 permanecem estáveis. Uma expansão além de 16 entradas requer novo protocolo.
 
 Clientes com o canal `bigminecraftaddons:wings/state_v1` recebem o visual dos jogadores rastreados. Somente o dono recebe a coleção e a indicação de voo. Clientes sem esse canal recebem um aviso de atualização pelo comando e não ativam o recurso. A versão candidata do Essentials 1615 consulta o canal antes de abrir a vitrine e ao autorizar a compra. Sem o canal, a loja deve orientar a atualização e impedir a transação.
 
-## Contrato de voo independente da compra
+## Direito de equipar e condição de voo
 
-A coleção responde à pergunta “qual aparência mostrar?”. A política de voo responde a “este jogador pode planar agora?”. A primeira usa os direitos da loja. A segunda recebe apenas o jogador e o prazo de bloqueio. O cliente recebe a permissão para prever a ação e o servidor revalida o voo na partida e em cada tick. O serviço de gemas não fornece, acelera ou prolonga o voo.
+O recibo de compra permite equipar aquele modelo. Nenhuma asa é concedida automaticamente, inclusive para OP. A seleção antiga `basic` é descartada ao restaurar a sessão; as preferências de compras permanentes são preservadas e revalidadas. Uma indisponibilidade do serviço impede a autorização até nova leitura válida.
 
-| Situação | Aparência | Voo |
-| --- | --- | --- |
-| Desativada ou cliente sem canal | Nenhuma | Desligado |
-| Andorinha ativa | Andorinha | Regra comum |
-| Compra confirmada e par ativo | Aparência adquirida | Mesma regra comum |
-| Preferência paga salva, direito indisponível na consulta | Andorinha até nova consulta válida | Mesma regra comum |
-| Tentativa de equipar sem direito | Mantém a seleção válida anterior | Não ativa voo |
+O servidor determina se o jogador pode planar naquele momento. Exige uma asa adquirida e equipada, além de `bigWingFlight` e condições de Survival compatíveis com a elytra. A regra começa desligada e desativá-la preserva os recibos. Aperte pulo em queda e use um foguete normalmente. O Fabric verifica a autorização no início e durante a planagem; o Minecraft mantém a trajetória, colisão, dano, impulso e consumo. A elytra física tem precedência.
 
-Uma indisponibilidade da loja não apaga a preferência paga nem derruba o jogador. A passagem para a aparência básica não acrescenta itens ao inventário. O desbloqueio comum de Idade do Ferro é uma proposta para avaliação. Não oferecer atalhos pagos, nem mesmo por meio de saldo, kit, VIP ou avanço concedido por compra.
-
-## Voo e equilíbrio
-
-Instalar a mesma versão do Addons no servidor e no cliente e reiniciar em manutenção autorizada. O comando administrativo `/gamerule bigWingFlight true` habilita o voo gratuito. O padrão é falso. A regra pode ser revertida para falso sem apagar compras. Após concluir o avanço vanilla de fundir ferro (`minecraft:story/smelt_iron`), todos os jogadores elegíveis podem usar a Andorinha ou qualquer outro par adquirido. Pressione pulo em queda e use foguete normalmente. O Fabric verifica a autorização no início e durante o voo. Minecraft continua responsável pela trajetória, colisão, dano, impulso e consumo. Uma elytra física tem precedência e segue as próprias regras de desgaste.
+Clientes antigos com o mesmo canal preservam renderização e comandos. Em uma coleção inicialmente vazia, use `/gemas asas` diretamente no cliente antigo. O cliente porto.5 exibe 15 entradas e remove a tela da Andorinha.
 
 A configuração inicial limita o voo a sobrevivência no mundo principal, sem montaria, água, lava, container aberto, item no cursor, batalha Cobblemon ou instância. Entrada, renascimento, recarga, teleporte e combate causam pausa de cinco segundos de jogo. As APIs opcionais de Regions, Instances e BigBangEventos bloqueiam o voo se falharem. Uma sessão ativa de evento identificada por BigBangEventos.api().getSessionByPlayer(UUID) também o bloqueia. A região resolvida deve permitir elytra e voo, e visitantes precisam de autorização explícita. O Addons não concede permissões ao anticheat. Validar o ambiente real com armadura no peitoral, PvP, corridas, áreas competitivas e regras de movimento antes de ativar. Se o anticheat exigir elytra física ou se o voo prejudicar o progresso ou o equilíbrio, manter a regra desligada nessas condições.
 
-O candidato também consulta o combate do Essentials, as filas e batalhas de ginásio e ranqueada, a Liga, a equipe travada e a sessão de torneio, a recuperação de arena, as expedições de dungeon e safári, os eventos mundiais e as sessões de torre ou raid. O [relatório de entrega](asas-entrega.md) especifica os cenários exercitados, as dependências opcionais e a validação com o Gyms 0.5.4. O voo da Andorinha e o de cada aparência paga passam pela mesma decisão do servidor.
+O candidato também consulta o combate do Essentials, as filas e batalhas de ginásio e ranqueada, a Liga, a equipe travada e a sessão de torneio, a recuperação de arena, as expedições de dungeon e safári, os eventos mundiais e as sessões de torre ou raid. O [relatório de entrega](asas-entrega.md) especifica os cenários exercitados, as dependências opcionais e a validação com o Gyms 0.5.4. Todas as asas adquiridas passam pela mesma decisão do servidor.
 
 ### Coleta cronometrada, travessia e combate
 
@@ -75,7 +65,7 @@ A tag desliga apenas o voo virtual. Uma competição a pé também deve restring
 
 ## Comercialização
 
-As [diretrizes de uso do Minecraft](https://www.minecraft.net/en-us/usage-guidelines) nas seções *Servers and hosting* e *Extended functionality and modifications* proíbem vantagens competitivas pagas e cosméticos que imitem capas. Os dois apêndices se abrem lateralmente e não substituem a capa. A compra não libera nem acelera o voo. A regra gratuita igual para todos deve ser preservada. Rever a forma visual e a política antes da venda, pois a interpretação final cabe à Mojang. Não há aprovação comercial presumida.
+As [diretrizes de uso do Minecraft](https://www.minecraft.net/en-us/usage-guidelines) nas seções *Servers and hosting* e *Extended functionality and modifications* proíbem vantagens competitivas pagas e cosméticos que imitem capas. Os dois apêndices se abrem lateralmente e não substituem a capa. Como equipar uma asa adquirida dá acesso ao planeio, não converter dinheiro real em acesso mais rápido a essa mecânica sem revisar as regras e a equivalência em jogo. Rever a forma visual e a política antes da venda, pois a interpretação final cabe à Mojang. Não há aprovação comercial presumida.
 
 O [suporte oficial de Pokémon](https://support.pokemon.com/hc/en-us/articles/360000634094-Can-I-use-Pok%C3%A9mon-images-or-materials) solicita que nomes, personagens e desenhos da marca não sejam usados nem associados a projetos. Dragão de Jade e Véu Fantasma usam ilustrações e nomes próprios. A oferta futura deve manter os desenhos e os títulos próprios, sem associar o produto a uma franquia. Revisar também as imagens de divulgação e a apresentação completa antes da venda.
 

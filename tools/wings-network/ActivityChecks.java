@@ -12,16 +12,19 @@ final class ActivityChecks {
     private final class_3222 player;
     private final UUID id;
     private final Method status;
+    private final Object session;
 
     ActivityChecks(class_3222 p) throws Exception {
         player=p;
         id=p.method_5667();
-        status=Class.forName("com.pedrodalben.bigminecraftaddons.wings.WingServer")
-            .getDeclaredMethod("flightStatus",class_3222.class,int.class);
+        var server=Class.forName("com.pedrodalben.bigminecraftaddons.wings.WingServer");
+        session=((Map<?,?>)field(server,"ONLINE").get(null)).get(id);
+        if (session==null) throw new IllegalStateException("missing wing session");
+        status=server.getDeclaredMethod("flightStatus",class_3222.class,session.getClass());
         status.setAccessible(true);
     }
 
-    private int sample() throws Exception { return (int)status.invoke(null,player,0); }
+    private int sample() throws Exception { return (int)status.invoke(null,player,session); }
 
     private static Field field(Class<?> type,String name) throws Exception {
         var f=type.getDeclaredField(name);
