@@ -2,7 +2,7 @@
 
 ![Prévia ortográfica de detalhe, costas e frente](colecao.png)
 
-Estudo de proporção com manequim de tronco e iluminação simplificada. As imagens são projeções das caixas geradas, sem o acabamento do atlas do jogo. A categoria está desconectada por padrão. Esta entrega não muda o inicializador Fabric, o protocolo ou a loja.
+Estudo de proporção com manequim de tronco e iluminação simplificada. As imagens são projeções das caixas geradas, sem o acabamento do atlas do jogo. O [provador privado](../vitrine-contrato.md) é opcional e não vende itens.
 
 ## Ligação à vitrine
 

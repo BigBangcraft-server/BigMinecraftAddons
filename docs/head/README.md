@@ -2,7 +2,7 @@
 
 ![Prancha da coleção](collection.png)
 
-Prancha ortográfica gerada a partir da geometria, com uma cabeça fictícia. A iluminação do Minecraft e a skin podem alterar o resultado. Esta frente permanece desativada até a integração da vitrine. Não distribuir o JAR local de teste com a versão da base.
+Prancha ortográfica gerada a partir da geometria, com uma cabeça fictícia. A iluminação do Minecraft e a skin podem alterar o resultado. Consulte o [provador privado](../vitrine-contrato.md), desligado por padrão. Não distribuir o JAR local de teste com a versão da base.
 
 ## Integração no cliente da vitrine
 
