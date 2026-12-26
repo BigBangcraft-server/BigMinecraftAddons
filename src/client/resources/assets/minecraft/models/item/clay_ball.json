@@ -45,6 +45,102 @@
         "custom_model_data": 731207
       },
       "model": "bigminecraftaddons:item/safari/clay"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731301
+      },
+      "model": "bigminecraftaddons:item/shop/wing_01"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731302
+      },
+      "model": "bigminecraftaddons:item/shop/wing_02"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731303
+      },
+      "model": "bigminecraftaddons:item/shop/wing_03"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731304
+      },
+      "model": "bigminecraftaddons:item/shop/wing_04"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731305
+      },
+      "model": "bigminecraftaddons:item/shop/wing_05"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731306
+      },
+      "model": "bigminecraftaddons:item/shop/wing_06"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731307
+      },
+      "model": "bigminecraftaddons:item/shop/wing_07"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731308
+      },
+      "model": "bigminecraftaddons:item/shop/wing_08"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731309
+      },
+      "model": "bigminecraftaddons:item/shop/wing_09"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731310
+      },
+      "model": "bigminecraftaddons:item/shop/wing_10"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731311
+      },
+      "model": "bigminecraftaddons:item/shop/wing_11"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731312
+      },
+      "model": "bigminecraftaddons:item/shop/wing_12"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731313
+      },
+      "model": "bigminecraftaddons:item/shop/wing_13"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731314
+      },
+      "model": "bigminecraftaddons:item/shop/wing_14"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731315
+      },
+      "model": "bigminecraftaddons:item/shop/wing_15"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731316
+      },
+      "model": "bigminecraftaddons:item/safari/clay"
     }
   ]
 }

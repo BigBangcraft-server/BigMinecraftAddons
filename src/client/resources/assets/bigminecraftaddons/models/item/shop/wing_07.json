@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bigminecraftaddons:wings/wing_07_icon"
+  },
+  "display": {
+    "gui": {
+      "scale": [
+        1,
+        0.667,
+        1
+      ]
+    }
+  }
+}

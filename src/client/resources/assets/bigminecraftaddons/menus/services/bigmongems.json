@@ -1,0 +1,180 @@
+{
+  "title": "BigMonCraft",
+  "icon": "minecraft:diamond",
+  "theme": "trainer",
+  "accent": "#36DDEB",
+  "pages": {
+    "home": {
+      "groups": [
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "lines": 1
+        },
+        {
+          "heading": "Usar gemas",
+          "slots": [
+            20,
+            22
+          ],
+          "columns": 2,
+          "lines": 3
+        },
+        {
+          "heading": "Comprar gemas",
+          "slots": [
+            24
+          ],
+          "columns": 1,
+          "lines": 3
+        },
+        {
+          "heading": "Minha conta",
+          "slots": [
+            38,
+            40,
+            42
+          ],
+          "columns": 2,
+          "lines": 3
+        }
+      ],
+      "lines": 3
+    },
+    "safari": {
+      "groups": [
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "lines": 1
+        },
+        {
+          "heading": "Shiny • Todos os Safáris",
+          "slots": [
+            25
+          ],
+          "columns": 1,
+          "lines": 4
+        },
+        {
+          "heading": "Pokémon • Escolha a região",
+          "slots": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "columns": 2,
+          "lines": 5
+        },
+        {
+          "heading": "Combo • Região e shiny",
+          "slots": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ],
+          "columns": 2,
+          "lines": 5
+        }
+      ],
+      "lines": 3
+    },
+    "packages": {
+      "groups": [
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "lines": 1
+        },
+        {
+          "heading": "Pagamento em reais",
+          "slots": [
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "columns": 2,
+          "lines": 4
+        }
+      ],
+      "lines": 3
+    },
+    "confirm": {
+      "groups": [
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "lines": 1
+        },
+        {
+          "heading": "Confira a troca",
+          "slots": [
+            22
+          ],
+          "columns": 1,
+          "lines": 6
+        },
+        {
+          "heading": "Escolha uma ação",
+          "slots": [
+            30,
+            32
+          ],
+          "columns": 2,
+          "lines": 5
+        }
+      ],
+      "lines": 3
+    },
+    "products": {
+      "groups": [
+        {
+          "slots": [
+            4
+          ],
+          "columns": 1,
+          "lines": 1
+        },
+        {
+          "heading": "Coleção",
+          "slots": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            20,
+            21,
+            22,
+            23,
+            24,
+            29,
+            30,
+            31,
+            32,
+            33
+          ],
+          "columns": 2,
+          "lines": 3
+        }
+      ],
+      "lines": 3
+    }
+  }
+}
