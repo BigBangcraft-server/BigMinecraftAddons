@@ -24,7 +24,7 @@
         {"id":"vip", "kind":"button", "label":"VIPs", "command":"vips", "icon":"minecraft:emerald"},
         {"id":"gyms", "kind":"button", "label":"Ginásios", "command":"ginasio", "icon":"minecraft:iron_sword"},
         {"id":"ranked", "kind":"button", "label":"Ranked", "command":"ranked", "icon":"minecraft:diamond_sword"},
-        {"id":"dungeon", "kind":"button", "label":"Expedições", "command":"dungeon", "icon":"minecraft:compass"},
+        {"id":"dungeon", "kind":"button", "label":"Dungeon", "command":"dungeon", "icon":"minecraft:compass"},
         {"id":"regions", "kind":"button", "label":"Terrenos", "command":"region", "icon":"minecraft:grass_block"},
         {"id":"safari", "kind":"button", "label":"Safári", "command":"safari", "icon":"minecraft:spyglass"},
         {"id":"bingo", "kind":"button", "label":"Bingo", "command":"bingo", "icon":"minecraft:map"},

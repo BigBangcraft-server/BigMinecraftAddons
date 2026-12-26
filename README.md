@@ -85,7 +85,7 @@ Consulte os horários de eventos, inscrições e resultados. Os avisos pessoais 
 
 ## Temporadas e itens de campo
 
-Consulte as [metas coletivas e o passe](docs/temporadas.md) para configurar as recompensas da temporada. Os [itens de campo](docs/itens-de-campo.md) incluem instrumentos de busca, efeitos temporários, o ticket de expedição e o passe para a área especial de pesca.
+Consulte as [metas coletivas e o passe](docs/temporadas.md) para configurar as recompensas da temporada. Os [itens de campo](docs/itens-de-campo.md) incluem instrumentos de busca, efeitos temporários, o Ingresso de Dungeon e o passe para a área especial de pesca.
 
 ## Chaves de raid
 

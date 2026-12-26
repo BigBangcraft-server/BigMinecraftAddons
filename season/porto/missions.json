@@ -1190,7 +1190,7 @@
     },
     {
       "id": "porto_p08",
-      "title": "Planejar uma expedição",
+      "title": "Planejar a Dungeon do Farol",
       "group": "extras",
       "hint": "Salão do farol (/warp expedicoes) • Veja dificuldades e prêmios. Após Marina, procure o Faroleiro dentro da torre. Cada tentativa gasta uma chave.",
       "objective": {
@@ -2326,7 +2326,7 @@
     },
     {
       "id": "farol_compra",
-      "title": "Mercado de expedições",
+      "title": "Mercado da Dungeon",
       "hint": "Abra /dungeon e entre na loja de expedições. Escolha um produto que caiba no seu saldo e confirme a compra com fragmentos. Resgate em Prêmios.",
       "group": "extras",
       "objective": {

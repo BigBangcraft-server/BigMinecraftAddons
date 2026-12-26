@@ -134,7 +134,7 @@
         {
           "id": "dungeon",
           "kind": "button",
-          "label": "Expedições",
+          "label": "Dungeon",
           "icon": "minecraft:compass",
           "page": "bigminecraftaddons:info_dungeon"
         },
@@ -434,7 +434,7 @@
     },
     {
       "id": "bigminecraftaddons:info_dungeon",
-      "title": "Expedições",
+      "title": "Dungeon do Farol",
       "orientation": "portrait",
       "elements": [
         {
@@ -447,7 +447,7 @@
           "id": "how",
           "kind": "text",
           "label": "Como funciona",
-          "value": "Vença Marina para receber chaves. No Farol, use uma chave no pedestal e escolha a dificuldade."
+          "value": "Vença Marina para receber chaves. Use o Ingresso de Dungeon na mão principal para obter outra chave. Use a chave no pedestal do Farol."
         },
         {
           "id": "travel",
@@ -479,7 +479,7 @@
           "id": "how",
           "kind": "text",
           "label": "Como funciona",
-          "value": "Após Marina, a primeira visita é grátis. Confira ingresso, tempo e bolas antes de entrar."
+          "value": "Após Marina, a primeira visita é grátis. O Ingresso de Safári é virtual. Confira o saldo em /safari."
         },
         {
           "id": "travel",

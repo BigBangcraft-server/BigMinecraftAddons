@@ -12,7 +12,7 @@ Os itens estão na aba de ferramentas do Criativo. Em um servidor de teste, use 
 | `radar_pokemon` | Localiza Pokémon selvagens visíveis ao jogador até 48 blocos. Escolha com `/bmaitens radar <espécie>`, por exemplo `bulbasaur`. |
 | `bussola_de_raids` | Indica até 80 blocos de distância um cristal conhecido e disponível em um chunk carregado. Requer Raid Dens. |
 | `extrator_de_iv` | Adiciona exatamente 1 IV ao primeiro Pokémon próprio da equipe fora de batalhas. Limite de 31. Selecione com `/bmaitens iv <atributo>`. Valores aceitos são `hp`, `attack`, `defence`, `special_attack`, `special_defence` e `speed`. |
-| `ticket_de_expedicao` | Troca o ticket da mão principal por uma chave pessoal para um mapa desbloqueado. Requer BigBangDungeon com a API de ticket. |
+| `ticket_de_expedicao` | Troca o Ingresso de Dungeon da mão principal por uma chave pessoal para um mapa desbloqueado. Requer BigBangDungeon com a API de ticket. |
 | `passe_de_pesca` | Libera por 20 minutos a pesca de Pokémon na área configurada. |
 
 ## Configuração do servidor

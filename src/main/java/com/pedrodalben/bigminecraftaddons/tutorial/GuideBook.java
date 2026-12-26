@@ -20,13 +20,13 @@ public final class GuideBook {
             lesson("Vença as hordas", "Derrote os inimigos de cada onda e abra o baú para avançar. Prepare sua equipe de Pokémon para enfrentar o treinador no final.", "iron_sword"),
             lesson("Evolua a cada tentativa", "Derrotar inimigos rende XP de expedição. Ao subir de nível, você ganha ataque e defesa dentro da dungeon. Seu nível permanece entre tentativas.", "experience_bottle"),
             lesson("Se você cair", "A chave é gasta na entrada. Mesmo se perder, você mantém o XP confirmado e recebe seu inventário de volta. Para desistir, use /dungeon sair.", "shield"),
-            lesson("Prêmios e novas chaves", "Abra /dungeon resgates para retirar prêmios e chaves pendentes. O cofre final pode dar uma chave de raid. Para voltar, use /dungeon contratos.", "chest")
+            lesson("Prêmios e novas chaves", "Veja /dungeon resgates e /dungeon contratos. O cofre pode dar uma chave de raid. Use o Ingresso de Dungeon da pesca na mão principal para obter uma chave pessoal.", "chest")
         )),
         new Guide("safari", "Safári", "minecraft:spyglass", List.of(
             lesson("Sua primeira visita", "Depois de Marina, escolha uma região aberta em /safari. Sua primeira visita é grátis e inclui cinco Safari Balls. Entrar já vale para a Jornada.", "map"),
             lesson("Mire e lance", "Selecione a bola do primeiro espaço e use o botão direito mirando no Pokémon. Aqui você captura sem batalha. Cada arremesso conta, mesmo se errar.", "snowball"),
             lesson("Volte com as capturas", "Você volta após a última bola ou em cinco minutos. Para sair antes, use /safari sair. Seus itens voltam e as capturas ficam com você. Use /jornada → Prêmios → Resgatar.", "clock"),
-            lesson("Como voltar", "Retire o ingresso diário em /safari. Cada nova visita usa um ingresso e dá dez bolas, com três extras no fim de semana. Confira as regiões abertas.", "paper")
+            lesson("Como voltar", "O Ingresso de Safári é virtual. Retire o ingresso diário em /safari. Cada nova visita usa um ingresso e dá dez bolas, com três extras no fim de semana.", "paper")
         )),
         new Guide("raids", "Raids", "minecraft:amethyst_cluster", List.of(
             lesson("Consiga uma chave", "Vença a dungeon e abra o cofre final. Ele pode dar uma chave de raid. Se o prêmio ficar pendente, retire em /dungeon resgates.", "chest"),

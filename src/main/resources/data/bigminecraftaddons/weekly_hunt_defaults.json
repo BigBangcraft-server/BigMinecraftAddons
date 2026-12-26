@@ -4,7 +4,7 @@
   {"id":"gelo","name":"Capture 5 espécies de Gelo","difficulty":"rare","goal":5,"objective":{"kind":"capture","type":"ice","distinct_species":true},"reward":{"item":"cobblemon:ultra_ball","count":10}},
   {"id":"magikarp","name":"Capture um Magikarp de tamanho 1,15 ou maior","difficulty":"rare","goal":1,"objective":{"kind":"capture","species":"cobblemon:magikarp","minimum_size":1.15},"reward":{"coins":2500}},
   {"id":"shiny","name":"Capture um Pokémon shiny","difficulty":"epic","goal":1,"objective":{"kind":"capture","shiny":true},"reward":{"cosmetic":"Moldura Cromática"}},
-  {"id":"farol","name":"Conclua uma expedição","difficulty":"epic","goal":1,"objective":{"kind":"expedition"},"reward":{"item":"cobblemon:ultra_ball","count":12}},
+  {"id":"farol","name":"Vença uma Dungeon","difficulty":"epic","goal":1,"objective":{"kind":"expedition"},"reward":{"item":"cobblemon:ultra_ball","count":12}},
   {"id":"ivs","name":"Capture um Pokémon com seis IVs perfeitos","difficulty":"legendary","goal":1,"objective":{"kind":"capture","perfect_ivs":6},"reward":{"item":"bigminecraftaddons:raid_key_4","count":1}},
   {"id":"raid","name":"Vença uma raid de cinco estrelas ou mais","difficulty":"legendary","goal":1,"objective":{"kind":"raid_win","minimum_stars":5},"reward":{"item":"bigminecraftaddons:raid_key_5","count":1}}
 ]}
