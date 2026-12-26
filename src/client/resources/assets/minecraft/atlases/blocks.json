@@ -1,0 +1,17 @@
+{"sources": [
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_01_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_02_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_03_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_04_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_05_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_06_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_07_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_08_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_09_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_10_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_11_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_12_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_13_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_14_icon"},
+  {"type": "minecraft:single", "resource": "bigminecraftaddons:wings/wing_15_icon"}
+]}

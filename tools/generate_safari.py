@@ -219,6 +219,13 @@ def generate():
     resource(f"{NS}/models/item/safari/clay.json", vanilla)
     overrides.append({"predicate": {"custom_model_data": max(v[0] for v in REGIONS.values()) + 1},
                       "model": "bigminecraftaddons:item/safari/clay"})
+    # The shop and regional balls share clay_ball. Keep both ranges in the
+    # generated model so an external Safari pack cannot hide the wing icons.
+    for index in range(1, 16):
+        overrides.append({"predicate": {"custom_model_data": 731300 + index},
+                          "model": f"bigminecraftaddons:item/shop/wing_{index:02}"})
+    overrides.append({"predicate": {"custom_model_data": 731316},
+                      "model": "bigminecraftaddons:item/safari/clay"})
     resource(BASE, {**vanilla, "overrides": overrides})
     for name, data in files.items():
         path = CLIENT / name
@@ -227,6 +234,12 @@ def generate():
 
     preview.resize((1296, 216), Image.Resampling.NEAREST).save(OUT / "safari.png")
     resource("pack.mcmeta", {"pack": {"pack_format": 34, "description": "BigMonCraft • Bolas do Safári"}})
+    atlas_path = "assets/minecraft/atlases/blocks.json"
+    files[atlas_path] = (CLIENT / atlas_path).read_bytes()
+    for index in range(1, 16):
+        for resource_path in (f"{NS}/models/item/shop/wing_{index:02}.json",
+                              f"{NS}/textures/wings/wing_{index:02}_icon.png"):
+            files[resource_path] = (CLIENT / resource_path).read_bytes()
     with ZipFile(OUT / "BigMonCraft-Safari-1.21.1.zip", "w") as pack:
         for path, data in sorted(files.items()):
             pack.writestr(ZipInfo(path), data, compress_type=ZIP_DEFLATED)

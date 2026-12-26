@@ -70,8 +70,20 @@ def validate(archive):
             icons.add(sprite.tobytes())
             seen.add(atlas.tobytes())
         assert len(seen) == len(icons) == 6
-        assert [p["predicate"]["custom_model_data"] for p in overrides] == list(range(731201, 731208))
-        assert overrides[-1]["model"] == "bigminecraftaddons:item/safari/clay"
+        expected = [*range(731201, 731208), *range(731301, 731317)]
+        assert [p["predicate"]["custom_model_data"] for p in overrides] == expected
+        for reset in (6, -1):
+            assert overrides[reset]["model"] == "bigminecraftaddons:item/safari/clay"
+        # GUI textures outside textures/item need an explicit atlas source.
+        sources = json.loads(pack.read("assets/minecraft/atlases/blocks.json"))["sources"]
+        for index, entry in enumerate(overrides[7:-1], 1):
+            wing = f"wing_{index:02}"
+            assert entry["model"] == "bigminecraftaddons:item/shop/" + wing
+            model_path = assets + f"models/item/shop/{wing}.json"
+            sprite = json.loads(pack.read(model_path))["textures"]["layer0"]
+            assert sprite == f"bigminecraftaddons:wings/{wing}_icon"
+            assert {"type": "minecraft:single", "resource": sprite} in sources, sprite
+            assert pack.read(assets + f"textures/wings/{wing}_icon.png").startswith(b"\x89PNG")
         fallback = json.loads(pack.read("assets/bigminecraftaddons/models/item/safari/clay.json"))
         assert fallback == {k: model[k] for k in ("parent", "textures")}
         print(archive.name, "OK")
