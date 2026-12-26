@@ -1,0 +1,65 @@
+{
+  "category": "mochila",
+  "entries": [
+    {
+      "id": "mochila_treinador",
+      "name": "Treinador Rubi",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_treinador_icon.png"
+    },
+    {
+      "id": "mochila_expedicao",
+      "name": "Serra Alta",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_expedicao_icon.png"
+    },
+    {
+      "id": "mochila_carvalho",
+      "name": "Oficina de Carvalho",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_carvalho_icon.png"
+    },
+    {
+      "id": "mochila_dragao",
+      "name": "Escama Vulcânica",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_dragao_icon.png"
+    },
+    {
+      "id": "mochila_fantasma",
+      "name": "Vigília Espectral",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_fantasma_icon.png"
+    },
+    {
+      "id": "mochila_submarina",
+      "name": "Fossa Azul",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_submarina_icon.png"
+    },
+    {
+      "id": "mochila_pesquisa",
+      "name": "Estação de Campo",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_pesquisa_icon.png"
+    },
+    {
+      "id": "mochila_mineracao",
+      "name": "Veio de Ametista",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_mineracao_icon.png"
+    },
+    {
+      "id": "mochila_jardim",
+      "name": "Jardim de Bagas",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_jardim_icon.png"
+    },
+    {
+      "id": "mochila_raio",
+      "name": "Linha de Choque",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_raio_icon.png"
+    },
+    {
+      "id": "mochila_polar",
+      "name": "Travessia Polar",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_polar_icon.png"
+    },
+    {
+      "id": "mochila_orbita",
+      "name": "Órbita BigMon",
+      "icon": "bigminecraftaddons:textures/mochila/mochila_orbita_icon.png"
+    }
+  ]
+}
