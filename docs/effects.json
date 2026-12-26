@@ -1,0 +1,18 @@
+{
+  "category":"effects", "currency":"gems", "permanent":true,
+  "salesEnabled":false, "price":null,
+  "items":[
+    {"id":"effects_orvalho","slot":"effects_aura","name":"Orvalho lunar","icon":"bigminecraftaddons:textures/effects/effects_orvalho.png"},
+    {"id":"effects_broto","slot":"effects_aura","name":"Broto de jade","icon":"bigminecraftaddons:textures/effects/effects_broto.png"},
+    {"id":"effects_brasa","slot":"effects_aura","name":"Brasa solar","icon":"bigminecraftaddons:textures/effects/effects_brasa.png"},
+    {"id":"effects_raio","slot":"effects_trail","name":"Passo elétrico","icon":"bigminecraftaddons:textures/effects/effects_raio.png"},
+    {"id":"effects_neve","slot":"effects_trail","name":"Renda de gelo","icon":"bigminecraftaddons:textures/effects/effects_neve.png"},
+    {"id":"effects_petala","slot":"effects_trail","name":"Pétalas ao vento","icon":"bigminecraftaddons:textures/effects/effects_petala.png"},
+    {"id":"effects_portal","slot":"effects_arrival","name":"Portal astral","icon":"bigminecraftaddons:textures/effects/effects_portal.png"},
+    {"id":"effects_mare","slot":"effects_arrival","name":"Maré azul","icon":"bigminecraftaddons:textures/effects/effects_mare.png"},
+    {"id":"effects_cristal","slot":"effects_arrival","name":"Geodo âmbar","icon":"bigminecraftaddons:textures/effects/effects_cristal.png"},
+    {"id":"effects_estrela","slot":"effects_capture","name":"Estrela guia","icon":"bigminecraftaddons:textures/effects/effects_estrela.png"},
+    {"id":"effects_coracao","slot":"effects_capture","name":"Laço de afeto","icon":"bigminecraftaddons:textures/effects/effects_coracao.png"},
+    {"id":"effects_insignia","slot":"effects_capture","name":"Selo BigMon","icon":"bigminecraftaddons:textures/effects/effects_insignia.png"}
+  ]
+}
