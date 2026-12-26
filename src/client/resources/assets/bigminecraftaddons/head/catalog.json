@@ -1,0 +1,77 @@
+{
+  "category": "head",
+  "items": [
+    {
+      "id": "head_rally",
+      "name": "Boné Circuito BigMon",
+      "icon": "bigminecraftaddons:textures/head/head_rally_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_rally_preview.png"
+    },
+    {
+      "id": "head_atlas",
+      "name": "Explorador do Cerrado",
+      "icon": "bigminecraftaddons:textures/head/head_atlas_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_atlas_preview.png"
+    },
+    {
+      "id": "head_wisp",
+      "name": "Meia-máscara Vulto",
+      "icon": "bigminecraftaddons:textures/head/head_wisp_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_wisp_preview.png"
+    },
+    {
+      "id": "head_wyrm",
+      "name": "Coroa Dracônica",
+      "icon": "bigminecraftaddons:textures/head/head_wyrm_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_wyrm_preview.png"
+    },
+    {
+      "id": "head_pulse",
+      "name": "Tiara Faísca",
+      "icon": "bigminecraftaddons:textures/head/head_pulse_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_pulse_preview.png"
+    },
+    {
+      "id": "head_reef",
+      "name": "Elmo Recife",
+      "icon": "bigminecraftaddons:textures/head/head_reef_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_reef_preview.png"
+    },
+    {
+      "id": "head_gala",
+      "name": "Cartola Meia-noite",
+      "icon": "bigminecraftaddons:textures/head/head_gala_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_gala_preview.png"
+    },
+    {
+      "id": "head_lotus",
+      "name": "Grampo Flor da Névoa",
+      "icon": "bigminecraftaddons:textures/head/head_lotus_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_lotus_preview.png"
+    },
+    {
+      "id": "head_orbit",
+      "name": "Fones Órbita",
+      "icon": "bigminecraftaddons:textures/head/head_orbit_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_orbit_preview.png"
+    },
+    {
+      "id": "head_spore",
+      "name": "Boina Esporinho",
+      "icon": "bigminecraftaddons:textures/head/head_spore_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_spore_preview.png"
+    },
+    {
+      "id": "head_comet",
+      "name": "Aro Cometa",
+      "icon": "bigminecraftaddons:textures/head/head_comet_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_comet_preview.png"
+    },
+    {
+      "id": "head_pilot",
+      "name": "Óculos Aeropostal",
+      "icon": "bigminecraftaddons:textures/head/head_pilot_icon.png",
+      "preview": "bigminecraftaddons:textures/head/head_pilot_preview.png"
+    }
+  ]
+}
