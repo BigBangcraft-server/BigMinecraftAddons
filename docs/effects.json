@@ -1,6 +1,6 @@
 {
   "category":"effects", "currency":"gems", "permanent":true,
-  "salesEnabled":false, "price":null,
+  "salesEnabled":false, "price":20,
   "items":[
     {"id":"effects_orvalho","slot":"effects_aura","name":"Orvalho lunar","icon":"bigminecraftaddons:textures/effects/effects_orvalho.png"},
     {"id":"effects_broto","slot":"effects_aura","name":"Broto de jade","icon":"bigminecraftaddons:textures/effects/effects_broto.png"},

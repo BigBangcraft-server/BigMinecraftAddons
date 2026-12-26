@@ -2,11 +2,11 @@
 
 ## Provador pessoal • laboratório
 
-Desligado por padrão. O servidor de ensaio precisa de `-Dbigminecraftaddons.wardrobe.preview=true`, Essentials com Wardrobe e Addons com `wardrobe/private_v1` nos dois lados. A versão distribuída 0.8.18+porto.vitrine.1 ainda não recebe esse canal. O atalho em /gemas depende também da vitrine aberta, da permissão de saldo e da presença do comando /bmcprovador. Nenhuma venda foi desbloqueada.
+Desligado por padrão. O servidor de ensaio precisa de `-Dbigminecraftaddons.wardrobe.preview=true`, Essentials com Wardrobe e Addons com `wardrobe/private_v2` nos dois lados. A versão distribuída 0.8.18+porto.vitrine.1 ainda não recebe esse canal. O atalho em /gemas depende também da vitrine aberta, da permissão de saldo e da presença do comando /bmcprovador. O provador é gratuito. A oferta no servidor continua desligada por padrão.
 
-O servidor lê o catálogo de Wardrobe.Category e consulta GemsApi.entitlements por UUID fora da thread do jogo a cada abertura e troca. O quadro S2C é privado, limitado a 36 itens e enviado após conferir a conexão. Uma falha de leitura limpa a seleção. Somente uma consulta fica pendente por sessão.
+O servidor lê o catálogo de Wardrobe.Category e consulta GemsApi.entitlements por UUID fora da thread do jogo a cada abertura e troca. O quadro S2C é privado, limitado a 47 itens e enviado após conferir a conexão. Uma falha de leitura limpa a seleção. Somente uma consulta fica pendente por sessão.
 
-FittingClient registra as duas camadas e mostra apenas os itens do próprio jogador. As setas usam a arte de prévia de cabeça, o ícone da mochila e as curvas de EffectPreview. A navegação não altera a seleção. Equipar e remover exigem nova leitura do recibo. No modo privado a seleção dura até a desconexão. O provador não cria recibos, não debita gemas e não concede benefícios.
+No modo privado, FittingClient registra as duas camadas e mostra apenas os itens do próprio jogador. As setas usam a arte de prévia de cabeça, o ícone da mochila e as curvas de EffectPreview. A navegação não altera a seleção. Equipar e remover exigem nova leitura do recibo. No modo privado a seleção dura até a desconexão. O provador não cria recibos, não debita gemas e não concede benefícios.
 
 ## Ensaio multijogador opcional
 
@@ -32,4 +32,11 @@ GemShopMenu usa service_v1 para apresentar os cartões. O servidor controla os s
 
 ## Efeitos
 
-A categoria effects reserva os slots effects_aura, effects_trail, effects_arrival e effects_capture, três IDs por slot. Wardrobe.effects valida a seleção contra o catálogo aprovado, a conexão e os recibos, descartando os IDs incompatíveis. No provador, EffectServer recebe seleções privadas validadas em memória e as suspende em batalha. Uma futura integração deverá rejeitar arenas e indisponibilidade, invalidar revisões antigas e consultar somente o snapshot em memória. Consulte docs/effects.md e os guias de head e mochila antes de conectar os renderizadores. Não há preços definidos.
+A categoria effects reserva os slots effects_aura, effects_trail, effects_arrival e effects_capture, três IDs por slot. Wardrobe.effects valida a seleção contra o catálogo aprovado, a conexão e os recibos, descartando os IDs incompatíveis. No provador, EffectServer recebe seleções privadas validadas em memória e as suspende em batalha. Uma futura integração deverá rejeitar arenas e indisponibilidade, invalidar revisões antigas e consultar somente o snapshot em memória. Consulte docs/effects.md e os guias de head e mochila antes de conectar os renderizadores. Cada efeito permanente custa 20 gemas.
+
+
+## Preços aprovados para a coleção
+
+Cabeça custa 15 gemas, mochila 25 e efeito 20 por item permanente. Asas continuam a 50 cada. O catálogo aprovado reside no Essentials em gem-shop/wardrobe.json dentro do JAR. A prévia permanece gratuita e não envia intenção de compra. Só a confirmação no servidor pode gastar gemas. Os preços no cliente não autorizam débito. Consulte [o aceite](aceite-colecao-36.md) antes de qualquer oferta.
+
+Os 12 chapéus atuais ficam em prévia até a validação das 23 skills. Mochilas exigem integração de 54 espaços por recibo. Ambos os bloqueios são independentes dos efeitos.

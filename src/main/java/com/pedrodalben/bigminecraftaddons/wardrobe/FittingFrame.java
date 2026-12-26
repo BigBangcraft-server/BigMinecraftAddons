@@ -12,13 +12,13 @@ public record FittingFrame(List<Item> items) implements CustomPacketPayload {
     public FittingFrame { items = List.copyOf(items); }
 
     public static final Type<FittingFrame> TYPE = new Type<>(
-        ResourceLocation.fromNamespaceAndPath("bigminecraftaddons", "wardrobe/private_v1"));
+        ResourceLocation.fromNamespaceAndPath("bigminecraftaddons", "wardrobe/private_v2"));
     static final StreamCodec<FriendlyByteBuf, FittingFrame> CODEC = StreamCodec.of((b, f) ->
         b.writeCollection(f.items, (buf, item) -> {
             buf.writeUtf(item.id, 40);
             buf.writeBoolean(item.owned);
             buf.writeBoolean(item.worn);
-        }), b -> new FittingFrame(b.readCollection(FriendlyByteBuf.limitValue(java.util.ArrayList::new, 36),
+        }), b -> new FittingFrame(b.readCollection(FriendlyByteBuf.limitValue(java.util.ArrayList::new, 47),
             buf -> new Item(buf.readUtf(40), buf.readBoolean(), buf.readBoolean()))));
     @Override public Type<FittingFrame> type() { return TYPE; }
 }

@@ -12,4 +12,14 @@ Somente no ensaio com o novo par, usar as opções de JVM do servidor `-Dbigmine
 | Falha fechada | Retirar um recibo da conta sintética mantendo a preferência. Após reconexão não há uso nem exposição do item. Com consulta indisponível, nada é concedido e a preferência salva não é apagada por falha transitória. |
 | Compatibilidade | Substituir B pelo cliente 0.8.18+porto.vitrine.1, SHA-256 7e88f4b3e988fff8ffc15849076e6d9821024417c09f613cd88352f90aa593b5. Entrada, asas e loja anterior funcionam sem canal, botão ou pacote incompatível. Com as duas opções ausentes, repetir com clientes novos e verificar que o provador está fechado. |
 
-Separar as provas do saldo e recibo, da preferência salva e da tela de B. Qualquer divergência bloqueia liberação. O aceite do provador não autoriza vendas. Antes delas também é necessário aprovar os preços e validar confirmação, débito idempotente, entrega, recuperação e saldo insuficiente.
+Separar as provas do saldo e recibo, da preferência salva e da tela de B. Qualquer divergência bloqueia liberação. O aceite do provador não autoriza vendas. Os preços foram aprovados. A liberação ainda depende da validação da compra com o mesmo par e banco descartável.
+
+## Rodada de compra somente no laboratório
+
+Após o ensaio privado, acrescentar as opções de servidor `-Dbigbangessentials.gems.shop=true` e `-Dbigbangessentials.gems.wardrobe=true` ao par de teste com provador e multijogador. Manter sales e pixSandbox desligados. Sem Pix, dinheiro real, permissões administrativas ou crédito web. A tela /gemas → Todas as categorias mostra apenas as categorias comerciais homologadas no par compatível.
+
+Sem provedor de armazenamento e sem homologação dos chapéus, só os 12 efeitos e as 15 asas estarão à venda neste ensaio. As prévias das três categorias são gratuitas. Com 50 gemas sintéticas, cancelar preserva 50. Comprar uma aura por 20 deixa 30. Reabrir o item não deve cobrar. Comprar um rastro por 20 deixa 10. O próximo efeito precisa ser recusado por saldo insuficiente. Verificar dois recibos permanentes, equipar e validar com observador e reconexão.
+
+Na futura rodada com armazenamento homologado, validar 54 espaços virtuais por ID em /mochila, 108 em duas mochilas e seleção por /mochila <n>. Derrubar a disponibilidade entre oferta e confirmação deve impedir débito. Na rodada dos chapéus, conferir os 23 IDs em duas páginas e benefício exclusivo da skill vinculada.
+
+A referência de entrada de 50 gemas cobre uma asa ou quaisquer dois itens novos. Um de cada categoria custa 60. Desligar a venda deve preservar os recibos.

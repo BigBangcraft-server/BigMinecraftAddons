@@ -77,7 +77,7 @@ class Atlas {
         Files.writeString(Path.of("docs/effects.json"),"""
             {
               "category":"effects", "currency":"gems", "permanent":true,
-              "salesEnabled":false, "price":null,
+              "salesEnabled":false, "price":20,
               "items":[
             """+entries+"\n  ]\n}\n");
     }

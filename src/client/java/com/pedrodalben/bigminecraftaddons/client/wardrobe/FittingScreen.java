@@ -68,7 +68,7 @@ final class FittingScreen extends Screen {
             var item = cards.get(index).item();
             button(x - 109, y - 28, 24, "<", () -> move(-1));
             button(x + 85, y - 28, 24, ">", () -> move(1));
-            button(x - 103, y + 69, 128, item.owned() ? item.worn() ? "Remover" : "Equipar" : "Sem venda",
+            button(x - 103, y + 69, 128, item.owned() ? item.worn() ? "Remover" : "Equipar" : "Prévia grátis",
                 () -> {
                     if (item.owned() && minecraft.getConnection() != null)
                         minecraft.getConnection().sendCommand("bmcprovador " + item.id());
@@ -120,7 +120,7 @@ final class FittingScreen extends Screen {
             case CAPTURE -> "Captura";
         };
         String hidden = hiddenReason(card);
-        g.drawCenteredString(font, hidden == null ? detail + " • Sem bônus" : hidden,
+        g.drawCenteredString(font, hidden == null ? detail + " • Provar é grátis" : hidden,
             x, y + 49, hidden == null ? 0x98ccdf : 0xffdc85);
     }
 }

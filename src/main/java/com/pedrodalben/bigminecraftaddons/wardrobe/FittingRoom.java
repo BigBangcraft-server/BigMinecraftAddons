@@ -19,7 +19,7 @@ record FittingRoom(Map<String, String> slots, Set<String> owned, Map<String, Str
         }
     }
 
-    // Read the actual six slot definitions from Essentials. No parallel product list.
+    // Read the six slot definitions from Essentials. No parallel product list.
     static Map<String, String> catalog() throws ReflectiveOperationException {
         Class<?> category = Class.forName(API + "shop.Wardrobe$Category");
         var slots = new HashMap<String, String>();
@@ -31,7 +31,7 @@ record FittingRoom(Map<String, String> slots, Set<String> owned, Map<String, Str
                 if (slots.put((String) item, key) != null) throw new IllegalStateException("ID duplicado");
             }
         }
-        if (slots.size() != 36) throw new IllegalStateException("Catálogo incompatível");
+        if (slots.size() < 36 || slots.size() > 47) throw new IllegalStateException("Catálogo incompatível");
         return Map.copyOf(slots);
     }
 
