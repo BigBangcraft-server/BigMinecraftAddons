@@ -8,7 +8,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_pine",
@@ -19,7 +20,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_pilot",
@@ -30,7 +32,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_brew",
@@ -41,7 +44,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_quiver",
@@ -52,7 +56,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_tusk",
@@ -63,7 +68,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_bolt",
@@ -74,7 +80,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_dune",
@@ -85,7 +92,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_fly",
@@ -96,7 +104,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_spore",
@@ -107,7 +116,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_forge",
@@ -118,7 +128,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_orbit",
@@ -129,7 +140,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_gala",
@@ -140,7 +152,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": true
+    "derived": true,
+    "xpTarget": "practice"
   },
   {
     "id": "head_comet",
@@ -151,7 +164,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": true
+    "derived": true,
+    "xpTarget": "practice"
   },
   {
     "id": "head_lance",
@@ -162,7 +176,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_wyrm",
@@ -173,7 +188,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_pulse",
@@ -184,7 +200,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_reef",
@@ -195,7 +212,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_wisp",
@@ -206,7 +224,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_atlas",
@@ -217,7 +236,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_rally",
@@ -228,7 +248,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_lotus",
@@ -239,7 +260,8 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   },
   {
     "id": "head_scale",
@@ -250,6 +272,7 @@
     "permanent": true,
     "salesEnabled": false,
     "proposedPercent": 10,
-    "derived": false
+    "derived": false,
+    "xpTarget": "skill"
   }
 ]

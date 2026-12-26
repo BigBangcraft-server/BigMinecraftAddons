@@ -21,5 +21,6 @@ assert len(offers) == 23 and {o['id']:o['skill'] for o in offers} == expected
 for o in offers:
     assert o['price'] == 15 and o['permanent'] and not o['salesEnabled']
     assert o['proposedPercent'] == 10
+    assert o['xpTarget'] == ('practice' if o['derived'] else 'skill')
     assert o['derived'] == (o['skill'] in ('salvage','smelting'))
 print('OK: Skills 19+4, Essentials and Addons agree, 23 permanent offers, sales off')

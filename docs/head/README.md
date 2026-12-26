@@ -2,7 +2,7 @@
 
 ![Modelos e habilidades](collection.png)
 
-Estudo ortográfico, sem captura do Minecraft. As 23 peças são permanentes e têm preço aprovado de **15 gemas cada**. O catálogo completo está em [offers.json](offers.json) para integração com a vitrine. É um arquivo de revisão, fora do JAR. As vendas continuam bloqueadas em WardrobeOffers. O GemCatalog atual aceita até 21 produtos em cada categoria. Para incluir os 23 na loja, a vitrine precisará paginar ou separar clássicas e Pokémon, mantendo o mesmo slot exclusivo e os mesmos IDs de recibo.
+Estudo ortográfico, sem captura do Minecraft. As 23 peças são permanentes e têm preço aprovado de **15 gemas cada**. O catálogo completo está em [offers.json](offers.json) para integração com a vitrine. É um arquivo de revisão, fora do JAR. As vendas continuam bloqueadas em WardrobeOffers. A paginação do Essentials mantém um único slot e o mesmo ID de recibo por peça.
 
 ## Contrato
 
@@ -11,7 +11,7 @@ Estudo ortográfico, sem captura do Minecraft. As 23 peças são permanentes e t
 - No servidor, o prefixo de propriedades é `bigbangessentials.gems.headXp.`. As opções `preview23` e `enabled` vêm desligadas. A primeira expande a prévia e a segunda habilita o cálculo após validação. O sufixo de cada ID, por exemplo `head_lamp`, recebe um percentual inteiro de 0 a 10. Padrão proposto de 10. Valores inválidos desligam a peça. Não mudar propriedades no ambiente HML21 nem em produção.
 - Skills consulta o percentual apenas em jogo autorizado. Nas clássicas, extra = percentual sobre o menor valor entre XP reduzida pelo anti-farm e XP após modificadores, arredondado para baixo em quatro casas. O adicional entra na janela de retornos decrescentes. Uma ação gera uma revisão e um evento. O log registra aceite, base e extra. Administrador, concessão manual, PvP, origem não reconhecida, carga pendente e atividade vetada não geram bônus.
 - Pokémon calcula dentro da transação original depois de repetição, procedência e teto. A XP é inteira. Com 10%, 12 rende 13, 18 rende 19 e 6 continua 6. Sem resíduo entre ações. O limite de 720/dia e o limite total continuam valendo. O cálculo de marcas de teste recebe a base. Nenhuma chave, loot ou outro prêmio é concedido pela camada.
-- Salvamento e Fundição são projeções de duas habilidades-pai, sem XP própria em 9cdb46a. A XP de fundição é dividida pelo motor entre pais. Não aplicar bônus nas filhas nem repassar a seus pais. A proposta de 10% para essas duas depende de uma regra de progressão própria.
+- Salvamento e Fundição mantêm os níveis derivados. Em Skills 64342df, a opção independente `bigbangskills.headPractice.enabled` vem desligada. No ensaio habilitado, a Cartola e o Aro acrescentam até 10% apenas ao XP de prática local da respectiva especialidade. Cada tipo elegível rende 1 ponto uma vez ao dia, até 10 tipos por especialidade. O comando `/skills pratica` mostra os saldos. Não há nível adicional ou alteração do rateio dos pais. Para detalhes, consultar `docs/chapeus-xp.md` no Skills.
 - A HML21 confere versões e hashes de servidor em VitrinePack. Os binários novos precisam de outra homologação conjunta. Preservar os hashes atuais. Para reversão, desativar a ligação no próximo pacote validado, preservando recibos, preferências e bancos.
 
 ## Catálogo
@@ -30,8 +30,8 @@ Estudo ortográfico, sem captura do Minecraft. As 23 peças são permanentes e t
 | Herbalismo | Boina Esporinho | `head_spore` | 1,10× | A validar |
 | Maças | Cimeira do Malho | `head_forge` | 1,10× | A validar |
 | Reparo | Fones Órbita | `head_orbit` | 1,10× | A validar |
-| Salvamento | Cartola Meia-noite | `head_gala` | 1,10× | Derivada, sem bônus |
-| Fundição | Aro Cometa | `head_comet` | 1,10× | Derivada, sem bônus |
+| Salvamento | Cartola Meia-noite | `head_gala` | 1,10× na prática | A validar |
+| Fundição | Aro Cometa | `head_comet` | 1,10× na prática | A validar |
 | Arpões | Guarda do Vento | `head_lance` | 1,10× | A validar |
 | Espadas | Coroa Dracônica | `head_wyrm` | 1,10× | A validar |
 | Adestramento | Tiara Faísca | `head_pulse` | 1,10× | A validar |
