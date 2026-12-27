@@ -179,7 +179,13 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
     }
     private void icon(GuiGraphics g,String id,int cx,int cy,int size) {
         if (Wings.index(id)>0) sprite(g,"wings/"+id+"_icon",cx,cy,48,32,size,size*2/3);
-        else if ("shiny".equals(id)) g.drawCenteredString(font,"✦",cx,cy-4,GOLD);
+        else if ("shiny".equals(id)) {
+            int r=Math.max(4,size/3);
+            for (int row=-r;row<=r;row++) {
+                int half=(r-Math.abs(row))*(r-Math.abs(row))/r;
+                g.fill(cx-half,cy+row,cx+half+1,cy+row+1,GOLD);
+            }
+        }
         else {
             String area = id.replace("combo_","");
             if (REGIONS.contains(area)) sprite(g,"item/safari/icons/"+area,cx,cy,32,32,size,size);
@@ -314,6 +320,7 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
             button(x+w-26,y+28,26,"›",()->{region=(region+1)%available.size();rebuild();});
         }
         int top=y+55, step=(bottom-top-18)/3;
+        boolean wide=w>=403 && step>=55 && regional>=0 && find("shiny")>=0 && find("combo_"+area)>=0;
         int row=0;
         for (int slot : new int[]{regional,find("shiny"),find("combo_"+area)}) {
             if (slot<0) continue;
@@ -321,6 +328,25 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
             String id=d.getString("id"), title=kind(d), cost=d.getLong("cost")>0 ? d.getLong("cost")+" gemas" : "Sem preço";
             boolean combo=id.startsWith("combo_");
             String summary=combo ? "Regional + Shiny"+(savings(d).isBlank() ? "" : " • "+savings(d)) : d.getString("rate");
+            if (wide) {
+                int cw=(w+5)/3-5, left=x+row++*(cw+5), ch=step*3-4;
+                String scope=id.equals("shiny") ? "Todos os Safáris" : d.getString("area");
+                String copy=combo ? (savings(d).isBlank() ? "Os dois efeitos juntos" : savings(d)+" gemas") : summary;
+                tile(left,top,cw,ch,title+" • "+scope+" • "+summary+" • "+cost+" • "+reason(slot),()->select(slot),g->{
+                    int art=ch-114;
+                    stage(g,left+4,top+4,cw-8,art-4);
+                    icon(g,id,left+cw/2,top+(art+4)/2,Math.min(52,art-8));
+                    g.drawString(font,combo ? "Combo • Os dois" : title,left+7,top+art+6,PAPER,false);
+                    g.drawString(font,combo ? "Regional + Shiny" : scope,left+7,top+art+19,MINT,false);
+                    g.drawWordWrap(font,Component.literal(copy),left+7,top+art+34,cw-14,SUB);
+                    g.drawString(font,cost+"  ›",left+7,top+ch-47,GOLD,false);
+                    g.fill(left+6,top+ch-35,left+cw-6,top+ch-34,EDGE);
+                    String state=reason(slot);
+                    g.drawWordWrap(font,Component.literal(state.isBlank() ? "Ver detalhes ›" : state),
+                            left+7,top+ch-28,cw-14,state.isBlank()?MINT:PAPER);
+                },false);
+                continue;
+            }
             int t=top+row++*step;
             tile(x,t,w,step-4,title+" • "+summary+" • "+cost+" • "+reason(slot),()->select(slot),g->{
                 int size=Math.min(36,step-10);
@@ -330,11 +356,11 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
                 g.drawString(font,cost,x+w-8-font.width(cost),t+5,GOLD,false);
                 g.drawWordWrap(font,Component.literal(summary),left,t+16,w-size-17,SUB);
                 String blocked=reason(slot);
-                if (step>=46 && font.width(summary)<=w-size-17)
-                    g.drawString(font,blocked.isBlank() ? "Ver detalhes ›" : blocked,left,t+step-16,MINT,false);
+                if (step>=40 && font.width(summary)<=w-size-17)
+                    g.drawString(font,blocked.isBlank() ? "Ver detalhes ›" : blocked,left,t+step-14,MINT,false);
             },false);
         }
-        text("Shiny em todos os Safáris • Regional só aqui",x+2,bottom-15,SUB);
+        text("Shiny em todos • Regional na região escolhida",x+2,bottom-15,SUB);
         button(x+w-77,bottom,77,"Atualizar",()->send(43));
         int sample=regional<0 ? find("shiny") : regional;
         text(entry(sample).getString("duration"),x+2,bottom+7,GOLD);
@@ -409,13 +435,23 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
     }
     private void paragraphs(List<String> sections,int left,int top,int width,int height) {
         var wrapped = new ArrayList<net.minecraft.util.FormattedCharSequence>();
-        for (String section:sections) wrapped.addAll(font.split(Component.literal(section),width-25));
+        var starts=new ArrayList<Integer>();
+        for (String section:sections) {
+            starts.add(wrapped.size());
+            wrapped.addAll(font.split(Component.literal(section),width-25));
+        }
+        int gap=Math.clamp((height-11*wrapped.size())/Math.max(1,sections.size()-1),0,7);
         int count=Math.max(1,height/11);
         maxOffset=Math.max(0,wrapped.size()-count);
         offset=Math.clamp(offset,0,maxOffset);
         labels.add(g->{
-            for(int i=0;i<count && offset+i<wrapped.size();i++)
-                g.drawString(font,wrapped.get(i+offset),left,top+i*11,i+offset==0 ? MINT : SUB,false);
+            int py=top;
+            for(int i=0;i<count && offset+i<wrapped.size();i++) {
+                int n=i+offset;
+                if (i>0 && starts.contains(n)) py+=gap;
+                g.drawString(font,wrapped.get(n),left,py,n==0 ? MINT : starts.contains(n) ? PAPER : SUB,false);
+                py+=11;
+            }
         });
         if (maxOffset>0) {
             button(left+width-21,top,21,"↑",offset==0?null:()->scroll(-count+1));
@@ -436,7 +472,7 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
         return super.keyPressed(key,scan,mods);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {
-        renderBackground(g,mx,my,partial);
+        g.fill(0,0,width,height,0x9e020810);
         g.fill(x-7,y-7,x+w+7,y+h+7,EDGE);
         g.fill(x-6,y-6,x+w+6,y+h+6,expanded ? 0xfff4edda : INK);
         g.fill(x-6,y-6,x+w+6,y-3,0xffeb5750);
@@ -444,7 +480,6 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
         for (Paint label:labels) label.draw(g);
         super.render(g,mx,my,partial);
     }
-    @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial) {
-        g.fill(0,0,width,height,0x9e020810);
-    }
+    // Screen.render calls this after the custom labels. Dim the world only once, before them.
+    @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial) {}
 }
