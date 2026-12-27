@@ -4,6 +4,7 @@ import com.pedrodalben.bigminecraftaddons.phone.PhoneConfig;
 import com.pedrodalben.bigminecraftaddons.phone.PhoneMenus;
 import com.pedrodalben.bigminecraftaddons.phone.PhonePage;
 import com.pedrodalben.bigminecraftaddons.phone.PhoneText;
+import com.pedrodalben.bigminecraftaddons.vote.Votes;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -52,6 +53,10 @@ public final class JourneyRewards {
                         ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
     }
 
+    public static int availableRaidRewardTier(ServerPlayer player) {
+        return DailyRaidKeys.maxTier(player);
+    }
+
     public static void open(ServerPlayer player) {
         open(player, 0);
     }
@@ -72,6 +77,7 @@ public final class JourneyRewards {
         var actions = new LinkedHashMap<String, Runnable>();
         actions.put("back", () -> PhoneConfig.openJourney(player));
         actions.put("raid_keys", () -> DailyRaidKeys.open(player, board));
+        if (Votes.available(player)) actions.put("votes", () -> Votes.openFromJourney(player));
         if (page > 0) actions.put("previous", () -> open(player, page - 1));
         if (page < last) actions.put("next", () -> open(player, page + 1));
         for (int i = 0; i < rows.size(); i++) {
@@ -110,6 +116,7 @@ public final class JourneyRewards {
             return page(out);
         }
 
+        if (Votes.available(player)) out.add(PhonePage.Element.button("votes", "Votação e prêmios", "minecraft:nether_star"));
         out.add(PhonePage.Element.text("reset", "", copy.reward("reset", Map.of("horario", live.resetTime()))));
         boolean blocked = Missions.rewardClaimBlocked(player);
         var offer = Missions.raidOffer(player, opened);
