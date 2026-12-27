@@ -1,0 +1,55 @@
+{
+  "enabled": false,
+  "bind": "127.0.0.1",
+  "port": 8192,
+  "sites": [
+    {
+      "id": "minevotes",
+      "name": "MineVotes",
+      "service": "minevotes.com",
+      "url": "https://minevotes.com/server/bigbangcraft/vote/",
+      "rollingHours": 8,
+      "enabled": false,
+      "testIdentityVerified": false,
+      "testNames": []
+    },
+    {
+      "id": "mcsl",
+      "name": "Minecraft Server List",
+      "service": "MCSL",
+      "url": "",
+      "dailyZone": "Europe/Copenhagen",
+      "enabled": false,
+      "testIdentityVerified": true,
+      "testNames": ["MCSLTest"],
+      "testServices": ["MCSL-Test"]
+    },
+    {
+      "id": "mcgamelist",
+      "name": "MC Game List",
+      "service": "",
+      "url": "https://mcgamelist.com/server/bigbangcraft/",
+      "rollingHours": 8,
+      "enabled": false,
+      "testIdentityVerified": false,
+      "testNames": []
+    },
+    {
+      "id": "ceugg",
+      "name": "ceu.gg",
+      "service": "",
+      "url": "",
+      "rollingHours": 24,
+      "enabled": false,
+      "testIdentityVerified": false,
+      "testNames": []
+    }
+  ],
+  "rewards": [
+    {"prize": "POKE_BALL", "weight": 55},
+    {"prize": "EXP_CANDY_S", "weight": 33},
+    {"prize": "DUNGEON_TICKET", "weight": 7},
+    {"prize": "RAID_KEY_1", "weight": 4},
+    {"prize": "RAID_KEY_2", "weight": 1}
+  ]
+}

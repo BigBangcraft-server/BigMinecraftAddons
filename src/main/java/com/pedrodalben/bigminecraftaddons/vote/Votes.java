@@ -1,0 +1,310 @@
+package com.pedrodalben.bigminecraftaddons.vote;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.pedrodalben.bigminecraftaddons.mission.JourneyRewards;
+import com.pedrodalben.bigminecraftaddons.phone.PhoneMenus;
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.time.Clock;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.api.DedicatedServerModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.LevelResource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class Votes implements DedicatedServerModInitializer {
+    private static final Logger LOG = LoggerFactory.getLogger("bigminecraftaddons/vote");
+    private static final Component UNAVAILABLE = Component.literal("Votação indisponível nesta sessão.")
+            .withStyle(ChatFormatting.YELLOW);
+    private static Votes live;
+    private final Clock clock = Clock.systemUTC();
+    private final Map<UUID, Session> sessions = new HashMap<>();
+    private VoteConfig config;
+    private VoteLedger ledger;
+    private VoteReceiver receiver;
+    private ProxyAuth auth;
+    private boolean failed;
+
+    private record ProxyAuth(Object manager, Method verify) {
+        static ProxyAuth load() throws ReflectiveOperationException {
+            var loader = FabricLoader.getInstance();
+            if (!loader.isModLoaded("bigmoncraft_bungeeguard") || !loader.isModLoaded("easylogin")) {
+                throw new IllegalStateException("Votação requer o EasyLogin passivo e o BungeeGuard do BigMonCraft");
+            }
+            var type = Class.forName("com.easylogin.auth.AuthManager");
+            return new ProxyAuth(type.getField("INSTANCE").get(null), type.getMethod("isAuthenticated", ServerPlayer.class));
+        }
+
+        boolean verified(ServerPlayer player) {
+            if (player.connection == null || player.getServer() == null || player.isRemoved()) return false;
+            try {
+                return Boolean.TRUE.equals(verify.invoke(manager, player));
+            } catch (ReflectiveOperationException | LinkageError error) {
+                return false;
+            }
+        }
+    }
+
+    private static final class Session {
+        final ServerPlayer player;
+        long lastCheck;
+        boolean greet;
+
+        Session(ServerPlayer player, long now) {
+            this.player = player;
+            this.lastCheck = now;
+            this.greet = true;
+        }
+    }
+
+    record SiteView(VoteConfig.Site site, long count, long next, long now) {
+        boolean ready() {
+            return next <= now;
+        }
+
+        String remaining() {
+            if (ready()) return "Pode votar agora";
+            long seconds = Math.ceilDiv(next - now, 1000);
+            return "Libera em %02dh %02dm %02ds".formatted(seconds / 3600, seconds / 60 % 60, seconds % 60);
+        }
+    }
+
+    record View(int total, List<SiteView> sites, List<VoteLedger.Entry> pending) {
+        long available() {
+            return sites.stream().filter(SiteView::ready).count();
+        }
+    }
+
+    @Override
+    public void onInitializeServer() {
+        VoteRewards.register();
+        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> registerCommands(dispatcher, this));
+        ServerLifecycleEvents.SERVER_STARTED.register(this::start);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> stop());
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> session(handler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            var session = sessions.get(handler.player.getUUID());
+            if (session != null && session.player == handler.player) sessions.remove(handler.player.getUUID());
+        });
+        ServerTickEvents.END_SERVER_TICK.register(this::tick);
+    }
+
+    static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, Votes votes) {
+        dispatcher.register(Commands.literal("vote").executes(ctx -> {
+            votes.open(ctx.getSource().getPlayerOrException());
+            return 1;
+        }).then(Commands.literal("resgatar").executes(ctx -> {
+            votes.claim(ctx.getSource().getPlayerOrException());
+            return 1;
+        })));
+    }
+
+    private void start(MinecraftServer server) {
+        try {
+            config = VoteConfig.load(FabricLoader.getInstance().getConfigDir().resolve("bigbangvotes"));
+            if (config == null) return;
+            auth = ProxyAuth.load();
+            for (var reward : config.rewards()) {
+                if (VoteRewards.item(reward.prize()) == Items.AIR) {
+                    throw new IOException("Item de votação ausente: " + reward.prize().item);
+                }
+            }
+            ledger = new VoteLedger(server.getWorldPath(LevelResource.ROOT).resolve("bigbangvotes"), clock);
+            receiver = new VoteReceiver(config, ledger);
+            live = this;
+            LOG.info("Votação iniciada com {} site(s) NuVotifier v2.", config.sites().size());
+        } catch (IOException | RuntimeException | ReflectiveOperationException | LinkageError error) {
+            LOG.error("Não foi possível iniciar a votação. Confira votes.json, arquivos privados, proxy e armazenamento.",
+                    error instanceof IOException || error instanceof ReflectiveOperationException ? error : null);
+            stop();
+        }
+    }
+
+    private void stop() {
+        live = null;
+        sessions.clear();
+        try {
+            if (receiver != null) receiver.close();
+        } catch (IOException error) {
+            LOG.error("Falha ao fechar o receptor de votação.", error);
+        } finally {
+            receiver = null;
+        }
+        try {
+            if (ledger != null) ledger.close();
+        } catch (IOException error) {
+            LOG.error("Falha ao fechar o registro de votação.", error);
+        } finally {
+            ledger = null;
+            failed = false;
+        }
+    }
+
+    private Session session(ServerPlayer player) {
+        if (ledger == null || failed || !auth.verified(player) || !player.getGameProfile().getName().matches("[A-Za-z0-9_]{3,16}")) {
+            return null;
+        }
+        Session current = sessions.get(player.getUUID());
+        if (current != null && current.player == player) return current;
+        try {
+            if (!ledger.bind(player.getUUID(), player.getGameProfile().getName())) return null;
+            var account = ledger.account(player.getUUID());
+            VoteRewards.reconcile(player, ledger, account);
+            var joined = new Session(player, clock.millis());
+            sessions.put(player.getUUID(), joined);
+            return joined;
+        } catch (IOException error) {
+            fail(error);
+            return null;
+        }
+    }
+
+    public static boolean available(ServerPlayer player) {
+        return live != null && live.session(player) != null;
+    }
+
+    public static void openFromJourney(ServerPlayer player) {
+        if (live != null) live.open(player);
+    }
+
+    private void open(ServerPlayer player) {
+        if (session(player) == null) {
+            player.sendSystemMessage(UNAVAILABLE);
+            return;
+        }
+        try {
+            var view = view(player, clock.millis());
+            PhoneMenus.dismiss(player);
+            player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new VoteMenu(id, inventory, player, this, view),
+                    Component.literal("✦ BigMonCraft • Votação").withStyle(ChatFormatting.DARK_AQUA)));
+        } catch (IOException error) {
+            fail(error);
+            player.sendSystemMessage(UNAVAILABLE);
+        }
+    }
+
+    void sendLink(ServerPlayer player, VoteConfig.Site site) {
+        if (session(player) == null) return;
+        player.closeContainer();
+        var link = Component.literal("Votar em " + site.name()).withStyle(style -> style
+                .withColor(ChatFormatting.AQUA).withUnderlined(true)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, site.url().toASCIIString())));
+        player.sendSystemMessage(Component.empty().append(link).append(Component.literal(" • Use no site o nome "
+                + player.getGameProfile().getName() + ".").withStyle(ChatFormatting.GRAY)));
+        player.sendSystemMessage(command("Abrir votação"));
+    }
+
+    void claim(ServerPlayer player) {
+        if (session(player) == null) {
+            player.sendSystemMessage(UNAVAILABLE);
+            return;
+        }
+        if (!VoteRewards.canClaim(player)) {
+            tell(player, "Resgate fora de atividades com inventário temporário e com o cursor livre.", ChatFormatting.YELLOW);
+            return;
+        }
+        try {
+            var account = ledger.account(player.getUUID());
+            VoteRewards.reconcile(player, ledger, account);
+            List<VoteLedger.Entry> pending = VoteRewards.pending(player, account);
+            if (pending.isEmpty()) {
+                tell(player, "Você não tem prêmios pendentes.", ChatFormatting.GRAY);
+                return;
+            }
+            int tier = JourneyRewards.availableRaidRewardTier(player);
+            var candidate = pending.stream().filter(entry -> VoteRewards.eligible(entry.prize(), tier)).findFirst();
+            if (candidate.isEmpty()) {
+                tell(player, "Prêmio guardado. Confira o limite de treino e o acesso à atividade do prêmio.", ChatFormatting.YELLOW);
+                return;
+            }
+            var entry = candidate.orElseThrow();
+            if (!VoteRewards.deliver(player, entry)) {
+                tell(player, "Inventário sem espaço. Seu prêmio continua guardado.", ChatFormatting.YELLOW);
+                return;
+            }
+            ledger.settle(player.getUUID(), entry.receipt());
+            tell(player, "Resgatado: " + entry.prize().count + " × " + entry.prize().label + ".", ChatFormatting.GREEN);
+            if (player.containerMenu instanceof VoteMenu menu) menu.render(view(player, clock.millis()));
+        } catch (IOException error) {
+            fail(error);
+            player.sendSystemMessage(UNAVAILABLE);
+        }
+    }
+
+    private View view(ServerPlayer player, long now) throws IOException {
+        var account = ledger.account(player.getUUID());
+        var bySite = account.entries().stream().collect(java.util.stream.Collectors.groupingBy(VoteLedger.Entry::site));
+        var sites = new ArrayList<SiteView>();
+        for (var site : config.sites().values()) {
+            var entries = bySite.getOrDefault(site.id(), List.of());
+            long next = entries.isEmpty() ? 0 : entries.getLast().next();
+            sites.add(new SiteView(site, entries.size(), next, now));
+        }
+        return new View(account.entries().size(), sites, VoteRewards.pending(player, account));
+    }
+
+    private void tick(MinecraftServer server) {
+        if (ledger == null || failed || server.getTickCount() % 20 != 0) return;
+        long now = clock.millis();
+        for (var player : server.getPlayerList().getPlayers()) {
+            var session = session(player);
+            if (session == null) continue;
+            try {
+                var view = view(player, now);
+                List<String> released = view.sites().stream()
+                        .filter(site -> site.next() > session.lastCheck && site.ready())
+                        .map(site -> site.site().name()).toList();
+                if (!released.isEmpty()) {
+                    notice(player, "Pode votar novamente em " + String.join(", ", released) + ".");
+                } else if (session.greet && (view.available() > 0 || !view.pending().isEmpty())
+                        && ledger.markJoinNotice(player.getUUID(), now)) {
+                    notice(player, view.available() + " site(s) liberado(s) • " + view.pending().size() + " prêmio(s) pendente(s).");
+                }
+                session.greet = false;
+                session.lastCheck = Math.max(session.lastCheck, now);
+                if (player.containerMenu instanceof VoteMenu menu) menu.render(view);
+            } catch (IOException error) {
+                fail(error);
+                return;
+            }
+        }
+    }
+
+    private void fail(IOException error) {
+        if (!failed) LOG.error("Fluxo de votação suspenso por falha de armazenamento.", error);
+        failed = true;
+    }
+
+    private static void notice(ServerPlayer player, String text) {
+        player.sendSystemMessage(Component.literal("Votação • ").withStyle(ChatFormatting.GOLD)
+                .append(Component.literal(text + " ").withStyle(ChatFormatting.WHITE))
+                .append(command("[/vote]")));
+    }
+
+    private static Component command(String title) {
+        return Component.literal(title).withStyle(style -> style.withColor(ChatFormatting.AQUA).withUnderlined(true)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/vote")));
+    }
+
+    private static void tell(ServerPlayer player, String text, ChatFormatting format) {
+        player.sendSystemMessage(Component.literal(text).withStyle(format));
+    }
+}
