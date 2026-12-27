@@ -179,18 +179,22 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
     }
     private void icon(GuiGraphics g,String id,int cx,int cy,int size) {
         if (Wings.index(id)>0) sprite(g,"wings/"+id+"_icon",cx,cy,48,32,size,size*2/3);
-        else if ("shiny".equals(id)) {
-            int r=Math.max(4,size/3);
-            for (int row=-r;row<=r;row++) {
-                int half=(r-Math.abs(row))*(r-Math.abs(row))/r;
-                g.fill(cx-half,cy+row,cx+half+1,cy+row+1,GOLD);
-            }
-        }
         else {
-            String area = id.replace("combo_","");
-            if (REGIONS.contains(area)) sprite(g,"item/safari/icons/"+area,cx,cy,32,32,size,size);
-            if (id.startsWith("combo_")) g.drawCenteredString(font,"✦",cx+size/3,cy-size/2,GOLD);
+            boolean combo=id.startsWith("combo_");
+            String area = combo ? id.substring(6) : id;
+            if (!REGIONS.contains(area) && !area.equals("shiny")) return;
+            int side=combo ? size*2/3 : size;
+            int move=combo ? size/5 : 0;
+            booster(g,area,cx-move,cy-move/2,side);
+            if (combo) booster(g,"shiny",cx+move,cy+move/2,side);
         }
+    }
+    private void booster(GuiGraphics g,String area,int cx,int cy,int size) {
+        String path="item/safari/booster_"+area;
+        var id=ResourceLocation.fromNamespaceAndPath("bigminecraftaddons","textures/"+path+".png");
+        if (minecraft.getResourceManager().getResource(id).isPresent()) sprite(g,path,cx,cy,32,32,size,size);
+        else if (area.equals("shiny")) g.drawCenteredString(font,"✦",cx,cy-4,GOLD);
+        else sprite(g,"item/safari/icons/"+area,cx,cy,32,32,size,size);
     }
     private void enlarged(int slot) {
         String id=entry(slot).getString("id");
@@ -233,7 +237,8 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
             tile(left,top,cw,ch,title+" • "+body,()->send(slot),g->{
                 int size=Math.min(wing ? 144 : 80, (ch-48)*(wing ? 3 : 2)/2);
                 stage(g,left+5,top+5,cw-10,ch-48);
-                icon(g,wing ? "wing_01" : "floresta",left+cw/2,top+(ch-38)/2,size);
+                if (wing) icon(g,"wing_01",left+cw/2,top+(ch-38)/2,size);
+                else sprite(g,"item/safari/icons/floresta",left+cw/2,top+(ch-38)/2,32,32,size,size);
                 g.drawString(font,title+"  ›",left+8,top+ch-35,MINT,false);
                 g.drawWordWrap(font,Component.literal(body),left+8,top+ch-22,cw-14,SUB);
             },false);

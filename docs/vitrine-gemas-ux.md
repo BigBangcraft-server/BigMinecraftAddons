@@ -11,6 +11,10 @@ Pedro escolheu o catálogo da Galeria e a prévia ampliada do Provador em 27/12.
 | /gemas asas | Miniaturas locais, benefício publicado para o ID e estado de compra. Selecione uma asa para inspecionar as regras. Clique no personagem para ampliar e alternar entre costas, frente, voo e a asa isolada. A revisão antecede o débito. |
 | Safári | As setas escolhem a região. Compare encontros, Shiny e combo. Abra a oferta para ver abrangência, limites, duração, regra de ranking e bloqueio. A economia depende das cotações atuais. A ativação precisa de confirmação. |
 
+### Ícones do Safári
+
+O cabeçalho da loja usa a bola da Floresta. Os cartões carregam os sete frascos originais do commit `da52a56`. Cada combo aproxima o frasco da região e o Shiny. Se o sprite faltar, o cliente tenta a bola regional ou a estrela. Os itens de exploração usam a sequência de ametista 731211 a 731217 e regressam ao fragmento comum em 731218. Conferir pacotes externos que possam substituir o JSON de ametista. O menu v1 preserva os ícones de argila e estrela definidos pelo servidor.
+
 ### Contrato e reversão
 
 O transporte implementado substitui a proposta inicial de canal separado. Essentials para Fabric pode acrescentar o composto opcional `gem_gallery` de versão 2 à abertura `bigminecraftaddons:service_v1`. O Addons de servidor continua registrando o menu existente. As únicas ações enviadas pelo cliente usam o container atual e sua máscara original. A extensão não registra comandos, URLs, texturas remotas, novos pacotes de compra ou nova fonte de saldo.
