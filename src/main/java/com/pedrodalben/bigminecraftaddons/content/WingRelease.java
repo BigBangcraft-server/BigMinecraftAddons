@@ -65,6 +65,11 @@ public final class WingRelease {
         return new Offer(seq,expires,json,png,take(b,32),take(b,32),take(b,32),header);
     }
 
+    static Verified resetFromHeader(Offer offer, long now) throws Exception {
+        require(offer.png() == 0);
+        return verify(offer,ascii(RESET),now);
+    }
+
     public static Verified verify(Offer offer, byte[] body, long now) throws Exception {
         require(offer.current(now) && body.length == offer.json + offer.png);
         require(Arrays.equals(hash(body),offer.totalHash));

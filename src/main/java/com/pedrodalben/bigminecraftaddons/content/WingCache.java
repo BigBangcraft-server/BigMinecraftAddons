@@ -50,7 +50,11 @@ public final class WingCache {
     public Plan plan(byte[] header, long now) throws Exception {
         Offer next = inspect(header,key);
         require(next.current(now));
-        return new Plan(next,lookup(next,now));
+        Verified hit = lookup(next,now);
+        // Only one canonical body can have no PNG. Authenticate all three hashes
+        // and persist the signed revocation without waiting for another packet.
+        if (hit == null && next.png() == 0) hit = commit(resetFromHeader(next,now),now);
+        return new Plan(next,hit);
     }
     public Verified commit(Verified candidate, long now) throws Exception {
         Path path = slot();

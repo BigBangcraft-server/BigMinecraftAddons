@@ -121,6 +121,41 @@ public class WingReleaseTest {
         assertNotNull(a.commit(restore,NOW));
     }
 
+    @Test public void signedResetNeedsNoReply(@TempDir Path root) throws Exception {
+        var cache = new WingCache(root,key.getPublic());
+        var old = parse(signed(1,NORMAL,png(40,7728,false),0));
+        cache.commit(old,NOW);
+        String base = NORMAL.replace("normal","base");
+        for (int i = 1; i <= 3; i++) {
+            byte[] bad = Arrays.copyOf(signed(2,base,new byte[0],i),HEADER);
+            assertThrows(Exception.class,() -> cache.plan(bad,NOW));
+            assertNotNull(cache.plan(old.offer().header(),NOW).hit());
+        }
+        byte[] reset = Arrays.copyOf(signed(2,base,new byte[0],0),HEADER);
+        var plan = cache.plan(reset,NOW);
+        // No body arrives. Reopen the cache before trying a prior release.
+        var reopened = new WingCache(root,key.getPublic());
+        assertThrows(Exception.class,() -> reopened.plan(old.offer().header(),NOW));
+        assertNotNull(plan.hit());
+        assertNull(plan.hit().art());
+        assertNotNull(reopened.plan(reset,NOW).hit());
+    }
+
+    @Test public void hardLinkTargetIsPreserved(@TempDir Path root) throws Exception {
+        var cache = new WingCache(root,key.getPublic());
+        var old = parse(signed(1,NORMAL,png(40,7728,false),0));
+        Path sentinel = Files.write(root.resolve("sentinel"),old.file());
+        Path dir = root.resolve("bigminecraftaddons-content-v1");
+        try {
+            for (String name : List.of("wing-v1.bin","pending","update.lock"))
+                Files.createLink(dir.resolve(name),sentinel);
+        } catch (UnsupportedOperationException | FileSystemException unavailable) {
+            org.junit.jupiter.api.Assumptions.abort("No hardlink support");
+        }
+        cache.commit(parse(signed(2,NORMAL,png(40,7728,false),0)),NOW);
+        assertArrayEquals(old.file(),Files.readAllBytes(sentinel));
+    }
+
     @Test public void twoConnectionsAndDeadline() throws Exception {
         var release = parse(signed(8,NORMAL,png(40,7728,false),0));
         var sessions = new WingRequests<Object>();

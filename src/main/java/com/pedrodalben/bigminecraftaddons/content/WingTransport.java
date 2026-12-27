@@ -60,8 +60,11 @@ public final class WingTransport implements net.fabricmc.api.ModInitializer {
     }
 
     @Override public void onInitialize() {
+        boolean serving = Boolean.getBoolean("bigminecraftaddons.content.server");
+        if (!serving && !Boolean.getBoolean("bigminecraftaddons.content.client")) return;
         PayloadTypeRegistry.playS2C().register(Frame.TYPE,codec(WingRelease.LIMIT+1));
         PayloadTypeRegistry.playC2S().register(Frame.TYPE,codec(32));
+        if (!serving) return;
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             release = null;
             refresh();

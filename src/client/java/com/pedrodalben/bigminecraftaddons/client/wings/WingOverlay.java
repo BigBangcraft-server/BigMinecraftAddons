@@ -34,6 +34,7 @@ public final class WingOverlay implements net.fabricmc.api.ClientModInitializer 
         boolean live() { return current == this && System.nanoTime()-start < TimeUnit.SECONDS.toNanos(10); }
     }
     static WingMesh model(int index) {
+        if (index < 0 || index >= WingMesh.MODELS.length) return null;
         return index == INDEX && overlay != null ? overlay : WingMesh.MODELS[index];
     }
     private static void clear(Minecraft client) {
@@ -47,6 +48,7 @@ public final class WingOverlay implements net.fabricmc.api.ClientModInitializer 
     private static long now() { return Instant.now().getEpochSecond(); }
 
     @Override public void onInitializeClient() {
+        if (!Boolean.getBoolean("bigminecraftaddons.content.client")) return;
         ClientPlayConnectionEvents.JOIN.register((handler,sender,client) -> {
             clear(client);
             var server = client.getCurrentServer();
