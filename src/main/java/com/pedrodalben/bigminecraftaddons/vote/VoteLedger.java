@@ -122,7 +122,7 @@ final class VoteLedger implements AutoCloseable {
         ensureHealthy();
         Account cached = accounts.get(uuid);
         if (cached != null) return cached;
-        Account loaded = read(playerFile(uuid), Account.class, Account.EMPTY);
+        Account loaded = read(playerFile(data, uuid), Account.class, Account.EMPTY);
         accounts.put(uuid, loaded);
         return loaded;
     }
@@ -146,12 +146,16 @@ final class VoteLedger implements AutoCloseable {
         }
     }
 
+    static Account storedAccount(Path data, UUID uuid) throws IOException {
+        return readRecord(playerFile(data, uuid), Account.class, Account.EMPTY);
+    }
+
     private void update(UUID uuid, Account account) throws IOException {
-        write(playerFile(uuid), account);
+        write(playerFile(data, uuid), account);
         accounts.put(uuid, account);
     }
 
-    private Path playerFile(UUID uuid) {
+    private static Path playerFile(Path data, UUID uuid) {
         return data.resolve("players").resolve(uuid + ".json");
     }
 
@@ -160,13 +164,21 @@ final class VoteLedger implements AutoCloseable {
     }
 
     private <T> T read(Path path, Class<T> type, T fallback) throws IOException {
+        try {
+            return readRecord(path, type, fallback);
+        } catch (IOException error) {
+            failed = true;
+            throw error;
+        }
+    }
+
+    private static <T> T readRecord(Path path, Class<T> type, T fallback) throws IOException {
         if (Files.notExists(path)) return fallback;
         try (var reader = Files.newBufferedReader(path)) {
             T parsed = JSON.fromJson(reader, type);
             if (parsed == null) throw new IOException("Registro vazio");
             return parsed;
         } catch (IOException | RuntimeException error) {
-            failed = true;
             throw new IOException("Não foi possível ler o registro de votação", error);
         }
     }

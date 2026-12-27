@@ -22,11 +22,15 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import com.google.common.net.InetAddresses;
 
-record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weighted> rewards) {
+record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weighted> rewards,
+                  List<MenuSite> menuSites) {
+    private static final int MAX_SITES = 7;
     private static final Set<PosixFilePermission> PRIVATE = Set.of(
             PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE);
 
-    record Settings(boolean enabled, String bind, int port, List<SiteSettings> sites, List<Weighted> rewards) {}
+    record Settings(boolean enabled, boolean menuOnly, String bind, int port, List<SiteSettings> sites,
+                    List<Weighted> rewards) {}
+    record MenuSite(String id, String name) {}
     record SiteSettings(String id, String name, String service, String url, int rollingHours, String dailyZone,
                         boolean enabled, boolean testIdentityVerified, boolean signedTestFlag,
                         List<String> testNames, List<String> testServices) {}
@@ -77,8 +81,9 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
             config = new Gson().fromJson(reader, Settings.class);
         }
         if (config == null) throw new IOException("votes.json vazio");
+        if (config.menuOnly()) return loadMenuOnly(config);
         if (!config.enabled()) return null;
-        if (config.port() < 1 || config.port() > 65_535 || config.sites() == null || config.sites().size() > 7) {
+        if (config.port() < 1 || config.port() > 65_535 || config.sites() == null || config.sites().size() > MAX_SITES) {
             throw new IOException("Porta inválida ou mais de sete sites");
         }
         InetAddress bind = InetAddresses.forString(config.bind());
@@ -90,8 +95,7 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
             String id = site.id();
             List<String> testNames = site.testNames() == null ? List.of() : site.testNames();
             List<String> testAliases = site.testServices() == null ? List.of() : site.testServices();
-            if (id == null || !id.matches("[a-z0-9_-]{1,24}") || sites.containsKey(id)
-                    || site.name() == null || site.name().isBlank() || site.name().length() > 42
+            if (!validSiteLabel(site) || sites.containsKey(id)
                     || site.service() == null || !site.service().matches("[A-Za-z0-9_.-]{1,48}")
                     || !services.add(site.service()) || site.service().equalsIgnoreCase("default")
                     || !site.testIdentityVerified() || !site.signedTestFlag() && testNames.isEmpty() && testAliases.isEmpty()
@@ -134,7 +138,30 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
             }
         }
         return new VoteConfig(new InetSocketAddress(bind, config.port()),
-                java.util.Collections.unmodifiableMap(sites), List.copyOf(config.rewards()));
+                java.util.Collections.unmodifiableMap(sites), List.copyOf(config.rewards()), List.of());
+    }
+
+    boolean menuOnly() {
+        return !menuSites.isEmpty();
+    }
+
+    private static VoteConfig loadMenuOnly(Settings config) throws IOException {
+        if (config.enabled() || config.sites() == null || config.sites().isEmpty() || config.sites().size() > MAX_SITES) {
+            throw new IOException("menuOnly requer enabled=false e de um a sete sites desativados");
+        }
+        var menuSites = new LinkedHashMap<String, MenuSite>();
+        for (SiteSettings site : config.sites()) {
+            if (site == null || site.enabled() || !validSiteLabel(site) || menuSites.containsKey(site.id())) {
+                throw new IOException("Site inválido, duplicado ou ativo em menuOnly");
+            }
+            menuSites.put(site.id(), new MenuSite(site.id(), site.name()));
+        }
+        return new VoteConfig(null, Map.of(), List.of(), List.copyOf(menuSites.values()));
+    }
+
+    private static boolean validSiteLabel(SiteSettings site) {
+        return site.id() != null && site.id().matches("[a-z0-9_-]{1,24}")
+                && site.name() != null && !site.name().isBlank() && site.name().length() <= 42;
     }
 
     private static String readToken(Path directory, String id) throws IOException {

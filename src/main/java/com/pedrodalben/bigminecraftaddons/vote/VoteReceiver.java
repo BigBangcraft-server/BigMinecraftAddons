@@ -38,7 +38,7 @@ final class VoteReceiver implements AutoCloseable {
     private static final byte[] ERROR = "{\"status\":\"error\",\"cause\":\"vote rejected\"}\n"
             .getBytes(StandardCharsets.US_ASCII);
 
-    private final ServerSocket listener = new ServerSocket();
+    private final ServerSocket listener;
     private final Semaphore slots = new Semaphore(8);
     private final VoteRateLimit rateLimit = new VoteRateLimit(System.nanoTime());
     private final Set<Socket> sockets = ConcurrentHashMap.newKeySet();
@@ -51,6 +51,8 @@ final class VoteReceiver implements AutoCloseable {
     private boolean notifiedFailure;
 
     VoteReceiver(VoteConfig config, VoteLedger ledger) throws IOException {
+        if (config.listen() == null) throw new IllegalArgumentException("Recepção de votos desativada");
+        listener = new ServerSocket();
         this.config = config;
         this.ledger = ledger;
         for (var site : config.sites().values()) {

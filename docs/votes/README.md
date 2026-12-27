@@ -4,6 +4,12 @@ O módulo roda no BigMinecraftAddons do dedicado Fabric 1.21.1. O Velocity conti
 
 O jogador precisa entrar pelo fluxo autenticado uma vez após a ativação para vincular seu nome atual ao UUID. Depois pode votar offline. O login avisa quando um site estiver disponível ou houver pendências, com um aviso a cada 20 minutos por UUID. Durante a sessão, o aviso sai quando a janela do site termina.
 
+## Menu em modo de consulta
+
+Para revisar o menu em jogo, copie o [perfil de consulta](votes.menu-only.json) para `config/bigbangvotes/votes.json` ou use `menuOnly: true`, com `enabled: false` e cada entrada de `sites` com `enabled: false`. Esse modo requer o mesmo login autenticado pelo proxy. `/vote` e o atalho de Prêmios na Jornada abrem a tela com os provedores indisponíveis, o total e as pendências reais eventualmente gravadas para o jogador. Se ainda não houver histórico, os totais são zero.
+
+O modo de consulta não inicia o receptor, não carrega tokens, não monta links de voto, não mostra cronômetros de elegibilidade e não permite resgates. `/vote resgatar` fica indisponível. O registro existente é lido sem abrir o gravador. Se o módulo ou qualquer provedor estiver ativo na configuração, o modo de consulta é recusado. Os perfis sem `menuOnly` continuam com o comportamento anterior.
+
 ## Provedores publicados
 
 O [perfil](votes.example.json) mantém todos em OFF desde a entrega.

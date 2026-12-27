@@ -5,6 +5,7 @@ import com.pedrodalben.bigminecraftaddons.mission.JourneyRewards;
 import com.pedrodalben.bigminecraftaddons.phone.PhoneMenus;
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.MenuConstructor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
@@ -93,6 +95,9 @@ public final class Votes implements DedicatedServerModInitializer {
         }
     }
 
+    record MenuSiteView(String name, long count) {}
+    record MenuView(int total, List<MenuSiteView> sites, int pending) {}
+
     @Override
     public void onInitializeServer() {
         VoteRewards.register();
@@ -122,12 +127,17 @@ public final class Votes implements DedicatedServerModInitializer {
             config = VoteConfig.load(FabricLoader.getInstance().getConfigDir().resolve("bigbangvotes"));
             if (config == null) return;
             auth = ProxyAuth.load();
+            if (config.menuOnly()) {
+                live = this;
+                LOG.info("Menu de votação aberto para consulta. Recepção e resgate desativados.");
+                return;
+            }
             for (var reward : config.rewards()) {
                 if (VoteRewards.item(reward.prize()) == Items.AIR) {
                     throw new IOException("Item de votação ausente: " + reward.prize().item);
                 }
             }
-            ledger = new VoteLedger(server.getWorldPath(LevelResource.ROOT).resolve("bigbangvotes"), clock);
+            ledger = new VoteLedger(voteDirectory(server), clock);
             receiver = new VoteReceiver(config, ledger);
             live = this;
             LOG.info("Votação iniciada com {} site(s) NuVotifier v2.", config.sites().size());
@@ -158,8 +168,12 @@ public final class Votes implements DedicatedServerModInitializer {
         }
     }
 
+    private boolean authenticated(ServerPlayer player) {
+        return auth.verified(player) && player.getGameProfile().getName().matches("[A-Za-z0-9_]{3,16}");
+    }
+
     private Session session(ServerPlayer player) {
-        if (ledger == null || failed || !auth.verified(player) || !player.getGameProfile().getName().matches("[A-Za-z0-9_]{3,16}")) {
+        if (ledger == null || failed || !authenticated(player)) {
             return null;
         }
         Session current = sessions.get(player.getUUID());
@@ -177,8 +191,13 @@ public final class Votes implements DedicatedServerModInitializer {
         }
     }
 
+    private boolean canOpen(ServerPlayer player) {
+        if (live != this || failed) return false;
+        return config.menuOnly() ? authenticated(player) : session(player) != null;
+    }
+
     public static boolean available(ServerPlayer player) {
-        return live != null && live.session(player) != null;
+        return live != null && live.canOpen(player);
     }
 
     public static void openFromJourney(ServerPlayer player) {
@@ -186,14 +205,22 @@ public final class Votes implements DedicatedServerModInitializer {
     }
 
     private void open(ServerPlayer player) {
-        if (session(player) == null) {
+        if (!canOpen(player)) {
             player.sendSystemMessage(UNAVAILABLE);
             return;
         }
         try {
-            var view = view(player, clock.millis());
+            MenuConstructor menu;
+            if (config.menuOnly()) {
+                var account = VoteLedger.storedAccount(voteDirectory(player.getServer()), player.getUUID());
+                var preview = menuView(config.menuSites(), account, VoteRewards.pending(player, account).size());
+                menu = (id, inventory, owner) -> new VoteMenu(id, inventory, player, this, preview);
+            } else {
+                var view = view(player, clock.millis());
+                menu = (id, inventory, owner) -> new VoteMenu(id, inventory, player, this, view);
+            }
             PhoneMenus.dismiss(player);
-            player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new VoteMenu(id, inventory, player, this, view),
+            player.openMenu(new SimpleMenuProvider(menu,
                     Component.literal("✦ BigMonCraft • Votação").withStyle(ChatFormatting.DARK_AQUA)));
         } catch (IOException error) {
             fail(error);
@@ -247,6 +274,17 @@ public final class Votes implements DedicatedServerModInitializer {
             fail(error);
             player.sendSystemMessage(UNAVAILABLE);
         }
+    }
+
+    static MenuView menuView(List<VoteConfig.MenuSite> sites, VoteLedger.Account account, int pending) {
+        var counts = account.entries().stream().collect(java.util.stream.Collectors.groupingBy(
+                VoteLedger.Entry::site, java.util.stream.Collectors.counting()));
+        var rows = sites.stream().map(site -> new MenuSiteView(site.name(), counts.getOrDefault(site.id(), 0L))).toList();
+        return new MenuView(account.entries().size(), rows, pending);
+    }
+
+    private static Path voteDirectory(MinecraftServer server) {
+        return server.getWorldPath(LevelResource.ROOT).resolve("bigbangvotes");
     }
 
     private View view(ServerPlayer player, long now) throws IOException {

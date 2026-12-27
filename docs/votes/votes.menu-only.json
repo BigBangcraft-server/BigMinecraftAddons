@@ -1,0 +1,26 @@
+{
+  "enabled": false,
+  "menuOnly": true,
+  "sites": [
+    {
+      "id": "minevotes",
+      "name": "MineVotes",
+      "enabled": false
+    },
+    {
+      "id": "minecraftmp",
+      "name": "Minecraft-MP",
+      "enabled": false
+    },
+    {
+      "id": "minecraftserversorg",
+      "name": "MinecraftServers.org",
+      "enabled": false
+    },
+    {
+      "id": "ceugg",
+      "name": "ceu.gg",
+      "enabled": false
+    }
+  ]
+}

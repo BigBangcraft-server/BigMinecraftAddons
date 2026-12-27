@@ -25,16 +25,33 @@ final class VoteMenu extends ChestMenu {
     private final List<VoteConfig.Site> sites;
 
     VoteMenu(int id, Inventory inventory, ServerPlayer owner, Votes votes, Votes.View view) {
+        this(id, inventory, owner, votes, view.sites().stream().map(Votes.SiteView::site).toList());
+        render(view);
+    }
+
+    VoteMenu(int id, Inventory inventory, ServerPlayer owner, Votes votes, Votes.MenuView view) {
+        this(id, inventory, owner, votes, List.of());
+        getContainer().setItem(SUMMARY, icon(Items.NETHER_STAR, "Seus votos confirmados", ChatFormatting.GOLD,
+                List.of("Total: " + view.total(), "Consulta • votação indisponível")));
+        for (int i = 0; i < view.sites().size(); i++) {
+            var site = view.sites().get(i);
+            getContainer().setItem(SITE_START + i, icon(Items.GRAY_DYE, site.name(), ChatFormatting.GRAY,
+                    List.of("Confirmados: " + site.count(), "Provedor indisponível")));
+        }
+        getContainer().setItem(CLAIM, icon(Items.BARRIER, "Resgate indisponível", ChatFormatting.GRAY,
+                List.of("Prêmios pendentes: " + view.pending())));
+    }
+
+    private VoteMenu(int id, Inventory inventory, ServerPlayer owner, Votes votes, List<VoteConfig.Site> sites) {
         super(MenuType.GENERIC_9x3, id, inventory, new SimpleContainer(27), 3);
         this.owner = owner;
         this.votes = votes;
-        sites = view.sites().stream().map(Votes.SiteView::site).toList();
+        this.sites = sites;
         var border = icon(Items.BLUE_STAINED_GLASS_PANE, " ", ChatFormatting.BLUE, List.of());
         for (int slot : new int[]{0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 19, 20, 24, 25, 26}) {
             getContainer().setItem(slot, border.copy());
         }
         getContainer().setItem(26, icon(Items.BARRIER, "Fechar", ChatFormatting.RED, List.of()));
-        render(view);
     }
 
     void render(Votes.View view) {
@@ -67,7 +84,11 @@ final class VoteMenu extends ChestMenu {
     @Override
     public void clicked(int slot, int button, ClickType type, Player player) {
         if (player != owner || owner.containerMenu != this || button != 0 || type != ClickType.PICKUP) return;
-        if (slot == 26) owner.closeContainer();
+        if (slot == 26) {
+            owner.closeContainer();
+            return;
+        }
+        if (sites.isEmpty()) return;
         if (slot == CLAIM) votes.claim(owner);
         if (slot >= SITE_START && slot < SITE_START + sites.size()) {
             votes.sendLink(owner, sites.get(slot - SITE_START));

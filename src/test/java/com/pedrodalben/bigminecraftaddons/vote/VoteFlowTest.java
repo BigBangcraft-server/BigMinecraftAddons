@@ -59,7 +59,7 @@ class VoteFlowTest {
         var path = root.resolve("ledger");
         var config = new VoteConfig(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0),
                 Map.of(ROLLING.id(), ROLLING, DAILY.id(), DAILY),
-                List.of(new VoteConfig.Weighted(VoteConfig.Prize.DUNGEON_TICKET, 1)));
+                List.of(new VoteConfig.Weighted(VoteConfig.Prize.DUNGEON_TICKET, 1)), List.of());
         UUID receipt;
         try (var ledger = new VoteLedger(path, CLOCK); var listener = new VoteReceiver(config, ledger)) {
             assertTrue(ledger.bind(PLAYER, NAME));
@@ -178,6 +178,81 @@ class VoteFlowTest {
     }
 
     @Test
+    void menuOnlyLoadsDisabledProvidersWithoutAnyReceiverConfiguration() throws Exception {
+        Path settings = root.resolve("votes.json");
+        Files.writeString(settings, """
+                {
+                  "enabled": false,
+                  "menuOnly": true,
+                  "sites": [
+                    {"id": "minecraftmp", "name": "Minecraft-MP", "enabled": false},
+                    {"id": "minevotes", "name": "MineVotes", "enabled": false}
+                  ]
+                }
+                """);
+        var config = VoteConfig.load(root);
+        assertTrue(config.menuOnly());
+        assertNull(config.listen());
+        assertTrue(config.sites().isEmpty());
+        assertTrue(config.rewards().isEmpty());
+        assertEquals(List.of("Minecraft-MP", "MineVotes"), config.menuSites().stream()
+                .map(VoteConfig.MenuSite::name).toList());
+        assertThrows(IllegalArgumentException.class, () -> new VoteReceiver(config, null));
+        assertFalse(Files.exists(root.resolve("tokens")));
+
+        var menu = com.google.gson.JsonParser.parseString(Files.readString(settings)).getAsJsonObject();
+        menu.addProperty("enabled", true);
+        Files.writeString(settings, menu.toString());
+        assertThrows(java.io.IOException.class, () -> VoteConfig.load(root));
+
+        menu.addProperty("enabled", false);
+        menu.getAsJsonArray("sites").get(1).getAsJsonObject().addProperty("enabled", true);
+        Files.writeString(settings, menu.toString());
+        assertThrows(java.io.IOException.class, () -> VoteConfig.load(root));
+    }
+
+    @Test
+    void menuOnlyReadsRealProgressWithoutCreatingOrChangingRecords() throws Exception {
+        Path data = root.resolve("votes");
+        assertEquals(VoteLedger.Account.EMPTY, VoteLedger.storedAccount(data, PLAYER));
+        assertFalse(Files.exists(data));
+        try (var ledger = new VoteLedger(data, CLOCK)) {
+            ledger.bind(PLAYER, NAME);
+            assertEquals(VoteLedger.Outcome.ACCEPTED, accept(ledger, ROLLING, NAME, START, "saved-event"));
+        }
+        Path playerFile = data.resolve("players").resolve(PLAYER + ".json");
+        String previous = Files.readString(playerFile);
+        var account = VoteLedger.storedAccount(data, PLAYER);
+        var view = Votes.menuView(List.of(new VoteConfig.MenuSite(ROLLING.id(), ROLLING.name()),
+                new VoteConfig.MenuSite("minecraftmp", "Minecraft-MP")), account, 1);
+        assertEquals(1, view.total());
+        assertEquals(1, view.pending());
+        assertEquals(List.of(new Votes.MenuSiteView(ROLLING.name(), 1),
+                new Votes.MenuSiteView("Minecraft-MP", 0)), view.sites());
+        assertEquals(previous, Files.readString(playerFile));
+        assertEquals(VoteLedger.Account.EMPTY, VoteLedger.storedAccount(data, DIFFERENT_PLAYER));
+        assertFalse(Files.exists(data.resolve("players").resolve(DIFFERENT_PLAYER + ".json")));
+    }
+
+    @Test
+    void menuOnlyRendersRealSlotsWithoutVotingOrClaimActions() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var inventory = new net.minecraft.world.entity.player.Inventory(null);
+        var preview = new Votes.MenuView(2, List.of(new Votes.MenuSiteView("Minecraft-MP", 1)), 1);
+        var menu = new VoteMenu(1, inventory, null, new Votes(), preview);
+        var container = menu.getContainer();
+
+        assertEquals("Seus votos confirmados", container.getItem(4).getHoverName().getString());
+        assertEquals("Minecraft-MP", container.getItem(10).getHoverName().getString());
+        var provider = container.getItem(10).get(net.minecraft.core.component.DataComponents.LORE);
+        assertEquals(List.of("Confirmados: 1", "Provedor indisponível"), provider.lines().stream()
+                .map(net.minecraft.network.chat.Component::getString).toList());
+        assertEquals("Resgate indisponível", container.getItem(22).getHoverName().getString());
+        assertEquals("Fechar", container.getItem(26).getHoverName().getString());
+    }
+
+    @Test
     void siteRequiresItsOwnPrivateTokenAndVerifiedTestSignal() throws Exception {
         Path secrets = Files.createDirectory(root.resolve("tokens"));
         Path first = secrets.resolve("first.secret");
@@ -192,7 +267,7 @@ class VoteFlowTest {
                 "Europe/Copenhagen", true, true, false, List.of("DailyTester"), null);
         var rewards = List.of(new VoteConfig.Weighted(VoteConfig.Prize.DUNGEON_TICKET, 1));
         Path file = root.resolve("votes.json");
-        Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, "127.0.0.1", 8192,
+        Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, false, "127.0.0.1", 8192,
                 List.of(firstSite, secondSite), rewards)));
         assertThrows(java.io.IOException.class, () -> VoteConfig.load(root));
 
@@ -208,7 +283,7 @@ class VoteFlowTest {
 
         var unverified = new VoteConfig.SiteSettings("first", "Primeiro", "Fixture", URL.toString(), 8, null,
                 true, true, false, null, null);
-        Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, "127.0.0.1", 8192,
+        Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, false, "127.0.0.1", 8192,
                 List.of(unverified), rewards)));
         assertThrows(java.io.IOException.class, () -> VoteConfig.load(root));
     }
@@ -224,7 +299,7 @@ class VoteFlowTest {
         Path file = root.resolve("votes.json");
 
         for (var prize : VoteConfig.Prize.values()) {
-            var settings = new VoteConfig.Settings(true, "127.0.0.1", 8192, List.of(site),
+            var settings = new VoteConfig.Settings(true, false, "127.0.0.1", 8192, List.of(site),
                     List.of(new VoteConfig.Weighted(prize, 1)));
             Files.writeString(file, JSON.toJson(settings));
             switch (prize) {
@@ -246,7 +321,7 @@ class VoteFlowTest {
         var site = new VoteConfig.Site("flag", "Fixture", "FlagFixture", URL, 8, null,
                 Set.of(), Set.of(), true, KEY);
         var config = new VoteConfig(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0),
-                Map.of(site.id(), site), List.of(new VoteConfig.Weighted(VoteConfig.Prize.RAID_KEY_1, 1)));
+                Map.of(site.id(), site), List.of(new VoteConfig.Weighted(VoteConfig.Prize.RAID_KEY_1, 1)), List.of());
         try (var ledger = new VoteLedger(root.resolve("ledger"), CLOCK);
              var listener = new VoteReceiver(config, ledger)) {
             assertTrue(ledger.bind(PLAYER, NAME));
