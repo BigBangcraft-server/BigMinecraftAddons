@@ -138,3 +138,7 @@ O Loom resolve as dependências do addon para a instância local em `run/`. Na p
 Abra uma issue para discutir uma extensão ou relatar um problema. Para correções e melhorias, envie um pull request com os passos usados para validar a mudança. [Issues](https://github.com/BigBangcraft-server/BigMinecraftAddons/issues) · [Convenções do projeto](AGENTS.md)
 
 O código do Big Minecraft Addons é distribuído sob a [licença MIT](LICENSE).
+
+## Conteúdo visual opcional em laboratório
+
+O [piloto da asa Monarca Solar](docs/wing-content-v1.md) vem desligado. Quando habilitado nas duas pontas em laboratório, o Addons recebe pelo próprio jogo uma textura e uma opção de espessura assinadas. Salva uma cópia validada em `bigminecraftaddons-content-v1` no diretório do jogo. O cliente pode pedir o conteúdo pelo hash. Sem adesão ou em caso de falha, usa a arte incluída no mod. Nenhum site é acessado por esse recurso. Não altera o perfil, instala programas ou atualiza o código do mod.

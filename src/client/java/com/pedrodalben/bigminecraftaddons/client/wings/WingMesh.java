@@ -55,7 +55,7 @@ final class WingMesh implements SimpleSynchronousResourceReloadListener {
         vertices.add(new Vertex(x, y-22, z + arch, u/40, v/48, nx, ny, nz));
     }
 
-    private void bake(NativeImage image, float depth) {
+    void bake(NativeImage image, float depth) {
         for (int x = 0; x < 40; x++) {
             for (int side : new int[]{-1, 1}) {
                 float z = side * depth;

@@ -120,7 +120,13 @@ tasks.named('test') {
 
 processResources {
     from('season/porto/porto.tsv') { into 'assets/bigminecraftaddons' }
+    // Public Ed25519 SubjectPublicKeyInfo only. Never take a file or a signing secret.
+    def wingAnchor = providers.gradleProperty('wingPublicDerHex').getOrElse('')
+    if (wingAnchor && !(wingAnchor ==~ /302a300506032b6570032100[0-9a-f]{64}/)) {
+        throw new GradleException("Expected Ed25519 public DER hex for wing pilot")
+    }
     def metadata = [
+        wing_anchor: wingAnchor,
         version: project.version,
         minecraft_version: project.minecraft_version,
         cobblemon_version: project.cobblemon_version,

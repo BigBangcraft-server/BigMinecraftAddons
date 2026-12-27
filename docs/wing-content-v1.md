@@ -1,0 +1,35 @@
+# Monarca Solar • piloto de conteúdo v1
+
+**Em desenvolvimento, desligado e limitado ao laboratório local.** Minecraft Java 1.21.1 Fabric. Uma versão inicial compatível do Addons nos dois lados e o método opcional GemsApi.allowsWingOverlay do Essentials são necessários para participar. A arte da asa equipada ou do manequim muda para cada observador que aderiu. O ícone da loja permanece original. Não há venda, direito, benefício, item ou ID novo. O catálogo legado mantém Andorinha no índice zero e as 15 asas nos índices originais.
+
+## Contrato e operação offline
+
+1. Revisar o PNG próprio ou licenciado, manter origem, autor, permissão de redistribuição, créditos e hashes no registro da release. O exemplo usa a arte existente do Addons. Manter LICENSE e atribuições em ambas as variantes.
+2. A equipe de segurança fornece **apenas** a chave pública Ed25519 DER SPKI de homologação para o build. Passar seu hexadecimal minúsculo de 88 caracteres na propriedade Gradle `wingPublicDerHex`. O build fixa esse valor no campo custom do fabric.mod.json. Sem pin válido nenhum pacote ativa. Nunca reutilizar chave de teste em produção. Não há chave privada no mod ou nos argumentos da ferramenta.
+3. Preparar em ambiente isolado com Python, Pillow e cryptography. O primeiro comando produz manifest.bin e body.bin. Inspecionar a entrada e os hashes. Assinar exatamente os bytes de manifest.bin fora deste ambiente, com chave protegida, gerando manifest.sig Ed25519 de 64 bytes. O segundo comando valida a assinatura, os tamanhos e hashes e junta os arquivos sem sobrescrever saídas. O terceiro verifica as duas variantes candidatas. Ele não substitui a inspeção do restante do JAR.
+
+```sh
+python3 tools/content/wing.py prepare candidate 42 thick src/client/resources/assets/bigminecraftaddons/textures/wings/wing_01.png
+python3 tools/content/wing.py assemble candidate public.der manifest.sig bigminecraftaddons-wing-v1.bin
+python3 tools/content/wing.py check-jars public.der cliente.jar servidor.jar
+```
+
+4. Somente no laboratório autorizado, usar `config/bigminecraftaddons-wing-v1.bin` no servidor, com troca atômica do arquivo. Opt-in no servidor com `-Dbigminecraftaddons.content.server=true -Dbigbangessentials.content.wingPilot=true` e no cliente com `-Dbigminecraftaddons.content.client=true`. Endereço digitado deve coincidir com `127.0.0.1:25565`. O piloto não abre conexões. O servidor lê no início ou depois de recarga administrativa bem-sucedida, sem disparar recarga por conta própria. Oferta somente nos próximos logins. Erro de recarga preserva a última versão válida em memória. Remover flags e reiniciar para desligar.
+5. Para revogar a sobreposição, preparar `prepare reset 43 base` sem imagem e assinar. Para retornar à arte anterior, republicar os dados antigos com sequência ainda maior, por exemplo 44. Um arquivo antigo sozinho é rejeitado pelo histórico. O jogador conectado volta à base na desconexão ou na expiração, sem revogação instantânea neste piloto. Nova versão assinada vale ao reconectar. A rotação do pin exige novo build.
+
+## Protocolo
+
+O canal play `bigminecraftaddons:content/wing_v1` indica suporte ao contrato. O servidor verifica canSend e a lista permitida no Essentials. O cliente sem adesão ignora a oferta. A única solicitação aceita por conexão é o hash SHA-256 da oferta, até 10 s, sem identificador de conta ou lista de mods. Um acerto de cache dispensa a solicitação. Nenhum status enviado pelo cliente concede direitos. Não há download por URL, resource pack, instalação nem avaliação de código.
+
+O manifesto binário canônico começa com ASCII `BigMonCraft/HML/1.21.1/wing_01/v1` seguido de um byte zero. Em big endian vêm sequência positiva e expiração Unix em segundos (dois int64), tamanhos de JSON e PNG (dois int32), SHA-256 do JSON, do PNG e da concatenação (32 bytes cada). A oferta inclui uma assinatura Ed25519 sobre o manifesto. O arquivo no disco contém oferta seguida da concatenação. A resposta na rede é o byte 1 e essa concatenação inteira, limitada a 8192 bytes de conteúdo. Não há remontagem de blocos. Valores excedentes, mensagem incompleta ou digest divergente não ativam.
+
+Os dois destinos lógicos são fixos e não há caminhos recebidos, ZIP ou extração. JSON ASCII canônico de até 64 bytes com id wing_01 e preset thin, normal ou thick, nesta ordem e sem espaços. O preset base exige PNG ausente. O PNG RGBA8 tem 40 × 48 pixels, filtro zero, IHDR, um IDAT, IEND, CRC verificado e inflação exata de 7.728 bytes. O cliente constrói pixels e malha com código compilado. O modelo dinâmico fica separado do array recarregado pelo ResourceManager. Verificar F3+T e descarte de textura em cliente real.
+
+O cache local contém uma versão e trava de escrita. Verifica a sequência e a assinatura inclusive no acerto. A mesma sequência exige cabeçalho idêntico. O pacote é revalidado antes da promoção atômica. Falha na gravação impede ativação. Cabeçalho local ilegível bloqueia o piloto. Com o jogo fechado o operador pode remover o diretório próprio para recuperar, perdendo o histórico antirreplay. Um cliente novo ou um servidor reiniciado não conhece a sequência anterior. A ferramenta emite validade de 24 h e o leitor limita a validade restante a sete dias. O modelo de ameaça não cobre processo local hostil trocando diretórios durante I/O, relógio comprometido ou chave roubada.
+
+## Antes de ampliar
+
+- Executar WingReleaseTest e WingPilotTest, build completo e verificações de ambas as variantes. Não usar empacotadores antigos por seleção parcial de classes. Preservar mapas, PokéMarket, RCT e todos os componentes das bases aprovadas. Separar número de release e hashes dos artefatos existentes. A verificação de versão do modpack continua independente e pode recusar pares diferentes. Homologar pares permitidos sem desligá-la.
+- Testar no jogo duas contas, observadores com e sem adesão, reconexão fria e quente, cache corrompido, queda durante a oferta, expiração, revogação, rollback, tema local e memória de GPU. Confirmar que a entrada e a loja antigas funcionam. O piloto não foi validado em Velocity. Antes de liberar rede, exigir prova fresca da sessão com chave separada, pin de origem oficial, expiração por backend, testes lobby e retorno, revogação de chaves e de sessões, limites agregados, validação independente e revisão de privacidade.
+- Para IDs novos, negociar renderer e catálogo v2 por observador, validar disponibilidade antes de cobrar e equipar, e manter permissões, preços, benefícios e recibos no Essentials. Cabeças e mochilas exigem validação de caixas, UV e paleta. Efeitos dependem de presets compilados. Não liberar novos IDs nos frames legados.
+- Declarar tráfego, cache, finalidade e opção de desligar na página do projeto. Consultar a [política do CurseForge](https://support.curseforge.com/support/solutions/articles/9000305672-code-and-file-safety-policy) e obter confirmação do fluxo de dados opcionais antes de publicar. Mudanças Java seguem o processo de revisão e atualização autorizado. Não modificar perfis CurseForge.
