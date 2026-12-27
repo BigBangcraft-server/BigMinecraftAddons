@@ -1,0 +1,450 @@
+package com.pedrodalben.bigminecraftaddons.client.screen;
+
+import com.pedrodalben.bigminecraftaddons.client.wings.WingClient;
+import com.pedrodalben.bigminecraftaddons.client.wings.WingScreen;
+import com.pedrodalben.bigminecraftaddons.menu.ServiceMenu;
+import com.pedrodalben.bigminecraftaddons.wings.Wings;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.ClickType;
+import org.lwjgl.glfw.GLFW;
+
+/** Presentation only. Every non-local click goes through the original server container. */
+final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
+    private static final int INK = 0xff0c2036, TILE = 0xff19364f, EDGE = 0xff43657e,
+            PAPER = 0xfff4f9ff, SUB = 0xffc0dbea, MINT = 0xff70f2db, GOLD = 0xffffd685;
+    private static final List<String> REGIONS = com.pedrodalben.bigminecraftaddons.menu.GemGallery.REGIONS;
+    private final ServiceMenu menu;
+    private final CompoundTag data;
+    private final String view;
+    private final List<Integer> slots = new ArrayList<>();
+    private final List<Paint> labels = new ArrayList<>();
+    private final long balance;
+    private WingScreen.Mannequin preview;
+    private int x, y, w, h, bottom, columns, capacity, revision, selected = -1, page, region, angle, offset;
+    private boolean wallet, pending, expanded, spriteOnly;
+    private int maxOffset;
+    private interface Paint { void draw(GuiGraphics g); }
+
+    static boolean accepts(ServiceMenu menu) {
+        return !Boolean.getBoolean("bigminecraftaddons.legacyGemUi") && !menu.gemGallery.isEmpty();
+    }
+
+    GemGalleryScreen(ServiceMenu menu, Component title) {
+        super(title);
+        this.menu = menu;
+        data = menu.gemGallery;
+        view = data.getString("view");
+        balance = data.getLong("available");
+        for (int i = 0; i < menu.size; i++) if (data.contains("slot" + i)) slots.add(i);
+    }
+
+    private CompoundTag entry(int slot) { return data.getCompound("slot" + slot); }
+    private String name(int slot) { return menu.getSlot(menu.position(slot)).getItem().getHoverName().getString(); }
+    private int find(String id) {
+        for (int i : slots) if (entry(i).getString("id").equals(id)) return i;
+        return -1;
+    }
+
+    @Override public ServiceMenu getMenu() { return menu; }
+    @Override public boolean isPauseScreen() { return false; }
+    @Override public void onClose() {
+        if (minecraft.screen == this && minecraft.player != null && minecraft.player.containerMenu == menu)
+            minecraft.player.closeContainer();
+        else super.onClose();
+    }
+    @Override public void removed() {
+        if (minecraft.player != null) menu.removed(minecraft.player);
+        super.removed();
+    }
+    @Override public void tick() {
+        if (minecraft.player == null || minecraft.player.containerMenu != menu || !minecraft.player.isAlive()) {
+            onClose();
+            return;
+        }
+        if (revision != menu.revision()) {
+            pending = false;
+            rebuild();
+        }
+    }
+    private void send(int slot) {
+        if (pending || !menu.allows(slot, 0) || minecraft.screen != this || minecraft.player == null
+                || minecraft.player.containerMenu != menu || minecraft.gameMode == null) return;
+        pending = true;
+        minecraft.gameMode.handleInventoryMouseClick(menu.containerId, menu.position(slot), 0,
+                ClickType.PICKUP, minecraft.player);
+    }
+    @Override protected void init() {
+        w = Math.min(520, width - 24);
+        h = Math.min(319, height - 20);
+        x = (width - w)/2;
+        y = (height - h)/2;
+        bottom = y + h - 23;
+        columns = w >= 403 ? 3 : 2;
+        capacity = columns * (h >= 234 ? 2 : 1);
+        page = Math.min(page, Math.max(0,(slots.size()-1)/capacity));
+        if (minecraft.player != null && (view.equals("wings") || view.equals("wing_confirm")))
+            preview = new WingScreen.Mannequin(minecraft);
+        rebuild();
+    }
+    private void back() {
+        offset = 0;
+        if (expanded) { expanded = false; rebuild(); }
+        else if (wallet) { wallet = false; rebuild(); }
+        else if (selected >= 0) { selected = -1; rebuild(); }
+        else if (view.endsWith("_confirm")) send(30);
+        else if (view.equals("home")) onClose();
+        else send(45);
+    }
+    private void select(int slot) {
+        selected = slot;
+        if (view.equals("wings")) page=slots.indexOf(slot)/capacity;
+        offset = angle = 0;
+        rebuild();
+    }
+    private void rebuild() {
+        clearWidgets();
+        labels.clear();
+        revision = menu.revision();
+        maxOffset = 0;
+        if (revision == 0) { text("Carregando…",x+4,y+10,PAPER); return; }
+        boolean confirm = view.endsWith("_confirm");
+        if (expanded) {
+            enlarged(confirm ? 22 : selected);
+            return;
+        }
+        if (!view.equals("home") || wallet) button(x,y,50,"‹ Voltar",this::back);
+        text(wallet ? "Carteira" : switch (view) {
+            case "home" -> "BigMonCraft • Gemas";
+            case "wings" -> "Catálogo de asas";
+            case "safari" -> "Safári";
+            default -> "Confirmar";
+        }, x + (view.equals("home") && !wallet ? 4 : 57), y+7, PAPER);
+        String label = balance + " gemas";
+        if (font.width(label)>w-190) label="Carteira";
+        int bw = Math.max(66, font.width(label)+12);
+        button(x+w-bw-29, y, bw, label, () -> { wallet = !wallet; offset = 0; rebuild(); });
+        button(x+w-23,y,23,"×",this::onClose);
+        if (wallet) {
+            text("Total   " + data.getLong("total"),x+12,y+55,PAPER);
+            text("Reservado   " + data.getLong("held"),x+12,y+77,SUB);
+            text("Disponível   " + balance + " gemas",x+12,y+99,MINT);
+            if (view.equals("home") && menu.allows(42,0)) button(x+12,y+124,116,"Histórico",()->send(42));
+        } else if (view.equals("home")) home();
+        else if (view.equals("wings") && selected < 0) wings();
+        else if (view.equals("safari") && selected < 0) safari();
+        else detail(confirm ? 22 : selected, confirm);
+    }
+    private void text(String value, int left, int top, int color) {
+        labels.add(g -> g.drawString(font,value,left,top,color,false));
+    }
+    private void button(int left, int top, int width, String title, Runnable action) {
+        tile(left,top,width,21,title,action,null,false);
+    }
+    private void primary(int left, int top, int width, String title, Runnable action) {
+        tile(left,top,width,21,title,action,null,true);
+    }
+    private void tile(int left,int top,int width,int height,String title,Runnable action,Paint paint,boolean primary) {
+        var button = new Button(left,top,width,height,Component.literal(title),
+                ignored -> { if (action != null) action.run(); },message -> message.get()) {
+            @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
+                boolean over = active && isHoveredOrFocused();
+                g.fill(left,top,left+getWidth(),top+getHeight(),over ? GOLD : primary && active ? MINT : EDGE);
+                int inset = over ? 2 : 1;
+                g.fill(left+inset,top+inset,left+getWidth()-inset,top+getHeight()-inset,
+                        primary && active ? MINT : over ? 0xff28516c : TILE);
+                if (paint != null) paint.draw(g);
+                else {
+                    var font = GemGalleryScreen.this.font;
+                    g.drawString(font,getMessage(),left+(getWidth()-font.width(getMessage()))/2,
+                            top+(getHeight()-8)/2,!active ? SUB : primary ? INK : PAPER,false);
+                }
+            }
+        };
+        button.active = action != null;
+        addRenderableWidget(button);
+    }
+    private void sprite(GuiGraphics g, String path, int cx, int cy, int sw, int sh, int dw, int dh) {
+        var id = ResourceLocation.fromNamespaceAndPath("bigminecraftaddons","textures/"+path+".png");
+        if (minecraft.getResourceManager().getResource(id).isPresent())
+            g.blit(id,cx-dw/2,cy-dh/2,dw,dh,0,0,sw,sh,sw,sh);
+        else g.drawCenteredString(font,"Sem prévia",cx,cy-4,SUB);
+    }
+    private void icon(GuiGraphics g,String id,int cx,int cy,int size) {
+        if (Wings.index(id)>0) sprite(g,"wings/"+id+"_icon",cx,cy,48,32,size,size*2/3);
+        else if ("shiny".equals(id)) g.drawCenteredString(font,"✦",cx,cy-4,GOLD);
+        else {
+            String area = id.replace("combo_","");
+            if (REGIONS.contains(area)) sprite(g,"item/safari/icons/"+area,cx,cy,32,32,size,size);
+            if (id.startsWith("combo_")) g.drawCenteredString(font,"✦",cx+size/3,cy-size/2,GOLD);
+        }
+    }
+    private void enlarged(int slot) {
+        String id=entry(slot).getString("id");
+        int wing=Wings.index(id);
+        boolean canModel=preview!=null && WingClient.hasModel(wing);
+        int top=y+30, height=bottom-top-6;
+        button(x,y,50,"‹ Voltar",this::back);
+        text(name(slot),x+58,y+7,INK);
+        button(x+w-23,y,23,"×",this::onClose);
+        labels.add(g -> {
+            g.fillGradient(x,top,x+w,top+height,0xffd8e4d7,0xffadc8be);
+            if (spriteOnly || !canModel) icon(g,id,x+w/2,top+height/2,Math.min(w-10,(height-8)*3/2));
+            else preview.draw(g,wing,angle,x,top,w,height);
+        });
+        String[] views={"Costas","Frente","Voo","Só a asa"};
+        int step=(w+4)/4;
+        for(int i=0;i<4;i++) {
+            int v=i;
+            tile(x+i*step,bottom,step-4,21,views[i],i<3 && !canModel ? null : () -> {
+                spriteOnly=v==3;
+                if (!spriteOnly) angle=v;
+                rebuild();
+            },null, (spriteOnly || !canModel) ? v==3 : angle==v);
+        }
+    }
+
+    private void stage(GuiGraphics g,int x,int y,int w,int h) {
+        g.fillGradient(x,y,x+w,y+h,INK,0xff1c4863);
+        for(int col=10;col<w;col+=10) g.fill(x+col,y,x+col+1,y+h,0x0bafe2ee);
+        for(int row=10;row<h;row+=10) g.fill(x,y+row,x+w,y+row+1,0x0bafe2ee);
+    }
+
+    private void home() {
+        int cw=(w-6)/2, top=y+34, ch=bottom-top-34;
+        for (int i=0; i<2; i++) {
+            boolean wing=i==0;
+            int left=x+i*(cw+6), slot=wing ? 20 : 22;
+            String title=wing ? "Asas permanentes" : "Safári";
+            String body=wing ? "15 visuais • 50 gemas cada" : "Encontros, Shiny e combo";
+            tile(left,top,cw,ch,title+" • "+body,()->send(slot),g->{
+                int size=Math.min(wing ? 144 : 80, (ch-48)*(wing ? 3 : 2)/2);
+                stage(g,left+5,top+5,cw-10,ch-48);
+                icon(g,wing ? "wing_01" : "floresta",left+cw/2,top+(ch-38)/2,size);
+                g.drawString(font,title+"  ›",left+8,top+ch-35,MINT,false);
+                g.drawWordWrap(font,Component.literal(body),left+8,top+ch-22,cw-14,SUB);
+            },false);
+        }
+        var links = new ArrayList<>(List.of(40,38));
+        if (menu.allows(41,0)) links.add(41);
+        if (menu.allows(42,0)) links.add(42);
+        int step=(w+4)/links.size();
+        for (int i=0; i<links.size(); i++) {
+            int slot=links.get(i);
+            button(x+step*i,bottom-28,step-4,switch(slot) {
+                case 40 -> "Coleção "+data.getInt("count")+"/15";
+                case 38 -> "Categorias";
+                case 41 -> "Provador";
+                default -> "Histórico";
+            },()->send(slot));
+        }
+        if (data.getBoolean("pixPreview")) button(x,bottom,130,"Prévia de pacotes",()->send(24));
+        else text("Compra de gemas indisponível",x+4,bottom+7,SUB);
+    }
+    private void wings() {
+        int cols=columns, gap=5, cw=(w+gap)/cols-gap, rows=capacity/cols;
+        int top=y+29,ch=(bottom-top)/rows-gap;
+        for (int k=0; k<capacity && page*capacity+k<slots.size(); k++) {
+            int slot=slots.get(page*capacity+k);
+            int left=x+k%cols*(cw+gap), t=top+k/cols*(ch+gap);
+            var item=entry(slot);
+            String id=item.getString("id"), title=name(slot), badge=item.getString("badge");
+            String status=item.getBoolean("owned") ? WingClient.equipped(Wings.index(id)) ? "Equipada" : "Na coleção"
+                    : item.getLong("cost")+" gemas";
+            if (badge.isBlank()) badge="Sem bônus ativo";
+            String effect=badge;
+            tile(left,t,cw,ch,title+" • "+effect+" • "+status,()->select(slot),g->{
+                int art=ch-49;
+                stage(g,left+4,t+4,cw-8,art-4);
+                g.drawString(font,id.substring(5),left+7,t+7,SUB,false);
+                icon(g,id,left+cw/2,t+(art+4)/2,Math.min(96,(art-4)*3/2));
+                g.drawString(font,title,left+6,t+art+3,PAPER,false);
+                g.drawWordWrap(font,Component.literal(effect),left+6,t+art+14,cw-12,MINT);
+                g.drawString(font,status,left+6,t+ch-13,GOLD,false);
+                String more = cw>124 ? "Detalhes ›" : "›";
+                g.drawString(font,more,left+cw-6-font.width(more),t+ch-13,MINT,false);
+            },false);
+        }
+        int pages=(slots.size()+capacity-1)/capacity;
+        button(x,bottom,32,"‹",page==0?null:()->{page--;rebuild();});
+        text((page+1)+" / "+pages,x+41,bottom+7,PAPER);
+        button(x+79,bottom,32,"›",page+1==pages?null:()->{page++;rebuild();});
+        button(x+w-97,bottom,97,"Minhas asas",()->send(49));
+    }
+    private String reason(int slot) {
+        var d = entry(slot);
+        long until = d.getLong("until");
+        if (until > 0) {
+            long seconds = Math.max(0, (until-menu.serverClock()+999)/1000);
+            return seconds == 0 ? "Expirou • Atualize" : "Ativo • " + (seconds/60) + " min " + seconds%60 + " s";
+        }
+        String reason = d.getString("reason");
+        if (!reason.isBlank()) return reason;
+        if (!menu.allows(slot,0)) return "Oferta indisponível";
+        return balance < d.getLong("cost") ? "Faltam "+(d.getLong("cost")-balance)+" gemas" : "";
+    }
+    private String savings(CompoundTag d) {
+        long a=d.getInt("regionalCost"), b=d.getInt("shinyCost"), cost=d.getLong("cost");
+        if (a<=0 || b<=0 || cost<=0 || cost>=a+b) return "";
+        return a+" + "+b+" = "+(a+b)+" • Economize "+(a+b-cost);
+    }
+    private String kind(CompoundTag d) {
+        String id=d.getString("id");
+        return id.equals("shiny") ? "Chance de Shiny" : id.startsWith("combo_") ? "Combo" : "Mais encontros";
+    }
+    private void safari() {
+        var available = REGIONS.stream().filter(id->find(id)>=0).toList();
+        if (available.isEmpty() && find("shiny")<0) {
+            text("Serviço do Safári indisponível.",x+8,y+62,PAPER);
+            button(x+8,y+90,116,"Tentar novamente",()->send(43));
+            return;
+        }
+        String area=available.isEmpty() ? "" : available.get(region%available.size());
+        int regional=find(area);
+        if (regional>=0) {
+            button(x,y+28,26,"‹",()->{region=Math.floorMod(region-1,available.size());rebuild();});
+            text("Região • "+entry(regional).getString("area")+"   "+(region+1)+"/"+available.size(),x+33,y+35,MINT);
+            button(x+w-26,y+28,26,"›",()->{region=(region+1)%available.size();rebuild();});
+        }
+        int top=y+55, step=(bottom-top-18)/3;
+        int row=0;
+        for (int slot : new int[]{regional,find("shiny"),find("combo_"+area)}) {
+            if (slot<0) continue;
+            var d=entry(slot);
+            String id=d.getString("id"), title=kind(d), cost=d.getLong("cost")>0 ? d.getLong("cost")+" gemas" : "Sem preço";
+            boolean combo=id.startsWith("combo_");
+            String summary=combo ? "Regional + Shiny"+(savings(d).isBlank() ? "" : " • "+savings(d)) : d.getString("rate");
+            int t=top+row++*step;
+            tile(x,t,w,step-4,title+" • "+summary+" • "+cost+" • "+reason(slot),()->select(slot),g->{
+                int size=Math.min(36,step-10);
+                icon(g,id,x+size/2+5,t+step/2-2,size);
+                int left=x+size+10;
+                g.drawString(font,title,left,t+5,PAPER,false);
+                g.drawString(font,cost,x+w-8-font.width(cost),t+5,GOLD,false);
+                g.drawWordWrap(font,Component.literal(summary),left,t+16,w-size-17,SUB);
+                String blocked=reason(slot);
+                if (step>=46 && font.width(summary)<=w-size-17)
+                    g.drawString(font,blocked.isBlank() ? "Ver detalhes ›" : blocked,left,t+step-16,MINT,false);
+            },false);
+        }
+        text("Shiny em todos os Safáris • Regional só aqui",x+2,bottom-15,SUB);
+        button(x+w-77,bottom,77,"Atualizar",()->send(43));
+        int sample=regional<0 ? find("shiny") : regional;
+        text(entry(sample).getString("duration"),x+2,bottom+7,GOLD);
+    }
+    private void detail(int slot, boolean confirm) {
+        var d=entry(slot);
+        String id=d.getString("id");
+        int wing=Wings.index(id);
+        boolean owned=d.getBoolean("owned");
+        long cost=d.getLong("cost");
+        int top=y+30;
+        String title=wing>0 ? name(slot) : kind(d)+(id.equals("shiny") ? " • Todos os Safáris" : " • "+d.getString("area"));
+        text(title,x+3,top,PAPER);
+        String price=owned ? WingClient.equipped(wing) ? "Equipada" : "Na coleção" : cost>0 ? cost+" gemas" : "Preço indisponível";
+        text(price,x+w-font.width(price)-4,top,GOLD);
+        int pw=wing>0 ? Math.min(w*43/100,216) : 0;
+        int left=x+pw+(wing>0 ? 10 : 4), bodyWidth=x+w-left-4;
+        var lines=new ArrayList<String>();
+        if (wing>0) {
+            int ah=bottom-top-45;
+            tile(x,top+16,pw,ah,"Ampliar prévia de "+title,()->{
+                expanded=true;
+                spriteOnly=false;
+                rebuild();
+            },g->{
+                stage(g,x+2,top+18,pw-4,ah-4);
+                if (preview!=null && WingClient.hasModel(wing)) preview.draw(g,wing,angle,x+2,top+18,pw-4,ah-18);
+                else icon(g,id,x+pw/2,top+16+ah/2,Math.min(120,pw-12));
+                g.drawCenteredString(font,"Ampliar prévia",x+pw/2,top+ah+2,MINT);
+            },false);
+            String[] angles={"Costas","Frente","Voo"};
+            for (int n=0;n<3;n++) {
+                int v=n;
+                tile(x+n*pw/3,bottom-24,pw/3-1,20,angles[n],()->{angle=v;rebuild();},null,angle==n);
+            }
+            lines.add("Asa permanente • Prévia sem custo");
+            if (d.contains("effect")) {
+                lines.add(d.getString("effect"));
+                if (d.getInt("cooldown")>0) lines.add("Intervalo de "+d.getInt("cooldown")+" s");
+                lines.add("Em sobrevivência, após 30 s sem combate. Não acumula com outros bônus.");
+                lines.add("Bloqueado em PvP, arenas, ginásios, raids, torneios, masmorras, Safári, instâncias e batalhas.");
+            } else lines.add("Nenhum benefício ativo informado pelo servidor.");
+        } else {
+            lines.add(d.getString("scope"));
+            lines.add(d.getString("rate"));
+            if (d.contains("shiny")) lines.add(d.getString("shiny"));
+            lines.add(d.getString("limits"));
+            lines.add(d.getString("duration"));
+            lines.add("Ativa imediatamente, fora da expedição. Não inclui ingresso nem estende a visita.");
+            lines.add("Visita com bônus fora do ranking, mesmo se o efeito expirar. O mesmo bônus não acumula.");
+            if (!savings(d).isEmpty()) lines.add(savings(d)+" gemas");
+        }
+        String blocked=confirm ? (!menu.allows(32,0) ? (cost>balance ? "Faltam "+(cost-balance)+" gemas" : "Indisponível") : "")
+                : owned ? "" : reason(slot);
+        if (confirm && blocked.isEmpty()) lines.add(0,"Saldo após confirmar • "+(balance-cost)+" gemas");
+        if (!blocked.isBlank()) lines.add(0,blocked);
+        paragraphs(lines,left,top+17,bodyWidth,bottom-top-21);
+        if (confirm) {
+            button(x,bottom,78,"Cancelar",()->send(30));
+            primary(x+w-179,bottom,179,blocked.isBlank() ?
+                    (wing>0 ? "Comprar por " : "Ativar por ")+cost+" gemas" : "Indisponível",
+                    blocked.isBlank() ? ()->send(32) : null);
+        } else {
+            if (wing>0) {
+                button(x,bottom,30,"‹",()->select(slots.get(Math.floorMod(slots.indexOf(slot)-1,slots.size()))));
+                button(x+34,bottom,30,"›",()->select(slots.get((slots.indexOf(slot)+1)%slots.size())));
+            } else button(x,bottom,79,"Atualizar",()->send(43));
+            primary(x+w-178,bottom,178,owned ? "Abrir minha coleção" :
+                    blocked.isBlank() ? (wing>0 ? "Revisar compra" : "Revisar ativação") : "Indisponível",
+                    owned ? ()->send(49) : blocked.isBlank() ? ()->send(slot) : null);
+        }
+    }
+    private void paragraphs(List<String> sections,int left,int top,int width,int height) {
+        var wrapped = new ArrayList<net.minecraft.util.FormattedCharSequence>();
+        for (String section:sections) wrapped.addAll(font.split(Component.literal(section),width-25));
+        int count=Math.max(1,height/11);
+        maxOffset=Math.max(0,wrapped.size()-count);
+        offset=Math.clamp(offset,0,maxOffset);
+        labels.add(g->{
+            for(int i=0;i<count && offset+i<wrapped.size();i++)
+                g.drawString(font,wrapped.get(i+offset),left,top+i*11,i+offset==0 ? MINT : SUB,false);
+        });
+        if (maxOffset>0) {
+            button(left+width-21,top,21,"↑",offset==0?null:()->scroll(-count+1));
+            button(left+width-21,top+height-22,21,"↓",offset>=maxOffset?null:()->scroll(count-1));
+        }
+    }
+    private void scroll(int delta) { offset=Math.clamp(offset+delta,0,maxOffset); rebuild(); }
+    @Override public boolean mouseScrolled(double mx,double my,double dx,double dy) {
+        if (maxOffset==0) return super.mouseScrolled(mx,my,dx,dy);
+        scroll(dy>0 ? -2 : 2);
+        return true;
+    }
+    @Override public boolean keyPressed(int key,int scan,int mods) {
+        if (key==GLFW.GLFW_KEY_ESCAPE) { back();return true; }
+        if (key==GLFW.GLFW_KEY_PAGE_DOWN || key==GLFW.GLFW_KEY_PAGE_UP) {
+            scroll(key==GLFW.GLFW_KEY_PAGE_DOWN ? 4 : -4);return true;
+        }
+        return super.keyPressed(key,scan,mods);
+    }
+    @Override public void render(GuiGraphics g,int mx,int my,float partial) {
+        renderBackground(g,mx,my,partial);
+        g.fill(x-7,y-7,x+w+7,y+h+7,EDGE);
+        g.fill(x-6,y-6,x+w+6,y+h+6,expanded ? 0xfff4edda : INK);
+        g.fill(x-6,y-6,x+w+6,y-3,0xffeb5750);
+        g.fill(x-1,y+24,x+w+1,y+25,EDGE);
+        for (Paint label:labels) label.draw(g);
+        super.render(g,mx,my,partial);
+    }
+    @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial) {
+        g.fill(0,0,width,height,0x9e020810);
+    }
+}

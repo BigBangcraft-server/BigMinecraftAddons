@@ -16,7 +16,7 @@ import net.minecraft.world.scores.Team;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-final class WingScreen extends Screen {
+public final class WingScreen extends Screen {
     private static final int GOLD = 0xffffcf79, PAPER = 0xffe9f3ff, MUTED = 0xffa2b8d2, MINT = 0xff63e4c7;
     private static final String[] VIEWS = {"Costas", "Frente", "Voo"};
     private final WingFrame frame;
@@ -29,13 +29,29 @@ final class WingScreen extends Screen {
         focus = Math.max(1, frame.selection());
     }
 
-    static final class Mannequin extends RemotePlayer {
+    public static final class Mannequin extends RemotePlayer {
         int index;
         boolean flight;
         private final PlayerTeam preview = new PlayerTeam(new Scoreboard(), "preview");
-        Mannequin(Minecraft mc) {
+        public Mannequin(Minecraft mc) {
             super(mc.level, mc.player.getGameProfile());
             preview.setNameTagVisibility(Team.Visibility.NEVER);
+        }
+        public void draw(GuiGraphics g, int id, int angle, int x, int y, int width, int height) {
+            tickCount = Minecraft.getInstance().player.tickCount;
+            index = id;
+            flight = angle == 2;
+            yBodyRot = yBodyRotO = yHeadRot = yHeadRotO = angle == 1 ? 180 : 0;
+            float size = Math.min(height / 2.6f, width / (flight ? 4.95f : 4.05f));
+            var rotation = new Quaternionf().rotateZ((float)Math.PI)
+                    .rotateX(flight ? -.85f : -.06f).rotateY(.18f);
+            g.enableScissor(x, y, x + width, y + height);
+            try {
+                InventoryScreen.renderEntityInInventory(g, x + width/2, y + height/2 + (flight ? 8 : 0),
+                        size, new Vector3f(0, flight ? .45f : 1.21f, 0), rotation, null, this);
+            } finally {
+                g.disableScissor();
+            }
         }
         @Override public PlayerTeam getTeam() { return preview; }
         @Override public boolean isModelPartShown(PlayerModelPart part) {
@@ -81,6 +97,12 @@ final class WingScreen extends Screen {
         var disable = addRenderableWidget(new Tile(left+8,top+185,4*cell-2,20,"Desativar",-1,
                 b -> send("asas desativar")));
         disable.active = frame.selection() >= 0;
+        if (frame.mask() == 0) {
+            disable.visible = false;
+            equip.setMessage(Component.literal(frame.shop() ? "Explorar asas • 50 gemas cada" : "Loja indisponível"));
+            equip.setX(left+8);
+            equip.setWidth(w-16);
+        }
         addRenderableWidget(new Tile(left+w-25,top+6,17,16,"×",-1,b -> onClose()));
     }
 
@@ -98,13 +120,14 @@ final class WingScreen extends Screen {
         int mid = left+16+4*cell, end = left+w-8, cx = (mid+end)/2;
         g.fill(left-1,top-1,left+w+1,top+227,0xff486080);
         g.fillGradient(left,top,left+w,top+226,0xff15243e,0xff0c1424);
+        g.fill(left,top,left+w,top+3,0xffec605a);
         g.drawString(font,"ASAS",left+9,top+11,GOLD);
         g.drawString(font,"Coleção   " + Integer.bitCount(frame.mask() & ~1) + " / 15",left+46,top+11,PAPER);
         g.fill(left+8,top+26,end,top+27,0xff344966);
         g.fillGradient(mid,top+34,end,top+157,0xff101827,0xff203853);
         g.drawCenteredString(font,Wings.ALL.get(focus).name(),cx,top+40,PAPER);
         boolean owned = Wings.owned(frame.mask(),focus);
-        g.drawCenteredString(font,owned ? "Na coleção" : "Prévia",cx,top+143,owned?MINT:GOLD);
+        g.drawCenteredString(font,frame.selection()==focus ? "Equipada" : owned ? "Na coleção" : "Prévia",cx,top+143,owned?MINT:GOLD);
         String status = switch(frame.flightStatus()) {
             case 0 -> "Planeio liberado com a asa equipada";
             case 1 -> "Voo desativado neste servidor";
@@ -112,20 +135,11 @@ final class WingScreen extends Screen {
             case 3 -> "Remova a elytra para exibir as asas";
             default -> "Voo temporariamente bloqueado";
         };
+        if (frame.mask() == 0) status = frame.shop()
+                ? "Coleção vazia • Prove os visuais sem gastar gemas"
+                : "Coleção vazia ou indisponível • Tente novamente";
         g.drawCenteredString(font,status,left+w/2,top+211,MUTED);
-        if (model != null) {
-            model.tickCount = minecraft.player.tickCount;
-            model.index = focus;
-            model.flight = view == 2;
-            model.yBodyRot = model.yBodyRotO = model.yHeadRot = model.yHeadRotO = view == 1 ? 180 : 0;
-            float size = Math.min(35f,(end-mid-6)/(view==2 ? 4.95f : 4.05f));
-            var orientation = new Quaternionf().rotateZ((float)Math.PI).rotateX(view==2 ? -.85f : -.06f)
-                    .rotateY(.18f);
-            g.enableScissor(mid,top+50,end,top+142);
-            InventoryScreen.renderEntityInInventory(g,cx,top+(view==2?104:96),size,
-                    new Vector3f(0,view==2 ? .45f : 1.21f,0),orientation,null,model);
-            g.disableScissor();
-        }
+        if (model != null) model.draw(g, focus, view, mid, top+50, end-mid, 92);
         super.render(g,mx,my,delta);
     }
 

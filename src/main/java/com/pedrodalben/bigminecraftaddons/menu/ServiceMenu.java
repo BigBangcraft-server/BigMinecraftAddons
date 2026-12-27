@@ -29,6 +29,7 @@ public final class ServiceMenu extends ChestMenu {
     }
 
     public final ResourceLocation page;
+    public final CompoundTag gemGallery;
     public final int size, back, close;
     public final int frame, backdrop;
     public final boolean pagination;
@@ -55,6 +56,10 @@ public final class ServiceMenu extends ChestMenu {
         ticket = vip ? data.getString("vip_ticket") : "";
         previewMask = vip ? data.getLong("vip_items") : 0;
         actions = new ServiceSlots(size, data.getIntArray("slots"), data.getLong("primary"), data.getLong("secondary"));
+        var gallery = data.getCompound("gem_gallery");
+        gemGallery = page.getNamespace().equals("bigmongems") && size == 54
+                && GemGallery.accepts(gallery, page.getPath(), slot -> allows(slot, 0))
+                ? gallery : new CompoundTag();
         vipButtons = vip && ticket.isEmpty() ? new String[size] : null;
         if (vipButtons != null) {
             for (int i = 0; i < size; i++) vipButtons[i] = data.getString("vip_button_" + i);

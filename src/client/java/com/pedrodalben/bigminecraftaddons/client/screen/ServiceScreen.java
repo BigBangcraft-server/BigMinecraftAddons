@@ -55,7 +55,17 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
 
     static void register() {
         VipPrivateView.register();
-        MenuScreens.register(ServiceMenu.TYPE, ServiceScreen::new);
+        registerService();
+    }
+
+    // MenuScreens requires a single Screen & MenuAccess<ServiceMenu> type for both views.
+    @SuppressWarnings("unchecked")
+    private static <S extends net.minecraft.client.gui.screens.Screen & MenuAccess<ServiceMenu>>
+    void registerService() {
+        MenuScreens.<ServiceMenu,S>register(ServiceMenu.TYPE, (menu, inventory, title) -> {
+            if (GemGalleryScreen.accepts(menu)) return (S) new GemGalleryScreen(menu, title);
+            return (S) new ServiceScreen(menu, inventory, title);
+        });
     }
 
     private ServiceScreen(ServiceMenu menu, Inventory inventory, Component title) {

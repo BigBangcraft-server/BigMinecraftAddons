@@ -1,6 +1,26 @@
 # Vitrine de gemas, asas e Safári
 
-Revisão de 27/12/2026. Proposta para decisão de layout. O único programa novo é um verificador offline. Este documento não autoriza troca de JAR, ativação, atualização automática, venda ou lançamento. Para o contrato de acessórios já existente, ver [vitrine-contrato.md](vitrine-contrato.md).
+## Galeria A com prévia B
+
+Pedro escolheu o catálogo da Galeria e a prévia ampliada do Provador em 27/12. O diagnóstico de versões abaixo continua como referência. O protótipo desenhava um manequim 2D. A tela Fabric usa o perfil do jogador e o mesmo modelo da coleção. As ações de provar e mudar ângulo são locais.
+
+| Entrada | Comportamento da versão candidata |
+| --- | --- |
+| /gemas | Saldo disponível no topo abre a carteira. Duas áreas dão acesso às asas e ao Safári. Histórico e provador respeitam permissões do servidor. O Pix permanece desativado. |
+| /asas | O sinal de abertura da coleção vazia exibe 0/15 e acesso à loja se disponível. Seleção e equipamento continuam por comando e resposta do servidor. |
+| /gemas asas | Miniaturas locais, benefício publicado para o ID e estado de compra. Selecione uma asa para inspecionar as regras. Clique no personagem para ampliar e alternar entre costas, frente, voo e a asa isolada. A revisão antecede o débito. |
+| Safári | As setas escolhem a região. Compare encontros, Shiny e combo. Abra a oferta para ver abrangência, limites, duração, regra de ranking e bloqueio. A economia depende das cotações atuais. A ativação precisa de confirmação. |
+
+### Contrato e reversão
+
+O transporte implementado substitui a proposta inicial de canal separado. Essentials para Fabric pode acrescentar o composto opcional `gem_gallery` de versão 2 à abertura `bigminecraftaddons:service_v1`. O Addons de servidor continua registrando o menu existente. As únicas ações enviadas pelo cliente usam o container atual e sua máscara original. A extensão não registra comandos, URLs, texturas remotas, novos pacotes de compra ou nova fonte de saldo.
+
+- A tela só aceita o namespace de gemas, 54 espaços, rota e versão conhecidas, controles necessários e IDs válidos. Uma grade de asas precisa dos 15 IDs distintos e posse coerente com as ações. A prévia recorre ao ícone se faltar modelo e a texto se o ícone faltar. Não requer Resource Pack.
+- O servidor envia saldo total, disponível e reservado, posse e custo. O resumo de um benefício só existe se o adaptador multiplayer o publicou. Os valores regionais e Shiny vêm de `GemBoosts.offersV1`. O servidor continua validando cotação e transação. Ativar um combo requer a oferta completa. A interface não estima taxas quando o serviço está ausente.
+- Sem extensão ou com versão desconhecida, fica a tela de serviço existente. Sem registro do menu, Essentials usa o baú de inventário. O cliente 0.8.17+porto.3 ignora o bit de coleção vazia e não tem modelos de loja. Continua com a dica de chat e os limites antigos. O pacote 1.0.15 tem os modelos e trata o bit, mas requer o cliente novo para a Galeria.
+- Para desabilitar apenas a galeria, iniciar o servidor Essentials com `-Dbigbangessentials.gems.legacyUi=true` ou o cliente com `-Dbigminecraftaddons.legacyGemUi=true`. Essas opções preservam o fluxo de saldo e recibos. Para reverter também a tela de coleção, restaurar o par de artefatos anterior e seus pins em janela autorizada. Preservar os bancos e direitos existentes.
+- Tab, Shift+Tab, Enter, Espaço e Escape usam os controles da tela. O detalhe longo admite roda, setas na tela, Page Up e Page Down. Em janelas menores o catálogo reduz colunas e linhas. Categorias gerais, histórico e acessórios mantêm o serviço existente.
+- Compatibilizar o pacote Porto com os pins do Skills antes de qualquer distribuição. Não misturar um JAR de desenvolvimento com o cliente distribuído. HML24, os 47 cosméticos e sua validação seguem em trilha independente. Nenhuma autorização de publicação, reinício, atualização automática ou venda acompanha este documento.
 
 ## O que os prints e os binários explicam
 
@@ -24,9 +44,9 @@ Com Python 3 e javap do JDK 21 no PATH, execute `python3 tools/check_wing_client
 - Cliente 1.0.15 e laboratório 0.8.21, 15 de 15 e sinal encontrado. Também passaram na função validate de tools/check_safari.py. O teste não concede GO.
 - Primeira validação gráfica pendente em cópia isolada de 1.0.15, sem substituir a instalação pessoal. Verificar o manifesto e a versão carregada. Testar com e sem pacotes externos que substituam clay_ball.json. O JAR correto já inclui os recursos.
 
-## Decisão de interface
+## Critérios do desenho original
 
-A Galeria mostra seis cards por página larga com nome, miniatura de 48×32 em escala inteira, benefício antes da descrição e estado. O Provador mostra uma asa ampla e uma faixa de 15 miniaturas navegável por setas. Preferência pela Galeria para comparar e pelo provador ampliado dentro do detalhe. A validação visual antecede qualquer implementação de tela. O protótipo HTML usa dados de exemplo e manequim 2D. A versão Fabric deve usar o personagem de WingScreen e WingMesh em frente, costas e planeio. Provar é local, sem enviar comando de equipar ou gravar direito.
+A Galeria mostra seis cards por página larga com nome, miniatura de 48×32 em escala inteira, benefício antes da descrição e estado. O Provador mostra uma asa ampla e uma faixa de 15 miniaturas navegável por setas. Preferência pela Galeria para comparar e pelo provador ampliado dentro do detalhe. O protótipo HTML usa dados de exemplo e manequim 2D. A versão Fabric deve usar o personagem de WingScreen e WingMesh em frente, costas e planeio. Provar é local, sem enviar comando de equipar ou gravar direito.
 
 - /asas abre coleção ou estado vazio com 0/15 e Ver catálogo. Diferenciar indisponível, carregando e sem itens. Não exibir o índice reservado como asa grátis. Item adquirido oferece Equipar, equipada oferece Desequipar respeitando os vetos de WingServer. Asa sem compra custa 50 gemas. Antes de confirmar, mostrar preço, saldo projetado, efeito, limites e permanência. Se faltar saldo, informar quanto. Após recibo, levar à coleção.
 - Exibir apenas a política publicada por ID. Conferir em Essentials 1675 o arquivo fabric/src/main/resources/wing-lab.properties, WingBenefits.preview e o registro multiplayer das 15 políticas. Não assumir a ordem do enum. Véu Fantasma reduz espera na pesca em 5%, Maré de Coral melhora natação em 10%. Jade altera peso de posição natural ×1,10 a 16–32 blocos, intervalo 60 s. Eclipse multiplica a chance natural de Shiny por 1,10 a 16–64 blocos, intervalo 30 s. Ambos requerem isolamento de 160 blocos. Não anunciar bônus incondicional, somável, garantido ou vigente no Safári.
@@ -34,7 +54,7 @@ A Galeria mostra seis cards por página larga com nome, miniatura de 48×32 em e
 - A ativação é pessoal e imediata por 30 min corridos inclusive offline. Sem ingresso incluso ou extensão de expedição. Visita com bônus fica fora do ranking mesmo após expirar. Informar rotação, Jornada, ingresso quando exigido, expedição em curso, Shiny inativo, prazo ativo ou pedido em processamento. Combo bloqueado com efeito correspondente ativo. Bloqueio de resgate não impede consulta. Diferenciar indisponibilidade do serviço, configuração, cotação inválida e saldo. Mostrar os dois prazos do combo a partir das linhas individuais.
 - Exibir ofertas de acessórios só quando disponíveis. WardrobeOffers valida 23 chapéus a 15, 12 mochilas a 25 e 12 efeitos a 20. saleable exclui chapéus e condiciona mochilas a bagsAvailable. O provador requer wardrobe/private_v2, que 1.0.15 não recebe. Permanecem pendentes a prova de XP de 21 habilidades e 2 práticas, persistência de mochila com itens reais, revogação e recuperação, observação entre jogadores e reconexão. O ensaio de HML24 foi interrompido pela proteção de memória. Não ativar catálogo, benefícios, armazenamento, updater ou Pix nesta etapa.
 
-## Entrega incremental depois da escolha
+## Plano inicial e matriz de aceite para homologação
 
 1. **Essentials e Safári**. Separar apresentação da transação. Reordenar o benefício antes da descrição no legado, preservar saldo no baú e remover sua duplicação somente para a tela dedicada. Publicar modelo tipado com IDs permitidos, unidade, intensidade, intervalo, escopo, duração, pré-requisitos, bloqueios, disponibilidade, custo e saldo disponíveis. Obter posse por recibo e seleção por estado de servidor. Não derivar preço ou efeito de texto formatado. Reutilizar request, redeem, buyV1 e a reconciliação atual sem nova rota de débito.
 2. **Addons de servidor**. Proposta de canal opcional bigminecraftaddons:gems/view_v2, separado de service_v1, wings/state_v1 e wardrobe/private_v2. Registrar a capacidade nas duas pontas. Enviar apenas se anunciado, incluir versão, containerId, revisão e lista limitada de até 54 entradas por página. IDs fechados, strings limitadas, sem caminhos ou URLs de cliente. Ao trocar de tela descartar revisão anterior. Manter a ação de slot atual vinculada ao dono e ao menu. Revalidar cotação, permissão, preço, saldo, direito, disponibilidade e expiração no servidor. Duplo clique ou retorno atrasado não dispara uma segunda cobrança. Resultado incerto leva ao histórico.

@@ -21,6 +21,15 @@ public final class WingClient implements ClientModInitializer {
     static final Map<UUID, Integer> DISPLAY = new HashMap<>();
     private static boolean predict;
 
+    public static boolean equipped(int index) {
+        var player = Minecraft.getInstance().player;
+        return player != null && DISPLAY.getOrDefault(player.getUUID(), -1) == index;
+    }
+
+    public static boolean hasModel(int index) {
+        return index > 0 && index < WingMesh.MODELS.length && WingMesh.MODELS[index] != null;
+    }
+
     @Override public void onInitializeClient() {
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new WingMesh());
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
