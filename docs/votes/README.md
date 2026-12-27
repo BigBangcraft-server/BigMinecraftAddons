@@ -6,9 +6,9 @@ O jogador precisa entrar pelo fluxo autenticado uma vez após a ativação para 
 
 ## Menu em modo de consulta
 
-Para revisar o menu em jogo, copie o [perfil de consulta](votes.menu-only.json) para `config/bigbangvotes/votes.json` ou use `menuOnly: true`, com `enabled: false` e cada entrada de `sites` com `enabled: false`. Esse modo requer o mesmo login autenticado pelo proxy. `/vote` e o atalho de Prêmios na Jornada abrem a tela com os provedores indisponíveis, o total e as pendências reais eventualmente gravadas para o jogador. Se ainda não houver histórico, os totais são zero.
+Para revisar o menu em jogo, copie o [perfil de consulta](votes.menu-only.json) para `config/bigbangvotes/votes.json` ou use `menuOnly: true`, com `enabled: false` e cada entrada de `sites` com `enabled: false`. Esse modo requer o mesmo login autenticado pelo proxy. `/vote` (ou `/votar`) e o atalho de Prêmios na Jornada abrem a tela com os provedores indisponíveis, o total e as pendências reais eventualmente gravadas para o jogador. Se ainda não houver histórico, os totais são zero.
 
-O modo de consulta não inicia o receptor, não carrega tokens, não monta links de voto, não mostra cronômetros de elegibilidade e não permite resgates. `/vote resgatar` fica indisponível. O registro existente é lido sem abrir o gravador. Se o módulo ou qualquer provedor estiver ativo na configuração, o modo de consulta é recusado. Os perfis sem `menuOnly` continuam com o comportamento anterior.
+O modo de consulta não inicia o receptor, não carrega tokens, não monta links de voto, não mostra cronômetros de elegibilidade e não permite resgates. `/vote resgatar` e `/votar resgatar` ficam indisponíveis. O registro existente é lido sem abrir o gravador. Se o módulo ou qualquer provedor estiver ativo na configuração, o modo de consulta é recusado. Os perfis sem `menuOnly` continuam com o comportamento anterior.
 
 ## Integração no Porto HML26
 

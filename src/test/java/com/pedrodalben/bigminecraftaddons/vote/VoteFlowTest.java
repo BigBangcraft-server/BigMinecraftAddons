@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -172,9 +173,20 @@ class VoteFlowTest {
         Files.writeString(root.resolve("votes.json"), "{\"enabled\":false}");
         assertNull(VoteConfig.load(root));
         var dispatcher = new CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
+        var back = dispatcher.register(net.minecraft.commands.Commands.literal("voltar").executes(ctx -> 1));
         Votes.registerCommands(dispatcher, new Votes());
-        assertNotNull(dispatcher.findNode(List.of("vote")).getCommand());
-        assertNotNull(dispatcher.findNode(List.of("vote", "resgatar")).getCommand());
+        var vote = dispatcher.findNode(List.of("vote"));
+        var claim = dispatcher.findNode(List.of("vote", "resgatar"));
+        var alias = dispatcher.findNode(List.of("votar"));
+        assertNotNull(vote.getCommand());
+        assertNotNull(claim.getCommand());
+        assertSame(vote, alias.getRedirect());
+        assertSame(vote.getCommand(), dispatcher.parse("votar", null).getContext().getCommand());
+
+        var claimAlias = dispatcher.parse("votar resgatar", null);
+        assertFalse(claimAlias.getReader().canRead());
+        assertSame(claim.getCommand(), claimAlias.getContext().getChild().getCommand());
+        assertSame(back, dispatcher.findNode(List.of("voltar")));
     }
 
     @Test

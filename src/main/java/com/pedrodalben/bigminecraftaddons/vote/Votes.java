@@ -113,13 +113,14 @@ public final class Votes implements DedicatedServerModInitializer {
     }
 
     static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, Votes votes) {
-        dispatcher.register(Commands.literal("vote").executes(ctx -> {
+        var vote = dispatcher.register(Commands.literal("vote").executes(ctx -> {
             votes.open(ctx.getSource().getPlayerOrException());
             return 1;
         }).then(Commands.literal("resgatar").executes(ctx -> {
             votes.claim(ctx.getSource().getPlayerOrException());
             return 1;
         })));
+        dispatcher.register(Commands.literal("votar").executes(vote.getCommand()).redirect(vote));
     }
 
     private void start(MinecraftServer server) {
