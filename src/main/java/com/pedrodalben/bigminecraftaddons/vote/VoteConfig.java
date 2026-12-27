@@ -40,6 +40,7 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
     }
 
     enum Prize {
+        // Retained so an existing receipt keeps the reward it originally recorded.
         POKE_BALL("Poké Bolas", "cobblemon:poke_ball", 3, 0),
         EXP_CANDY_S("Doce de EXP P", "cobblemon:exp_candy_s", 1, 0),
         DUNGEON_TICKET("Ingresso de Dungeon", "bigminecraftaddons:ticket_de_expedicao", 1, 0),
@@ -59,6 +60,10 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
             this.item = item;
             this.count = count;
             this.tier = tier;
+        }
+
+        boolean accessReward() {
+            return this == DUNGEON_TICKET || tier > 0;
         }
     }
 
@@ -128,6 +133,9 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
             if (reward == null || reward.prize() == null || !prizes.add(reward.prize())
                     || reward.weight() < 1 || reward.weight() > 10_000) {
                 throw new IOException("Prêmio duplicado ou peso fora do intervalo 1–10000");
+            }
+            if (!reward.prize().accessReward() || reward.prize().count != 1) {
+                throw new IOException("A votação sorteia apenas um Ingresso de Dungeon ou uma Chave de raid por voto");
             }
         }
         return new VoteConfig(new InetSocketAddress(bind, config.port()),

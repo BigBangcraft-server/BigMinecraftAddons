@@ -190,7 +190,7 @@ class VoteFlowTest {
                 true, true, true, null, null);
         var secondSite = new VoteConfig.SiteSettings("daily", "Outro", "FixtureDaily", URL.toString(), 0,
                 "Europe/Copenhagen", true, true, false, List.of("DailyTester"), null);
-        var rewards = List.of(new VoteConfig.Weighted(VoteConfig.Prize.POKE_BALL, 1));
+        var rewards = List.of(new VoteConfig.Weighted(VoteConfig.Prize.DUNGEON_TICKET, 1));
         Path file = root.resolve("votes.json");
         Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, "127.0.0.1", 8192,
                 List.of(firstSite, secondSite), rewards)));
@@ -206,6 +206,34 @@ class VoteFlowTest {
         Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, "127.0.0.1", 8192,
                 List.of(unverified), rewards)));
         assertThrows(java.io.IOException.class, () -> VoteConfig.load(root));
+    }
+
+    @Test
+    void onlySingleDungeonTicketsAndRaidKeysCanEnterTheActiveDraw() throws Exception {
+        Path secrets = Files.createDirectory(root.resolve("tokens"));
+        var privateFile = java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
+                java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+        Files.write(Files.createFile(secrets.resolve("first.secret"), privateFile), KEY);
+        var site = new VoteConfig.SiteSettings("first", "Primeiro", "Fixture", URL.toString(), 8, null,
+                true, true, true, null, null);
+        Path file = root.resolve("votes.json");
+
+        for (var prize : VoteConfig.Prize.values()) {
+            var settings = new VoteConfig.Settings(true, "127.0.0.1", 8192, List.of(site),
+                    List.of(new VoteConfig.Weighted(prize, 1)));
+            Files.writeString(file, JSON.toJson(settings));
+            switch (prize) {
+                case POKE_BALL, EXP_CANDY_S -> {
+                    var error = assertThrows(java.io.IOException.class, () -> VoteConfig.load(root));
+                    assertTrue(error.getMessage().contains("Ingresso de Dungeon ou uma Chave de raid"));
+                }
+                case DUNGEON_TICKET, RAID_KEY_1, RAID_KEY_2, RAID_KEY_3, RAID_KEY_4, RAID_KEY_5 -> {
+                    var drawn = VoteConfig.load(root).draw();
+                    assertEquals(prize, drawn);
+                    assertEquals(1, drawn.count);
+                }
+            }
+        }
     }
 
     private static VoteLedger.Outcome accept(VoteLedger ledger, VoteConfig.Site site, String name, Instant timestamp,

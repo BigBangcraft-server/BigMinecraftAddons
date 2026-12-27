@@ -43,13 +43,21 @@
       "enabled": false,
       "testIdentityVerified": false,
       "testNames": []
+    },
+    {
+      "id": "minecraftserversorg",
+      "name": "MinecraftServers.org",
+      "service": "",
+      "url": "",
+      "dailyZone": "UTC",
+      "enabled": false,
+      "testIdentityVerified": false,
+      "testNames": []
     }
   ],
   "rewards": [
-    {"prize": "POKE_BALL", "weight": 55},
-    {"prize": "EXP_CANDY_S", "weight": 33},
-    {"prize": "DUNGEON_TICKET", "weight": 7},
-    {"prize": "RAID_KEY_1", "weight": 4},
+    {"prize": "DUNGEON_TICKET", "weight": 90},
+    {"prize": "RAID_KEY_1", "weight": 9},
     {"prize": "RAID_KEY_2", "weight": 1}
   ]
 }

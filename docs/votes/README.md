@@ -13,6 +13,9 @@ O jogador entra pelo fluxo autenticado da rede ao menos uma vez após ativar o m
 | Minecraft-MP | Uma vez por dia. A consulta de resgate olha as últimas 24 horas | A documentação de callback descreve chave pública V1. A API tem consulta HTTPS para recompensas e marcação de resgate. A janela de consulta não esclarece por si só o fuso ou a virada da votação. Candidata a uma integração separada pela API com identificadores e estado idempotente. [Regras](https://minecraft-mp.com/help/) · [Votifier](https://minecraft-mp.com/votifier/) · [API](https://minecraft-mp.com/help/api/) |
 | MC Game List | 8 horas corridas | A página atual tem botão de votação e lista o servidor Java como Cobblemon/Modded. A faixa detectada pelo ping inclui 1.21.1; confira a edição da faixa no painel, pois ela não prova compatibilidade do modpack. O cadastro documenta Votifier para recompensas. Confirme versão do protocolo, serviço e comportamento de teste no painel antes de ativar. [Página BigBangCraft](https://mcgamelist.com/server/bigbangcraft/) · [Cadastro, janela e recompensas](https://mcgamelist.com/add-server/) |
 | ceu.gg (Brasil) | 24 horas corridas por conta e comunidade | Suporta V2, recompensa e publicação de servidor externo. No site o jogador entra por Google ou Discord. O testador aceita um nick, então confirme o marcador assinado do teste antes de ativar. A ajuda descreve tentativas após 1, 4 e 16 minutos. [Lista e janela](https://www.ceu.gg/help/server-list) · [V2 e testes](https://www.ceu.gg/help/ceuvotos) · [Termos](https://www.ceu.gg/terms) |
+| MinecraftServers.org | Uma vez por servidor por dia, com virada à meia-noite UTC e limite de três servidores na lista | A ajuda confirma V2, recompensas e categoria Cobblemon. Há servidores Fabric 1.21.1 publicados. Confirme o serviço assinado e o marcador de teste antes de habilitar. [Ajuda do proprietário](https://minecraftservers.org/help) · [Categoria Cobblemon](https://minecraftservers.org/type/cobblemon/) · [Exemplo Fabric 1.21.1](https://minecraftservers.org/server/695613) |
+| StarPlugins (Brasil) | 24 horas corridas | O formulário público descreve Votifier e prêmio em jogo. Confirme a disponibilidade de V2, o serviço e o marcador de teste no suporte. [Formulário de votação](https://starplugins.com.br/servidores/rede-elo/votar) |
+| Top Cobblemon Servers | Uma vez por dia, com limite de um servidor nesta lista | Lista especializada em Cobblemon. A ajuda aceita recompensas via Votifier. Confirme o fuso da virada, a versão do protocolo e o marcador de teste antes de habilitar. [Ajuda oficial](https://topcobblemonservers.com/help) |
 
 O módulo mantém um prazo a partir do horário enviado pelo provedor. As regras de navegador, IP, conta e verificação do próprio site ainda determinam se o visitante consegue votar.
 
@@ -20,13 +23,30 @@ O módulo mantém um prazo a partir do horário enviado pelo provedor. As regras
 
 | Item registrado | Quantidade | Peso inicial |
 | --- | ---: | ---: |
-| `cobblemon:poke_ball` | 3 | 55 |
-| `cobblemon:exp_candy_s` | 1 | 33 |
-| `bigminecraftaddons:ticket_de_expedicao` | 1 | 7 |
-| `bigminecraftaddons:raid_key_1` | 1 | 4 |
+| `bigminecraftaddons:ticket_de_expedicao` | 1 | 90 |
+| `bigminecraftaddons:raid_key_1` | 1 | 9 |
 | `bigminecraftaddons:raid_key_2` | 1 | 1 |
 
-Um voto confirmado sorteia uma entrada e grava o resultado. Cada peso vale de 1 a 10.000 e sua probabilidade é o peso dividido pela soma. A tabela permite também 3★ a 5★, reservadas fora da proposta inicial. O resgate reaproveita o inventário permanente da Jornada, seus bloqueios e o limite de treino para raids. O BigBangDungeon usa o Ingresso de Dungeon real e aplica sua regra de mapa desbloqueado. Chaves de tier superior aguardam o progresso. Inventário cheio preserva a pendência.
+Cada voto confirmado sorteia e grava exatamente um ingresso de Dungeon ou uma chave de raid. Cada peso vale de 1 a 10.000 e a chance é o peso dividido pela soma. A tabela permite incluir tiers 3★ a 5★, fora da proposta inicial. Configurações antigas com Poké Bolas ou Doce de EXP precisam trocar a tabela antes de ativar. Recibos gravados continuam com o prêmio original.
+
+O Ingresso de Dungeon usa a regra de mapa desbloqueado do BigBangDungeon. As chaves reais de 1★ e 2★ exigem os limites de treino 10 e 20 da Jornada. O prêmio fica guardado enquanto o progresso ou o espaço de inventário impedir o resgate.
+
+### Capacidade com três listas
+
+| Combinação após aprovação dos provedores | Votos por dia em cadência normal | Ingressos esperados | Chaves 1★ esperadas | Chaves 2★ esperadas |
+| --- | ---: | ---: | ---: | ---: |
+| MineVotes + Minecraft Server List + ceu.gg ou MinecraftServers.org | 5 | 4,50 | 0,45 | 0,05 |
+| MineVotes + MC Game List + Minecraft Server List | 7 | 6,30 | 0,63 | 0,07 |
+
+São estimativas por conta que vota em todas as janelas. Um site de 8 horas oferece três oportunidades por ciclo de 24 horas. Os sites diários usam os prazos da matriz, e a virada de um calendário pode cruzar uma janela móvel de 24 horas. A proposta concentra o sorteio em Dungeon. Para calibrar a oferta de ingressos, acompanhe o volume por lista antes de acrescentar o segundo provedor de 8 horas.
+
+## Teste do MineVotes sem pagamento
+
+O formulário público informa o serviço `minevotes.com`, oferece token NuVotifier e tem um botão de teste. A página pública de administração orienta como assumir a listagem, mas o material público consultado deixa indeterminado se o callback de teste tem assinatura própria, serviço diferente, nome reservado ou uma flag assinada. A assinatura V2 autentica a origem do pacote. O módulo precisa de uma distinção verificável entre teste e voto para ativar prêmios. MineVotes permanece desativado. [Configuração Votifier do MineVotes](https://minevotes.com/add/) · [Página de administração](https://minevotes.com/claim/?s=bigbangcraft) · [Especificação NuVotifier](https://github.com/NuVotifier/NuVotifier/wiki/Technical-QA)
+
+1. Na sessão autorizada de deploy, obtenha com o provedor a descrição do marcador e, se disponível, a lista oficial de origens de callback. Use um receptor descartável, uma porta e um token exclusivos de homologação, sem acesso ao Fabric, ao ledger ou às credenciais de produção. Restrinja a entrada aos IPs oficialmente confirmados, quando disponíveis, e aceite somente serviços explicitamente permitidos com assinatura V2 válida.
+2. Com autorização específica, use somente o controle oficial de teste para o destino descartável. Registre o resultado da autenticação e o marcador apresentado pelo provedor, sem reter token, payload integral ou IP do jogador. A porta temporária e o token expiram ao encerrar o ensaio.
+3. Configure `testServices` para serviço reservado, `testNames` para um nome de teste garantido pelo provedor ou `signedTestFlag` se o provedor garantir a flag assinada. Verifique localmente que o pacote classificado como teste deixa total e prêmios zerados. Se o provedor não disponibilizar um marcador confiável, mantenha o MineVotes desligado. Uma lista de IPs autentica o caminho e, sozinha, também admite votos normais da mesma origem.
 
 ## Habilitação na janela de deploy
 
