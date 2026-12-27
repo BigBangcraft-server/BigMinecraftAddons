@@ -5,7 +5,8 @@ plugins {
 }
 
 group = 'com.pedrodalben'
-version = mod_version
+def wingLab = providers.gradleProperty('wingHml').getOrElse('false') == 'true'
+version = wingLab ? "${mod_version}.winglab2" : mod_version
 
 loom {
     splitEnvironmentSourceSets()
@@ -118,15 +119,34 @@ tasks.named('test') {
     systemProperty "expedition.art", art.absolutePath
 }
 
+// HML is an explicit build variant. Release binaries never carry this pilot.
+if (!wingLab) {
+    tasks.named('remapJar') {
+        doLast {
+            new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { archive ->
+                def meta = archive.getInputStream(archive.getEntry('fabric.mod.json')).getText('UTF-8')
+                if (meta.contains('WingOverlay') || meta.contains('WingTransport') || meta.contains('wing_public_v1') ||
+                        archive.entries().any { it.name.contains('/bigminecraftaddons/content/') || it.name.contains('WingOverlay') }) {
+                    throw new GradleException('HML classes or metadata in release')
+                }
+            }
+        }
+    }
+    tasks.withType(Jar).configureEach {
+        exclude 'com/pedrodalben/bigminecraftaddons/content/**'
+        exclude 'com/pedrodalben/bigminecraftaddons/client/wings/WingOverlay*'
+    }
+}
 processResources {
     from('season/porto/porto.tsv') { into 'assets/bigminecraftaddons' }
     // Public Ed25519 SubjectPublicKeyInfo only. Never take a file or a signing secret.
     def wingAnchor = providers.gradleProperty('wingPublicDerHex').getOrElse('')
-    if (wingAnchor && !(wingAnchor ==~ /302a300506032b6570032100[0-9a-f]{64}/)) {
+    if (wingLab != (wingAnchor ==~ /302a300506032b6570032100[0-9a-f]{64}/) || (!wingLab && wingAnchor)) {
         throw new GradleException("Expected Ed25519 public DER hex for wing pilot")
     }
     def metadata = [
         wing_anchor: wingAnchor,
+        wing_lab: wingLab,
         version: project.version,
         minecraft_version: project.minecraft_version,
         cobblemon_version: project.cobblemon_version,
@@ -136,6 +156,16 @@ processResources {
     inputs.properties(metadata)
     filesMatching('fabric.mod.json') {
         expand(metadata)
+    }
+    if (wingLab) {
+        doLast {
+            def file = new File(destinationDir, 'fabric.mod.json')
+            def mod = new groovy.json.JsonSlurper().parse(file)
+            mod.custom = ['bigminecraftaddons:wing_public_v1': wingAnchor]
+            mod.entrypoints.main.add('com.pedrodalben.bigminecraftaddons.content.WingTransport')
+            mod.entrypoints.client.add('com.pedrodalben.bigminecraftaddons.client.wings.WingOverlay')
+            file.setText(groovy.json.JsonOutput.toJson(mod), 'UTF-8')
+        }
     }
     // Minecraft always loads en_us first. Keep the addon's default text in Brazilian Portuguese.
     from('src/main/resources/assets/bigminecraftaddons/lang/pt_br.json') {

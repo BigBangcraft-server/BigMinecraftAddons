@@ -57,6 +57,10 @@ public class WingReleaseTest {
         return ByteBuffer.allocate(HEADER+data.length).put(raw).put(signer.sign()).put(data).array();
     }
 
+    PublicKey publicKey() { return key.getPublic(); }
+    Verified example(long seq) throws Exception { return parse(signed(seq,NORMAL,png(40,7728,false),0)); }
+    Verified reset(long seq) throws Exception { return parse(signed(seq,NORMAL.replace("normal","base"),new byte[0],0)); }
+
     private Verified parse(byte[] b) throws Exception { return WingCache.parse(b,key.getPublic(),NOW); }
 
     @Test public void rejectEvenWhenSigned() throws Exception {

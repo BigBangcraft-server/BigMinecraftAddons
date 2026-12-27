@@ -37,12 +37,12 @@ def normalize(source):
 
 
 def prepare(args):
-    check(0 < args.sequence < 2**63 and (args.preset == "base") == (args.png is None))
+    check(41 < args.sequence < 2**63 and (args.preset == "base") == (args.png is None))
     png = normalize(args.png) if args.png else b""
     model = json.dumps({"id": "wing_01", "preset": args.preset}, separators=(",", ":")).encode()
     body = model + png
     check(len(body) <= 8192)
-    header = (DOMAIN + struct.pack(">qqii", args.sequence, int(time.time()) + 86400, len(model), len(png))
+    header = (DOMAIN + struct.pack(">qqii", args.sequence, int(time.time()) + 3600, len(model), len(png))
               + sha(model) + sha(png) + sha(body))
     args.out.mkdir()
     (args.out / "manifest.bin").write_bytes(header)
@@ -56,17 +56,28 @@ def check_jar(path, pin):
         check(len(names) == len(set(names)))
         meta = json.loads(jar.read("fabric.mod.json"))
         check(meta["id"] == "bigminecraftaddons" and meta["custom"]["bigminecraftaddons:wing_public_v1"] == pin)
-        for name in ("content/WingRequests", "content/WingTransport", "content/WingTransport$Frame", "content/WingCache",
+        for name in ("content/WingSession", "content/WingSession$Approval", "content/WingRequests", "content/WingTransport", "content/WingTransport$Frame", "content/WingCache",
                      "content/WingRelease", "content/WingRelease$Offer", "content/WingRelease$Art",
                      "content/WingRelease$Verified", "content/WingCache$Plan", "client/wings/WingOverlay",
-                     "client/wings/WingOverlay$Session", "client/wings/WingLayer", "client/wings/WingMesh",
+                     "client/wings/WingOverlay$Session", "client/wings/WingOverlay$1", "client/wings/WingLayer", "client/wings/WingMesh",
                      "wings/WingServer", "client/wings/WingClient"):
             code = jar.read("com/pedrodalben/bigminecraftaddons/" + name + ".class")
-            if name.endswith("WingLayer"):
-                check(b"WingOverlay" in code)
+            if name.endswith("WingOverlay"):
+                check(b"WingMesh" in code)
         check("com.pedrodalben.bigminecraftaddons.content.WingTransport" in meta["entrypoints"]["main"])
         check("com.pedrodalben.bigminecraftaddons.client.wings.WingOverlay" in meta["entrypoints"]["client"])
         print(path.name, meta["version"], sha(path.read_bytes()).hex())
+
+
+def clean_release(path):
+    with zipfile.ZipFile(path) as jar:
+        names = jar.namelist()
+        check(len(names) == len(set(names)))
+        meta = jar.read("fabric.mod.json")
+        for token in (b"WingOverlay", b"WingTransport", b"wing_public_v1"):
+            check(token not in meta)
+        check(not any("/bigminecraftaddons/content/" in n or "WingOverlay" in n for n in names))
+        print("No pilot", path.name, sha(path.read_bytes()).hex())
 
 
 def assemble(args):
@@ -80,7 +91,7 @@ def assemble(args):
     key.verify(signature, manifest)
     check(manifest.startswith(DOMAIN) and len(manifest) == len(DOMAIN) + 120)
     seq, expiry, size, image = struct.unpack_from(">qqii", manifest, len(DOMAIN))
-    check(seq > 0 and time.time() < expiry <= time.time()+604800)
+    check(seq >= 42 and time.time() < expiry <= time.time()+3600)
     check(0 < size <= 64 and image >= 0 and size + image == len(body) <= 8192)
     check(manifest[-96:] == sha(body[:size]) + sha(body[size:]) + sha(body))
     data = manifest + signature + body
@@ -104,8 +115,13 @@ def main():
     verify.add_argument("public_der", type=Path)
     verify.add_argument("client", type=Path)
     verify.add_argument("server", type=Path)
+    clean = commands.add_parser("check-release")
+    clean.add_argument("jar", type=Path, nargs="+")
     args = p.parse_args()
-    if args.command == "prepare":
+    if args.command == "check-release":
+        for jar in args.jar:
+            clean_release(jar)
+    elif args.command == "prepare":
         prepare(args)
     elif args.command == "assemble":
         assemble(args)

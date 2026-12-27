@@ -42,7 +42,7 @@ public final class WingRelease {
     }
     public record Offer(long sequence, long expires, int json, int png, byte[] modelHash,
                         byte[] imageHash, byte[] totalHash, byte[] header) {
-        public boolean current(long now) { return expires > now && expires - now <= 7 * 86400L; }
+        public boolean current(long now) { return expires > now && expires - now <= 3600L; }
         public boolean permits(Offer next) {
             return next.sequence > sequence || Arrays.equals(header, next.header);
         }

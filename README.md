@@ -141,4 +141,4 @@ O código do Big Minecraft Addons é distribuído sob a [licença MIT](LICENSE).
 
 ## Conteúdo visual opcional em laboratório
 
-O [piloto da asa Monarca Solar](docs/wing-content-v1.md) vem desligado. Quando habilitado nas duas pontas em laboratório, o Addons recebe pelo próprio jogo uma textura e uma opção de espessura assinadas. Salva uma cópia validada em `bigminecraftaddons-content-v1` no diretório do jogo. O cliente pode pedir o conteúdo pelo hash. Sem adesão ou em caso de falha, usa a arte incluída no mod. Nenhum site é acessado por esse recurso. Não altera o perfil, instala programas ou atualiza o código do mod.
+O build padrão exclui o [piloto da asa Monarca Solar](docs/wing-content-v1.md). Na variante de laboratório, o jogador pode habilitar uma textura e uma espessura assinadas para essa asa. O recurso usa a conexão Fabric local já autenticada e guarda a arte em `bigminecraftaddons-content-v1`. Não substitui o mod nem altera compras. Consulte a [descrição do tráfego e do cache](docs/wing-moderation.md).

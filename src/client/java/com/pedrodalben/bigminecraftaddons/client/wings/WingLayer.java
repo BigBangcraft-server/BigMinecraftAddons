@@ -21,7 +21,8 @@ final class WingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
         boolean preview = p instanceof WingScreen.Mannequin;
         int index = p instanceof WingScreen.Mannequin model ? model.index : WingClient.DISPLAY.getOrDefault(p.getUUID(), -1);
         if (index < 0) return;
-        var mesh = WingOverlay.model(index);
+        if (index >= WingMesh.MODELS.length) return;
+        var mesh = WingMesh.MODELS[index];
         if (mesh == null) return;
         boolean far = !preview && p.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 1024;
         var out = buffers.getBuffer(index == 3 ? RenderType.entityTranslucent(mesh.texture)
