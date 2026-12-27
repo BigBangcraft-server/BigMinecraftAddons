@@ -10,6 +10,12 @@ Para revisar o menu em jogo, copie o [perfil de consulta](votes.menu-only.json) 
 
 O modo de consulta não inicia o receptor, não carrega tokens, não monta links de voto, não mostra cronômetros de elegibilidade e não permite resgates. `/vote resgatar` fica indisponível. O registro existente é lido sem abrir o gravador. Se o módulo ou qualquer provedor estiver ativo na configuração, o modo de consulta é recusado. Os perfis sem `menuOnly` continuam com o comportamento anterior.
 
+## Integração no Porto HML26
+
+O servidor HML26 usa um JAR composto a partir do Porto, com classes de compatibilidade que o JAR genérico não contém. Use `tools/compose_porto_hml26_menu.py` para aplicar o delta de consulta sobre o servidor HML26 exato, com o Votes.3 de origem e o build de menu Votes.4 já verificados. O script confere os quatro insumos por SHA-256, reaplica somente as classes alteradas pela consulta e verifica que o cliente HML26 permanece byte a byte igual.
+
+Instale o servidor composto apenas em conjunto com o Skills repinado ao novo SHA-256 do Porto. O verificador do HML26 valida versão e hash dos artefatos na inicialização. A reversão também troca os dois JARs em conjunto. O cliente HML26 mantém o mesmo JAR.
+
 ## Provedores publicados
 
 O [perfil](votes.example.json) mantém todos em OFF desde a entrega.
