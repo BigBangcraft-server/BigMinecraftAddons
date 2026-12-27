@@ -40,6 +40,7 @@ final class VoteReceiver implements AutoCloseable {
 
     private final ServerSocket listener = new ServerSocket();
     private final Semaphore slots = new Semaphore(8);
+    private final VoteRateLimit rateLimit = new VoteRateLimit(System.nanoTime());
     private final Set<Socket> sockets = ConcurrentHashMap.newKeySet();
     private final java.util.concurrent.ExecutorService workers = Executors.newVirtualThreadPerTaskExecutor();
     private final Map<String, VoteConfig.Site> services = new HashMap<>();
@@ -74,7 +75,7 @@ final class VoteReceiver implements AutoCloseable {
         while (!closed) {
             try {
                 Socket socket = listener.accept();
-                if (!slots.tryAcquire()) {
+                if (!rateLimit.allow(socket.getInetAddress(), System.nanoTime()) || !slots.tryAcquire()) {
                     socket.close();
                     continue;
                 }
@@ -138,6 +139,7 @@ final class VoteReceiver implements AutoCloseable {
         if (test != null && test.kind() != JsonToken.BOOLEAN) return ERROR;
         if (!service.equals(site.service()) || site.testNames().contains(VoteConfig.normalize(username))
                 || test != null && Boolean.parseBoolean(test.text())) return OK;
+        if (site.requiresSignedTestFlag() && test == null) return ERROR;
         if (!username.matches("[A-Za-z0-9_]{3,16}")) return ERROR;
         String address = required(fields, "address", JsonToken.STRING);
         if (!InetAddresses.isInetAddress(address)) return ERROR;

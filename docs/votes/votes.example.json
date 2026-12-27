@@ -14,32 +14,10 @@
       "testNames": []
     },
     {
-      "id": "mcsl",
-      "name": "Minecraft Server List",
-      "service": "MCSL",
-      "url": "",
-      "dailyZone": "Europe/Copenhagen",
-      "enabled": false,
-      "testIdentityVerified": true,
-      "testNames": ["MCSLTest"],
-      "testServices": ["MCSL-Test"]
-    },
-    {
-      "id": "mcgamelist",
-      "name": "MC Game List",
+      "id": "minecraftmp",
+      "name": "Minecraft-MP",
       "service": "",
-      "url": "https://mcgamelist.com/server/bigbangcraft/",
-      "rollingHours": 8,
-      "enabled": false,
-      "testIdentityVerified": false,
-      "testNames": []
-    },
-    {
-      "id": "ceugg",
-      "name": "ceu.gg",
-      "service": "",
-      "url": "",
-      "rollingHours": 24,
+      "url": "https://minecraft-mp.com/server/369045/vote/",
       "enabled": false,
       "testIdentityVerified": false,
       "testNames": []
@@ -48,16 +26,35 @@
       "id": "minecraftserversorg",
       "name": "MinecraftServers.org",
       "service": "",
-      "url": "",
+      "url": "https://minecraftservers.org/vote/698369",
       "dailyZone": "UTC",
+      "enabled": false,
+      "testIdentityVerified": false,
+      "testNames": []
+    },
+    {
+      "id": "ceugg",
+      "name": "ceu.gg",
+      "service": "",
+      "url": "https://www.ceu.gg/c/bigmoncraft/vote",
+      "rollingHours": 24,
       "enabled": false,
       "testIdentityVerified": false,
       "testNames": []
     }
   ],
   "rewards": [
-    {"prize": "DUNGEON_TICKET", "weight": 90},
-    {"prize": "RAID_KEY_1", "weight": 9},
-    {"prize": "RAID_KEY_2", "weight": 1}
+    {
+      "prize": "DUNGEON_TICKET",
+      "weight": 90
+    },
+    {
+      "prize": "RAID_KEY_1",
+      "weight": 9
+    },
+    {
+      "prize": "RAID_KEY_2",
+      "weight": 1
+    }
   ]
 }

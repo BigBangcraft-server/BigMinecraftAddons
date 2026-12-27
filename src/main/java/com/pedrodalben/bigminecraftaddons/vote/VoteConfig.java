@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -31,7 +32,7 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
                         List<String> testNames, List<String> testServices) {}
     record Weighted(Prize prize, int weight) {}
     record Site(String id, String name, String service, URI url, int rollingHours, ZoneId dailyZone,
-                Set<String> testNames, Set<String> testServices, byte[] token) {
+                Set<String> testNames, Set<String> testServices, boolean requiresSignedTestFlag, byte[] token) {
         long next(long timestamp) {
             if (dailyZone == null) return timestamp + rollingHours * 3_600_000L;
             return Instant.ofEpochMilli(timestamp).atZone(dailyZone).toLocalDate()
@@ -110,20 +111,14 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
             if (daily ? site.rollingHours() != 0 : site.rollingHours() < 1 || site.rollingHours() > 168) {
                 throw new IOException("Configure uma janela por site em " + id);
             }
-            Path keyPath = directory.resolve("tokens").resolve(id + ".secret");
-            if (!Files.isRegularFile(keyPath, LinkOption.NOFOLLOW_LINKS)
-                    || !Files.getPosixFilePermissions(keyPath).contains(PosixFilePermission.OWNER_READ)
-                    || !PRIVATE.containsAll(Files.getPosixFilePermissions(keyPath)) || Files.size(keyPath) > 130) {
-                throw new IOException("Arquivo de token privado ausente, inválido ou com permissões abertas para " + id);
-            }
-            String token = Files.readString(keyPath).strip();
-            if (!token.matches("[A-Za-z0-9_-]{32,128}") || !tokens.add(token)) {
+            String token = readToken(directory.resolve("tokens"), id);
+            if (!tokens.add(token)) {
                 throw new IOException("Token inválido ou reutilizado para " + id);
             }
             sites.put(id, new Site(id, site.name(), site.service(), uri, site.rollingHours(),
                     daily ? ZoneId.of(site.dailyZone()) : null,
                     Set.copyOf(testNames.stream().map(VoteConfig::normalize).toList()),
-                    Set.copyOf(testAliases), token.getBytes(StandardCharsets.US_ASCII)));
+                    Set.copyOf(testAliases), site.signedTestFlag(), token.getBytes(StandardCharsets.US_ASCII)));
         }
         if (sites.isEmpty() || config.rewards() == null || config.rewards().isEmpty()) {
             throw new IOException("Configure ao menos um site ativo e um prêmio");
@@ -140,6 +135,26 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
         }
         return new VoteConfig(new InetSocketAddress(bind, config.port()),
                 java.util.Collections.unmodifiableMap(sites), List.copyOf(config.rewards()));
+    }
+
+    private static String readToken(Path directory, String id) throws IOException {
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Diretório privado de tokens ausente ou inválido");
+        }
+        Path path = directory.resolve(id + ".secret");
+        var attributes = Files.readAttributes(path, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!attributes.isRegularFile() || !attributes.permissions().contains(PosixFilePermission.OWNER_READ)
+                || !PRIVATE.containsAll(attributes.permissions()) || attributes.size() > 130) {
+            throw new IOException("Arquivo de token privado inválido ou com permissões abertas para " + id);
+        }
+        try (var stream = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) {
+            byte[] bytes = stream.readNBytes(131);
+            String token = new String(bytes, StandardCharsets.US_ASCII).strip();
+            if (bytes.length > 130 || !token.matches("[A-Za-z0-9_-]{32,128}")) {
+                throw new IOException("Token inválido para " + id);
+            }
+            return token;
+        }
     }
 
     Prize draw() {

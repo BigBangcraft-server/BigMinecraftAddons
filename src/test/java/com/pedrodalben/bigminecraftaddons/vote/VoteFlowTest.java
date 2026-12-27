@@ -46,10 +46,10 @@ class VoteFlowTest {
     private static final byte[] OTHER_KEY = "lab-fixture-2-not-an-external-secret".getBytes(StandardCharsets.US_ASCII);
     private static final URI URL = URI.create("https://example.invalid/vote");
     private static final VoteConfig.Site ROLLING = new VoteConfig.Site(
-            "first", "Primeiro", "Fixture", URL, 8, null, Set.of("fixturetester"), Set.of("Fixture-Test"), KEY);
+            "first", "Primeiro", "Fixture", URL, 8, null, Set.of("fixturetester"), Set.of("Fixture-Test"), false, KEY);
     private static final VoteConfig.Site DAILY = new VoteConfig.Site(
             "daily", "Diário", "FixtureDaily", URL, 0, ZoneId.of("Europe/Copenhagen"),
-            Set.of("dailytester"), Set.of(), OTHER_KEY);
+            Set.of("dailytester"), Set.of(), false, OTHER_KEY);
 
     @TempDir
     Path root;
@@ -201,6 +201,11 @@ class VoteFlowTest {
         Files.setPosixFilePermissions(daily, java.nio.file.attribute.PosixFilePermissions.fromString("rw-r--r--"));
         assertThrows(java.io.IOException.class, () -> VoteConfig.load(root));
 
+        Files.delete(daily);
+        Path linked = Files.write(Files.createFile(secrets.resolve("linked.secret"), mode), OTHER_KEY);
+        Files.createSymbolicLink(daily, linked.getFileName());
+        assertThrows(java.io.IOException.class, () -> VoteConfig.load(root));
+
         var unverified = new VoteConfig.SiteSettings("first", "Primeiro", "Fixture", URL.toString(), 8, null,
                 true, true, false, null, null);
         Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, "127.0.0.1", 8192,
@@ -236,6 +241,39 @@ class VoteFlowTest {
         }
     }
 
+    @Test
+    void explicitTestFlagSeparatesSignedTestsFromRealVotes() throws Exception {
+        var site = new VoteConfig.Site("flag", "Fixture", "FlagFixture", URL, 8, null,
+                Set.of(), Set.of(), true, KEY);
+        var config = new VoteConfig(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0),
+                Map.of(site.id(), site), List.of(new VoteConfig.Weighted(VoteConfig.Prize.RAID_KEY_1, 1)));
+        try (var ledger = new VoteLedger(root.resolve("ledger"), CLOCK);
+             var listener = new VoteReceiver(config, ledger)) {
+            assertTrue(ledger.bind(PLAYER, NAME));
+            assertEquals("error", send(listener, KEY, site.service(), NAME, PLAYER, START, null, null));
+            assertEquals("ok", send(listener, KEY, site.service(), NAME, PLAYER, START, null, true));
+            assertTrue(ledger.account(PLAYER).entries().isEmpty());
+            assertEquals("ok", send(listener, KEY, site.service(), NAME, PLAYER, START, null, false));
+            assertEquals("ok", send(listener, KEY, site.service(), NAME, PLAYER, START, null, false));
+            assertEquals(1, ledger.account(PLAYER).entries().size());
+            assertEquals(VoteConfig.Prize.RAID_KEY_1, ledger.account(PLAYER).entries().getFirst().prize());
+        }
+    }
+
+    @Test
+    void limitsConnectionBurstsByTcpPeerAndAcrossAllPeers() throws Exception {
+        var first = InetAddress.getByAddress(new byte[]{(byte) 192, 0, 2, 1});
+        var gate = new VoteRateLimit(0);
+        for (int i = 0; i < 24; i++) assertTrue(gate.allow(first, 0));
+        for (int i = 0; i < 64; i++) assertFalse(gate.allow(first, 0));
+        for (int i = 2; i <= 41; i++) {
+            var peer = InetAddress.getByAddress(new byte[]{(byte) 192, 0, 2, (byte) i});
+            assertTrue(gate.allow(peer, 0));
+        }
+        assertFalse(gate.allow(InetAddress.getLoopbackAddress(), 0));
+        assertTrue(gate.allow(first, Duration.ofSeconds(1).toNanos()));
+    }
+
     private static VoteLedger.Outcome accept(VoteLedger ledger, VoteConfig.Site site, String name, Instant timestamp,
                                              String eventId) throws Exception {
         return ledger.accept(site, new VoteLedger.Vote(site.service(), name, null, timestamp.toEpochMilli(), eventId),
@@ -243,7 +281,7 @@ class VoteFlowTest {
     }
 
     private static String send(VoteReceiver listener, byte[] token, String service, String name, UUID uuid,
-                               Instant time, String override, boolean test) throws Exception {
+                               Instant time, String override, Boolean test) throws Exception {
         try (var socket = new Socket(InetAddress.getLoopbackAddress(), listener.port())) {
             socket.setSoTimeout(5000);
             var reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
@@ -255,7 +293,7 @@ class VoteFlowTest {
             fields.put("timestamp", time.toEpochMilli());
             fields.put("challenge", override == null ? challenge : override);
             if (uuid != null) fields.put("uuid", uuid.toString());
-            if (test) fields.put("test", true);
+            if (test != null) fields.put("test", test);
             String payload = JSON.toJson(fields);
             var mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(token, "HmacSHA256"));
