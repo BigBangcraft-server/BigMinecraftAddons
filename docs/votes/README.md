@@ -14,6 +14,8 @@ O modo de consulta não inicia o receptor, não carrega tokens, não monta links
 
 O servidor HML26 usa um JAR composto a partir do Porto, com classes de compatibilidade que o JAR genérico não contém. Use `tools/compose_porto_hml26_menu.py` para aplicar o delta de consulta sobre o servidor HML26 exato, com o Votes.3 de origem e o build de menu Votes.4 já verificados. O script confere os quatro insumos por SHA-256, reaplica somente as classes alteradas pela consulta e verifica que o cliente HML26 permanece byte a byte igual.
 
+Para integrar o alias ao Porto de consulta, `tools/compose_porto_hml26_votar.py` prepara o Votes.5 usando o Porto Votes.4, o JAR genérico verificado usado como referência, o build remapeado do commit do alias e o cliente congelado. A receita aceita somente a alteração em `Votes.class` e atualiza a versão do servidor. Na janela do HML26, o Gyms continua no pin 0.5.5.
+
 Instale o servidor composto apenas em conjunto com o Skills repinado ao novo SHA-256 do Porto. O verificador do HML26 valida versão e hash dos artefatos na inicialização. A reversão também troca os dois JARs em conjunto. O cliente HML26 mantém o mesmo JAR.
 
 ## Provedores publicados
