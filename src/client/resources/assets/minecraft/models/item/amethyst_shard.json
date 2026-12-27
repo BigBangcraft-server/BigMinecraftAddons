@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/amethyst_shard"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 731211
+      },
+      "model": "bigminecraftaddons:item/safari/booster_floresta"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731212
+      },
+      "model": "bigminecraftaddons:item/safari/booster_deserto"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731213
+      },
+      "model": "bigminecraftaddons:item/safari/booster_oceano"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731214
+      },
+      "model": "bigminecraftaddons:item/safari/booster_vale"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731215
+      },
+      "model": "bigminecraftaddons:item/safari/booster_ruinas"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731216
+      },
+      "model": "bigminecraftaddons:item/safari/booster_draconico"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731217
+      },
+      "model": "bigminecraftaddons:item/safari/booster_shiny"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 731218
+      },
+      "model": "bigminecraftaddons:item/safari/shard"
+    }
+  ]
+}
