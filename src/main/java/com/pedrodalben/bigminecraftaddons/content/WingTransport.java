@@ -49,6 +49,10 @@ public final class WingTransport implements net.fabricmc.api.ModInitializer {
         }
     }
     private static KeyPair sessionKey;
+    // Only the serialized signer executor accesses this challenge, scoped to one running server.
+    private static WingRecovery recovery;
+    private static Object recoveryEpoch;
+    private static Object boot;
     private static long generation;
     private static final ExecutorService SIGNER = new ThreadPoolExecutor(0,1,10,TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(16),Thread.ofPlatform().daemon().name("wing-hml-authority").factory());
@@ -56,12 +60,14 @@ public final class WingTransport implements net.fabricmc.api.ModInitializer {
     static boolean serverEnabled() {
         return FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER
                 && Boolean.getBoolean("bigminecraftaddons.content.server")
+                && WingCache.supported(FabricLoader.getInstance().getGameDir())
                 && System.getProperty("bigminecraftaddons.content.hmlBootSha256","").matches("[0-9a-f]{64}")
                 && allowed();
     }
     public static boolean clientEnabled() {
         if (FabricLoader.getInstance().getEnvironmentType() != EnvType.CLIENT
-                || !Boolean.getBoolean("bigminecraftaddons.content.client")) return false;
+                || !Boolean.getBoolean("bigminecraftaddons.content.client")
+                || !WingCache.supported(FabricLoader.getInstance().getGameDir())) return false;
         try { return !WingSession.pinned().equals(WingRelease.anchor()); }
         catch (Exception missing) { return false; }
     }
@@ -81,6 +87,7 @@ public final class WingTransport implements net.fabricmc.api.ModInitializer {
         release = null;
         if (!direct(server) || !serverEnabled()) return;
         KeyPair prior = sessionKey;
+        Object run = boot;
         try {
             SIGNER.execute(() -> {
                 try {
@@ -92,7 +99,25 @@ public final class WingTransport implements net.fabricmc.api.ModInitializer {
                     // Operator approves the exact initial state on every HML boot, including first use.
                     if (prior == null) WingRelease.require(HexFormat.of().formatHex(WingRelease.hash(candidate.file()))
                             .equals(System.getProperty("bigminecraftaddons.content.hmlBootSha256","")));
-                    var committed = WingCache.server(loader.getGameDir(),key).commit(candidate,now());
+                    var store = WingCache.server(loader.getGameDir(),key);
+                    WingRelease.Verified result;
+                    try {
+                        result = store.commit(candidate,now());
+                    } catch (WingCache.MissingHistory missing) {
+                        if (prior != null) return; // never reseed a live authority
+                        if (recoveryEpoch != run || recovery == null || !recovery.matches(candidate,now())) {
+                            recoveryEpoch = run;
+                            recovery = new WingRecovery(candidate,now());
+                            LoggerFactory.getLogger("bigminecraftaddons/content").warn(
+                                    "Empty HML history. Independent release approval required for challenge {}",
+                                    HexFormat.of().formatHex(recovery.message()));
+                            return;
+                        }
+                        var sig = WingRecovery.read(loader.getConfigDir().resolve("bigminecraftaddons-wing-recovery.sig"));
+                        result = store.recover(candidate,now(),recovery,sig);
+                    }
+                    recovery = null;
+                    var committed = result;
                     var pair = prior == null ? KeyPairGenerator.getInstance("Ed25519").generateKeyPair() : prior;
                     server.execute(() -> {
                         if (epoch != generation || !direct(server)) return;
@@ -139,6 +164,7 @@ public final class WingTransport implements net.fabricmc.api.ModInitializer {
         if (!serving) return;
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             sessionKey = null;
+            boot = new Object();
             refresh(server);
         });
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server,resources,success) -> {

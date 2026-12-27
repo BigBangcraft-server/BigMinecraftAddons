@@ -56,7 +56,8 @@ def check_jar(path, pin):
         check(len(names) == len(set(names)))
         meta = json.loads(jar.read("fabric.mod.json"))
         check(meta["id"] == "bigminecraftaddons" and meta["custom"]["bigminecraftaddons:wing_public_v1"] == pin)
-        for name in ("content/WingSession", "content/WingSession$Approval", "content/WingRequests", "content/WingTransport", "content/WingTransport$Frame", "content/WingCache",
+        for name in ("content/WingRecovery", "content/WingCache$MissingHistory", "content/WingCache$Sync",
+                     "content/WingSession", "content/WingSession$Approval", "content/WingRequests", "content/WingTransport", "content/WingTransport$Frame", "content/WingCache",
                      "content/WingRelease", "content/WingRelease$Offer", "content/WingRelease$Art",
                      "content/WingRelease$Verified", "content/WingCache$Plan", "client/wings/WingOverlay",
                      "client/wings/WingOverlay$Session", "client/wings/WingOverlay$1", "client/wings/WingLayer", "client/wings/WingMesh",

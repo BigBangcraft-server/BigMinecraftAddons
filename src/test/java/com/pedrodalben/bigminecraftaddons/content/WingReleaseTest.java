@@ -57,6 +57,12 @@ public class WingReleaseTest {
         return ByteBuffer.allocate(HEADER+data.length).put(raw).put(signer.sign()).put(data).array();
     }
 
+    byte[] approve(WingRecovery request) throws Exception {
+        var sig = Signature.getInstance("Ed25519");
+        sig.initSign(key.getPrivate());
+        sig.update(request.message());
+        return sig.sign();
+    }
     PublicKey publicKey() { return key.getPublic(); }
     Verified example(long seq) throws Exception { return parse(signed(seq,NORMAL,png(40,7728,false),0)); }
     Verified reset(long seq) throws Exception { return parse(signed(seq,NORMAL.replace("normal","base"),new byte[0],0)); }
@@ -96,6 +102,7 @@ public class WingReleaseTest {
         assertThrows(Exception.class,() -> parse(signed(2,NORMAL,image,0)));
     }
 
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
     @Test public void isolatedCachesReplayRevocationAndRollback(@TempDir Path root) throws Exception {
         var a = new WingCache(Files.createDirectory(root.resolve("a")),key.getPublic());
         var b = new WingCache(Files.createDirectory(root.resolve("b")),key.getPublic());
@@ -125,6 +132,7 @@ public class WingReleaseTest {
         assertNotNull(a.commit(restore,NOW));
     }
 
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
     @Test public void signedResetNeedsNoReply(@TempDir Path root) throws Exception {
         var cache = new WingCache(root,key.getPublic());
         var old = parse(signed(1,NORMAL,png(40,7728,false),0));
@@ -145,19 +153,30 @@ public class WingReleaseTest {
         assertNotNull(reopened.plan(reset,NOW).hit());
     }
 
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
     @Test public void hardLinkTargetIsPreserved(@TempDir Path root) throws Exception {
         var cache = new WingCache(root,key.getPublic());
         var old = parse(signed(1,NORMAL,png(40,7728,false),0));
-        Path sentinel = Files.write(root.resolve("sentinel"),old.file());
+        cache.commit(old,NOW);
         Path dir = root.resolve("bigminecraftaddons-content-v1");
-        try {
-            for (String name : List.of("wing-v1.bin","pending","update.lock"))
-                Files.createLink(dir.resolve(name),sentinel);
-        } catch (UnsupportedOperationException | FileSystemException unavailable) {
-            org.junit.jupiter.api.Assumptions.abort("No hardlink support");
-        }
-        cache.commit(parse(signed(2,NORMAL,png(40,7728,false),0)),NOW);
-        assertArrayEquals(old.file(),Files.readAllBytes(sentinel));
+        Path sentinel = root.resolve("outside");
+        var next = example(2);
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        assertThrows(IllegalArgumentException.class,() -> cache.commit(next,NOW,() -> {
+            if (calls.incrementAndGet() == 2) {
+                try (var files = Files.list(dir)) {
+                    var pending = files.filter(f -> f.getFileName().toString().startsWith("pending-"))
+                            .findFirst().orElseThrow();
+                    Files.createLink(sentinel,pending);
+                } catch (IOException error) { throw new AssertionError(error); }
+            }
+            return true;
+        }));
+        assertEquals(2,calls.get());
+        assertArrayEquals(old.file(),Files.readAllBytes(dir.resolve("wing-v1.bin")));
+        assertArrayEquals(next.file(),Files.readAllBytes(sentinel));
+        assertNotNull(new WingCache(root,key.getPublic()).plan(old.offer().header(),NOW).hit());
+        assertEquals(2,Files.getAttribute(sentinel,"unix:nlink"));
     }
 
     @Test public void twoConnectionsAndDeadline() throws Exception {
@@ -183,13 +202,11 @@ public class WingReleaseTest {
         assertNull(sessions.claim(b,digest,release,1,NOW));
     }
 
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
     @Test public void refuseSymlinks(@TempDir Path root) throws Exception {
         Path target = Files.createDirectory(root.resolve("outside"));
         Path dir = root.resolve("bigminecraftaddons-content-v1");
-        try { Files.createSymbolicLink(dir,target); }
-        catch (UnsupportedOperationException | FileSystemException unavailable) {
-            org.junit.jupiter.api.Assumptions.abort("No symlink support");
-        }
+        Files.createSymbolicLink(dir,target);
         assertThrows(Exception.class,() -> new WingCache(root,key.getPublic()));
         Files.delete(dir);
         var cache = new WingCache(root,key.getPublic());

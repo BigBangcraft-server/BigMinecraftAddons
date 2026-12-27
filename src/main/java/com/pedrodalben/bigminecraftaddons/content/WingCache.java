@@ -18,16 +18,35 @@ public final class WingCache {
     private final Path dir;
     private final Object identity;
     private final PublicKey key;
+    private final boolean authority;
+    @FunctionalInterface interface Sync { void force(FileChannel channel) throws IOException; }
+    private final Sync sync;
+    static final class MissingHistory extends IOException {}
+
+    static boolean supported(Path root) {
+        return supported(System.getProperty("os.name",""),root);
+    }
+    static boolean supported(String os,Path root) {
+        if (!"Linux".equalsIgnoreCase(os)) return false;
+        try (var stream = Files.newDirectoryStream(root)) {
+            return stream instanceof SecureDirectoryStream<?> && Files.getFileStore(root).supportsFileAttributeView("posix")
+                    && Files.getAttribute(root,"unix:nlink",NOFOLLOW_LINKS) instanceof Integer;
+        } catch (IOException | RuntimeException unavailable) { return false; }
+    }
     private static final FileAttribute<?> PRIVATE = PosixFilePermissions.asFileAttribute(
             PosixFilePermissions.fromString("rw-------"));
 
     public WingCache(Path game, PublicKey key) throws IOException {
-        this(game,key,"bigminecraftaddons-content-v1");
+        this(game,key,false,channel -> channel.force(true));
     }
     static WingCache server(Path game, PublicKey key) throws IOException {
-        return new WingCache(game,key,"bigminecraftaddons-hml-direct-authority-v1");
+        return new WingCache(game,key,true,channel -> channel.force(true));
     }
-    private WingCache(Path game, PublicKey key, String name) throws IOException {
+    WingCache(Path game, PublicKey key, boolean authority, Sync sync) throws IOException {
+        if (!supported(game)) throw new IOException("Unsupported secure cache backend");
+        this.authority = authority;
+        this.sync = sync;
+        String name = authority ? "bigminecraftaddons-hml-direct-authority-v1" : "bigminecraftaddons-content-v1";
         this.key = key;
         Path root = game.toRealPath();
         dir = root.resolve(name);
@@ -82,14 +101,19 @@ public final class WingCache {
         require(next.current(now));
         // Authenticate and reconstruct the entire reset without requesting its body.
         Verified reset = next.png() == 0 ? resetFromHeader(next,now) : null;
-        return new Plan(next,access(next,reset,now,() -> true));
+        return new Plan(next,access(next,reset,now,() -> true,null,null));
     }
     public Verified commit(Verified candidate,long now) throws Exception {
         return commit(candidate,now,() -> true);
     }
     public Verified commit(Verified candidate,long now,BooleanSupplier live) throws Exception {
         Verified valid = parse(candidate.file(),key,now);
-        return access(valid.offer(),valid,now,live);
+        return access(valid.offer(),valid,now,live,null,null);
+    }
+    Verified recover(Verified candidate,long now,WingRecovery grant,byte[] signature) throws Exception {
+        require(authority);
+        Verified valid = parse(candidate.file(),key,now);
+        return access(valid.offer(),valid,now,() -> true,grant,signature);
     }
     private Object slotIdentity(SecureDirectoryStream<Path> d) throws IOException {
         try {
@@ -98,7 +122,43 @@ public final class WingCache {
             return Objects.requireNonNull(attrs.fileKey());
         } catch (NoSuchFileException absent) { return null; }
     }
-    private Verified access(Offer next,Verified candidate,long now,BooleanSupplier live) throws Exception {
+    private boolean owned(SecureDirectoryStream<Path> d,Path file,Object inode) throws IOException {
+        check(d);
+        var a = d.getFileAttributeView(file,PosixFileAttributeView.class,NOFOLLOW_LINKS).readAttributes();
+        return a.isRegularFile() && inode.equals(a.fileKey()) && a.owner().equals(Files.getOwner(dir,NOFOLLOW_LINKS))
+                && a.permissions().equals(PRIVATE.value())
+                && Integer.valueOf(1).equals(Files.getAttribute(dir.resolve(file),"unix:nlink",NOFOLLOW_LINKS));
+    }
+
+    // Only completed signed files carrying this directory+inode-specific receipt are reclaimable.
+    private Path receipt(UUID token,Object inode,byte[] bytes) throws Exception {
+        String tag = identity + "/" + inode + "/" + token + "/" + HexFormat.of().formatHex(hash(bytes));
+        return Path.of("pending-"+token+"-"+HexFormat.of().formatHex(
+                hash(tag.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
+    }
+    private void reap(SecureDirectoryStream<Path> d) throws IOException {
+        int seen = 0;
+        for (var entry : d) {
+            if (++seen > 32) break;
+            Path name = entry.getFileName();
+            String text = name.toString();
+            if (!text.matches("pending-[0-9a-f-]{36}-[0-9a-f]{64}")) continue;
+            check(d);
+            try {
+                Object inode = d.getFileAttributeView(name,BasicFileAttributeView.class,NOFOLLOW_LINKS)
+                        .readAttributes().fileKey();
+                if (!owned(d,name,inode)) continue;
+                byte[] data = readAt(d,name);
+                if (!name.equals(receipt(UUID.fromString(text.substring(8,44)),inode,data))) continue;
+                Offer offer = inspect(Arrays.copyOf(data,HEADER),key);
+                // Historical authenticity only. Never activate an orphan or use it as the sequence floor.
+                verify(offer,Arrays.copyOfRange(data,HEADER,data.length),offer.expires()-1);
+                if (owned(d,name,inode)) d.deleteFile(name);
+            } catch (Exception uncertain) { /* preserve any unrecognized or concurrently changed entry */ }
+        }
+    }
+    private Verified access(Offer next,Verified candidate,long now,BooleanSupplier live,
+                            WingRecovery grant,byte[] signature) throws Exception {
         try (var stream = Files.newDirectoryStream(dir)) {
             if (!(stream instanceof SecureDirectoryStream<Path> d)) throw new IOException("No secure cache support");
             check(d);
@@ -111,14 +171,27 @@ public final class WingCache {
                 var attrs = d.getFileAttributeView(lockPath,BasicFileAttributeView.class,NOFOLLOW_LINKS).readAttributes();
                 require(attrs.isRegularFile() && attrs.size()==0 &&
                         Integer.valueOf(1).equals(Files.getAttribute(dir.resolve(lockPath),"unix:nlink",NOFOLLOW_LINKS)));
+                reap(d);
+                check(d);
                 Object previous = slotIdentity(d);
+                if (authority && previous == null) {
+                    if (grant == null) throw new MissingHistory();
+                    grant.consume(candidate,key,now,signature);
+                }
                 Verified hit = lookup(d,next,now);
                 require(Objects.equals(previous,slotIdentity(d)));
-                if (hit != null || candidate == null) return hit;
-                Path temp = Path.of("pending-"+UUID.randomUUID());
+                if (hit != null || candidate == null) {
+                    // After a lost post-rename fsync, observing the new bytes alone is insufficient.
+                    if (hit != null) try (var directory = (FileChannel)d.newByteChannel(Path.of("."),Set.of(READ,NOFOLLOW_LINKS))) {
+                        sync.force(directory);
+                    }
+                    return hit;
+                }
+                UUID token = UUID.randomUUID();
+                Path temp = Path.of("pending-"+token);
+                Object inode = null;
                 boolean created = false;
                 try {
-                    Object inode;
                     try (var out = (FileChannel)d.newByteChannel(temp,Set.of(CREATE_NEW,WRITE,NOFOLLOW_LINKS),PRIVATE)) {
                         created = true;
                         inode = d.getFileAttributeView(temp,BasicFileAttributeView.class,NOFOLLOW_LINKS).readAttributes().fileKey();
@@ -128,23 +201,30 @@ public final class WingCache {
                     }
                     check(d);
                     require(Arrays.equals(readAt(d,temp),candidate.file()));
-                    require(Integer.valueOf(1).equals(Files.getAttribute(dir.resolve(temp),"unix:nlink",NOFOLLOW_LINKS)));
-                    require(inode.equals(d.getFileAttributeView(temp,BasicFileAttributeView.class,NOFOLLOW_LINKS)
-                            .readAttributes().fileKey()));
+                    require(owned(d,temp,inode));
+                    Path complete = receipt(token,inode,candidate.file());
+                    require(Files.notExists(dir.resolve(complete),NOFOLLOW_LINKS));
+                    d.move(temp,d,complete);
+                    temp = complete;
                     try (var directory = (FileChannel)d.newByteChannel(Path.of("."),Set.of(READ,NOFOLLOW_LINKS))) {
                         check(d);
                         require(live.getAsBoolean());
                         check(d);
                         require(Objects.equals(previous,slotIdentity(d)));
+                        require(owned(d,temp,inode) && Arrays.equals(readAt(d,temp),candidate.file()));
                         d.move(temp,d,SLOT);
                         created = false;
-                        directory.force(true);
+                        sync.force(directory);
                         check(d);
                         require(Arrays.equals(readAt(d,SLOT),candidate.file()));
                     }
                     return candidate;
                 } finally {
-                    if (created) d.deleteFile(temp);
+                    if (created && inode != null) {
+                        try {
+                            if (owned(d,temp,inode)) d.deleteFile(temp);
+                        } catch (IOException | RuntimeException uncertain) { /* preserve unknown names */ }
+                    }
                 }
             }
         }

@@ -52,12 +52,14 @@ public class WingTrustTest {
         assertFalse(WingSession.local(new java.net.InetSocketAddress("192.0.2.1",25565)));
         assertTrue(WingSession.local(new java.net.InetSocketAddress("127.0.0.1",25565)));
     }
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
     @Test public void persistedAuthorityAndColdClient(@TempDir Path root) throws Exception {
         var key = fixture.publicKey();
         var previous = release(42);
         var reset = fixture.reset(43);
         var server = WingCache.server(root,key);
-        server.commit(previous,NOW);
+        var grant = new WingRecovery(previous,NOW);
+        server.recover(previous,NOW,grant,fixture.approve(grant));
         server.commit(reset,NOW);
         assertThrows(Exception.class,() -> WingCache.server(root,key).commit(previous,NOW));
         var fresh = client();
@@ -70,6 +72,7 @@ public class WingTrustTest {
         assertNotNull(server.commit(rollback,NOW).art());
         assertNotNull(cache.commit(rollback,NOW).art());
     }
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
     @Test public void cancellationAndDirectorySwap(@TempDir Path root) throws Exception {
         var key = fixture.publicKey();
         var cache = new WingCache(root,key);
@@ -99,6 +102,7 @@ public class WingTrustTest {
         assertArrayEquals(first.file(),Files.readAllBytes(saved.resolve("wing-v1.bin")));
         try (var files = Files.list(target)) { assertEquals(1,files.count()); }
     }
+    @org.junit.jupiter.api.condition.EnabledOnOs(org.junit.jupiter.api.condition.OS.LINUX)
     @Test public void conflictingWriterAndLinkedLock(@TempDir Path root) throws Exception {
         var cache = new WingCache(root,fixture.publicKey());
         var first = release(42);
