@@ -256,7 +256,9 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
                 default -> "Histórico";
             },()->send(slot));
         }
-        if (data.getBoolean("pixPreview")) button(x,bottom,130,"Prévia de pacotes",()->send(24));
+        if (menu.allows(24, 0) && data.getBoolean("easyVipCheckout"))
+            button(x,bottom,130,"Comprar gemas",()->send(24));
+        else if (menu.allows(24, 0) && data.getBoolean("pixPreview")) button(x,bottom,130,"Prévia de pacotes",()->send(24));
         else text("Compra de gemas indisponível",x+4,bottom+7,SUB);
     }
     private void wings() {
