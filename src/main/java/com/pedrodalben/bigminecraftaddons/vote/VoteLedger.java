@@ -118,6 +118,25 @@ final class VoteLedger implements AutoCloseable {
         return Outcome.ACCEPTED;
     }
 
+    synchronized boolean recordMinecraftMp(UUID uuid, String username, String rawId,
+                                           java.util.function.Supplier<VoteConfig.Prize> draw) throws IOException {
+        ensureHealthy();
+        String name = VoteConfig.normalize(username);
+        NameLink link = identities.names().get(name);
+        if (link == null || !owns(link, uuid) || !name.equals(identities.currentNames().get(uuid.toString())))
+            return false;
+        Account current = account(uuid);
+        String event = "369045/" + name + "/" + rawId;
+        long now = clock.millis();
+        if (current.entries().stream().anyMatch(entry -> entry.site().equals("minecraftmp")
+                && (event.equals(entry.eventId()) || now < entry.next()))) return false;
+        var entries = new ArrayList<>(current.entries());
+        entries.add(new Entry(UUID.randomUUID(), "minecraftmp", now, now + Duration.ofHours(24).toMillis(),
+                event, draw.get(), false));
+        update(uuid, new Account(entries, current.lastJoinNotice()));
+        return true;
+    }
+
     synchronized Account account(UUID uuid) throws IOException {
         ensureHealthy();
         Account cached = accounts.get(uuid);

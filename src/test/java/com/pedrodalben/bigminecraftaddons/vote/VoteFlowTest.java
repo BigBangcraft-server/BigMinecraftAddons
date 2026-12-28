@@ -56,6 +56,34 @@ class VoteFlowTest {
     Path root;
 
     @Test
+    void minecraftMpMatchesOpaqueEventAndDoesNotPayAgainAcrossRestart() throws Exception {
+        String body = """
+                {"votes":[{"nickname":"FixtureVoter","claimed":"0","timestamp":"1798392346"},
+                          {"nickname":"OtherVoter","claimed":"0","timestamp":"123"}]}
+                """;
+        String event = MinecraftMp.event(body, "fixturevoter");
+        assertEquals("1798392346", event);
+        assertNull(MinecraftMp.event(body, "Unknown"));
+        assertNull(MinecraftMp.event(body.replace("FixtureVoter", "OtherVoter"), "OtherVoter"));
+        assertNull(MinecraftMp.event(body.replace("\"claimed\":\"0\"", "\"claimed\":\"1\""), "FixtureVoter"));
+        var path = root.resolve("mp");
+        var reward = (java.util.function.Supplier<VoteConfig.Prize>) () -> VoteConfig.Prize.DUNGEON_TICKET;
+        UUID receipt;
+        try (var ledger = new VoteLedger(path, CLOCK)) {
+            assertTrue(ledger.bind(PLAYER, NAME));
+            assertFalse(ledger.recordMinecraftMp(DIFFERENT_PLAYER, NAME, event, reward));
+            assertTrue(ledger.recordMinecraftMp(PLAYER, NAME, event, reward));
+            assertFalse(ledger.recordMinecraftMp(PLAYER, NAME, "12345", reward));
+            receipt = ledger.account(PLAYER).entries().getFirst().receipt();
+        }
+        try (var ledger = new VoteLedger(path, Clock.fixed(START.plus(Duration.ofHours(25)), ZoneOffset.UTC))) {
+            assertFalse(ledger.recordMinecraftMp(PLAYER, NAME, event, reward));
+            assertEquals(receipt, ledger.account(PLAYER).entries().getFirst().receipt());
+            assertTrue(ledger.recordMinecraftMp(PLAYER, NAME, "12346", reward));
+        }
+    }
+
+    @Test
     void signedOfflineVotesPersistWithOneRewardAndNoProviderMutations() throws Exception {
         var path = root.resolve("ledger");
         var config = new VoteConfig(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0),
@@ -279,7 +307,7 @@ class VoteFlowTest {
                 "Europe/Copenhagen", true, true, false, List.of("DailyTester"), null);
         var rewards = List.of(new VoteConfig.Weighted(VoteConfig.Prize.DUNGEON_TICKET, 1));
         Path file = root.resolve("votes.json");
-        Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, false, "127.0.0.1", 8192,
+        Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, false, false, false, "127.0.0.1", 8192,
                 List.of(firstSite, secondSite), rewards)));
         assertThrows(java.io.IOException.class, () -> VoteConfig.load(root));
 
@@ -295,7 +323,7 @@ class VoteFlowTest {
 
         var unverified = new VoteConfig.SiteSettings("first", "Primeiro", "Fixture", URL.toString(), 8, null,
                 true, true, false, null, null);
-        Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, false, "127.0.0.1", 8192,
+        Files.writeString(file, JSON.toJson(new VoteConfig.Settings(true, false, false, false, "127.0.0.1", 8192,
                 List.of(unverified), rewards)));
         assertThrows(java.io.IOException.class, () -> VoteConfig.load(root));
     }
@@ -311,7 +339,7 @@ class VoteFlowTest {
         Path file = root.resolve("votes.json");
 
         for (var prize : VoteConfig.Prize.values()) {
-            var settings = new VoteConfig.Settings(true, false, "127.0.0.1", 8192, List.of(site),
+            var settings = new VoteConfig.Settings(true, false, false, false, "127.0.0.1", 8192, List.of(site),
                     List.of(new VoteConfig.Weighted(prize, 1)));
             Files.writeString(file, JSON.toJson(settings));
             switch (prize) {

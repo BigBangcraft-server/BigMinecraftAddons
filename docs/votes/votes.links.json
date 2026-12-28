@@ -1,0 +1,63 @@
+{
+  "enabled": false,
+  "menuOnly": true,
+  "bind": "127.0.0.1",
+  "port": 8192,
+  "sites": [
+    {
+      "id": "minevotes",
+      "name": "MineVotes",
+      "service": "minevotes.com",
+      "url": "https://minevotes.com/server/bigbangcraft/vote/",
+      "rollingHours": 8,
+      "enabled": false,
+      "testIdentityVerified": false,
+      "testNames": []
+    },
+    {
+      "id": "minecraftmp",
+      "name": "Minecraft-MP",
+      "service": "",
+      "url": "https://minecraft-mp.com/server/369045/vote/",
+      "enabled": false,
+      "testIdentityVerified": false,
+      "testNames": []
+    },
+    {
+      "id": "minecraftserversorg",
+      "name": "MinecraftServers.org",
+      "service": "",
+      "url": "https://minecraftservers.org/vote/698369",
+      "dailyZone": "UTC",
+      "enabled": false,
+      "testIdentityVerified": false,
+      "testNames": []
+    },
+    {
+      "id": "ceugg",
+      "name": "ceu.gg",
+      "service": "",
+      "url": "https://www.ceu.gg/c/bigmoncraft/vote",
+      "rollingHours": 24,
+      "enabled": false,
+      "testIdentityVerified": false,
+      "testNames": []
+    }
+  ],
+  "rewards": [
+    {
+      "prize": "DUNGEON_TICKET",
+      "weight": 90
+    },
+    {
+      "prize": "RAID_KEY_1",
+      "weight": 9
+    },
+    {
+      "prize": "RAID_KEY_2",
+      "weight": 1
+    }
+  ],
+  "publicLinks": true,
+  "minecraftMpApi": false
+}

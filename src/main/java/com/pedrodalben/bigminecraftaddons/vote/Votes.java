@@ -44,6 +44,9 @@ public final class Votes implements DedicatedServerModInitializer {
     private VoteReceiver receiver;
     private ProxyAuth auth;
     private boolean failed;
+    private MinecraftMp minecraftMp;
+    private boolean checkingMinecraftMp;
+    private long nextMinecraftMpCheck;
 
     private record ProxyAuth(Object manager, Method verify) {
         static ProxyAuth load() throws ReflectiveOperationException {
@@ -129,8 +132,17 @@ public final class Votes implements DedicatedServerModInitializer {
             if (config == null) return;
             auth = ProxyAuth.load();
             if (config.menuOnly()) {
+                if (config.minecraftMp() != null) {
+                    ledger = new VoteLedger(voteDirectory(server), clock);
+                    for (var reward : config.rewards()) {
+                        if (VoteRewards.item(reward.prize()) == Items.AIR)
+                            throw new IOException("Item de votação ausente");
+                    }
+                    minecraftMp = config.minecraftMp();
+                }
                 live = this;
-                LOG.info("Menu de votação aberto para consulta. Recepção e resgate desativados.");
+                if (minecraftMp == null) LOG.info("Menu de votação aberto para consulta. Recepção e resgate desativados.");
+                else LOG.info("Resgate Minecraft-MP por HTTPS habilitado. Receptor Votifier desativado.");
                 return;
             }
             for (var reward : config.rewards()) {
@@ -151,6 +163,8 @@ public final class Votes implements DedicatedServerModInitializer {
 
     private void stop() {
         live = null;
+        minecraftMp = null;
+        checkingMinecraftMp = false;
         sessions.clear();
         try {
             if (receiver != null) receiver.close();
@@ -215,7 +229,7 @@ public final class Votes implements DedicatedServerModInitializer {
             if (config.menuOnly()) {
                 var account = VoteLedger.storedAccount(voteDirectory(player.getServer()), player.getUUID());
                 var preview = menuView(config.menuSites(), account, VoteRewards.pending(player, account).size());
-                menu = (id, inventory, owner) -> new VoteMenu(id, inventory, player, this, preview);
+                menu = (id, inventory, owner) -> new VoteMenu(id, inventory, player, this, preview, config.menuSites(), minecraftMp != null);
             } else {
                 var view = view(player, clock.millis());
                 menu = (id, inventory, owner) -> new VoteMenu(id, inventory, player, this, view);
@@ -231,16 +245,32 @@ public final class Votes implements DedicatedServerModInitializer {
 
     void sendLink(ServerPlayer player, VoteConfig.Site site) {
         if (session(player) == null) return;
+        sendPublicLink(player, site.name(), site.url());
+    }
+
+    void sendConsultationLink(ServerPlayer player, VoteConfig.MenuSite site) {
+        if (canOpen(player) && config.menuOnly() && site.url() != null) {
+            sendPublicLink(player, site.name(), site.url());
+            if (minecraftMp == null || !site.id().equals("minecraftmp"))
+                tell(player, "Recompensas ainda não estão disponíveis neste site.", ChatFormatting.YELLOW);
+        }
+    }
+
+    private void sendPublicLink(ServerPlayer player, String siteName, java.net.URI url) {
         player.closeContainer();
-        var link = Component.literal("Votar em " + site.name()).withStyle(style -> style
+        var link = Component.literal("Votar em " + siteName).withStyle(style -> style
                 .withColor(ChatFormatting.AQUA).withUnderlined(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, site.url().toASCIIString())));
+                .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url.toASCIIString())));
         player.sendSystemMessage(Component.empty().append(link).append(Component.literal(" • Use no site o nome "
                 + player.getGameProfile().getName() + ".").withStyle(ChatFormatting.GRAY)));
         player.sendSystemMessage(command("Abrir votação"));
     }
 
     void claim(ServerPlayer player) {
+        claim(player, true);
+    }
+
+    private void claim(ServerPlayer player, boolean checkApi) {
         if (session(player) == null) {
             player.sendSystemMessage(UNAVAILABLE);
             return;
@@ -253,7 +283,14 @@ public final class Votes implements DedicatedServerModInitializer {
             var account = ledger.account(player.getUUID());
             VoteRewards.reconcile(player, ledger, account);
             List<VoteLedger.Entry> pending = VoteRewards.pending(player, account);
+            if (minecraftMp != null) {
+                pending = pending.stream().filter(entry -> entry.site().equals("minecraftmp")).toList();
+            }
             if (pending.isEmpty()) {
+                if (checkApi && minecraftMp != null) {
+                    verifyMinecraftMp(player, account);
+                    return;
+                }
                 tell(player, "Você não tem prêmios pendentes.", ChatFormatting.GRAY);
                 return;
             }
@@ -270,11 +307,59 @@ public final class Votes implements DedicatedServerModInitializer {
             }
             ledger.settle(player.getUUID(), entry.receipt());
             tell(player, "Resgatado: " + entry.prize().count + " × " + entry.prize().label + ".", ChatFormatting.GREEN);
-            if (player.containerMenu instanceof VoteMenu menu) menu.render(view(player, clock.millis()));
+            if (!config.menuOnly() && player.containerMenu instanceof VoteMenu menu) menu.render(view(player, clock.millis()));
         } catch (IOException error) {
             fail(error);
             player.sendSystemMessage(UNAVAILABLE);
         }
+    }
+
+    private void verifyMinecraftMp(ServerPlayer player, VoteLedger.Account account) {
+        long now = clock.millis();
+        if (account.entries().stream().anyMatch(entry -> entry.site().equals("minecraftmp") && entry.next() > now)) {
+            tell(player, "Seu resgate do Minecraft-MP já foi registrado. Nova consulta após 24 horas.", ChatFormatting.YELLOW);
+            return;
+        }
+        if (checkingMinecraftMp || now < nextMinecraftMpCheck) {
+            tell(player, "Aguarde alguns segundos e tente resgatar novamente.", ChatFormatting.YELLOW);
+            return;
+        }
+        checkingMinecraftMp = true;
+        nextMinecraftMpCheck = now + 5_000;
+        var api = minecraftMp;
+        var server = player.getServer();
+        var uuid = player.getUUID();
+        String name = player.getGameProfile().getName();
+        tell(player, "Consultando o Minecraft-MP…", ChatFormatting.AQUA);
+        java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+            try {
+                return api.pending(name);
+            } catch (IOException | RuntimeException error) {
+                throw new java.util.concurrent.CompletionException(error);
+            }
+        }).whenComplete((event, error) -> server.execute(() -> {
+            if (live != this || minecraftMp != api) return;
+            checkingMinecraftMp = false;
+            if (server.getPlayerList().getPlayer(uuid) != player || session(player) == null) return;
+            if (error != null) {
+                tell(player, "Minecraft-MP indisponível. Tente novamente mais tarde.", ChatFormatting.YELLOW);
+                return;
+            }
+            if (event == null) {
+                tell(player, "Nenhum voto pendente confirmado. O site pode levar até 3 minutos para aparecer.", ChatFormatting.YELLOW);
+                return;
+            }
+            try {
+                if (ledger.recordMinecraftMp(uuid, name, event, config::draw)) {
+                    claim(player, false);
+                } else {
+                    tell(player, "Esse voto já foi registrado ou o vínculo da conta mudou.", ChatFormatting.YELLOW);
+                }
+            } catch (IOException failure) {
+                fail(failure);
+                player.sendSystemMessage(UNAVAILABLE);
+            }
+        }));
     }
 
     static MenuView menuView(List<VoteConfig.MenuSite> sites, VoteLedger.Account account, int pending) {
@@ -301,7 +386,7 @@ public final class Votes implements DedicatedServerModInitializer {
     }
 
     private void tick(MinecraftServer server) {
-        if (ledger == null || failed || server.getTickCount() % 20 != 0) return;
+        if (ledger == null || failed || config.menuOnly() || server.getTickCount() % 20 != 0) return;
         long now = clock.millis();
         for (var player : server.getPlayerList().getPlayers()) {
             var session = session(player);

@@ -23,14 +23,19 @@ import java.util.concurrent.ThreadLocalRandom;
 import com.google.common.net.InetAddresses;
 
 record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weighted> rewards,
-                  List<MenuSite> menuSites) {
+                  List<MenuSite> menuSites, MinecraftMp minecraftMp) {
+    VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weighted> rewards, List<MenuSite> menuSites) {
+        this(listen, sites, rewards, menuSites, null);
+    }
     private static final int MAX_SITES = 7;
     private static final Set<PosixFilePermission> PRIVATE = Set.of(
             PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE);
 
-    record Settings(boolean enabled, boolean menuOnly, String bind, int port, List<SiteSettings> sites,
+    record Settings(boolean enabled, boolean menuOnly, boolean publicLinks, boolean minecraftMpApi, String bind, int port, List<SiteSettings> sites,
                     List<Weighted> rewards) {}
-    record MenuSite(String id, String name) {}
+    record MenuSite(String id, String name, URI url, String window) {
+        MenuSite(String id, String name) { this(id, name, null, ""); }
+    }
     record SiteSettings(String id, String name, String service, String url, int rollingHours, String dailyZone,
                         boolean enabled, boolean testIdentityVerified, boolean signedTestFlag,
                         List<String> testNames, List<String> testServices) {}
@@ -81,7 +86,8 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
             config = new Gson().fromJson(reader, Settings.class);
         }
         if (config == null) throw new IOException("votes.json vazio");
-        if (config.menuOnly()) return loadMenuOnly(config);
+        if (config.menuOnly()) return loadMenuOnly(directory, config);
+        if (config.minecraftMpApi()) throw new IOException("A API Minecraft-MP requer menuOnly");
         if (!config.enabled()) return null;
         if (config.port() < 1 || config.port() > 65_535 || config.sites() == null || config.sites().size() > MAX_SITES) {
             throw new IOException("Porta inválida ou mais de sete sites");
@@ -124,11 +130,17 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
                     Set.copyOf(testNames.stream().map(VoteConfig::normalize).toList()),
                     Set.copyOf(testAliases), site.signedTestFlag(), token.getBytes(StandardCharsets.US_ASCII)));
         }
-        if (sites.isEmpty() || config.rewards() == null || config.rewards().isEmpty()) {
+        if (sites.isEmpty()) throw new IOException("Configure ao menos um site ativo");
+        return new VoteConfig(new InetSocketAddress(bind, config.port()),
+                java.util.Collections.unmodifiableMap(sites), rewardTable(config.rewards()), List.of());
+    }
+
+    private static List<Weighted> rewardTable(List<Weighted> rewards) throws IOException {
+        if (rewards == null || rewards.isEmpty()) {
             throw new IOException("Configure ao menos um site ativo e um prêmio");
         }
         var prizes = new HashSet<Prize>();
-        for (Weighted reward : config.rewards()) {
+        for (Weighted reward : rewards) {
             if (reward == null || reward.prize() == null || !prizes.add(reward.prize())
                     || reward.weight() < 1 || reward.weight() > 10_000) {
                 throw new IOException("Prêmio duplicado ou peso fora do intervalo 1–10000");
@@ -137,15 +149,14 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
                 throw new IOException("A votação sorteia apenas um Ingresso de Dungeon ou uma Chave de raid por voto");
             }
         }
-        return new VoteConfig(new InetSocketAddress(bind, config.port()),
-                java.util.Collections.unmodifiableMap(sites), List.copyOf(config.rewards()), List.of());
+        return List.copyOf(rewards);
     }
 
     boolean menuOnly() {
         return !menuSites.isEmpty();
     }
 
-    private static VoteConfig loadMenuOnly(Settings config) throws IOException {
+    private static VoteConfig loadMenuOnly(Path directory, Settings config) throws IOException {
         if (config.enabled() || config.sites() == null || config.sites().isEmpty() || config.sites().size() > MAX_SITES) {
             throw new IOException("menuOnly requer enabled=false e de um a sete sites desativados");
         }
@@ -154,9 +165,34 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
             if (site == null || site.enabled() || !validSiteLabel(site) || menuSites.containsKey(site.id())) {
                 throw new IOException("Site inválido, duplicado ou ativo em menuOnly");
             }
-            menuSites.put(site.id(), new MenuSite(site.id(), site.name()));
+            menuSites.put(site.id(), new MenuSite(site.id(), site.name(),
+                    config.publicLinks() ? publicUri(site) : null, switch (site.id()) {
+                        case "minevotes" -> "Prazo do site: 8 horas entre votos";
+                        case "minecraftmp" -> "Prazo do site: um voto por dia";
+                        case "minecraftserversorg" -> "Renova diariamente às 00h UTC";
+                        case "ceugg" -> "Prazo do site: 24 horas por conta";
+                        default -> "Confira a disponibilidade no site";
+                    }));
         }
-        return new VoteConfig(null, Map.of(), List.of(), List.copyOf(menuSites.values()));
+        MinecraftMp api = null;
+        List<Weighted> rewards = List.of();
+        if (config.minecraftMpApi()) {
+            if (!config.publicLinks() || !menuSites.containsKey("minecraftmp"))
+                throw new IOException("O piloto requer publicLinks e o site minecraftmp");
+            rewards = rewardTable(config.rewards());
+            api = new MinecraftMp(readToken(directory.resolve("tokens"), "minecraftmp-api"));
+        }
+        return new VoteConfig(null, Map.of(), rewards, List.copyOf(menuSites.values()), api);
+    }
+
+    private static URI publicUri(SiteSettings site) throws IOException {
+        try {
+            URI uri = URI.create(site.url());
+            if ("https".equals(uri.getScheme()) && uri.getHost() != null && uri.getUserInfo() == null) return uri;
+        } catch (IllegalArgumentException | NullPointerException invalid) {
+            // Use a sanitized error that never includes the URL.
+        }
+        throw new IOException("Configure uma URL pública HTTPS em " + site.id());
     }
 
     private static boolean validSiteLabel(SiteSettings site) {

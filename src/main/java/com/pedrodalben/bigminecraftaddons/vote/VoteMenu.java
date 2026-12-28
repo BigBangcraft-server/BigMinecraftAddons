@@ -23,6 +23,8 @@ final class VoteMenu extends ChestMenu {
     private final ServerPlayer owner;
     private final Votes votes;
     private final List<VoteConfig.Site> sites;
+    private List<VoteConfig.MenuSite> publicSites = List.of();
+    private boolean apiClaim;
 
     VoteMenu(int id, Inventory inventory, ServerPlayer owner, Votes votes, Votes.View view) {
         this(id, inventory, owner, votes, view.sites().stream().map(Votes.SiteView::site).toList());
@@ -30,15 +32,30 @@ final class VoteMenu extends ChestMenu {
     }
 
     VoteMenu(int id, Inventory inventory, ServerPlayer owner, Votes votes, Votes.MenuView view) {
+        this(id, inventory, owner, votes, view, List.of(), false);
+    }
+
+    VoteMenu(int id, Inventory inventory, ServerPlayer owner, Votes votes, Votes.MenuView view,
+             List<VoteConfig.MenuSite> publicSites, boolean apiClaim) {
         this(id, inventory, owner, votes, List.of());
+        this.publicSites = publicSites;
+        this.apiClaim = apiClaim;
+        boolean links = publicSites.stream().anyMatch(site -> site.url() != null);
         getContainer().setItem(SUMMARY, icon(Items.NETHER_STAR, "Seus votos confirmados", ChatFormatting.GOLD,
-                List.of("Total: " + view.total(), "Consulta • votação indisponível")));
+                List.of("Total: " + view.total(), links ? "Links oficiais de votação" : "Consulta • votação indisponível")));
         for (int i = 0; i < view.sites().size(); i++) {
             var site = view.sites().get(i);
-            getContainer().setItem(SITE_START + i, icon(Items.GRAY_DYE, site.name(), ChatFormatting.GRAY,
-                    List.of("Confirmados: " + site.count(), "Provedor indisponível")));
+            boolean linked = i < publicSites.size() && publicSites.get(i).url() != null;
+            getContainer().setItem(SITE_START + i, icon(linked ? Items.PAPER : Items.GRAY_DYE,
+                    site.name(), linked ? ChatFormatting.AQUA : ChatFormatting.GRAY,
+                    linked ? List.of("Confirmados: " + site.count(), publicSites.get(i).window(), "Clique para receber o link no chat",
+                            apiClaim && publicSites.get(i).id().equals("minecraftmp")
+                                    ? "Resgate disponível pelo Minecraft-MP" : "Recompensas ainda indisponíveis")
+                            : List.of("Confirmados: " + site.count(), "Provedor indisponível")));
         }
-        getContainer().setItem(CLAIM, icon(Items.BARRIER, "Resgate indisponível", ChatFormatting.GRAY,
+        getContainer().setItem(CLAIM, icon(apiClaim ? Items.CHEST : Items.BARRIER,
+                apiClaim ? "Resgatar voto Minecraft-MP" : "Resgate indisponível",
+                apiClaim ? ChatFormatting.GOLD : ChatFormatting.GRAY,
                 List.of("Prêmios pendentes: " + view.pending())));
     }
 
@@ -88,7 +105,12 @@ final class VoteMenu extends ChestMenu {
             owner.closeContainer();
             return;
         }
-        if (sites.isEmpty()) return;
+        if (sites.isEmpty()) {
+            if (slot == CLAIM && apiClaim) votes.claim(owner);
+            if (slot >= SITE_START && slot < SITE_START + publicSites.size())
+                votes.sendConsultationLink(owner, publicSites.get(slot - SITE_START));
+            return;
+        }
         if (slot == CLAIM) votes.claim(owner);
         if (slot >= SITE_START && slot < SITE_START + sites.size()) {
             votes.sendLink(owner, sites.get(slot - SITE_START));

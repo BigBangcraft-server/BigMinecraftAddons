@@ -10,6 +10,16 @@ Para revisar o menu em jogo, copie o [perfil de consulta](votes.menu-only.json) 
 
 O modo de consulta não inicia o receptor, não carrega tokens, não monta links de voto, não mostra cronômetros de elegibilidade e não permite resgates. `/vote resgatar` e `/votar resgatar` ficam indisponíveis. O registro existente é lido sem abrir o gravador. Se o módulo ou qualquer provedor estiver ativo na configuração, o modo de consulta é recusado. Os perfis sem `menuOnly` continuam com o comportamento anterior.
 
+## Links e resgate pelo Minecraft-MP
+
+O [perfil de links](votes.links.json) mantém `menuOnly: true`, `publicLinks: true` e o receptor e os quatro sites Votifier desligados. /vote e /votar oferecem os links oficiais e prazos informativos. A elegibilidade é verificada no próprio site.
+
+Para habilitar o resgate do Minecraft-MP 369045, prepare `minecraftMpApi: true` e instale a chave daquela ficha em `config/bigbangvotes/tokens/minecraftmp-api.secret`, arquivo regular do usuário do jogo com modo 0600. O jogador entra pelo login real e usa `/votar resgatar` ou o baú do menu. Configure os pesos nas entradas `rewards`. Os outros três sites ficam com links e sem premiação.
+
+O piloto faz somente GET por HTTPS. Exige status 1 e um registro pendente no feed para o nick autenticado. O valor bruto identifica a ocorrência e não é usado como horário. A janela local móvel de 24 horas após o recibo é conservadora, inclusive perto da virada diária. Um segundo voto legítimo dentro desse intervalo pode precisar aguardar e expirar na API. Um mesmo registro não paga novamente depois da janela. O feed pode atrasar até três minutos. Sem prova consistente, peça nova consulta em jogo, sem outro voto.
+
+O recibo e o item escolhido são gravados antes da entrega. Inventário cheio e interrupções retomam o mesmo recibo. O piloto não abre porta e não usa o POST de resgate do site. Preserve o ledger e o playerdata juntos. Para pausar, desative `minecraftMpApi` e mantenha os links.
+
 ## Integração no Porto HML26
 
 O servidor HML26 usa um JAR composto a partir do Porto, com classes de compatibilidade que o JAR genérico não contém. Use `tools/compose_porto_hml26_menu.py` para aplicar o delta de consulta sobre o servidor HML26 exato, com o Votes.3 de origem e o build de menu Votes.4 já verificados. O script confere os quatro insumos por SHA-256, reaplica somente as classes alteradas pela consulta e verifica que o cliente HML26 permanece byte a byte igual.
