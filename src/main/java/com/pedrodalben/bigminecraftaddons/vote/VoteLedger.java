@@ -94,8 +94,13 @@ final class VoteLedger implements AutoCloseable {
         return hasOwnership;
     }
 
-    synchronized Outcome accept(VoteConfig.Site site, Vote vote, java.util.function.Supplier<VoteConfig.Prize> draw)
+    Outcome accept(VoteConfig.Site site, Vote vote, java.util.function.Supplier<VoteConfig.Prize> draw)
             throws IOException {
+        return accept(site, vote, draw, uuid -> {});
+    }
+
+    synchronized Outcome accept(VoteConfig.Site site, Vote vote, java.util.function.Supplier<VoteConfig.Prize> draw,
+                                java.util.function.Consumer<UUID> confirmed) throws IOException {
         ensureHealthy();
         long timestamp = vote.timestamp();
         long now = clock.millis();
@@ -115,6 +120,7 @@ final class VoteLedger implements AutoCloseable {
         var votes = new ArrayList<>(current.entries());
         votes.add(new Entry(UUID.randomUUID(), site.id(), timestamp, site.next(timestamp), vote.eventId(), draw.get(), false));
         update(link.uuid(), new Account(votes, current.lastJoinNotice()));
+        confirmed.accept(link.uuid());
         return Outcome.ACCEPTED;
     }
 

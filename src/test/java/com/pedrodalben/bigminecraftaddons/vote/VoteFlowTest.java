@@ -57,6 +57,24 @@ class VoteFlowTest {
     Path root;
 
     @Test
+    void onlyAnAcceptedVoteNotifiesItsBoundAccount() throws Exception {
+        var notified = new java.util.ArrayList<UUID>();
+        try (var ledger = new VoteLedger(root.resolve("callbacks"), CLOCK)) {
+            assertTrue(ledger.bind(PLAYER, NAME));
+            var vote = new VoteLedger.Vote(ROLLING.service(), NAME, null, START.toEpochMilli(), "notice-test");
+            var draw = (java.util.function.Supplier<VoteConfig.Prize>) () -> VoteConfig.Prize.DUNGEON_TICKET;
+            assertEquals(VoteLedger.Outcome.ACCEPTED, ledger.accept(ROLLING, vote, draw, notified::add));
+            assertEquals(VoteLedger.Outcome.DUPLICATE, ledger.accept(ROLLING, vote, draw, notified::add));
+            var unknown = new VoteLedger.Vote(ROLLING.service(), "Unknown", null, START.toEpochMilli(), "unknown");
+            assertEquals(VoteLedger.Outcome.UNLINKED, ledger.accept(ROLLING, unknown, draw, notified::add));
+            assertEquals(List.of(PLAYER), notified);
+        }
+        try (var ledger = new VoteLedger(root.resolve("callbacks"), CLOCK)) {
+            assertEquals(1, ledger.account(PLAYER).entries().size());
+        }
+    }
+
+    @Test
     void publicLinksAndMinecraftMpHaveNoVotifierListenerOrTokenReuse() throws Exception {
         String settings = """
                 {"enabled":false,"menuOnly":true,"publicLinks":true,"minecraftMpApi":%s,

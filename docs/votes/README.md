@@ -20,6 +20,10 @@ O piloto faz somente GET por HTTPS. Exige status 1 e um registro pendente no fee
 
 O recibo e o item escolhido são gravados antes da entrega. Inventário cheio e interrupções retomam o mesmo recibo. O piloto não abre porta e não usa o POST de resgate do site. Preserve o ledger e o playerdata juntos. Para pausar, desative `minecraftMpApi` e mantenha os links.
 
+### Avisos em jogo
+
+Os sites com integração ativa indicam no menu e no link que um voto confirmado dá recompensa. O callback Votifier avisa o jogador depois de gravar o voto. Se a entrega estiver pendente quando ele entrar, o aviso de login oferece o atalho `/votar resgatar`. O Minecraft-MP confirma o voto durante a consulta de resgate. O anúncio global sai depois da entrega e inclui um atalho para `/votar`.
+
 ## Integração no Porto HML26
 
 O servidor HML26 usa um JAR composto a partir do Porto, com classes de compatibilidade que o JAR genérico não contém. Use `tools/compose_porto_hml26_menu.py` para aplicar o delta de consulta sobre o servidor HML26 exato, com o Votes.3 de origem e o build de menu Votes.4 já verificados. O script confere os quatro insumos por SHA-256, reaplica somente as classes alteradas pela consulta e verifica que o cliente HML26 permanece byte a byte igual.

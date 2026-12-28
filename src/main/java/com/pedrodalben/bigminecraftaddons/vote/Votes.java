@@ -151,7 +151,8 @@ public final class Votes implements DedicatedServerModInitializer {
                 }
             }
             ledger = new VoteLedger(voteDirectory(server), clock);
-            receiver = new VoteReceiver(config, ledger);
+            receiver = new VoteReceiver(config, ledger, (uuid, site) ->
+                    server.execute(() -> notifyConfirmedVote(server, uuid, site.name())));
             live = this;
             LOG.info("Votação iniciada com {} site(s) NuVotifier v2.", config.sites().size());
         } catch (IOException | RuntimeException | ReflectiveOperationException | LinkageError error) {
@@ -245,25 +246,29 @@ public final class Votes implements DedicatedServerModInitializer {
 
     void sendLink(ServerPlayer player, VoteConfig.Site site) {
         if (session(player) == null) return;
-        sendPublicLink(player, site.name(), site.url());
+        sendPublicLink(player, site.name(), site.url(), true);
     }
 
     void sendConsultationLink(ServerPlayer player, VoteConfig.MenuSite site) {
         if (canOpen(player) && config.menuOnly() && site.url() != null) {
-            sendPublicLink(player, site.name(), site.url());
-            if (minecraftMp == null || !site.id().equals("minecraftmp"))
-                tell(player, "Recompensas ainda não estão disponíveis neste site.", ChatFormatting.YELLOW);
+            boolean rewarded = minecraftMp != null && site.id().equals("minecraftmp");
+            sendPublicLink(player, site.name(), site.url(), rewarded);
         }
     }
 
-    private void sendPublicLink(ServerPlayer player, String siteName, java.net.URI url) {
+    private void sendPublicLink(ServerPlayer player, String siteName, java.net.URI url, boolean rewarded) {
         player.closeContainer();
         var link = Component.literal("Votar em " + siteName).withStyle(style -> style
                 .withColor(ChatFormatting.AQUA).withUnderlined(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url.toASCIIString())));
         player.sendSystemMessage(Component.empty().append(link).append(Component.literal(" • Use no site o nome "
                 + player.getGameProfile().getName() + ".").withStyle(ChatFormatting.GRAY)));
-        player.sendSystemMessage(command("Abrir votação"));
+        if (rewarded) {
+            player.sendSystemMessage(Component.literal("Voto confirmado dá recompensa no servidor. ")
+                    .withStyle(ChatFormatting.GREEN).append(claimShortcut()));
+        } else {
+            tell(player, "Você já pode votar neste site. O resgate ainda está em preparação.", ChatFormatting.YELLOW);
+        }
     }
 
     void claim(ServerPlayer player) {
@@ -307,6 +312,11 @@ public final class Votes implements DedicatedServerModInitializer {
             }
             ledger.settle(player.getUUID(), entry.receipt());
             tell(player, "Resgatado: " + entry.prize().count + " × " + entry.prize().label + ".", ChatFormatting.GREEN);
+            var announcement = Component.literal("Votação • ").withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal(player.getGameProfile().getName() + " votou e ganhou uma recompensa! ")
+                            .withStyle(ChatFormatting.WHITE))
+                    .append(command("Vote também com /votar"));
+            player.getServer().getPlayerList().broadcastSystemMessage(announcement, false);
             if (!config.menuOnly() && player.containerMenu instanceof VoteMenu menu) menu.render(view(player, clock.millis()));
         } catch (IOException error) {
             fail(error);
@@ -351,6 +361,7 @@ public final class Votes implements DedicatedServerModInitializer {
             }
             try {
                 if (ledger.recordMinecraftMp(uuid, name, event, config::draw)) {
+                    tell(player, "Seu voto no Minecraft-MP foi contabilizado.", ChatFormatting.GREEN);
                     claim(player, false);
                 } else {
                     tell(player, "Esse voto já foi registrado ou o vínculo da conta mudou.", ChatFormatting.YELLOW);
@@ -382,29 +393,34 @@ public final class Votes implements DedicatedServerModInitializer {
             long next = entries.isEmpty() ? 0 : entries.getLast().next();
             sites.add(new SiteView(site, entries.size(), next, now));
         }
-        return new View(account.entries().size(), sites, VoteRewards.pending(player, account));
+        var pending = VoteRewards.pending(player, account);
+        if (minecraftMp != null) {
+            pending = pending.stream().filter(entry -> entry.site().equals("minecraftmp")).toList();
+        }
+        return new View(account.entries().size(), sites, pending);
     }
 
     private void tick(MinecraftServer server) {
-        if (ledger == null || failed || config.menuOnly() || server.getTickCount() % 20 != 0) return;
+        if (ledger == null || failed || server.getTickCount() % 20 != 0) return;
         long now = clock.millis();
         for (var player : server.getPlayerList().getPlayers()) {
             var session = session(player);
-            if (session == null) continue;
+            if (session == null || config.menuOnly() && !session.greet) continue;
             try {
                 var view = view(player, now);
                 List<String> released = view.sites().stream()
                         .filter(site -> site.next() > session.lastCheck && site.ready())
                         .map(site -> site.site().name()).toList();
-                if (!released.isEmpty()) {
+                if (session.greet && !view.pending().isEmpty() && ledger.markJoinNotice(player.getUUID(), now)) {
+                    pendingNotice(player, "Você tem " + view.pending().size() + " recompensa(s) de votação para resgatar.");
+                } else if (!released.isEmpty()) {
                     notice(player, "Pode votar novamente em " + String.join(", ", released) + ".");
-                } else if (session.greet && (view.available() > 0 || !view.pending().isEmpty())
-                        && ledger.markJoinNotice(player.getUUID(), now)) {
-                    notice(player, view.available() + " site(s) liberado(s) • " + view.pending().size() + " prêmio(s) pendente(s).");
+                } else if (session.greet && view.available() > 0 && ledger.markJoinNotice(player.getUUID(), now)) {
+                    notice(player, view.available() + " site(s) com recompensa disponíveis para votar.");
                 }
                 session.greet = false;
                 session.lastCheck = Math.max(session.lastCheck, now);
-                if (player.containerMenu instanceof VoteMenu menu) menu.render(view);
+                if (!config.menuOnly() && player.containerMenu instanceof VoteMenu menu) menu.render(view);
             } catch (IOException error) {
                 fail(error);
                 return;
@@ -417,15 +433,34 @@ public final class Votes implements DedicatedServerModInitializer {
         failed = true;
     }
 
+    private void notifyConfirmedVote(MinecraftServer server, UUID uuid, String site) {
+        if (live != this || failed) return;
+        var player = server.getPlayerList().getPlayer(uuid);
+        var current = player == null ? null : session(player);
+        if (current != null) {
+            current.greet = false;
+            pendingNotice(player, "Seu voto em " + site + " foi contabilizado. Você já pode resgatar a recompensa.");
+        }
+    }
+
+    private static void pendingNotice(ServerPlayer player, String text) {
+        player.sendSystemMessage(Component.literal(text + " ").withStyle(ChatFormatting.GREEN).append(claimShortcut()));
+    }
+
+    private static Component claimShortcut() {
+        return Component.literal("[/votar resgatar]").withStyle(style -> style.withColor(ChatFormatting.AQUA)
+                .withUnderlined(true).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/votar resgatar")));
+    }
+
     private static void notice(ServerPlayer player, String text) {
         player.sendSystemMessage(Component.literal("Votação • ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(text + " ").withStyle(ChatFormatting.WHITE))
-                .append(command("[/vote]")));
+                .append(command("[/votar]")));
     }
 
     private static Component command(String title) {
         return Component.literal(title).withStyle(style -> style.withColor(ChatFormatting.AQUA).withUnderlined(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/vote")));
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/votar")));
     }
 
     private static void tell(ServerPlayer player, String text, ChatFormatting format) {

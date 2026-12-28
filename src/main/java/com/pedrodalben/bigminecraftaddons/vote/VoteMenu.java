@@ -50,7 +50,7 @@ final class VoteMenu extends ChestMenu {
                     site.name(), linked ? ChatFormatting.AQUA : ChatFormatting.GRAY,
                     linked ? List.of("Confirmados: " + site.count(), publicSites.get(i).window(), "Clique para receber o link no chat",
                             apiClaim && publicSites.get(i).id().equals("minecraftmp")
-                                    ? "Resgate disponível pelo Minecraft-MP" : "Recompensas ainda indisponíveis")
+                                    ? "Voto confirmado dá recompensa" : "Resgate em preparação")
                             : List.of("Confirmados: " + site.count(), "Provedor indisponível")));
         }
         getContainer().setItem(CLAIM, icon(apiClaim ? Items.CHEST : Items.BARRIER,
@@ -78,7 +78,8 @@ final class VoteMenu extends ChestMenu {
             var state = view.sites().get(i);
             getContainer().setItem(SITE_START + i, icon(state.ready() ? Items.EMERALD : Items.CLOCK,
                     state.site().name(), state.ready() ? ChatFormatting.GREEN : ChatFormatting.AQUA,
-                    List.of("Confirmados: " + state.count(), state.remaining(), "Clique para receber o link no chat")));
+                    List.of("Confirmados: " + state.count(), state.remaining(),
+                            "Voto confirmado dá recompensa", "Clique para receber o link no chat")));
         }
         var pending = view.pending();
         List<String> detail = pending.isEmpty() ? List.of("Vote em um site para receber um prêmio.")

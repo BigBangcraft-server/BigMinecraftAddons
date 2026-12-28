@@ -46,15 +46,22 @@ final class VoteReceiver implements AutoCloseable {
     private final Map<String, VoteConfig.Site> services = new HashMap<>();
     private final VoteConfig config;
     private final VoteLedger ledger;
+    private final java.util.function.BiConsumer<UUID, VoteConfig.Site> confirmed;
     private final Thread acceptor;
     private volatile boolean closed;
     private boolean notifiedFailure;
 
     VoteReceiver(VoteConfig config, VoteLedger ledger) throws IOException {
+        this(config, ledger, (uuid, site) -> {});
+    }
+
+    VoteReceiver(VoteConfig config, VoteLedger ledger,
+                 java.util.function.BiConsumer<UUID, VoteConfig.Site> confirmed) throws IOException {
         if (config.listen() == null) throw new IllegalArgumentException("Recepção de votos desativada");
         listener = new ServerSocket();
         this.config = config;
         this.ledger = ledger;
+        this.confirmed = confirmed;
         for (var site : config.sites().values()) {
             services.put(site.service(), site);
             for (String alias : site.testServices()) services.put(alias, site);
@@ -158,7 +165,8 @@ final class VoteReceiver implements AutoCloseable {
             if (!eventId.matches("[A-Za-z0-9_.:-]{1,96}")) return ERROR;
         }
         try {
-            ledger.accept(site, new VoteLedger.Vote(service, username, uuid, timestamp, eventId), config::draw);
+            ledger.accept(site, new VoteLedger.Vote(service, username, uuid, timestamp, eventId), config::draw,
+                    account -> confirmed.accept(account, site));
             return OK;
         } catch (IOException error) {
             logWriteFailure(error);
