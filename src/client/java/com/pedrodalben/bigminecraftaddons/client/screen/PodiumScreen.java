@@ -19,7 +19,7 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 
 /** The server supplies all names, places, scores and filter actions through service_v1. */
-final class PodiumScreen extends Screen implements MenuAccess<ServiceMenu> {
+public final class PodiumScreen extends Screen implements MenuAccess<ServiceMenu> {
     private static final int INK = 0xff0c2036, TILE = 0xff19364f, EDGE = 0xff43657e,
             PAPER = 0xfff4f9ff, SUB = 0xffc0dbea, MINT = 0xff70f2db, GOLD = 0xffffd685;
     private static final int[] MEDALS = {GOLD, 0xffcdeaff, 0xffffaa81};
@@ -76,7 +76,7 @@ final class PodiumScreen extends Screen implements MenuAccess<ServiceMenu> {
     @Override protected void init() {
         revision = menu.revision();
         w = Math.min(508, width - 20);
-        h = Math.min(330, height - 20);
+        h = Math.min(330, height - (height >= 275 ? 36 : 20));
         x = (width - w) / 2;
         y = (height - h) / 2;
         bar = Math.clamp((h - 114) / 6, 16, 23);
@@ -191,7 +191,7 @@ final class PodiumScreen extends Screen implements MenuAccess<ServiceMenu> {
         g.fill(x - 5, y - 5, x + w + 5, y - 3, GOLD);
         int cy = y + bar / 2 - 4;
         g.drawString(font, "TOP 5", x + 3, cy, GOLD);
-        center(g, title.getString(), x + w / 2, cy, w - 84, PAPER);
+        center(g, title.getString().replace("Poder geral • Geral", "Poder geral"), x + w / 2, cy, w - 84, PAPER);
         if (!menu.highlighted(3) && !item(18).isEmpty()) g.drawString(font, "Período", x + 1, cy + 3 * bar + 2, SUB);
         if (!menu.highlighted(3) && !item(27).isEmpty()) g.drawString(font, "Nível", x + 1, cy + 4 * bar + 2, SUB);
         if (revision == 0 || pending || !item(46).isEmpty()) {

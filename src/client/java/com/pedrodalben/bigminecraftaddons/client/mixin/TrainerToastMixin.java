@@ -2,6 +2,7 @@ package com.pedrodalben.bigminecraftaddons.client.mixin;
 
 import com.pedrodalben.bigminecraftaddons.client.screen.TrainerScreen;
 import com.pedrodalben.bigminecraftaddons.client.screen.PhoneScreen;
+import com.pedrodalben.bigminecraftaddons.client.screen.PodiumScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
@@ -16,6 +17,6 @@ abstract class TrainerToastMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void bigminecraftaddons$deferTrainerToasts(GuiGraphics graphics, CallbackInfo callback) {
         var screen = Minecraft.getInstance().screen;
-        if (screen instanceof TrainerScreen || screen instanceof PhoneScreen) callback.cancel();
+        if (screen instanceof TrainerScreen || screen instanceof PhoneScreen || screen instanceof PodiumScreen) callback.cancel();
     }
 }
