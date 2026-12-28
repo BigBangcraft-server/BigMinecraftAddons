@@ -63,6 +63,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     private static <S extends net.minecraft.client.gui.screens.Screen & MenuAccess<ServiceMenu>>
     void registerService() {
         MenuScreens.<ServiceMenu,S>register(ServiceMenu.TYPE, (menu, inventory, title) -> {
+            if (PodiumScreen.accepts(menu)) return (S) new PodiumScreen(menu, title);
             if (GemGalleryScreen.accepts(menu)) return (S) new GemGalleryScreen(menu, title);
             return (S) new ServiceScreen(menu, inventory, title);
         });
