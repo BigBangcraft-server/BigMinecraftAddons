@@ -13,11 +13,13 @@ class PhoneTemplatesTest {
             var templates = PhoneTemplates.parse(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
             var home = templates.get("bigminecraftaddons:home");
             var buttons = home.elements().stream().filter(e -> e.kind() == PhonePage.Kind.BUTTON).toList();
-            assertEquals(15, buttons.size());
+            assertEquals(16, buttons.size());
+            assertEquals("skills", buttons.stream().filter(b -> b.id().equals("skills")).findFirst().orElseThrow().command());
             assertTrue(buttons.stream().anyMatch(e -> e.id().equals("shop")));
             assertTrue(buttons.stream().anyMatch(e -> e.id().equals("pokemarket")));
             assertFalse(buttons.stream().anyMatch(e -> e.id().equals("choose_favorite")));
             for (var button : buttons) {
+                if (button.id().equals("skills")) continue; // Opens the guide and progress directly.
                 var page = templates.get(button.page());
                 assertNotNull(page, button.id());
                 assertTrue(page.elements().stream().anyMatch(e -> e.kind() == PhonePage.Kind.TEXT && !e.value().isBlank()), button.id());

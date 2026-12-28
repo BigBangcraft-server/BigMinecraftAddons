@@ -69,6 +69,13 @@
           "page": "bigminecraftaddons:info_journey"
         },
         {
+          "id": "skills",
+          "kind": "button",
+          "label": "Skills",
+          "icon": "minecraft:diamond_pickaxe",
+          "command": "skills"
+        },
+        {
           "id": "profile",
           "kind": "button",
           "label": "Perfil",

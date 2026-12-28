@@ -65,6 +65,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         MenuScreens.<ServiceMenu,S>register(ServiceMenu.TYPE, (menu, inventory, title) -> {
             if (PodiumScreen.accepts(menu)) return (S) new PodiumScreen(menu, title);
             if (GemGalleryScreen.accepts(menu)) return (S) new GemGalleryScreen(menu, title);
+            if (!menu.skills.isEmpty()) return (S) new SkillsScreen(menu, title);
             return (S) new ServiceScreen(menu, inventory, title);
         });
     }

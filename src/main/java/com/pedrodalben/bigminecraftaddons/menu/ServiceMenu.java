@@ -30,6 +30,7 @@ public final class ServiceMenu extends ChestMenu {
 
     public final ResourceLocation page;
     public final CompoundTag gemGallery;
+    public final CompoundTag skills;
     public final int size, back, close;
     public final int frame, backdrop;
     public final boolean pagination;
@@ -51,6 +52,8 @@ public final class ServiceMenu extends ChestMenu {
         super(TYPE, id, inventory, new SimpleContainer(rows * 9), rows);
         size = rows * 9;
         page = ResourceLocation.parse(data.getString("page"));
+        skills = page.toString().equals("bigbangskills:panel") && size == 45 && data.getInt("skills_schema") == 1
+                ? data : new CompoundTag();
         vip = page.getNamespace().equals("easyvip");
         vipLayout = vip ? data.getString("vip_layout") : "";
         ticket = vip ? data.getString("vip_ticket") : "";
