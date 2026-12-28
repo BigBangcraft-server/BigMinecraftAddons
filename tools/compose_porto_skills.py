@@ -21,13 +21,13 @@ def compose(base, build, target):
         if original[key] != candidate[key]:
             raise ValueError("Concurrent change in " + key)
     entries = {key: candidate[key] for key in (root + "menu/SkillProgress.class",
-               root + "menu/ServiceMenu.class", screen + "SkillsScreen.class",
+               root + "menu/ServiceMenu.class", root + "client/mixin/TrainerToastMixin.class", screen + "SkillsScreen.class",
                screen + "SkillsScreen$RunnableCard.class", screen + "ServiceScreen.class")}
     for key in original:
         if key.startswith(screen + "ServiceScreen$"):
             entries[key] = candidate[key]
     meta = json.loads(original["fabric.mod.json"])
-    meta["version"] = "0.8.23+porto.ranking.2.skills.1"
+    meta["version"] = "0.8.23+porto.ranking.2.skills.2"
     entries["fabric.mod.json"] = (json.dumps(meta, indent=2) + "\n").encode()
     output = {**original, **entries}
     with ZipFile(target, "x") as archive:

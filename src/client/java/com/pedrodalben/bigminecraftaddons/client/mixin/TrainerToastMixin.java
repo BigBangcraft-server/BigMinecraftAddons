@@ -3,6 +3,8 @@ package com.pedrodalben.bigminecraftaddons.client.mixin;
 import com.pedrodalben.bigminecraftaddons.client.screen.TrainerScreen;
 import com.pedrodalben.bigminecraftaddons.client.screen.PhoneScreen;
 import com.pedrodalben.bigminecraftaddons.client.screen.PodiumScreen;
+import com.pedrodalben.bigminecraftaddons.menu.ServiceMenu;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
@@ -17,6 +19,8 @@ abstract class TrainerToastMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void bigminecraftaddons$deferTrainerToasts(GuiGraphics graphics, CallbackInfo callback) {
         var screen = Minecraft.getInstance().screen;
-        if (screen instanceof TrainerScreen || screen instanceof PhoneScreen || screen instanceof PodiumScreen) callback.cancel();
+        if (screen instanceof TrainerScreen || screen instanceof PhoneScreen || screen instanceof PodiumScreen
+                || screen instanceof MenuAccess<?> access && access.getMenu() instanceof ServiceMenu menu
+                && !menu.skills.isEmpty()) callback.cancel();
     }
 }
