@@ -13,6 +13,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.InputStreamReader;
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -54,6 +55,37 @@ class VoteFlowTest {
 
     @TempDir
     Path root;
+
+    @Test
+    void publicLinksAndMinecraftMpHaveNoVotifierListenerOrTokenReuse() throws Exception {
+        String settings = """
+                {"enabled":false,"menuOnly":true,"publicLinks":true,"minecraftMpApi":%s,
+                 "sites":[{"id":"minecraftmp","name":"Minecraft-MP","enabled":false,
+                           "url":"https://minecraft-mp.com/server/369045/vote/"}],
+                 "rewards":[{"prize":"DUNGEON_TICKET","weight":1}]}
+                """;
+        Path file = root.resolve("votes.json");
+        Files.writeString(file, settings.formatted(false));
+        var links = VoteConfig.load(root);
+        assertTrue(links.menuOnly());
+        assertTrue(links.sites().isEmpty());
+        assertNull(links.listen());
+        assertNull(links.minecraftMp());
+        assertEquals("minecraft-mp.com", links.menuSites().getFirst().url().getHost());
+        Files.writeString(file, settings.formatted(true));
+        assertThrows(IOException.class, () -> VoteConfig.load(root));
+        Path tokens = Files.createDirectory(root.resolve("tokens"));
+        Path key = tokens.resolve("minecraftmp-api.secret");
+        Files.writeString(key, "fixture-only-no-external-network-00000000");
+        Files.setPosixFilePermissions(key, java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+        var api = VoteConfig.load(root);
+        assertNotNull(api.minecraftMp());
+        assertTrue(api.sites().isEmpty());
+        assertNull(api.listen());
+        assertEquals(VoteConfig.Prize.DUNGEON_TICKET, api.draw());
+        Files.writeString(file, settings.formatted(false).replace("https://", "http://"));
+        assertThrows(IOException.class, () -> VoteConfig.load(root));
+    }
 
     @Test
     void minecraftMpMatchesOpaqueEventAndDoesNotPayAgainAcrossRestart() throws Exception {
