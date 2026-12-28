@@ -163,8 +163,9 @@ final class SkillsScreen extends Screen implements MenuAccess<ServiceMenu> {
             float t = Math.clamp((System.currentTimeMillis()-opened)/240f,0f,1f);
             g.fill(left+6,top+42,left+6+Math.round((cw-12)*percent/100f*t*(2-t)),top+45,color);
         } else {
-            text(g,lines[0],left+6,top+23,cw-12,color);
-            String hint = lines.length>1 && lines[1].length()<30 ? lines[1] : "Ver detalhes";
+            boolean longText = font.width(lines[0]) > (cw-12)*1.25;
+            text(g,longText ? "Abrir explicação" : lines[0],left+6,top+23,cw-12,color);
+            String hint = longText ? "Clique para ler" : lines.length>1 && lines[1].length()<30 ? lines[1] : "Ver detalhes";
             text(g,hint,left+6,top+35,cw-12,SUB);
         }
     }
@@ -174,7 +175,9 @@ final class SkillsScreen extends Screen implements MenuAccess<ServiceMenu> {
         g.fillGradient(x,y,x+w,y+h,INK,0xff102b44);
         g.renderOutline(x,y,w,h,EDGE);
         g.fill(x+8,y+9,x+11,y+21,MINT);
-        text(g,selected<0 ? title.getString() : name(selected),x+17,y+11,w-91,PAPER);
+        text(g,selected<0 ? title.getString().replace(" · Beta","") : name(selected),x+17,y+11,w-91,PAPER);
+        if (selected < 0 && w >= 420)
+            text(g,"Clique para abrir  ·  Role para navegar",x+w-245,y+11,190,SUB);
         text(g,"BETA",x+w-38,y+11,32,GOLD);
         if (revision==0 || slots.isEmpty()) g.drawCenteredString(font,revision==0 ? "Carregando…" : "Sem dados",width/2,height/2,SUB);
         for (var card:cards) card.paint(g,mx,my);
