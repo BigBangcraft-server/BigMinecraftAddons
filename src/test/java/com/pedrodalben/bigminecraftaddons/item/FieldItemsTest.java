@@ -31,11 +31,11 @@ class FieldItemsTest {
 
     @Test
     void rewardRollCoversThePoolAndRejectsOutOfRangeReplays() {
-        int[] counts = new int[FieldItems.BOX_LOOT.size()];
-        for (int i = 0; i < FieldItems.TOTAL_WEIGHT; i++) counts[FieldItems.pick(i)]++;
+        int[] counts = new int[MysteryLoot.LEGACY.entries.size()];
+        for (int i = 0; i < MysteryLoot.LEGACY.total; i++) counts[MysteryLoot.LEGACY.entries.indexOf(MysteryLoot.LEGACY.pick(i))]++;
         assertArrayEquals(new int[]{50, 30, 15, 5}, counts);
-        assertThrows(IllegalArgumentException.class, () -> FieldItems.pick(-1));
-        assertThrows(IllegalArgumentException.class, () -> FieldItems.pick(FieldItems.TOTAL_WEIGHT));
+        assertThrows(IllegalArgumentException.class, () -> MysteryLoot.LEGACY.pick(-1));
+        assertThrows(IllegalArgumentException.class, () -> MysteryLoot.LEGACY.pick(MysteryLoot.LEGACY.total));
     }
 
     @Test

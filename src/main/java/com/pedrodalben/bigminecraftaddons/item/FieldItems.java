@@ -22,13 +22,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 
 public final class FieldItems {
-    static final List<Loot> BOX_LOOT = List.of(
-            new Loot(ResourceLocation.parse("cobblemon:great_ball"), 6, 50),
-            new Loot(ResourceLocation.parse("cobblemon:ultra_ball"), 4, 30),
-            new Loot(ResourceLocation.parse("minecraft:emerald"), 3, 15),
-            new Loot(ResourceLocation.fromNamespaceAndPath(BigMinecraftAddons.MOD_ID, "raid_key_2"), 1, 5)
-    );
-    static final int TOTAL_WEIGHT = BOX_LOOT.stream().mapToInt(Loot::weight).sum();
     private static DataComponentType<Integer> boxRoll;
     public static Item energy;
     public static Item snowGlobe;
@@ -40,7 +33,7 @@ public final class FieldItems {
     public static void register() {
         BoxReveal.register();
         boxRoll = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, BigMinecraftAddons.id("mystery_roll"),
-                DataComponentType.<Integer>builder().persistent(Codec.intRange(0, BOX_LOOT.size() - 1)).build());
+                DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 3)).build());
         energy = register("energetico", new Item.Properties().stacksTo(16), new FieldItem.Use(28, 600, true,
                 UseAnim.DRINK, SoundEvents.HONEY_DRINK, ParticleTypes.ELECTRIC_SPARK), FieldItems::drink);
         snowGlobe = register("globo_de_neve", new Item.Properties().stacksTo(1), new FieldItem.Use(20, 140, false,
@@ -82,19 +75,26 @@ public final class FieldItems {
     }
 
     private static boolean open(ServerPlayer player, ItemStack stack) {
-        Integer index = stack.get(boxRoll);
-        if (index == null) {
-            index = pick(player.getRandom().nextInt(TOTAL_WEIGHT));
-            stack.set(boxRoll, index);
-            player.getInventory().setChanged();
+        if (stack.getCount() != 1) return false;
+        var pending = PendingBoxes.get(player.getServer());
+        var chosen = pending.resolve(stack, stack.get(boxRoll), () -> FieldTools.boxes.draw(player.getRandom()));
+        var id = chosen == null ? null : ResourceLocation.tryParse(chosen.item());
+        if (id == null || chosen.count() < 1 || chosen.count() > MysteryLoot.limit(id)) {
+            player.sendSystemMessage(Component.literal("Prêmio indisponível. Guarde a caixa e avise a administração."));
+            return false;
         }
-        if (index < 0 || index >= BOX_LOOT.size()) return false;
-        var chosen = BOX_LOOT.get(index);
-        var reward = new ItemStack(BuiltInRegistries.ITEM.get(chosen.item), chosen.count);
+        var reward = new ItemStack(BuiltInRegistries.ITEM.get(id), chosen.count());
         if (!Missions.tryDeliverItem(player, reward)) {
+            if (!stack.has(boxRoll)) {
+                int index = MysteryLoot.legacyIndex(chosen);
+                if (index >= 0) stack.set(boxRoll, index);
+                else pending.reserve(stack, chosen);
+            }
+            player.getInventory().setChanged();
             player.sendSystemMessage(Component.translatable("message.bigminecraftaddons.field.inventory_full"));
             return false;
         }
+        pending.claim(stack);
         if (ServerPlayNetworking.canSend(player, BoxReveal.TYPE)) {
             ServerPlayNetworking.send(player, new BoxReveal(reward.copy()));
         } else {
@@ -103,15 +103,4 @@ public final class FieldItems {
         }
         return true;
     }
-
-    static int pick(int roll) {
-        if (roll < 0 || roll >= TOTAL_WEIGHT) throw new IllegalArgumentException("Invalid mystery box roll");
-        for (int i = 0; i < BOX_LOOT.size(); i++) {
-            if (roll < BOX_LOOT.get(i).weight) return i;
-            roll -= BOX_LOOT.get(i).weight;
-        }
-        throw new IllegalStateException("Weights do not cover the roll");
-    }
-
-    record Loot(ResourceLocation item, int count, int weight) {}
 }

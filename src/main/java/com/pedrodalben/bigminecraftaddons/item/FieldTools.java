@@ -42,6 +42,8 @@ import org.slf4j.LoggerFactory;
 public final class FieldTools {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("bigminecraftaddons").resolve("field_items.json");
+    private static final Path BOX_FILE = FILE.resolveSibling("mystery_box.json");
+    static MysteryLoot boxes = MysteryLoot.LEGACY;
     private static final long INCENSE_MILLIS = Duration.ofMinutes(10).toMillis();
     private static final long AMULET_MILLIS = Duration.ofMinutes(10).toMillis();
     private static final long FISHING_MILLIS = Duration.ofMinutes(20).toMillis();
@@ -65,6 +67,12 @@ public final class FieldTools {
 
     public static void init() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            try {
+                boxes = MysteryLoot.read(BOX_FILE, true);
+            } catch (IOException | RuntimeException error) {
+                boxes = MysteryLoot.LEGACY;
+                LoggerFactory.getLogger("bigminecraftaddons/items").error("Usando padrões para " + BOX_FILE, error);
+            }
             try {
                 options = read();
             } catch (IOException | RuntimeException error) {
@@ -125,11 +133,14 @@ public final class FieldTools {
             })));
             config.then(Commands.literal("reload").requires(source -> source.hasPermission(2)).executes(context -> {
                 try {
-                    options = read();
+                    var next = read();
+                    var loot = MysteryLoot.read(BOX_FILE, false);
+                    options = next;
+                    boxes = loot;
                     context.getSource().sendSuccess(() -> text("reload"), false);
                     return 1;
                 } catch (IOException | RuntimeException failure) {
-                    context.getSource().sendFailure(Component.literal(failure.getMessage()));
+                    context.getSource().sendFailure(Component.literal("field_items.json / mystery_box.json mantidos — " + failure.getMessage()));
                     return 0;
                 }
             }));
