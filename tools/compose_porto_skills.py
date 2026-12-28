@@ -12,8 +12,8 @@ def read(path):
         return {key: archive.read(key) for key in archive.namelist() if not key.endswith("/")}
 
 def compose(base, build, target):
-    if hashlib.sha256(base.read_bytes()).hexdigest() != "9ff2ef934a287aa2d91c710af122f21c1f029581c6a7f534127e39232cc18c25":
-        raise ValueError("Expected Porto ranking.1 client")
+    if hashlib.sha256(base.read_bytes()).hexdigest() != "017c84a4155d655e4ca7bab92f1d146ba79e60d6eab5107d128f32041d462d4b":
+        raise ValueError("Expected Porto ranking.2 client")
     original, candidate = read(base), read(build)
     root = "com/pedrodalben/bigminecraftaddons/"
     screen = root + "client/screen/"
@@ -27,7 +27,7 @@ def compose(base, build, target):
         if key.startswith(screen + "ServiceScreen$"):
             entries[key] = candidate[key]
     meta = json.loads(original["fabric.mod.json"])
-    meta["version"] = "0.8.23+porto.ranking.1.skills.1"
+    meta["version"] = "0.8.23+porto.ranking.2.skills.1"
     entries["fabric.mod.json"] = (json.dumps(meta, indent=2) + "\n").encode()
     output = {**original, **entries}
     with ZipFile(target, "x") as archive:
