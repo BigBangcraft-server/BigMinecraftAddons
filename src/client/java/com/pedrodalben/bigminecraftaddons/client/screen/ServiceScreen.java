@@ -64,6 +64,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     private static <S extends net.minecraft.client.gui.screens.Screen & MenuAccess<ServiceMenu>>
     void registerService() {
         MenuScreens.<ServiceMenu,S>register(ServiceMenu.TYPE, (menu, inventory, title) -> {
+            if (menu.size==54 && menu.page.toString().equals("bigbanggyms:conquest")) return (S) new ConquestScreen(menu,title);
             if (PodiumScreen.accepts(menu)) return (S) new PodiumScreen(menu, title);
             if (GemGalleryScreen.accepts(menu)) return (S) new GemGalleryScreen(menu, title);
             if (!menu.skills.isEmpty()) return (S) new SkillsScreen(menu, title);
