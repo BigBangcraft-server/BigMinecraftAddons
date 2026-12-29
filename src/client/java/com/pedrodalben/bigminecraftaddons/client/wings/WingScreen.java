@@ -26,7 +26,16 @@ public final class WingScreen extends Screen {
     WingScreen(WingFrame frame) {
         super(Component.literal("Coleção de asas"));
         this.frame = frame;
-        focus = Math.max(1, frame.selection());
+        focus = frame.selection();
+        if (!Wings.owned(frame.mask(), focus)) {
+            focus = 1;
+            for (int i = 1; i < Wings.ALL.size(); i++) {
+                if (Wings.owned(frame.mask(), i)) {
+                    focus = i;
+                    break;
+                }
+            }
+        }
     }
 
     public static final class Mannequin extends RemotePlayer {
@@ -78,7 +87,7 @@ public final class WingScreen extends Screen {
         for (int i = 1; i < Wings.ALL.size(); i++) {
             int index = i;
             int x = left+8+(i-1)%4*cell, y = top+34+(i-1)/4*37;
-            addRenderableWidget(new Tile(x,y,cell-2,35,Wings.ALL.get(i).name(),index, b -> {
+            addRenderableWidget(new Tile(x,y,cell-2,35,Wings.ALL.get(i).name() + ", " + state(i),index, b -> {
                 focus = index;
                 rebuild();
             }));
@@ -106,6 +115,11 @@ public final class WingScreen extends Screen {
         addRenderableWidget(new Tile(left+w-25,top+6,17,16,"×",-1,b -> onClose()));
     }
 
+    private String state(int index) {
+        if (!Wings.owned(frame.mask(), index)) return "Bloqueada";
+        return frame.selection() == index ? "Equipada" : "Na coleção";
+    }
+
     private void send(String command) {
         onClose();
         if (minecraft.getConnection()!=null) minecraft.getConnection().sendCommand(command);
@@ -122,12 +136,12 @@ public final class WingScreen extends Screen {
         g.fillGradient(left,top,left+w,top+226,0xff15243e,0xff0c1424);
         g.fill(left,top,left+w,top+3,0xffec605a);
         g.drawString(font,"ASAS",left+9,top+11,GOLD);
-        g.drawString(font,"Coleção   " + Integer.bitCount(frame.mask() & ~1) + " / 15",left+46,top+11,PAPER);
+        g.drawString(font,"Minha coleção   " + Integer.bitCount(frame.mask() & ~1) + " / " + (Wings.ALL.size()-1),left+46,top+11,PAPER);
         g.fill(left+8,top+26,end,top+27,0xff344966);
         g.fillGradient(mid,top+34,end,top+157,0xff101827,0xff203853);
         g.drawCenteredString(font,Wings.ALL.get(focus).name(),cx,top+40,PAPER);
         boolean owned = Wings.owned(frame.mask(),focus);
-        g.drawCenteredString(font,frame.selection()==focus ? "Equipada" : owned ? "Na coleção" : "Prévia",cx,top+143,owned?MINT:GOLD);
+        g.drawCenteredString(font,owned ? state(focus) : "Bloqueada • Prévia",cx,top+143,owned?MINT:GOLD);
         String status = switch(frame.flightStatus()) {
             case 0 -> "Planeio liberado com a asa equipada";
             case 1 -> "Voo desativado neste servidor";
@@ -152,13 +166,29 @@ public final class WingScreen extends Screen {
         @Override protected void renderWidget(GuiGraphics g,int mx,int my,float delta) {
             int x=getX(), y=getY(), w=getWidth(), h=getHeight();
             boolean selected = id==focus || id==-2-view;
-            int accent = selected ? GOLD : active && isHoveredOrFocused() ? MINT : 0xff354d68;
+            boolean unlocked = Wings.owned(frame.mask(), id);
+            boolean locked = id > 0 && !unlocked;
+            int accent = selected ? GOLD : active && isHoveredOrFocused() ? PAPER
+                    : unlocked ? MINT : locked ? 0xff2b3a51 : 0xff354d68;
             g.fill(x,y,x+w,y+h,accent);
-            g.fill(x+1,y+1,x+w-1,y+h-1,selected ? 0xff44364a : 0xff192b44);
+            g.fill(x+1,y+1,x+w-1,y+h-1,unlocked ? 0xff16444b : selected ? 0xff44364a : 0xff192b44);
             if (id >= 0) {
                 g.blit(WingMesh.asset(id,"_icon"),x+2,y+5,w-4,h-10,0,0,48,32,48,32);
-                if (frame.selection()==id) g.fill(x+3,y+h-4,x+w-3,y+h-2,MINT);
-                else if (Wings.owned(frame.mask(),id)) g.fill(x+3,y+3,x+6,y+6,MINT);
+                if (locked) {
+                    // Keep the icon recognizable and the full size preview accessible.
+                    g.fill(x+1,y+1,x+w-1,y+h-1,selected || isHoveredOrFocused() ? 0x89091220 : 0xb8091220);
+                    int lx = x+w-10, ly = y+h-11;
+                    g.fill(lx-1,ly-1,lx+8,ly+9,0xff101827);
+                    g.renderOutline(lx+1,ly,5,5,MUTED);
+                    g.fill(lx,ly+3,lx+7,ly+8,MUTED);
+                    g.fill(lx+3,ly+4,lx+4,ly+6,0xff101827);
+                } else {
+                    int color = frame.selection()==id ? GOLD : MINT;
+                    g.fill(x+1,y+1,x+11,y+10,0xff102433);
+                    for (int i=0; i<3; i++) g.fill(x+2+i,y+4+i,x+3+i,y+6+i,color);
+                    for (int i=1; i<=4; i++) g.fill(x+4+i,y+6-i,x+5+i,y+8-i,color);
+                    if (frame.selection()==id) g.fill(x+3,y+h-4,x+w-3,y+h-2,GOLD);
+                }
             } else {
                 g.drawCenteredString(font,getMessage(),x+w/2,y+(h-8)/2,!active?MUTED:selected?GOLD:PAPER);
             }
