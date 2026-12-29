@@ -45,6 +45,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
     private FlowLayout panel;
     private int bodyWidth, revision;
     private int detail = -1;
+    private boolean contactError;
     private long contentVisibleAt = -1;
     private boolean pending, fetching, failed, enlarged;
     private VipPrivateView privateView;
@@ -266,8 +267,8 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
                     if (minecraft.screen != this || minecraft.player == null || minecraft.player.containerMenu != menu) return;
                     if (error != null || !data.has("contact")) {
                         pending = false;
-                        email.setValue("");
-                        email.setHint(Component.literal("Confira o e-mail ou reabra a tela"));
+                        contactError = true;
+                        redraw();
                         return;
                     }
                     email.setValue("");
@@ -366,6 +367,7 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         scroll.padding(Insets.right(5));
         scroll.scrollbarThiccness(3);
         panel.child(scroll);
+        if (hasPurchaseSummary()) summary(body, 0, false);
         if (privateView != null && privateView.input) {
             String value = email == null ? "" : email.getValue();
             email = Components.textBox(Sizing.fill());
@@ -373,6 +375,11 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
             email.setValue(value);
             email.setHint(Component.literal(controls.getOrDefault("email", "E-mail")));
             body.child(email);
+            if (contactError) {
+                var error = label(Component.literal("Confira o e-mail e tente novamente."), 0xFFFFAA88);
+                error.horizontalSizing(Sizing.fill());
+                body.child(error);
+            }
         }
         if (qr != null) {
             int size=128;
@@ -410,12 +417,19 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         panel.verticalSizing(Sizing.fixed(Math.clamp(desired, 114, panelHeight())));
     }
 
+    // Slot zero describes the selection. A generic detail screen would hide the form actions.
+    private boolean hasPurchaseSummary() {
+        return privateView != null && (privateView.input || menu.page.getPath().equals("review"))
+                && !item(0).isEmpty() && !privateView.buttons.containsKey(0) && !privateView.links.containsKey(0);
+    }
+
     private void overview(FlowLayout body) {
         page.playerPreviewSlot().ifPresent(slot -> addPlayerPreview(body, slot));
         var remaining = new LinkedHashSet<Integer>();
         int nav = menu.size - 9;
         for (int i = 0; i < menu.size; i++) {
             if (i == menu.back || i == menu.close || item(i).isEmpty()) continue;
+            if (i == 0 && hasPurchaseSummary()) continue;
             if (menu.pagination && (i == nav + 2 || i == nav + 4 || i == nav + 6)) continue;
             if (menu.page.getNamespace().equals("bigbangessentials")
                     && (name(i).replaceAll("(?i)§[0-9a-fk-or]", "").isBlank()
@@ -664,21 +678,29 @@ final class ServiceScreen extends TrainerScreen implements MenuAccess<ServiceMen
         return species.getResourceIdentifier() + (aspects.isEmpty() ? "" : "|" + String.join(",", aspects));
     }
 
-    private void details(FlowLayout body) {
+    private void summary(FlowLayout body, int slot, boolean framed) {
         var summary = row(Sizing.content());
-        summary.surface(theme.card);
-        summary.padding(Insets.of(8));
-        var heading = label(Component.literal(name(detail)).withStyle(ChatFormatting.BOLD), theme.colors.text());
+        if (framed) {
+            summary.surface(theme.card);
+            summary.padding(Insets.of(8));
+        } else {
+            summary.gap(6);
+        }
+        var heading = label(Component.literal(name(slot)).withStyle(ChatFormatting.BOLD), theme.colors.text());
         heading.horizontalSizing(Sizing.expand());
-        String identity = pokemonIdentity(detail);
-        if (identity.isEmpty()) summary.child(Components.item(item(detail)));
+        String identity = pokemonIdentity(slot);
+        if (identity.isEmpty()) summary.child(Components.item(item(slot)));
         else summary.child(new MarketPortrait(identity));
         body.child(summary.child(heading));
-        for (var line : lore(detail)) {
+        for (var line : lore(slot)) {
             var paragraph = label(Component.literal(line.getString()), theme.colors.muted());
             paragraph.horizontalSizing(Sizing.fill());
             body.child(paragraph);
         }
+    }
+
+    private void details(FlowLayout body) {
+        summary(body, detail, true);
         boolean primaryAllowed = allows(detail, 0) || privateView != null && privateView.links.containsKey(detail);
         if (primaryAllowed || allows(detail, 1)) {
             var actions = row(Sizing.fixed(22));
