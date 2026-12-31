@@ -22,7 +22,7 @@ O recibo e o item escolhido são gravados antes da entrega. Inventário cheio e 
 
 ### Avisos em jogo
 
-Os sites com integração ativa indicam no menu e no link que um voto confirmado dá recompensa. O callback Votifier avisa o jogador depois de gravar o voto. Se a entrega estiver pendente quando ele entrar, o aviso de login oferece o atalho `/votar resgatar`. O Minecraft-MP confirma o voto durante a consulta de resgate. O anúncio global sai depois da entrega e inclui um atalho para `/votar`.
+Os sites com integração ativa indicam no menu e no link que um voto confirmado dá recompensa. O callback Votifier avisa o jogador depois de gravar o voto. Se a entrega estiver pendente quando ele entrar, o aviso de login oferece o atalho `/votar resgatar`. O Minecraft-MP confirma o voto durante a consulta de resgate. Os demais links indicam que o site está sem recompensa no servidor. O anúncio global sai depois da entrega e do registro do resgate: “O jogador %player% acabou de votar no servidor e ganhou uma recompensa! Use /votar.” O comando no anúncio é clicável.
 
 ## Integração no Porto HML26
 

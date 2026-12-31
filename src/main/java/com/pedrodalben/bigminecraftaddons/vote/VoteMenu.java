@@ -50,7 +50,7 @@ final class VoteMenu extends ChestMenu {
                     site.name(), linked ? ChatFormatting.AQUA : ChatFormatting.GRAY,
                     linked ? List.of("Confirmados: " + site.count(), publicSites.get(i).window(), "Clique para receber o link no chat",
                             apiClaim && publicSites.get(i).id().equals("minecraftmp")
-                                    ? "Voto confirmado dá recompensa" : "Resgate em preparação")
+                                    ? "Voto confirmado dá recompensa" : "Sem recompensa no servidor")
                             : List.of("Confirmados: " + site.count(), "Provedor indisponível")));
         }
         getContainer().setItem(CLAIM, icon(apiClaim ? Items.CHEST : Items.BARRIER,

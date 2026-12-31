@@ -267,7 +267,7 @@ public final class Votes implements DedicatedServerModInitializer {
             player.sendSystemMessage(Component.literal("Voto confirmado dá recompensa no servidor. ")
                     .withStyle(ChatFormatting.GREEN).append(claimShortcut()));
         } else {
-            tell(player, "Você já pode votar neste site. O resgate ainda está em preparação.", ChatFormatting.YELLOW);
+            tell(player, "Este site está disponível para votar, sem recompensa no servidor.", ChatFormatting.YELLOW);
         }
     }
 
@@ -312,10 +312,11 @@ public final class Votes implements DedicatedServerModInitializer {
             }
             ledger.settle(player.getUUID(), entry.receipt());
             tell(player, "Resgatado: " + entry.prize().count + " × " + entry.prize().label + ".", ChatFormatting.GREEN);
-            var announcement = Component.literal("Votação • ").withStyle(ChatFormatting.GOLD)
-                    .append(Component.literal(player.getGameProfile().getName() + " votou e ganhou uma recompensa! ")
-                            .withStyle(ChatFormatting.WHITE))
-                    .append(command("Vote também com /votar"));
+            var announcement = Component.literal("O jogador " + player.getGameProfile().getName()
+                            + " acabou de votar no servidor e ganhou uma recompensa! Use ")
+                    .withStyle(ChatFormatting.WHITE)
+                    .append(command("/votar"))
+                    .append(".");
             player.getServer().getPlayerList().broadcastSystemMessage(announcement, false);
             if (!config.menuOnly() && player.containerMenu instanceof VoteMenu menu) menu.render(view(player, clock.millis()));
         } catch (IOException error) {
