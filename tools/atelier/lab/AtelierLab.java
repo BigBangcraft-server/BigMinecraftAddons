@@ -198,12 +198,95 @@ public final class AtelierLab implements ClientModInitializer {
                     if(!received(mc))throw new AssertionError("skin after interact");
                     for(int id:actual)System.out.println("ATELIER SERVER INTERACTION "+sent.get(id)+" OK");
                     shot(mc,"apos_interacao");
+                }
+                boolean trial=Files.exists(Path.of("battle-test"));
+                if(trial && receivedAt>0 && ticks-receivedAt>110)battleTrial(mc,ticks-receivedAt);
+                if(trialWon || (!trial && receivedAt>0 && ticks-receivedAt==110)) {
+                    if(trialWon)shot(mc,"vitoria");
                     System.out.println("ATELIER FRAMES END");
                     mc.stop();
-                } else if(ticks>650){throw new AssertionError("incomplete packet delivery");
+                } else if(receivedAt<0 && ticks>650){throw new AssertionError("incomplete packet delivery");
                 }
             } catch(Exception e) {throw new AssertionError(e);}
         });
+    }
+    private static final String FIRST="bma_vigia";
+    private volatile int trialId,actions;
+    private volatile boolean trialWon,trialStarted;
+    private int xpBefore;
+    private com.cobblemon.mod.common.pokemon.Pokemon fighter;
+    private Object progress;
+    private void battleTrial(Minecraft mc,int t) throws Exception {
+        if(trouble!=null)throw new AssertionError(trouble);
+        var server=Objects.requireNonNull(mc.getSingleplayerServer());
+        UUID user=mc.player.getUUID();
+        if(t==112){
+            mc.options.hideGui=false;
+            server.execute(()->{
+                try{
+                    var p=Objects.requireNonNull(server.getPlayerList().getPlayer(user));
+                    if(p.hasPermissions(2)||server.getPlayerList().isOp(p.getGameProfile()))throw new AssertionError("OP");
+                    for(int id:actual) {
+                        var old=p.serverLevel().getEntity(id);
+                        if(old!=null)old.discard();
+                    }
+                    var api=Class.forName(RCT+"api.RCTMod").getMethod("getInstance").invoke(null);
+                    var tm=api.getClass().getMethod("getTrainerManager").invoke(api);
+                    progress=tm.getClass().getMethod("getData",net.minecraft.world.entity.player.Player.class).invoke(tm,p);
+                    var series=progress.getClass().getMethod("getCurrentSeries").invoke(progress);
+                    System.out.println("ATELIER SERIES "+series);
+                    if(!"bigmoncraft".equals(series)||won())throw new AssertionError("series");
+                    fighter=com.cobblemon.mod.common.api.pokemon.PokemonProperties.Companion.parse("lucario level=8 moves=aurasphere").create(p);
+                    xpBefore=fighter.getExperience();
+                    if(!com.cobblemon.mod.common.Cobblemon.INSTANCE.getStorage().getParty(p).add(fighter))throw new AssertionError("party");
+                    var clazz=Class.forName(RCT+"world.entities.TrainerMob");
+                    var type=(EntityType<?>)clazz.getMethod("getEntityType").invoke(null);
+                    var e=(Mob)Objects.requireNonNull(type.create(p.serverLevel()));
+                    e.moveTo(p.getX(),p.getY(),p.getZ()+2.5,180,0);
+                    e.setNoAi(true);e.setYHeadRot(180);e.setYBodyRot(180);
+                    clazz.getMethod("setTrainerId",String.class).invoke(e,FIRST);
+                    if(!p.serverLevel().addFreshEntity(e))throw new AssertionError("spawn");
+                    trialId=e.getId();
+                }catch(Throwable e){trouble=e;}
+            });
+        }
+        if(t==165){
+            var e=Objects.requireNonNull(mc.level.getEntity(trialId));
+            var path=mc.getEntityRenderDispatcher().getRenderer(e).getTextureLocation(e);
+            if(!path.toString().equals("rctmod:textures/trainers/single/bma_vigia.png"))throw new AssertionError(path);
+            shot(mc,"vigia");
+            var result=mc.gameMode.interact(mc.player,e,net.minecraft.world.InteractionHand.MAIN_HAND);
+            System.out.println("ATELIER TRIAL "+path+" "+result);
+        }
+        if(t>=180 && t%10==0 && !trialWon){
+            if(t==225||t==345)shot(mc,"batalha"+t);
+            server.execute(()->{
+                try{
+                    var p=Objects.requireNonNull(server.getPlayerList().getPlayer(user));
+                    var battle=com.cobblemon.mod.common.battles.BattleRegistry.getBattleByParticipatingPlayer(p);
+                    if(battle==null){
+                        if(trialStarted&&won()){
+                            System.out.println("ATELIER WIN "+FIRST+" xp "+xpBefore+" -> "+fighter.getExperience()+" level "+fighter.getLevel()+" moves "+actions);
+                            trialWon=true;
+                        }
+                        return;
+                    }
+                    if(!trialStarted)System.out.println("ATELIER BATTLE started");
+                    trialStarted=true;
+                    var actor=battle.getActor(p);
+                    var req=actor.getRequest();
+                    if(t<240||!actor.getMustChoose()||req==null||req.getWait()||req.getActive()==null||req.getActive().isEmpty())return;
+                    var move=req.getActive().get(0).getMoves().stream().filter(m->m.canBeUsed()).findFirst().orElseThrow();
+                    actor.setActionResponses(List.of(new com.cobblemon.mod.common.battles.MoveActionResponse(move.getId(),actor.getSide().getOppositeSide().getActivePokemon().get(0).getPNX(),null)));
+                    System.out.println("ATELIER MOVE "+move.getId()+" turn "+battle.getTurn());
+                    actions++;
+                }catch(Throwable e){trouble=e;}
+            });
+        }
+        if(t>900)throw new AssertionError("trial timeout");
+    }
+    private boolean won() throws Exception {
+        return ((Set<?>)progress.getClass().getMethod("getDefeatedTrainerIds").invoke(progress)).contains(FIRST);
     }
     private final Map<Integer,String> sent=new LinkedHashMap<>();
     private final List<Integer> actual=new ArrayList<>();

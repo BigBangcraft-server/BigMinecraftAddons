@@ -19,6 +19,12 @@ cp=[*libraries(fabric),*libraries(version),install/'versions'/version/(version+'
 assert all(p.is_file() for p in cp),[p for p in cp if not p.is_file()]
 target=root/('full-'+str(int(sys.argv[1])))
 target.mkdir()
+if '--battle' in sys.argv:
+    (target/'battle-test').touch()
+    (target/'config').mkdir()
+    defaults=(root/'full-12/config/rctmod-server.toml').read_text()
+    assert defaults.count('initialSeries = "empty"')==1
+    (target/'config/rctmod-server.toml').write_text(defaults.replace('initialSeries = "empty"','initialSeries = "bigmoncraft"'))
 mods=target/'mods'
 mods.mkdir()
 (target/"natives").mkdir()
@@ -41,6 +47,11 @@ with zipfile.ZipFile(root/'lab-01/build/libs/big-minecraft-addons-0.8.9.jar') as
         for path in npc.namelist():
             if path.startswith('com/pedrodalben/bigbangessentials/npcs/') and path.endswith('.class'):
                 probe.writestr(path,npc.read(path))
+    compat=BASE/'cobblemon/servidor-teste/world/datapacks/compat'
+    callbacks=sorted((compat/'data/cobblemon/callbacks/battle_victory').glob('*.molang'))
+    assert len(callbacks)==12
+    for fn in callbacks:
+        probe.writestr(fn.relative_to(compat).as_posix(),fn.read_bytes())
     sources=[BASE/'BigMonCraft/CincoLuzes/oficial/base/datapacks/rotas',
              BASE/'BigMonCraft/CincoLuzes/oficial/payload/datapacks/cinco_luzes',
              BASE/'cobblemon/servidor-teste/world/datapacks/vigia']
@@ -51,7 +62,7 @@ with zipfile.ZipFile(root/'lab-01/build/libs/big-minecraft-addons-0.8.9.jar') as
                 assert path not in probe.namelist()
                 probe.writestr(path,definition.read_bytes())
     assert sum(n.startswith('data/rctmod/trainers/')for n in probe.namelist())==120
-    probe.writestr('fabric.mod.json',json.dumps(dict(schemaVersion=1,id='atelier_probe',version='1.0.0',environment='client',entrypoints={'client':['atelier.AtelierLab']})))
+    probe.writestr('fabric.mod.json',json.dumps(dict(schemaVersion=1,id='zzz_atelier_probe',version='1.0.0',environment='client',entrypoints={'client':['atelier.AtelierLab']})))
 shutil.copyfile(root/'galeria-08/catalogo.json',target/'catalogo.json')
 (target/'options.txt').write_text('onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\ngraphicsMode:0\nenableVsync:false\nmaxFps:30\nlang:pt_br\npauseOnLostFocus:false\nsoundCategory_master:0.0\nresourcePacks:["fabric"]\n')
 assets=json.loads((install/'versions'/version/(version+'.json')).read_text())['assets']
