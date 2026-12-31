@@ -6,7 +6,7 @@ mods={'bigminecraftaddons','cobblemon','cobblemon_battle_tower','cobblemonraidde
 with (out/'provas/fontes.csv').open('w',encoding='utf-8-sig') as f:
  w=csv.writer(f)
  w.writerow(['mod','versão','declaração em fabric.mod.json','sha256 do JAR lido','uso'])
- for p in sorted((root/'full-9/mods').glob('*.jar')):
+ for p in sorted((root/'full-10/mods').glob('*.jar')):
   with zipfile.ZipFile(p)as z:
    if 'fabric.mod.json' not in z.namelist():continue
    try:m=json.loads(z.read('fabric.mod.json'),strict=False)

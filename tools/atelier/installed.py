@@ -32,6 +32,17 @@ with zipfile.ZipFile(root/'lab-01/build/libs/big-minecraft-addons-0.8.9.jar') as
     assert 'atelier/AtelierLab.class' in lab.namelist()
     for k in lab.namelist():
         if k.startswith('atelier/') and k.endswith('.class'):probe.writestr(k,lab.read(k))
+    # Only for local integrated-server QA. No extra data in the release JAR.
+    sources=[BASE/'BigMonCraft/CincoLuzes/oficial/base/datapacks/rotas',
+             BASE/'BigMonCraft/CincoLuzes/oficial/payload/datapacks/cinco_luzes',
+             BASE/'cobblemon/servidor-teste/world/datapacks/vigia']
+    for folder in sources:
+        for sub in ('trainers','mobs/trainers/single','series'):
+            for definition in sorted((folder/'data/rctmod'/sub).glob('*.json')):
+                path=definition.relative_to(folder).as_posix()
+                assert path not in probe.namelist()
+                probe.writestr(path,definition.read_bytes())
+    assert sum(n.startswith('data/rctmod/trainers/')for n in probe.namelist())==120
     probe.writestr('fabric.mod.json',json.dumps(dict(schemaVersion=1,id='atelier_probe',version='1.0.0',environment='client',entrypoints={'client':['atelier.AtelierLab']})))
 shutil.copyfile(root/'galeria-08/catalogo.json',target/'catalogo.json')
 (target/'options.txt').write_text('onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\ngraphicsMode:0\nenableVsync:false\nmaxFps:30\nlang:pt_br\npauseOnLostFocus:false\nsoundCategory_master:0.0\nresourcePacks:["fabric"]\n')

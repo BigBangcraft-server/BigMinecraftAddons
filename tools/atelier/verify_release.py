@@ -6,7 +6,7 @@ from catalog import BASE
 root=BASE/'BigMonCraft/skins'
 version=Path(__file__).with_name('client-version.txt').read_text().strip()
 jar='bigminecraftaddons-'+version.replace('+','-')+'-client.jar'
-lab=root/'full-9'
+lab=root/'full-10'
 g=root/'galeria-08'
 donor,=(BASE/'candidatos/gemas47').glob('*vitrine.5-client.jar')
 digest=lambda file:sha256(file.read_bytes()).hexdigest()

@@ -21,10 +21,11 @@ assert len(resources)==1823 and len(resolved)==1807
 assert sum('/single/' in r['expected'] for r in resolved.values())==1679
 assert all(r['source']=='bigminecraftaddons:trajes' for r in resources.values())
 log=(root/(lab.name+'.log')).read_text(errors='replace')
+assert 'Registered 1679 trainers' in log
 assert 'ATELIER FRAMES END' in log and 'ATELIER COROA' in log
 assert all((lab/'evidence'/(name+'.png')).is_file() for name in ['frente','costas','farol','defensor','comercio','servicos','vila'])
 scenes={l.rsplit(' ',1)[-1] for l in log.splitlines() if 'ATELIER RENDER ' in l}
-(proof/'resultado.txt').write_text('\n'.join(l for l in log.splitlines() if 'ATELIER ' in l)+'\n')
+(proof/'resultado.txt').write_text('\n'.join(l for l in log.splitlines() if 'ATELIER ' in l or 'Registered 1679 trainers' in l)+'\n')
 for p in (lab/'evidence').glob('*.png'):shutil.copyfile(p,proof/p.name)
 rows=load(out/'catalogo.json')
 for row in rows:
