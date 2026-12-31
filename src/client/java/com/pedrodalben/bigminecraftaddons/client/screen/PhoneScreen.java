@@ -256,6 +256,10 @@ public final class PhoneScreen extends Screen {
                 }
             }
         }
+        if (dashboard() && offset == 0 && panelWidth >= 215) {
+            track(new PhoneButton(panelX + 17, panelY + panelHeight - 29, panelWidth - 116, 20,
+                    "Benefícios", "", "", button -> minecraft.setScreen(new BenefitsScreen())));
+        }
         if (offset > 0) {
             track(new PhoneButton(panelX + 17, panelY + panelHeight - 29, 78, 20, "‹ Anterior", "", "", button -> {
                 int usedHeight = 0, start = offset;

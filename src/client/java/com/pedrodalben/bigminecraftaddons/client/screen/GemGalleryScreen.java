@@ -48,6 +48,12 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
     private static long routeUntil;
     private static java.lang.ref.WeakReference<net.minecraft.client.multiplayer.ClientPacketListener> routeConnection;
     private static long privateReplyUntil;
+    static void queryBenefits(net.minecraft.client.Minecraft client) {
+        if (client.getConnection() == null) return;
+        privateReplyUntil = now()+5500;
+        client.getConnection().sendCommand("bmcprovador");
+    }
+
     public static boolean consumePrivateReply() {
         boolean pending = now() < privateReplyUntil;
         privateReplyUntil = 0;
@@ -524,6 +530,20 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
                 .findFirst().orElse("Indisponível");
     }
 
+    private static final String BAG_HELP =
+            "Cada compra cria um baú virtual de 54 espaços. Duas mochilas somam 108 espaços em dois baús. "
+            + "Use /mochila para abrir ou escolher um baú. Acesse direto com /mochila 1 ou /mochila 2. "
+            + "Trocar ou remover o visual mantém os itens guardados. Abra em Sobrevivência, a pé no mundo normal.";
+
+    private void bagButton(FittingFrame.Item item) {
+        if (item == null || !item.owned() || !item.id().startsWith("mochila_")) return;
+        button(x,bottom-24,100,"Abrir mochila",()->{
+            if (pending || !changing.isEmpty() || minecraft.getConnection()==null) return;
+            onClose();
+            minecraft.getConnection().sendCommand("mochila");
+        });
+    }
+
     private void shelf() {
         if (!focus.isEmpty()) {
             var item=receipt(focus);
@@ -535,7 +555,7 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
                     minecraft.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL ? 10 : minecraft.player.tickCount);
                 else art(g,focus,x+50,cy,82);
             });
-            String note=effect==null ? filter==2 ? "A troca de visual preserva os espaços de /mochila." :
+            String note=effect==null ? filter==2 ? BAG_HELP :
                     "Um chapéu por vez." : switch (effect.slot) {
                 case AURA -> "Aura";
                 case TRAIL -> "Rastro";
@@ -548,7 +568,7 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
                 if (collection) button(x+w-135,bottom,135,"Ver "+GROUPS[filter],()->navigate(filter+10));
                 else text("Prévia gratuita",x+w-99,bottom+7,MINT);
             }
-            else equipButton(item);
+            else { equipButton(item); bagButton(item); }
             return;
         }
         int step=(w+3)/4;
@@ -645,7 +665,11 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
         var saved = receipt(id);
         String state = mine ? status(saved) : !available ? "Compra indisponível" :
                 balance < cost ? "Faltam " + (cost-balance) + " gemas" : "Saldo após a compra • " + (balance-cost);
-        paragraphs(List.of(name(slot), item.getString("detail"), cost+" gemas", state, feedback),
+        if (id.startsWith("mochila_") && (mine || available)) {
+            paragraphs(List.of(name(slot), cost+" gemas", state, feedback, BAG_HELP),
+                    left, y+36, w-110, bottom-y-46);
+            if (mine && !confirm) bagButton(saved);
+        } else paragraphs(List.of(name(slot), item.getString("detail"), cost+" gemas", state, feedback),
                 left, y+36, w-110, bottom-y-46);
         if (confirm || !available && !mine) button(x,bottom,100,confirm ? "Cancelar" : "‹ Catálogo",this::back);
         else button(x,bottom,100,"Provador grátis",()->fitting(slot));
