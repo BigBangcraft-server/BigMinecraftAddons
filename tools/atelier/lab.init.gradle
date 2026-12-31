@@ -1,0 +1,25 @@
+afterProject { p ->
+    if (p.name != 'big-minecraft-addons') return
+    p.sourceSets.client.java.srcDir('tools/atelier/lab')
+    def mods = new File(System.getProperty('user.home'),'Documents/curseforge/minecraft/Instances/BigMonCraft - O inicio/mods')
+    p.dependencies.add('modLocalRuntime',p.files(p.fileTree(mods) {
+        include 'rctmod-*.jar','rctapi-*.jar','ForgeConfigAPIPort-*.jar','architectury-*.jar'
+    }))
+    p.dependencies.add('runtimeOnly','com.electronwill.night-config:core:3.8.3')
+    p.dependencies.add('runtimeOnly','com.electronwill.night-config:toml:3.8.3')
+    p.loom.runs.client.runDir('local/atelier')
+    p.loom.runs.client.vmArg('-Xmx6000m')
+    p.loom.runs.client.vmArg('-Dfabric.debug.disableModShuffle=true')
+    p.loom.runs.client.vmArg('-Dfabric.debug.loadLate=cobblemonraiddens')
+    p.loom.runs.client.vmArg('-XX:ActiveProcessorCount=4')
+    p.loom.runs.client.programArgs('--username','AtelierLab','--width','1120','--height','700')
+    p.tasks.named('processResources').configure {
+        outputs.upToDateWhen { false }
+        doLast {
+            def f=new File(destinationDir,'fabric.mod.json')
+            def d=new groovy.json.JsonSlurper().parse(f)
+            d.entrypoints.client.add('atelier.AtelierLab')
+            f.text=groovy.json.JsonOutput.toJson(d)
+        }
+    }
+}

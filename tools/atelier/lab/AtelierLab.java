@@ -1,0 +1,273 @@
+package atelier;
+
+import com.cobblemon.mod.common.api.npc.NPCClasses;
+import com.cobblemon.mod.common.entity.npc.*;
+import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
+import com.pedrodalben.bigminecraftaddons.client.wardrobe.NpcWardrobe;
+import java.nio.file.*;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.*;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+
+/** Disposable flat world. No operator commands, profile lookups or user saves. */
+public final class AtelierLab implements ClientModInitializer {
+    private boolean started;
+    private int ticks;
+    private long start;
+    private final List<Entity> cast=new ArrayList<>();
+    private final Path output=Path.of("evidence");
+    private static final String RCT="com.gitlab.srcmc.rctmod.";
+    @Override public void onInitializeClient() {
+        start=System.nanoTime();
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            try {
+                if (System.nanoTime()-start>360_000_000_000L) throw new AssertionError("timeout "+mc.screen);
+                if(!started && mc.screen instanceof TitleScreen && mc.getOverlay()==null) {
+                    started=true;
+                    Files.createDirectories(output);
+                    verify(mc);
+                    mc.createWorldOpenFlows().createFreshLevel("Atelier",new LevelSettings("Atelier",GameType.SURVIVAL,
+                        false,Difficulty.PEACEFUL,false,new GameRules(),WorldDataConfiguration.DEFAULT),
+                        new WorldOptions(7143L,false,false),
+                        reg->reg.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(),mc.screen);
+                }
+                if(!started||mc.level==null||mc.player==null||mc.getOverlay()!=null)return;
+                ticks++;
+                if(ticks==75) {
+                    probe(mc);
+                    if(mc.screen!=null) mc.setScreen(null);
+                    mc.player.setYRot(0);mc.player.setXRot(7);
+                    mc.options.hideGui=true;
+                    for(String id:List.of("bmc_ruinas_spawn","bma_rota_04","luzes_bmc_01","pescador_porto")) {
+                        if(id.startsWith("bmc")||id.equals("pescador_porto")) {
+                            var player=guide(mc,id);
+                            if(!player.getSkin().texture().getPath().equals("textures/guias/"+id+".png"))throw new AssertionError(id);
+                            place(mc,player);
+                        } else place(mc,trainer(mc,id));
+                    }
+                }
+                if(ticks==120) {shot(mc,"frente"); for(var e:cast) {
+                    e.setYRot(0); e.setYHeadRot(0); e.setYBodyRot(0);
+                }}
+                if(ticks==150) {shot(mc,"costas"); clear(mc);
+                    for(String name:List.of("Nácar","Vigia encoberto")) {
+                        NPCEntity npc=new NPCEntity(mc.level);
+                        npc.setNpc(Objects.requireNonNull(NPCClasses.INSTANCE.getByName("sacchi")));
+                        npc.getEntityData().set(NPCEntity.Companion.getRESOURCE_IDENTIFIER(),ResourceLocation.parse("cobblemon:sacchi"));
+                        npc.setCustomName(Component.literal(name));
+                        place(mc,npc);
+                    }
+                    place(mc,guide(mc,"bmc_ruinas_s01"));
+                    place(mc,guide(mc,"bmc_ruinas_p03"));
+                }
+                if(ticks==190) {
+                    shot(mc,"farol");clear(mc);
+                    mc.options.hideGui=false;
+                    var model=new NPCEntity(mc.level);
+                    var mock=new com.cobblemon.mod.common.api.npc.NPCClass();
+                    mock.setId(ResourceLocation.parse("mirrortrainers:mirror_clone"));
+                    mock.setResourceIdentifier(ResourceLocation.parse("cobblemon:standard"));
+                    model.setNpc(mock);
+                    model.getEntityData().set(NPCEntity.Companion.getRESOURCE_IDENTIFIER(),ResourceLocation.parse("cobblemon:standard"));
+                    model.setCustomName(Component.literal("Treinador Atelier"));
+                    model.setCustomNameVisible(true);
+                    byte[] sample;
+                    try (var input=mc.getResourceManager().open(ResourceLocation.parse("rctmod:textures/trainers/single/luzes_bmc_54.png"))) {
+                        sample=input.readAllBytes();
+                    }
+                    model.getEntityData().set(NPCEntity.Companion.getNPC_PLAYER_TEXTURE(),new NPCPlayerTexture(sample,NPCPlayerModelType.DEFAULT));
+                    model.getEntityData().set(NPCEntity.Companion.getASPECTS(),Set.of("model-default"));
+                    if(!NpcWardrobe.defender(model)||NpcWardrobe.actor(model,model.getResourceIdentifier())!=null)throw new AssertionError("mirror");
+                    var guard=new NPCEntity(mc.level);
+                    guard.setNpc(Objects.requireNonNull(NPCClasses.INSTANCE.getByName("standard")));
+                    guard.getEntityData().set(NPCEntity.Companion.getRESOURCE_IDENTIFIER(),ResourceLocation.parse("cobblemon:standard"));
+                    guard.setCustomName(Component.literal("Líder do ginásio: Guardião"));
+                    guard.setPos(1951.5,73,-2479.5);
+                    if (!guard.getResourceIdentifier().equals(NpcWardrobe.id("guardiao_coroa"))) throw new AssertionError("guardian");
+                    guard.setPos(1960,73,-2479.5);
+                    if (NpcWardrobe.defender(guard) || !guard.getResourceIdentifier().equals(ResourceLocation.parse("cobblemon:standard"))) throw new AssertionError("outside");
+                    guard.setPos(1951.5,73,-2479.5);
+                    guard.setCustomName(Component.literal("Líder do ginásio: Atelier"));
+                    guard.getEntityData().set(NPCEntity.Companion.getNPC_PLAYER_TEXTURE(),new NPCPlayerTexture(sample,NPCPlayerModelType.DEFAULT));
+                    guard.getEntityData().set(NPCEntity.Companion.getASPECTS(),Set.of("model-default"));
+                    if(!NpcWardrobe.defender(guard)||!guard.getResourceIdentifier().equals(ResourceLocation.parse("cobblemon:standard"))) throw new AssertionError("leader");
+                    System.out.println("ATELIER COROA guardiao + fora + lider sintetico OK");
+                    place(mc,model);
+                    for(String key:List.of("cobblemonraiddens:ground","cobblemonraiddens:bug","bigminecraftaddons:guardiao_coroa")){
+                        var actor=new NPCEntity(mc.level);
+                        actor.setNpc(Objects.requireNonNull(NPCClasses.INSTANCE.getByName("standard")));
+                        actor.getEntityData().set(NPCEntity.Companion.getRESOURCE_IDENTIFIER(),ResourceLocation.parse(key));
+                        place(mc,actor);
+                    }
+                }
+                if(ticks==235){
+                    shot(mc,"defensor");
+                    clear(mc);
+                    mc.options.hideGui=true;
+                    var type=(EntityType<?>)Class.forName(RCT+"world.entities.TrainerAssociation").getMethod("getEntityType").invoke(null);
+                    place(mc,Objects.requireNonNull(type.create(mc.level)));
+                    var types=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE;
+                    for (String id:List.of("supplementaries:red_merchant","cobbledollars:cobble_merchant")){
+                        var key=ResourceLocation.parse(id);
+                        if(!types.containsKey(key))continue;
+                        var kind=types.get(key);
+                        place(mc,Objects.requireNonNull(kind.create(mc.level)));
+                        if(id.startsWith("supplementaries")) {
+                            var amber=Objects.requireNonNull(kind.create(mc.level));
+                            amber.setCustomName(Component.literal("morshu"));
+                            place(mc,amber);
+                        }
+                    }
+                }
+                if(ticks==270) {
+                    shot(mc,"comercio");
+                    clear(mc);
+                    var jobs=net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION;
+                    for(var key:jobs.keySet().stream().filter(k->!k.getNamespace().equals("minecraft")).sorted().toList()){
+                        System.out.println("ATELIER PROF "+key);
+                        if(!Set.of("cobblemon","cobbledollars").contains(key.getNamespace()))continue;
+                        var person=Objects.requireNonNull(EntityType.VILLAGER.create(mc.level));
+                        person.setVillagerData(person.getVillagerData().setProfession(jobs.get(key)));
+                        place(mc,person);
+                        var z=Objects.requireNonNull(EntityType.ZOMBIE_VILLAGER.create(mc.level));
+                        z.setVillagerData(z.getVillagerData().setProfession(jobs.get(key)));
+                        place(mc,z);
+                    }
+                }
+                if(ticks==310) {
+                    shot(mc,"servicos");
+                    clear(mc);
+                    var jobs=net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION;
+                    var job=jobs.get(ResourceLocation.parse("legendarymonuments:entrepreneur"));
+                    var region=net.minecraft.core.registries.BuiltInRegistries.VILLAGER_TYPE.get(ResourceLocation.parse("legendarymonuments:traditional"));
+                    for(int i=0;i<3;i++) {
+                        var v=Objects.requireNonNull(EntityType.VILLAGER.create(mc.level));
+                        if(i!=0)v.setVillagerData(v.getVillagerData().setType(region));
+                        if(i!=1)v.setVillagerData(v.getVillagerData().setProfession(job));
+                        place(mc,v);
+                    }
+                    var z=Objects.requireNonNull(EntityType.ZOMBIE_VILLAGER.create(mc.level));
+                    z.setVillagerData(z.getVillagerData().setProfession(job));
+                    place(mc,z);
+                }
+                if(ticks==345) {
+                    shot(mc,"vila");
+                    System.out.println("ATELIER FRAMES END");
+                    mc.stop();
+                }
+            } catch(Exception e) {throw new AssertionError(e);}
+        });
+    }
+    private RemotePlayer guide(Minecraft mc,String id) {
+        UUID uuid=UUID.nameUUIDFromBytes(("bigbang-npc:"+id).getBytes(StandardCharsets.UTF_8));
+        return new RemotePlayer(mc.level,new GameProfile(uuid,id.substring(0,Math.min(16,id.length())))){
+            {getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION,(byte)127);}
+        };
+    }
+    @SuppressWarnings("unchecked")
+    private Entity trainer(Minecraft mc,String id) throws Exception {
+        Class<?> clazz=Class.forName(RCT+"world.entities.TrainerMob");
+        var type=(EntityType<?>)clazz.getMethod("getEntityType").invoke(null);
+        var entity=Objects.requireNonNull(type.create(mc.level));
+        var field=clazz.getDeclaredField("DATA_TRAINER_ID");
+        field.setAccessible(true);
+        entity.getEntityData().set((EntityDataAccessor<String>)field.get(null),id);
+        var tex=mc.getEntityRenderDispatcher().getRenderer(entity).getTextureLocation(entity);
+        if(!tex.toString().equals("rctmod:textures/trainers/single/"+id+".png"))throw new AssertionError(id+" -> "+tex);
+        return entity;
+    }
+    private void place(Minecraft mc,Entity e) {
+        e.moveTo(mc.player.getX()+1.8-1.2*cast.size(),mc.player.getY(),mc.player.getZ()+4,180,0);
+        e.setYHeadRot(180);e.setYBodyRot(180);e.setNoGravity(true);
+        mc.level.addEntity(e);cast.add(e);
+    }
+    private void clear(Minecraft mc) {
+        for(Entity e:cast)mc.level.removeEntity(e.getId(),Entity.RemovalReason.DISCARDED);
+        cast.clear();
+    }
+    private void shot(Minecraft mc,String name) throws Exception {
+        for(Entity e:cast) System.out.println("ATELIER RENDER "+name+" "+e.getClass().getName()+" "+mc.getEntityRenderDispatcher().getRenderer(e).getTextureLocation(e));
+        try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            image.writeToFile(output.resolve(name+".png").toFile());
+        }
+    }
+    private void probe(Minecraft mc) throws Exception {
+        int checked=0;
+        var all=JsonParser.parseString(Files.readString(Path.of("catalogo.json"))).getAsJsonArray();
+        try(var log=Files.newBufferedWriter(output.resolve("renderers.tsv"))) {
+            log.write("id\texpected\tresolved\tstatus\n");
+            for(var element:all){
+                var row=element.getAsJsonObject();
+                if(row.get("path").isJsonNull())continue;
+                String id=row.get("id").getAsString(),path=row.get("path").getAsString();
+                var expected=ResourceLocation.parse(path.substring(7).replaceFirst("/",":"));
+                ResourceLocation actual=null;
+                if(path.startsWith("assets/rctmod/textures/trainers/single/")) {
+                    var e=trainer(mc,id);
+                    actual=mc.getEntityRenderDispatcher().getRenderer(e).getTextureLocation(e);
+                } else if(path.contains("textures/guias/")) {
+                    actual=guide(mc,id).getSkin().texture();
+                } else if(id.startsWith("tower_") && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cobblemon_battle_tower")){
+                    var loader=Class.forName("battle.tower.client.CustomSkinLoader");
+                    actual=(ResourceLocation)loader.getMethod("loadCustomSkin",String.class).invoke(null,"default/trainer_"+id.substring(6));
+                } else if(id.startsWith("raid_") && !id.equals("raid_artist") || id.startsWith("lm_") && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("legendarymonuments")){
+                    var npc=new NPCEntity(mc.level);
+                    var key=ResourceLocation.parse(id.startsWith("raid_")?"cobblemonraiddens:"+id.substring(5):row.get("role").getAsString());
+                    var clazz=NPCClasses.getByIdentifier(id.startsWith("raid_")?key:ResourceLocation.parse("cobblemon:"+id));
+                    if(clazz!=null)npc.setNpc(clazz);
+                    npc.getEntityData().set(NPCEntity.Companion.getRESOURCE_IDENTIFIER(),key);
+                    actual=mc.getEntityRenderDispatcher().getRenderer(npc).getTextureLocation(npc);
+                } else continue;
+                log.write(id+"\t"+expected+"\t"+actual+"\t"+(expected.equals(actual)?"ok":"FAIL")+"\n");
+                checked++;
+            }
+        }
+        System.out.println("ATELIER CHECKED "+checked);
+    }
+    private void verify(Minecraft mc) throws Exception {
+        var manager=Class.forName(RCT+"client.ModClient").getField("RESOURCE_MANAGER").get(null);
+        var find=manager.getClass().getMethod("findResource",String.class,String.class);
+        var all=JsonParser.parseString(Files.readString(Path.of("catalogo.json"))).getAsJsonArray();
+        int failed=0,rct=0,total=0;
+        try(var log=Files.newBufferedWriter(output.resolve("resources.tsv"))) {
+            log.write("id\texpected\tresolved\tsource\tsha256\tstatus\n");
+            for(var element:all) {
+                var row=element.getAsJsonObject();
+                if(row.get("path").isJsonNull())continue;
+                String id=row.get("id").getAsString(),path=row.get("path").getAsString();
+                var expected=ResourceLocation.parse(path.substring(7).replaceFirst("/",":"));
+                var actual=expected;
+                if(path.startsWith("assets/rctmod/textures/trainers/single/")) {
+                    rct++;
+                    actual=(ResourceLocation)((Optional<?>)find.invoke(manager,id,"textures")).orElse(null);
+                }
+                var resource=actual==null?null:mc.getResourceManager().getResource(actual).orElse(null);
+                String hash="";
+                if(resource!=null)try(var in=resource.open()){
+                    hash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(in.readAllBytes()));
+                }
+                boolean ok=expected.equals(actual)&&hash.equals(row.get("sha256").getAsString());
+                log.write(id+"\t"+expected+"\t"+actual+"\t"+(resource==null?"missing":resource.sourcePackId())+"\t"+hash+"\t"+(ok?"ok":"FAIL")+"\n");
+                total++; if(!ok)failed++;
+            }
+        }
+        System.out.println("ATELIER RESOURCE total="+total+" rct="+rct+" failed="+failed);
+        if(failed!=0||rct!=1679||NpcWardrobe.GUIDES.size()!=88)throw new AssertionError("resource lookup");
+    }
+}

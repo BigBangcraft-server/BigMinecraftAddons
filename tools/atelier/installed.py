@@ -1,0 +1,44 @@
+"""Run the *installed* remapped client offline in an empty QA folder. Only read mods and game libraries."""
+from pathlib import Path
+import json,os,shutil,sys,zipfile
+from catalog import MODS,BASE
+root=BASE/'BigMonCraft/skins'
+version='1.21.1'
+fabric='fabric-loader-0.20.1-1.21.1'
+install=MODS.parents[2]/'Install'
+def libraries(key):
+    d=json.loads((install/'versions'/key/(key+'.json')).read_text())
+    for lib in d['libraries']:
+        allow=not lib.get('rules')
+        for rule in lib.get('rules') or []:
+            if rule.get('os',{}).get('name','linux')=='linux':allow=rule['action']=='allow'
+        if not allow:continue
+        group,name,v,*extra=lib['name'].split(':')
+        yield install/'libraries'/group.replace('.','/')/name/v/('-'.join([name,v,*extra])+'.jar')
+cp=[*libraries(fabric),*libraries(version),install/'versions'/version/(version+'.jar')]
+assert all(p.is_file() for p in cp),[p for p in cp if not p.is_file()]
+target=root/('full-'+str(int(sys.argv[1])))
+target.mkdir()
+mods=target/'mods'
+mods.mkdir()
+(target/"natives").mkdir()
+for f in MODS.glob('*.jar'):
+    if not f.name.startswith('bigminecraftaddons-'):shutil.copyfile(f,mods/f.name)
+candidate=root/('bigminecraftaddons-'+Path(__file__).with_name('client-version.txt').read_text().strip().replace('+','-')+'-client.jar')
+with zipfile.ZipFile(candidate) as z:
+    assert json.loads(z.read('fabric.mod.json'))['version']==Path(__file__).with_name('client-version.txt').read_text().strip()
+shutil.copyfile(candidate,mods/candidate.name)
+with zipfile.ZipFile(root/'lab-01/build/libs/big-minecraft-addons-0.8.9.jar') as lab,zipfile.ZipFile(mods/'atelier-test.jar','x') as probe:
+    assert 'atelier/AtelierLab.class' in lab.namelist()
+    for k in lab.namelist():
+        if k.startswith('atelier/') and k.endswith('.class'):probe.writestr(k,lab.read(k))
+    probe.writestr('fabric.mod.json',json.dumps(dict(schemaVersion=1,id='atelier_probe',version='1.0.0',environment='client',entrypoints={'client':['atelier.AtelierLab']})))
+shutil.copyfile(root/'galeria-08/catalogo.json',target/'catalogo.json')
+(target/'options.txt').write_text('onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\ngraphicsMode:0\nenableVsync:false\nmaxFps:30\nlang:pt_br\npauseOnLostFocus:false\nsoundCategory_master:0.0\nresourcePacks:["fabric"]\n')
+assets=json.loads((install/'versions'/version/(version+'.json')).read_text())['assets']
+os.chdir(target)
+cmd=['java','-Xmx8G','-XX:ActiveProcessorCount=4','-Djava.library.path='+str(install/'natives/fabric-0.20.1-1.21.1'),
+     '-Dorg.lwjgl.system.SharedLibraryExtractPath='+str(target/'natives'),'-cp',os.pathsep.join(map(str,cp)),
+     'net.fabricmc.loader.impl.launch.knot.KnotClient','--version',version,'--username','AtelierLab','--accessToken','0',
+     '--gameDir',str(target),'--assetsDir',str(install/'assets'),'--assetIndex',assets,'--width','1120','--height','700']
+os.execvp(cmd[0],cmd)
