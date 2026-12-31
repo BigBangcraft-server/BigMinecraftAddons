@@ -44,7 +44,7 @@ A execução verifica o boot com `activeContext=true`. Antes de interagir, ela c
 
 ## Janela inicial de produção com o piloto preservado
 
-Use `tools/install_porto_votes_candidate.sh` no diretório do backend. Primeiro execute a conferência somente leitura. Aplique apenas após coordenação explícita com cosméticos e demais mudanças, com a janela confirmada. O `--apply` exige zero jogadores antes e ao fim dos avisos, usa as travas operacionais existentes e confere o save completo em `ops/parar.sh`. A troca atômica altera somente o JAR Porto. O manifesto de rede precisa continuar válido, Skills e Gyms têm hashes conferidos e o script aborta antes de parar se detectar outra manutenção ou alteração de base.
+Use `tools/install_porto_votes_candidate.sh` no diretório do backend. Primeiro execute a conferência somente leitura. Aplique apenas após coordenação explícita com cosméticos e demais mudanças, com a janela confirmada. O `--apply` verifica a contagem de jogadores antes do primeiro aviso, antes do aviso final e antes da parada. O padrão exige zero. Com autorização explícita de até dois jogadores na janela, use `--apply --max-online 2`. O instalador usa as travas operacionais existentes e confere o save completo em `ops/parar.sh`. A troca atômica altera somente o JAR Porto. O manifesto de rede precisa continuar válido, Skills e Gyms têm hashes conferidos e o script aborta antes de parar se detectar outra manutenção ou alteração de base.
 
 ```sh
 bash /caminho/staging/install_porto_votes_candidate.sh /caminho/staging/porto-votos-integracao.1-server.jar

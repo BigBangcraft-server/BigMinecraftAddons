@@ -3,13 +3,20 @@ set -euo pipefail
 umask 077
 
 usage() {
-  echo "Uso no diretório do backend: $0 <candidato.jar> [--apply|--rollback]" >&2
+  echo "Uso no diretório do backend: $0 <candidato.jar> [--apply|--rollback] [--max-online 0|1|2]" >&2
   exit 2
 }
 die() { echo "$*" >&2; exit 1; }
 candidate=${1:-}
 mode=${2:---check}
-[[ -n "$candidate" && $# -le 2 && ( "$mode" == --check || "$mode" == --apply || "$mode" == --rollback ) ]] || usage
+max_online=0
+[[ -n "$candidate" && ( "$mode" == --check || "$mode" == --apply || "$mode" == --rollback ) ]] || usage
+case $# in
+  0|1|2) ;;
+  4) [[ "$mode" == --apply && "$3" == --max-online && "$4" =~ ^[012]$ ]] || usage
+     max_online=$4 ;;
+  *) usage ;;
+esac
 candidate=$(realpath -- "$candidate")
 root=$PWD
 addon=mods/big-minecraft-addons-0.8.8-server.jar
@@ -86,10 +93,12 @@ print(online)
 PY
 }
 
-empty() {
+within_window_limit() {
   local online
   online=$(players)
-  [[ "$online" == 0 ]] || die "Janela interrompida: $online jogador(es) online."
+  (( online <= max_online )) ||
+    die "Janela interrompida: $online jogador(es) online, limite autorizado $max_online."
+  printf 'Janela conferida com %s jogador(es) online, limite %s.\n' "$online" "$max_online"
 }
 
 announce() {
@@ -106,7 +115,7 @@ flock -n 7 || die "Outra operação já possui a trava da janela."
 exec 9>ops/watchdog.lock
 flock -w 10 9 || die "Não foi possível obter a trava do watchdog."
 preflight
-empty
+within_window_limit
 stage=$(mktemp -d "$root/ops/votos-integracao-1.XXXXXX")
 cp -p -- "$addon" "$stage/porto-anterior.jar"
 cp -p -- "$config" "$stage/votes-anterior.json"
@@ -117,11 +126,12 @@ printf 'Backup verificado: %s\n' "$stage"
 
 announce 'Manutenção de votação em 60 segundos. Aguarde no lobby.'
 sleep 45
+within_window_limit
 announce 'Manutenção de votação em 15 segundos. Volte pelo /server bigmoncraft após a partida.'
 sleep 15
 preflight
 cmp -s "$config" "$stage/votes-anterior.json"
-empty
+within_window_limit
 restore_service() {
   local rc=$?
   flock -u 8 2>/dev/null || true
