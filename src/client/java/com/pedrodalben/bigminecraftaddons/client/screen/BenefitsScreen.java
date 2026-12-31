@@ -7,6 +7,8 @@ import com.pedrodalben.bigminecraftaddons.wardrobe.FittingFrame;
 import com.pedrodalben.bigminecraftaddons.wings.Wings;
 import java.util.ArrayList;
 import java.util.List;
+import com.pedrodalben.bigminecraftaddons.menu.BenefitDisplay;
+import static com.pedrodalben.bigminecraftaddons.menu.BenefitDisplay.clock;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -69,7 +71,7 @@ public final class BenefitsScreen extends Screen {
         notice=title; note=detail; noticeEnd=Util.getMillis()+3000;
     }
     public static void wardrobe(FittingFrame value) { wardrobe=value; }
-    private static boolean fresh() { return frame!=null && Util.getMillis()-received < 3000; }
+    private static boolean fresh() { return frame!=null && BenefitDisplay.fresh(Util.getMillis()-received); }
     private static String wingName(String id) {
         int n=Wings.index(id);
         return n>0?Wings.ALL.get(n).name():"Asa";
@@ -77,9 +79,6 @@ public final class BenefitsScreen extends Screen {
     private static String hatName(String id) {
         return HeadCosmetics.items().stream().filter(i->i.id().equals(id))
                 .map(HeadCosmetics.Item::name).findFirst().orElse("Chapéu");
-    }
-    private static String clock(int seconds) {
-        return seconds/60+":"+(seconds%60<10?"0":"")+seconds%60;
     }
     private static ResourceLocation texture(String path) {
         return ResourceLocation.fromNamespaceAndPath("bigminecraftaddons","textures/"+path+".png");
@@ -188,10 +187,9 @@ public final class BenefitsScreen extends Screen {
             }
         }
         if (wardrobe!=null && !wardrobe.items().isEmpty()) {
-            int bags=0;
+            int bags=BenefitDisplay.bags(wardrobe);
             for (var item:wardrobe.items()) {
                 if (!item.owned()) continue;
-                if (item.id().startsWith("mochila_")) bags++;
                 if (!item.worn()) continue;
                 if (item.id().startsWith("head_") && (!fresh() || !item.id().equals(frame.head())))
                     result.add(new Card(hatName(item.id()),"Visual equipado","Sem bônus confirmado.",MUTED,null,false));
@@ -199,9 +197,9 @@ public final class BenefitsScreen extends Screen {
                 if (effect!=null) result.add(new Card(effect.title,"Apenas visual",
                         "Não altera atributos ou chances.",MUTED,null,false));
             }
-            result.add(new Card("Mochilas",bags==1?"1 baú • 54 espaços":bags+" baús • "+(54*bags)+" espaços",
+            result.add(new Card("Mochilas",BenefitDisplay.capacity(bags),
                     "Cada compra soma 54 espaços. Use /mochila ou escolha pelo número, como /mochila 2.",
-                    ON,texture("mochila/mochila_treinador_icon"),false));
+                    bags<0?MUTED:ON,texture("mochila/mochila_treinador_icon"),false));
         } else result.add(new Card("Minha coleção",Util.getMillis()-requestAt<4000?"Consultando…":"Indisponível",
                 "Consulte /gemas para ver as peças adquiridas.",MUTED,null,false));
         return result;
