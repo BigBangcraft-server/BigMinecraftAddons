@@ -42,7 +42,9 @@ def compose(skins, donor, expected):
         raise ValueError("Classes de benefícios incompletas")
     if any(ui(k) and k not in updates for k in before):
         raise ValueError("Classe interna removida, revisar composição")
-    meta["version"] += ".beneficios.1"
+    meta["version"] += ".hud.1"
+    if len(meta["version"]) > 64:
+        raise ValueError("Versão incompatível com o limite do cliente")
     output = BytesIO()
     with ZipFile(output, "w") as out:
         for k, v in (before | updates).items():

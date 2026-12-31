@@ -14,6 +14,10 @@ class WardrobeVersionTest {
         var rules = new PackRules(1, "lab", Map.of("bigminecraftaddons", id));
         assertTrue(id.length() <= 64);
         assertNull(rules.mismatch("lab", Map.of("bigminecraftaddons", id)));
+        var hud = id + ".hud.1";
+        assertTrue(hud.length() <= 64);
+        assertNull(new PackRules(1, "lab", Map.of("bigminecraftaddons", hud))
+                .mismatch("lab", Map.of("bigminecraftaddons", hud)));
         assertNotNull(rules.mismatch("lab", Map.of("bigminecraftaddons", "0.8.23")));
         assertThrows(IllegalArgumentException.class, () ->
             new PackRules(1, "lab", Map.of("bigminecraftaddons", "x".repeat(65))));
