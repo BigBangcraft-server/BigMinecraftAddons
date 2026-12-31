@@ -178,7 +178,9 @@ class VoteFlowTest {
                 Map.of(ROLLING.id(), ROLLING, DAILY.id(), DAILY),
                 List.of(new VoteConfig.Weighted(VoteConfig.Prize.DUNGEON_TICKET, 1)), List.of());
         UUID receipt;
-        try (var ledger = new VoteLedger(path, CLOCK); var listener = new VoteReceiver(config, ledger)) {
+        var notifiedSites = new java.util.concurrent.ConcurrentLinkedQueue<String>();
+        try (var ledger = new VoteLedger(path, CLOCK);
+             var listener = new VoteReceiver(config, ledger, (uuid, site) -> notifiedSites.add(site.id()))) {
             assertTrue(ledger.bind(PLAYER, NAME));
             assertTrue(ledger.bind(DIFFERENT_PLAYER, "FixtureTester"));
             assertEquals("error", send(listener, KEY, DAILY.service(), NAME, PLAYER, START, null, false));
@@ -191,6 +193,7 @@ class VoteFlowTest {
             assertEquals("ok", send(listener, KEY, ROLLING.service(), NAME, PLAYER, START.plusSeconds(121), null, false));
             assertTrue(ledger.account(PLAYER).entries().isEmpty());
             assertTrue(ledger.account(DIFFERENT_PLAYER).entries().isEmpty());
+            assertTrue(notifiedSites.isEmpty());
 
             try (var callbacks = Executors.newFixedThreadPool(3)) {
                 var tasks = java.util.Collections.nCopies(3, (java.util.concurrent.Callable<String>) () ->
@@ -204,11 +207,14 @@ class VoteFlowTest {
             assertEquals(START.plus(Duration.ofHours(8)).toEpochMilli(), entries.getFirst().next());
             assertEquals("ok", send(listener, OTHER_KEY, DAILY.service(), NAME, PLAYER, START, null, false));
             assertEquals(2, ledger.account(PLAYER).entries().size());
+            assertEquals(List.of(ROLLING.id(), DAILY.id()), List.copyOf(notifiedSites));
         }
-        try (var ledger = new VoteLedger(path, CLOCK); var listener = new VoteReceiver(config, ledger)) {
+        try (var ledger = new VoteLedger(path, CLOCK);
+             var listener = new VoteReceiver(config, ledger, (uuid, site) -> notifiedSites.add(site.id()))) {
             assertEquals("ok", send(listener, KEY, ROLLING.service(), NAME, PLAYER, START, null, false));
             assertEquals(2, ledger.account(PLAYER).entries().size());
             assertEquals(receipt, ledger.account(PLAYER).entries().getFirst().receipt());
+            assertEquals(List.of(ROLLING.id(), DAILY.id()), List.copyOf(notifiedSites));
             assertFalse(ledger.account(PLAYER).entries().getFirst().settled());
             ledger.settle(PLAYER, receipt);
         }
