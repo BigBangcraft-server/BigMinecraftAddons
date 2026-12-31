@@ -2,7 +2,7 @@ from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 import json,csv,collections
 s=Path.home()/'Documentos/ChatGPT/bigbangcraft/BigMonCraft/skins'
-g=s/'galeria-08'
+g=s/'galeria-09'
 out=g/'revisao'
 out.mkdir(exist_ok=True)
 data=[i for i in json.loads((g/'catalogo.json').read_text())if i.get('path')]

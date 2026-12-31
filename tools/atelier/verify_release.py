@@ -6,11 +6,11 @@ from catalog import BASE
 root=BASE/'BigMonCraft/skins'
 version=Path(__file__).with_name('client-version.txt').read_text().strip()
 jar='bigminecraftaddons-'+version.replace('+','-')+'-client.jar'
-lab=root/'full-10'
-g=root/'galeria-08'
-donor,=(BASE/'candidatos/gemas47').glob('*vitrine.5-client.jar')
+lab=root/sys.argv[1]
+g=root/'galeria-09'
+donor,=(BASE/'candidatos/gemas47/ux32/cliente').glob('*vitrine.6-client.jar')
 digest=lambda file:sha256(file.read_bytes()).hexdigest()
-assert digest(donor)=='3423f6e234a691f14c39849ec96f50ad0dcdfb77becd6127081f2a577a3dbf8d'
+assert digest(donor)=='e6d699d7e15846843f88237e1d6d46b7aa766b5fbb661460c5a7e66e2e23c926'
 assert digest(lab/'mods'/jar)==digest(root/jar)
 assert len(version)<=64
 with zipfile.ZipFile(donor) as d, zipfile.ZipFile(root/jar) as z, zipfile.ZipFile(g/'Trajes-BigBangCraft.zip') as pack:

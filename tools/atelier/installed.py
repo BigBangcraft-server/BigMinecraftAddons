@@ -63,7 +63,7 @@ with zipfile.ZipFile(root/'lab-01/build/libs/big-minecraft-addons-0.8.9.jar') as
                 probe.writestr(path,definition.read_bytes())
     assert sum(n.startswith('data/rctmod/trainers/')for n in probe.namelist())==120
     probe.writestr('fabric.mod.json',json.dumps(dict(schemaVersion=1,id='zzz_atelier_probe',version='1.0.0',environment='client',entrypoints={'client':['atelier.AtelierLab']})))
-shutil.copyfile(root/'galeria-08/catalogo.json',target/'catalogo.json')
+shutil.copyfile(root/'galeria-09/catalogo.json',target/'catalogo.json')
 (target/'options.txt').write_text('onboardAccessibility:false\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\ngraphicsMode:0\nenableVsync:false\nmaxFps:30\nlang:pt_br\npauseOnLostFocus:false\nsoundCategory_master:0.0\nresourcePacks:["fabric"]\n')
 assets=json.loads((install/'versions'/version/(version+'.json')).read_text())['assets']
 os.chdir(target)

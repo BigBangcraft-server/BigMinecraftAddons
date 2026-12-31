@@ -3,7 +3,7 @@ from pathlib import Path
 from catalog import BASE,load
 import csv,sys,hashlib,shutil,json
 root=BASE/'BigMonCraft/skins'
-out=root/'galeria-08'
+out=root/'galeria-09'
 lab=root/sys.argv[1]
 proof=out/'provas'
 proof.mkdir(exist_ok=True)
@@ -74,6 +74,6 @@ with (out/'mapa.csv').open('w',encoding='utf-8-sig',newline='') as f:
     w.writerows(rows)
 (out/'catalogo.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
 template=Path(__file__).with_name('gallery.html').read_text()
-template=template.replace('<main id="grid">','<p>Laboratório · <a href="provas/frente.png">Frente</a> · <a href="provas/costas.png">Costas</a> · <a href="provas/farol.png">Farol</a> · <a href="provas/defensor.png">Defensor</a> · <a href="provas/comercio.png">Comércio</a> · <a href="provas/servicos.png">Serviços</a> · <a href="provas/vila.png">Vila</a> · <a href="provas/renderers.tsv">Resolução</a></p><main id="grid">')
+template=template.replace('<main id="grid">','<p>Laboratório · <a href="provas/frente.png">Frente</a> · <a href="provas/costas.png">Costas</a> · <a href="provas/farol.png">Farol</a> · <a href="provas/defensor.png">Defensor</a> · <a href="provas/comercio.png">Comércio</a> · <a href="provas/servicos.png">Serviços</a> · <a href="provas/vila.png">Vila</a> · <a href="provas/recebidos.png">Porto</a> · <a href="provas/apos_interacao.png">Interação</a> · <a href="provas/vitoria.png">Vitória</a> · <a href="provas/renderers.tsv">Resolução</a></p><main id="grid">')
 (out/'index.html').write_text(template.replace('CATALOG_DATA',json.dumps(rows,ensure_ascii=False).replace('<','\\u003c')))
 print(len(rows),len(resources),len(resolved))

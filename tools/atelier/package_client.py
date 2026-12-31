@@ -1,6 +1,6 @@
 """Merge only verified wardrobe classes + pack into an explicit approved release baseline."""
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 from hashlib import sha256
 import json,sys
 from argparse import ArgumentParser
@@ -31,7 +31,7 @@ def main():
         meta=json.loads(old.read(f))
         assert meta['id']=='bigminecraftaddons' and entry not in meta['entrypoints']['client']
         meta['entrypoints']['client'].append(entry)
-        assert meta['version']=='0.8.23+porto.podio.4.gemas.1.asas.1.ginasio.1.luzes.1.vitrine.5'
+        assert meta['version']=='0.8.23+porto.podio.4.gemas.1.asas.1.ginasio.1.luzes.1.vitrine.6'
         meta['version']=Path(__file__).with_name('client-version.txt').read_text().strip()
         assert __import__('re').fullmatch(r'[a-zA-Z0-9+._-]{1,64}',meta['version'])
         cfg=json.loads(old.read(m))
@@ -39,8 +39,8 @@ def main():
         cfg['client'].extend(mix)
         changes={f:json.dumps(meta,indent=2).encode(),m:json.dumps(cfg,indent=2).encode()}
         with ZipFile(args.out,'x',compression=ZIP_DEFLATED) as out:
-            for n in entries:out.writestr(n,changes[n] if n in changes else old.read(n))
-            for n in sorted(extra):out.writestr(n,art.read(n))
+            for n in entries:out.writestr(ZipInfo(n),changes[n] if n in changes else old.read(n),compress_type=ZIP_DEFLATED)
+            for n in sorted(extra):out.writestr(ZipInfo(n),art.read(n),compress_type=ZIP_DEFLATED)
         with ZipFile(args.out) as done:
             assert not done.testzip()
             assert set(done.namelist())==set(entries)|extra

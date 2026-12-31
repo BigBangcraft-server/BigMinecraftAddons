@@ -3,7 +3,7 @@ from collections import defaultdict, Counter
 from PIL import Image
 import hashlib,csv,json
 from catalog import BASE
-g=BASE/'BigMonCraft/skins/galeria-08'
+g=BASE/'BigMonCraft/skins/galeria-09'
 rows=json.loads((g/'catalogo.json').read_text())
 groups=defaultdict(set)
 shapes=defaultdict(list)

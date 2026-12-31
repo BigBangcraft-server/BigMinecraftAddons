@@ -14,7 +14,7 @@ def main():
     root=args.release
     data=args.client.read_bytes()
     expected=hashlib.sha256(data).hexdigest()
-    if expected!="759b26241733ff5b06c6701e4a6d86f91c97993ee80218430c2a08f269915ae9":
+    if expected!="5a2447d2a3420bf190ff9b84655d6445709f69e088f2fee469e936ad8c5c102a":
         sys.exit("JAR de referência divergente")
     with ZipFile(args.client)as jar:version=json.loads(jar.read("fabric.mod.json"))["version"]
     problems=[]
@@ -41,7 +41,7 @@ def main():
             if key=="CurseForge.zip":
                 manifest=json.loads(archive.read("manifest.json"))
                 refs=[i.get("fileID")for i in manifest.get("files",[])if i.get("projectID")==1910658 and i.get("required",True)]
-                check(key,not names and args.cf_file is not None and args.cf_file>0 and args.cf_file not in (10758661,10773754) and refs==[args.cf_file],refs)
+                check(key,not names and args.cf_file is not None and args.cf_file>0 and args.cf_file not in (10758661,10773754,10776396) and refs==[args.cf_file],refs)
             else:
                 check(key,len(names)==1 and archive.read(names[0])==data,names)
     if problems:sys.exit(1)
