@@ -94,6 +94,9 @@ tasks.withType(JavaCompile).configureEach {
 // Only the source tree uses an archive. The installed mod exposes ordinary Fabric assets.
 def radarArt = file('src/client/radar/maxi-pixel-u11.zip')
 tasks.named('processClientResources') {
+    from(zipTree(file("src/client/atelier/Trajes-BigBangCraft.zip"))) {
+        into "resourcepacks/trajes"
+    }
     from(zipTree(radarArt)) {
         include '**/*.png'
         into 'assets/bigminecraftaddons/textures/radar/maxi'
@@ -235,4 +238,8 @@ processTestResources {
     from('season/porto/dialogos.json') { into 'porto' }
     from('season/porto/phone.json') { into 'porto' }
     from('season/rotas/data/rctmod/dialogs/trainers/default.json') { into 'rctmod/dialogs/trainers' }
+}
+
+tasks.named("processTestResources") {
+    from("tools/atelier/client-version.txt")
 }
