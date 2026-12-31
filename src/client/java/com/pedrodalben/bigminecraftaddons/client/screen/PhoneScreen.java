@@ -210,6 +210,16 @@ public final class PhoneScreen extends Screen {
             for (int column = 0; column < group.size(); column++) {
                 var element = group.get(column);
                 int x = panelX + 17 + column * (cellWidth + 4);
+                if (dashboard() && element.kind() == PhonePage.Kind.VALUE && element.id().equals("gems")) {
+                    track(new PortraitButton(x, y, cellWidth, layout.get(i).height() - 3, "Abrir loja de gemas",
+                            button -> {
+                                if (minecraft.getConnection() == null) return;
+                                onClose();
+                                GemGalleryScreen.fromPhone();
+                                minecraft.getConnection().sendCommand("gemas");
+                            }));
+                    continue;
+                }
                 if (element.kind() == PhonePage.Kind.INPUT) {
                     var input = new EditBox(font, x + cellWidth / 2, y + 1, cellWidth / 2 - 3, 20,
                             Component.literal(display(element.label())));
@@ -508,7 +518,7 @@ public final class PhoneScreen extends Screen {
             rounded(graphics, x + 1, y + 1, w - 2, h - 2, 2, color(page.theme().header()));
             boolean icon = drawIcon(graphics, element.icon(), x + 4, y + Math.max(2, (h - 16) / 2));
             int textX = x + (icon ? 23 : 5), textWidth = Math.max(1, x + w - 4 - textX);
-            graphics.drawString(font, font.plainSubstrByWidth(display(element.label()), textWidth), textX, y + 3, 0xFFC8EAF3, false);
+            graphics.drawString(font, font.plainSubstrByWidth(element.id().equals("gems") ? "Gemas  ›" : display(element.label()), textWidth), textX, y + 3, 0xFFC8EAF3, false);
             if (h > 21) graphics.drawString(font, font.plainSubstrByWidth(display(element.value()), textWidth),
                     textX, y + 14, 0xFFFFFFFF, false);
         }

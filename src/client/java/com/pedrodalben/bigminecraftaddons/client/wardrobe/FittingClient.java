@@ -27,6 +27,7 @@ public final class FittingClient implements ClientModInitializer {
         HeadCosmetics.register(p -> heads.get(p.getUUID()), () -> !heads.isEmpty(), () -> 32);
         Mochilas.register(p -> bags.get(p.getUUID()), () -> bags.isEmpty() ? 0 : 32);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            FittingScreen.clearShopFocus();
             heads.clear();
             bags.clear();
             multiplayer = false;

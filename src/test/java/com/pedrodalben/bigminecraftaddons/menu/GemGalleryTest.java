@@ -24,6 +24,27 @@ class GemGalleryTest {
         assertFalse(GemGallery.accepts(new CompoundTag(), "home", i -> true));
     }
 
+    @Test void wardrobeKeepsPreviewSeparateFromPurchaseAndEquip() {
+        var data = view("wardrobe");
+        data.putString("category", "mochila");
+        var item = new CompoundTag();
+        item.putLong("cost", 25);
+        item.putString("id", "mochila_polar");
+        item.putString("detail", "Travessia Polar");
+        data.put("slot22", item);
+        assertTrue(GemGallery.accepts(data, "products", i -> i == 45 || i == 49));
+        assertFalse(GemGallery.accepts(data, "products", i -> true));
+        item.putBoolean("owned", true);
+        assertTrue(GemGallery.accepts(data, "products", i -> true));
+        data.putString("view", "wardrobe_confirm");
+        assertFalse(GemGallery.accepts(data, "confirm", i -> true));
+        item.putBoolean("owned", false);
+        item.putBoolean("available", true);
+        assertTrue(GemGallery.accepts(data, "confirm", i -> i != 32));
+        item.putLong("cost", 20);
+        assertFalse(GemGallery.accepts(data, "confirm", i -> true));
+    }
+
     @Test void allFifteenDistinctModelsAndMatchingRightsAreRequired() {
         var d = view("wings");
         for (int n=1; n<=15; n++) {

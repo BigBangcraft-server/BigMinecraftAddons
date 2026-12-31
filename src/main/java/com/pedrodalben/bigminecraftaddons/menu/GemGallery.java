@@ -18,6 +18,10 @@ public final class GemGallery {
         return switch (view) {
             case "home" -> page.equals("home") && action.test(20) && action.test(22)
                     && action.test(38) && action.test(40);
+            case "categories" -> page.equals("categories") && action.test(10) && action.test(11)
+                    && action.test(12) && action.test(13) && action.test(40);
+            case "wardrobe" -> page.equals("products") && action.test(49) && wardrobe(data, action, false);
+            case "wardrobe_confirm" -> page.equals("confirm") && action.test(30) && wardrobe(data, action, true);
             case "wings" -> page.equals("products") && action.test(49) && items(data, true, action);
             case "safari" -> page.equals("safari") && action.test(43) && items(data, false, action);
             case "wing_confirm", "boost_confirm" -> {
@@ -27,6 +31,28 @@ public final class GemGallery {
             }
             default -> false;
         };
+    }
+
+    private static boolean wardrobe(CompoundTag data, IntPredicate action, boolean confirm) {
+        String category = data.getString("category");
+        int price = switch (category) {
+            case "head" -> 15;
+            case "mochila" -> 25;
+            case "effects" -> 20;
+            default -> 0;
+        };
+        if (price == 0) return false;
+        var seen = new HashSet<String>();
+        for (int slot = 0; slot < 54; slot++) {
+            if (!data.contains("slot" + slot)) continue;
+            var item = data.getCompound("slot" + slot);
+            String id = item.getString("id");
+            if (!id.startsWith(category + "_") || !seen.add(id) || item.getLong("cost") != price
+                    || item.getString("detail").isBlank()) return false;
+            boolean owned = item.getBoolean("owned"), available = item.getBoolean("available");
+            if (confirm ? slot != 22 || owned || !available : action.test(slot) != (owned || available)) return false;
+        }
+        return !seen.isEmpty() && seen.size() <= 21;
     }
 
     private static boolean items(CompoundTag data, boolean wings, IntPredicate action) {

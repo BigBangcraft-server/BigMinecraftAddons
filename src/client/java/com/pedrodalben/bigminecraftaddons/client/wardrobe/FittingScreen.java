@@ -17,10 +17,22 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /** A read-only catalog. Navigation and preview never send commands. */
-final class FittingScreen extends Screen {
+public final class FittingScreen extends Screen {
+    // Local cursor only. The next server frame still owns all receipt and selection bits.
+    private static String requested;
+    private static long expires;
+    private boolean fromShop;
+
+    public static void focusNext(String id) {
+        requested = id;
+        expires = net.minecraft.Util.getMillis() + 5000;
+    }
+
+    static void clearShopFocus() { requested = null; }
+
     private record Card(FittingFrame.Item item, String name, ResourceLocation image, Effect effect) {}
     private final List<List<Card>> groups = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-    private static final String[] LABELS = {"Cabeça", "Mochilas", "Efeitos"};
+    private static final String[] LABELS = {"Chapéus", "Mochilas", "Efeitos"};
     private int tab, index, ticks;
 
     private final boolean multiplayer;
@@ -29,6 +41,21 @@ final class FittingScreen extends Screen {
         super(Component.literal("Provador pessoal"));
         this.multiplayer = multiplayer;
         update(frame);
+        String focus = requested;
+        clearShopFocus();
+        if (focus != null && net.minecraft.Util.getMillis() < expires) {
+            for (int t = 0; t < groups.size(); t++) {
+                var cards = groups.get(t);
+                for (int i = 0; i < cards.size(); i++) {
+                    if (cards.get(i).item().id().equals(focus)) {
+                        tab = t;
+                        index = i;
+                        fromShop = true;
+                        return;
+                    }
+                }
+            }
+        }
     }
 
     void update(FittingFrame frame) {
@@ -74,7 +101,10 @@ final class FittingScreen extends Screen {
                         minecraft.getConnection().sendCommand("bmcprovador " + item.id());
                 }).active = item.owned();
         }
-        button(x + 30, y + 69, 73, "Fechar", this::onClose);
+        button(x + 30, y + 69, 73, fromShop ? "‹ Loja" : "Fechar", () -> {
+            onClose();
+            if (fromShop && minecraft.getConnection() != null) minecraft.getConnection().sendCommand("gemas");
+        });
     }
 
     private void move(int step) {

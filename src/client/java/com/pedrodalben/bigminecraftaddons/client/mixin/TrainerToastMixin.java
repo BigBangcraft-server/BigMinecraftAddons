@@ -20,7 +20,8 @@ abstract class TrainerToastMixin {
     private void bigminecraftaddons$deferTrainerToasts(GuiGraphics graphics, CallbackInfo callback) {
         var screen = Minecraft.getInstance().screen;
         if (screen instanceof TrainerScreen || screen instanceof PhoneScreen || screen instanceof PodiumScreen
+                || screen instanceof com.pedrodalben.bigminecraftaddons.client.wardrobe.FittingScreen
                 || screen instanceof MenuAccess<?> access && access.getMenu() instanceof ServiceMenu menu
-                && !menu.skills.isEmpty()) callback.cancel();
+                && (!menu.skills.isEmpty() || !menu.gemGallery.isEmpty())) callback.cancel();
     }
 }
