@@ -7,7 +7,6 @@ import com.pedrodalben.bigminecraftaddons.effects.Effect;
 import com.pedrodalben.bigminecraftaddons.wardrobe.FittingFrame;
 import java.util.ArrayList;
 import java.util.List;
-import com.pedrodalben.bigminecraftaddons.client.wings.MochilaWingVisibility;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
 import net.minecraft.client.gui.GuiGraphics;
@@ -121,7 +120,6 @@ public final class FittingScreen extends Screen {
         if (tab == 0 && !player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) return "Oculto pelo capacete";
         if (tab == 1) {
             if (player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) return "Oculta pelo élitro";
-            if (MochilaWingVisibility.occupied(player)) return "Oculta pelas asas";
         }
         return null;
     }

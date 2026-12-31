@@ -3,7 +3,6 @@ package com.pedrodalben.bigminecraftaddons.client.mochila;
 import com.google.gson.Gson;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.pedrodalben.bigminecraftaddons.client.wings.MochilaWingVisibility;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -48,6 +47,23 @@ public final class Mochilas implements SimpleSynchronousResourceReloadListener {
 
     private static final Gson JSON = new Gson();
     private static volatile Assets assets = new Assets(List.of(), Map.of());
+    private static Mochilas renderer;
+
+    public static boolean visibleOn(AbstractClientPlayer player) {
+        return renderer != null && renderer.visiblePack(player) != null;
+    }
+
+    private Pack visiblePack(AbstractClientPlayer p) {
+        var selection = lookup.apply(p);
+        if (selection == null || selection.id() == null) return null;
+        if (!selection.preview()) {
+            int limit = Math.min(64, range.getAsInt());
+            if (limit <= 0 || p.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition())
+                    > limit * limit) return null;
+        }
+        return assets.models().get(selection.id());
+    }
+
     private final Function<AbstractClientPlayer, Selection> lookup;
     private final IntSupplier range;
 
@@ -60,6 +76,7 @@ public final class Mochilas implements SimpleSynchronousResourceReloadListener {
 
     public static void register(Function<AbstractClientPlayer, Selection> lookup, IntSupplier range) {
         var listener = new Mochilas(lookup, range);
+        Mochilas.renderer = listener;
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(listener);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
             if (renderer instanceof PlayerRenderer player) helper.register(listener.new Layer(player));
@@ -127,17 +144,9 @@ public final class Mochilas implements SimpleSynchronousResourceReloadListener {
         @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p,
                 float swing, float stride, float partial, float age, float yaw, float pitch) {
             if (p.isInvisible() || p.isSpectator() || !getParentModel().body.visible) return;
-            var selection = lookup.apply(p);
-            if (selection == null || selection.id() == null) return;
             var chest = p.getItemBySlot(EquipmentSlot.CHEST);
             if (chest.is(Items.ELYTRA)) return;
-            if (!selection.preview()) {
-                int limit = Math.min(64, range.getAsInt());
-                if (limit <= 0 || MochilaWingVisibility.occupied(p)
-                        || p.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition())
-                        > limit * limit) return;
-            }
-            var pack = assets.models().get(selection.id());
+            var pack = visiblePack(p);
             if (pack == null) return;
             var out = buffers.getBuffer(pack.material());
             float depth = chest.isEmpty() ? 2.32f : 3.06f;

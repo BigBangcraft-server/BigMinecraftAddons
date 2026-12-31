@@ -31,10 +31,12 @@ final class WingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abst
         float spread = p.isFallFlying() ? 7 + 2*flap : (p.isCrouching() ? 58 : 31) + 5*flap;
         matrices.pushPose();
         getParentModel().body.translateAndRotate(matrices);
-        matrices.translate(0, .27, .245);
+        // Keep both hinges at the outer top corners of an equipped backpack.
+        boolean bag = !preview && com.pedrodalben.bigminecraftaddons.client.mochila.Mochilas.visibleOn(p);
+        matrices.translate(0, bag ? .205 : .27, bag ? .30 : .245);
         for (int side = -1; side <= 1; side += 2) {
             matrices.pushPose();
-            matrices.translate(side*.105, 0, 0);
+            matrices.translate(side*(bag ? .245 : .105), 0, 0);
             matrices.mulPose(Axis.YP.rotationDegrees(-side * spread));
             if (p.isFallFlying()) matrices.mulPose(Axis.XP.rotationDegrees(14));
             matrices.mulPose(Axis.ZP.rotationDegrees(side * (p.isFallFlying() ? 16 : 2*flap)));

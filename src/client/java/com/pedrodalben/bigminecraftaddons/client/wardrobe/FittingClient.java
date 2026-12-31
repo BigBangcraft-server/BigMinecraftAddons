@@ -25,6 +25,15 @@ public final class FittingClient implements ClientModInitializer {
     }
 
     @Override public void onInitializeClient() {
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+            var client = net.minecraft.client.Minecraft.getInstance();
+            if (!overlay && client.gameMode != null
+                    && client.gameMode.getPlayerMode() != net.minecraft.world.level.GameType.SURVIVAL
+                    && message.getString().equals("Não é possível abrir a mochila agora.")) {
+                return net.minecraft.network.chat.Component.literal("Para abrir a mochila, entre no modo Sobrevivência.");
+            }
+            return message;
+        });
         HeadCosmetics.register(p -> heads.get(p.getUUID()), () -> !heads.isEmpty(), () -> 32);
         Mochilas.register(p -> bags.get(p.getUUID()), () -> bags.isEmpty() ? 0 : 32);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {

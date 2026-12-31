@@ -269,7 +269,7 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
         text(wallet ? "Carteira" : switch (view) {
             case "home" -> phone ? "Gemas" : "BigMonCraft • Gemas";
             case "categories" -> "Categorias";
-            case "wings" -> collection ? "Coleção "+count() : "Catálogo de asas";
+            case "wings" -> collection ? "Minha coleção" : "Catálogo de asas";
             case "wardrobe" -> switch (data.getString("category")) {
                 case "head" -> "Chapéus";
                 case "mochila" -> "Mochilas";
@@ -402,7 +402,7 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
         String[] notes={"15 visuais","23 modelos","54 espaços","12 visuais","Boosters","Permanentes"};
         for (int i=0;i<6;i++) {
             int n=i, left=x+(cw+gap)*(i%3), t=top+(ch+gap)*(i/3);
-            String title=i==5?"Coleção":GROUPS[i];
+            String title=i==5?"Minha coleção":GROUPS[i];
             String sub=i==5&&!count().isBlank()?count():notes[i];
             tile(left,t,cw,ch,title+" • "+sub,()->{
                 if (n==0 || n==4) send(n==0?20:22);
@@ -501,8 +501,6 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
         if (!item.owned()) return "Bloqueado";
         if (!item.worn()) return "Na coleção";
         String id=item.id();
-        if (id.startsWith("mochila_") && com.pedrodalben.bigminecraftaddons.client.wings.MochilaWingVisibility.occupied(minecraft.player))
-            return "Equipada • Oculta pelas asas";
         if (id.startsWith("mochila_") && minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(net.minecraft.world.item.Items.ELYTRA))
             return "Equipada • Oculta pelo élitro";
         if (id.startsWith("head_") && !minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty())
@@ -545,7 +543,7 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
                 case CAPTURE -> "Captura";
             }+" • Um por tipo";
             paragraphs(List.of(titleFor(focus),status(item),note,feedback),x+110,y+36,w-110,bottom-y-44);
-            button(x,bottom,92,collection?"‹ Coleção":"‹ Catálogo",this::back);
+            button(x,bottom,92,collection?"‹ Minha coleção":"‹ Catálogo",this::back);
             if (item!=null && !item.owned()) {
                 if (collection) button(x+w-135,bottom,135,"Ver "+GROUPS[filter],()->navigate(filter+10));
                 else text("Prévia gratuita",x+w-99,bottom+7,MINT);
@@ -567,11 +565,14 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
         }
         String prefix=switch(filter) {case 1->"head_";case 2->"mochila_";default->"effects_";};
         var ids=new ArrayList<String>();
-        if (filter==0) for(int slot:slots) ids.add(entry(slot).getString("id"));
-        else for(var item:frame.items()) if(item.id().startsWith(prefix)) ids.add(item.id());
-        // Keep acquired items first without moving the selected page on equip.
-        ids.sort(java.util.Comparator.comparing(id -> filter==0 ? !entry(find(id)).getBoolean("owned") : !receipt(id).owned()));
-        if (ids.isEmpty()) { text("Sem itens",x+6,y+70,SUB);return; }
+        if (filter==0) {
+            for(int slot:slots) if (entry(slot).getBoolean("owned")) ids.add(entry(slot).getString("id"));
+        } else for(var item:frame.items()) if(item.owned() && item.id().startsWith(prefix)) ids.add(item.id());
+        if (ids.isEmpty()) {
+            text("Você ainda não tem itens nesta categoria.",x+6,y+70,SUB);
+            button(x,bottom,110,"Ver loja",this::back);
+            return;
+        }
         int rows=h>=237?2:1, limit=columns*rows, pages=(ids.size()+limit-1)/limit;
         shelfPage=Math.min(shelfPage,pages-1);
         int cw=(w+4)/columns-4,ch=(bottom-y-56)/rows-4;
@@ -580,7 +581,7 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
             int slot=find(id), wing=Wings.index(id);
             int l=x+i%columns*(cw+4),t=y+56+i/columns*(ch+4);
             String title=wing>0?name(slot):titleFor(id);
-            String state=wing>0 ? !entry(slot).getBoolean("owned")?"Bloqueada":WingClient.equipped(wing)?"Equipada":"Na coleção"
+            String state=wing>0 ? WingClient.equipped(wing)?"Equipada":"Na coleção"
                     : status(receipt(id));
             tile(l,t,cw,ch,title+" • "+state,()->{
                 if(wing>0) select(slot);
@@ -646,9 +647,6 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
                 balance < cost ? "Faltam " + (cost-balance) + " gemas" : "Saldo após a compra • " + (balance-cost);
         paragraphs(List.of(name(slot), item.getString("detail"), cost+" gemas", state, feedback),
                 left, y+36, w-110, bottom-y-46);
-        if (mine && id.startsWith("mochila_") && com.pedrodalben.bigminecraftaddons.client.wings.MochilaWingVisibility.occupied(minecraft.player)) {
-            button(x,bottom-24,100,"Desativar asa",()->wingAction("asas desativar"));
-        }
         if (confirm || !available && !mine) button(x,bottom,100,confirm ? "Cancelar" : "‹ Catálogo",this::back);
         else button(x,bottom,100,"Provador grátis",()->fitting(slot));
         if (confirm) primary(x+w-166,bottom,166,"Confirmar • "+cost+" gemas",menu.allows(32,0) && art != null ? ()->send(32) : null);
@@ -685,7 +683,7 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
         button(x,bottom,32,"‹",page==0?null:()->{page--;rebuild();});
         text((page+1)+" / "+pages,x+41,bottom+7,PAPER);
         button(x+79,bottom,32,"›",page+1==pages?null:()->{page++;rebuild();});
-        button(x+w-97,bottom,97,"Coleção",()->{collection=true;rebuild();});
+        button(x+w-97,bottom,97,"Minha coleção",()->{collection=true;rebuild();});
     }
     private String reason(int slot) {
         var d = entry(slot);
@@ -827,7 +825,9 @@ public final class GemGalleryScreen extends Screen implements MenuAccess<Service
                     (wing>0 ? "Comprar por " : "Ativar por ")+cost+" gemas" : "Indisponível",
                     blocked.isBlank() ? ()->send(32) : null);
         } else {
-            if (wing>0) {
+            if (wing>0 && collection) {
+                button(x,bottom,92,"‹ Minha coleção",this::back);
+            } else if (wing>0) {
                 button(x,bottom,30,"‹",()->select(slots.get(Math.floorMod(slots.indexOf(slot)-1,slots.size()))));
                 button(x+34,bottom,30,"›",()->select(slots.get((slots.indexOf(slot)+1)%slots.size())));
             } else button(x,bottom,79,"Atualizar",()->send(43));
