@@ -106,6 +106,44 @@ class VoteFlowTest {
     }
 
     @Test
+    void minecraftMpAndVerifiedVotifierCanShareTheLedgerAndMenu() throws Exception {
+        Path tokens = Files.createDirectory(root.resolve("tokens"));
+        var mode = java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
+                java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+        Files.write(Files.createFile(tokens.resolve("minecraftmp-api.secret"), mode), OTHER_KEY);
+        Files.write(Files.createFile(tokens.resolve("minevotes.secret"), mode), KEY);
+        var file = root.resolve("votes.json");
+        Files.writeString(file, """
+                {"enabled":true,"menuOnly":false,"publicLinks":true,"minecraftMpApi":true,
+                 "bind":"127.0.0.1","port":18192,
+                 "sites":[
+                   {"id":"minevotes","name":"MineVotes","service":"Fixture","url":"https://fixture.example/vote",
+                    "enabled":true,"rollingHours":8,"testIdentityVerified":true,"signedTestFlag":true},
+                   {"id":"minecraftmp","name":"Minecraft-MP","enabled":false,
+                    "url":"https://minecraft-mp.com/server/369045/vote/"},
+                   {"id":"ceugg","name":"ceu.gg","enabled":false,"url":"https://www.ceu.gg/c/bigmoncraft/vote"}],
+                 "rewards":[{"prize":"DUNGEON_TICKET","weight":1}]}
+                """);
+
+        var config = VoteConfig.load(root);
+        assertFalse(config.menuOnly());
+        assertNotNull(config.minecraftMp());
+        assertEquals(List.of("minecraftmp", "ceugg"), config.menuSites().stream().map(VoteConfig.MenuSite::id).toList());
+        assertEquals(java.util.Set.of("minevotes"), config.sites().keySet());
+        try (var ledger = new VoteLedger(root.resolve("mixed-ledger"), CLOCK)) {
+            assertTrue(ledger.bind(PLAYER, NAME));
+            assertTrue(ledger.recordMinecraftMp(PLAYER, NAME, "1234567890", config::draw));
+            var site = config.sites().get("minevotes");
+            var vote = new VoteLedger.Vote(site.service(), NAME, PLAYER, START.toEpochMilli(), "fixture-vote");
+            assertEquals(VoteLedger.Outcome.ACCEPTED, ledger.accept(site, vote, config::draw));
+            assertEquals(VoteLedger.Outcome.DUPLICATE, ledger.accept(site, vote, config::draw));
+            assertEquals(2, ledger.account(PLAYER).entries().size());
+        }
+        Files.write(tokens.resolve("minevotes.secret"), OTHER_KEY);
+        assertThrows(IOException.class, () -> VoteConfig.load(root));
+    }
+
+    @Test
     void minecraftMpMatchesOpaqueEventAndDoesNotPayAgainAcrossRestart() throws Exception {
         String body = """
                 {"votes":[{"nickname":"FixtureVoter","claimed":"0","timestamp":"1798392346"},

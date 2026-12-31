@@ -92,7 +92,9 @@ public final class Votes implements DedicatedServerModInitializer {
         }
     }
 
-    record View(int total, List<SiteView> sites, List<VoteLedger.Entry> pending) {
+    record PublicSiteView(VoteConfig.MenuSite site, long count, boolean rewarded) {}
+
+    record View(int total, List<SiteView> sites, List<PublicSiteView> publicSites, List<VoteLedger.Entry> pending) {
         long available() {
             return sites.stream().filter(SiteView::ready).count();
         }
@@ -151,6 +153,7 @@ public final class Votes implements DedicatedServerModInitializer {
                 }
             }
             ledger = new VoteLedger(voteDirectory(server), clock);
+            minecraftMp = config.minecraftMp();
             receiver = new VoteReceiver(config, ledger, (uuid, site) ->
                     server.execute(() -> notifyConfirmedVote(server, uuid, site.name())));
             live = this;
@@ -229,7 +232,7 @@ public final class Votes implements DedicatedServerModInitializer {
             MenuConstructor menu;
             if (config.menuOnly()) {
                 var account = VoteLedger.storedAccount(voteDirectory(player.getServer()), player.getUUID());
-                var preview = menuView(config.menuSites(), account, VoteRewards.pending(player, account).size());
+                var preview = menuView(config.menuSites(), account, pendingRewards(player, account).size());
                 menu = (id, inventory, owner) -> new VoteMenu(id, inventory, player, this, preview, config.menuSites(), minecraftMp != null);
             } else {
                 var view = view(player, clock.millis());
@@ -250,10 +253,13 @@ public final class Votes implements DedicatedServerModInitializer {
     }
 
     void sendConsultationLink(ServerPlayer player, VoteConfig.MenuSite site) {
-        if (canOpen(player) && config.menuOnly() && site.url() != null) {
-            boolean rewarded = minecraftMp != null && site.id().equals("minecraftmp");
-            sendPublicLink(player, site.name(), site.url(), rewarded);
+        if (canOpen(player) && config.menuSites().contains(site) && site.url() != null) {
+            sendPublicLink(player, site.name(), site.url(), rewardsByApi(site));
         }
+    }
+
+    private boolean rewardsByApi(VoteConfig.MenuSite site) {
+        return minecraftMp != null && site.id().equals("minecraftmp");
     }
 
     private void sendPublicLink(ServerPlayer player, String siteName, java.net.URI url, boolean rewarded) {
@@ -287,10 +293,7 @@ public final class Votes implements DedicatedServerModInitializer {
         try {
             var account = ledger.account(player.getUUID());
             VoteRewards.reconcile(player, ledger, account);
-            List<VoteLedger.Entry> pending = VoteRewards.pending(player, account);
-            if (minecraftMp != null) {
-                pending = pending.stream().filter(entry -> entry.site().equals("minecraftmp")).toList();
-            }
+            List<VoteLedger.Entry> pending = pendingRewards(player, account);
             if (pending.isEmpty()) {
                 if (checkApi && minecraftMp != null) {
                     verifyMinecraftMp(player, account);
@@ -394,11 +397,16 @@ public final class Votes implements DedicatedServerModInitializer {
             long next = entries.isEmpty() ? 0 : entries.getLast().next();
             sites.add(new SiteView(site, entries.size(), next, now));
         }
+        var links = config.menuSites().stream()
+                .map(site -> new PublicSiteView(site, bySite.getOrDefault(site.id(), List.of()).size(), rewardsByApi(site)))
+                .toList();
+        return new View(account.entries().size(), sites, links, pendingRewards(player, account));
+    }
+
+    private List<VoteLedger.Entry> pendingRewards(ServerPlayer player, VoteLedger.Account account) {
         var pending = VoteRewards.pending(player, account);
-        if (minecraftMp != null) {
-            pending = pending.stream().filter(entry -> entry.site().equals("minecraftmp")).toList();
-        }
-        return new View(account.entries().size(), sites, pending);
+        if (!config.menuOnly() || minecraftMp == null) return pending;
+        return pending.stream().filter(entry -> entry.site().equals("minecraftmp")).toList();
     }
 
     private void tick(MinecraftServer server) {

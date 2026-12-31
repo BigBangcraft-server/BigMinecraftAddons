@@ -28,6 +28,7 @@ final class VoteMenu extends ChestMenu {
 
     VoteMenu(int id, Inventory inventory, ServerPlayer owner, Votes votes, Votes.View view) {
         this(id, inventory, owner, votes, view.sites().stream().map(Votes.SiteView::site).toList());
+        this.publicSites = view.publicSites().stream().map(Votes.PublicSiteView::site).toList();
         render(view);
     }
 
@@ -81,8 +82,16 @@ final class VoteMenu extends ChestMenu {
                     List.of("Confirmados: " + state.count(), state.remaining(),
                             "Voto confirmado dá recompensa", "Clique para receber o link no chat")));
         }
+        for (int i = 0; i < view.publicSites().size(); i++) {
+            var link = view.publicSites().get(i);
+            getContainer().setItem(SITE_START + sites.size() + i, icon(Items.PAPER,
+                    link.site().name(), ChatFormatting.AQUA,
+                    List.of("Confirmados: " + link.count(), link.site().window(),
+                            link.rewarded() ? "Voto confirmado dá recompensa" : "Sem recompensa no servidor",
+                            "Clique para receber o link no chat")));
+        }
         var pending = view.pending();
-        List<String> detail = pending.isEmpty() ? List.of("Vote em um site para receber um prêmio.")
+        List<String> detail = pending.isEmpty() ? List.of("Resgate um voto confirmado pelo site.")
                 : java.util.stream.Stream.concat(
                         pending.stream().limit(4).map(entry -> entry.prize().count + " × " + entry.prize().label),
                         java.util.stream.Stream.of(pending.size() > 4 ? "Clique para retirar um dos prêmios." : "Clique para resgatar.")
@@ -113,8 +122,11 @@ final class VoteMenu extends ChestMenu {
             return;
         }
         if (slot == CLAIM) votes.claim(owner);
-        if (slot >= SITE_START && slot < SITE_START + sites.size()) {
-            votes.sendLink(owner, sites.get(slot - SITE_START));
+        int row = slot - SITE_START;
+        if (row >= 0 && row < sites.size()) {
+            votes.sendLink(owner, sites.get(row));
+        } else if (row >= sites.size() && row < sites.size() + publicSites.size()) {
+            votes.sendConsultationLink(owner, publicSites.get(row - sites.size()));
         }
     }
 

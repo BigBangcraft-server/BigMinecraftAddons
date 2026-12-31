@@ -87,8 +87,10 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
         }
         if (config == null) throw new IOException("votes.json vazio");
         if (config.menuOnly()) return loadMenuOnly(directory, config);
-        if (config.minecraftMpApi()) throw new IOException("A API Minecraft-MP requer menuOnly");
-        if (!config.enabled()) return null;
+        if (!config.enabled()) {
+            if (config.minecraftMpApi()) throw new IOException("Use menuOnly ou enabled para a API Minecraft-MP");
+            return null;
+        }
         if (config.port() < 1 || config.port() > 65_535 || config.sites() == null || config.sites().size() > MAX_SITES) {
             throw new IOException("Porta inválida ou mais de sete sites");
         }
@@ -96,8 +98,17 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
         var sites = new LinkedHashMap<String, Site>();
         var services = new HashSet<String>();
         var tokens = new HashSet<String>();
+        var publicSites = new LinkedHashMap<String, MenuSite>();
+        String apiKey = minecraftMpKey(directory, config);
+        if (apiKey != null) tokens.add(apiKey);
         for (SiteSettings site : config.sites()) {
-            if (!site.enabled()) continue;
+            if (!site.enabled()) {
+                if (config.publicLinks()) addMenuSite(publicSites, site, true);
+                continue;
+            }
+            if (apiKey != null && "minecraftmp".equals(site.id())) {
+                throw new IOException("Configure uma única origem de confirmação para Minecraft-MP");
+            }
             String id = site.id();
             List<String> testNames = site.testNames() == null ? List.of() : site.testNames();
             List<String> testAliases = site.testServices() == null ? List.of() : site.testServices();
@@ -131,8 +142,12 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
                     Set.copyOf(testAliases), site.signedTestFlag(), token.getBytes(StandardCharsets.US_ASCII)));
         }
         if (sites.isEmpty()) throw new IOException("Configure ao menos um site ativo");
+        if (!java.util.Collections.disjoint(sites.keySet(), publicSites.keySet())) {
+            throw new IOException("ID de site duplicado");
+        }
         return new VoteConfig(new InetSocketAddress(bind, config.port()),
-                java.util.Collections.unmodifiableMap(sites), rewardTable(config.rewards()), List.of());
+                java.util.Collections.unmodifiableMap(sites), rewardTable(config.rewards()),
+                List.copyOf(publicSites.values()), apiKey == null ? null : new MinecraftMp(apiKey));
     }
 
     private static List<Weighted> rewardTable(List<Weighted> rewards) throws IOException {
@@ -153,7 +168,7 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
     }
 
     boolean menuOnly() {
-        return !menuSites.isEmpty();
+        return listen == null && !menuSites.isEmpty();
     }
 
     private static VoteConfig loadMenuOnly(Path directory, Settings config) throws IOException {
@@ -162,27 +177,35 @@ record VoteConfig(InetSocketAddress listen, Map<String, Site> sites, List<Weight
         }
         var menuSites = new LinkedHashMap<String, MenuSite>();
         for (SiteSettings site : config.sites()) {
-            if (site == null || site.enabled() || !validSiteLabel(site) || menuSites.containsKey(site.id())) {
-                throw new IOException("Site inválido, duplicado ou ativo em menuOnly");
-            }
-            menuSites.put(site.id(), new MenuSite(site.id(), site.name(),
-                    config.publicLinks() ? publicUri(site) : null, switch (site.id()) {
-                        case "minevotes" -> "Prazo do site: 8 horas entre votos";
-                        case "minecraftmp" -> "Prazo do site: um voto por dia";
-                        case "minecraftserversorg" -> "Renova diariamente às 00h UTC";
-                        case "ceugg" -> "Prazo do site: 24 horas por conta";
-                        default -> "Confira a disponibilidade no site";
-                    }));
+            if (site == null || site.enabled()) throw new IOException("Site ativo ou inválido em menuOnly");
+            addMenuSite(menuSites, site, config.publicLinks());
         }
-        MinecraftMp api = null;
-        List<Weighted> rewards = List.of();
-        if (config.minecraftMpApi()) {
-            if (!config.publicLinks() || !menuSites.containsKey("minecraftmp"))
-                throw new IOException("O piloto requer publicLinks e o site minecraftmp");
-            rewards = rewardTable(config.rewards());
-            api = new MinecraftMp(readToken(directory.resolve("tokens"), "minecraftmp-api"));
+        String key = minecraftMpKey(directory, config);
+        return new VoteConfig(null, Map.of(), key == null ? List.of() : rewardTable(config.rewards()),
+                List.copyOf(menuSites.values()), key == null ? null : new MinecraftMp(key));
+    }
+
+    private static String minecraftMpKey(Path directory, Settings config) throws IOException {
+        if (!config.minecraftMpApi()) return null;
+        if (!config.publicLinks() || config.sites().stream().noneMatch(site -> site != null
+                && !site.enabled() && "minecraftmp".equals(site.id()))) {
+            throw new IOException("A API Minecraft-MP requer publicLinks e o site minecraftmp sem Votifier");
         }
-        return new VoteConfig(null, Map.of(), rewards, List.copyOf(menuSites.values()), api);
+        return readToken(directory.resolve("tokens"), "minecraftmp-api");
+    }
+
+    private static void addMenuSite(Map<String, MenuSite> sites, SiteSettings site, boolean link) throws IOException {
+        if (!validSiteLabel(site) || sites.containsKey(site.id())) {
+            throw new IOException("Site público inválido ou duplicado");
+        }
+        String window = switch (site.id()) {
+            case "minevotes" -> "Prazo do site: 8 horas entre votos";
+            case "minecraftmp" -> "Prazo do site: um voto por dia";
+            case "minecraftserversorg" -> "Renova diariamente às 00h UTC";
+            case "ceugg" -> "Prazo do site: 24 horas por conta";
+            default -> "Confira a disponibilidade no site";
+        };
+        sites.put(site.id(), new MenuSite(site.id(), site.name(), link ? publicUri(site) : null, window));
     }
 
     private static URI publicUri(SiteSettings site) throws IOException {
