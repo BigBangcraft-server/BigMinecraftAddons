@@ -4,7 +4,7 @@ from pathlib import Path
 from catalog import BASE
 root=BASE/'BigMonCraft/skins'
 lab=root/('full-'+str(int(sys.argv[1])))
-out=root/'validacao-09'
+out=root/('camadas-'+lab.name) if '--layers' in sys.argv else root/'validacao-09'
 out.mkdir(exist_ok=True)
 catalog=json.loads((root/'galeria-09/catalogo.json').read_text())
 client,=(lab/'mods').glob('bigminecraftaddons-*.trajes.9-client.jar')

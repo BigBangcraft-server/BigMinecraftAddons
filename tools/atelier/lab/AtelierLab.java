@@ -13,6 +13,10 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.registries.Registries;
@@ -144,6 +148,20 @@ public final class AtelierLab implements ClientModInitializer {
                 }
                 if(ticks==270) {
                     shot(mc,"comercio");
+                    // Isolated scene only. Simulate both calendar branches and restore before the next tick.
+                    Class<?> misc=Class.forName("net.mehvahdjukaar.supplementaries.common.utils.MiscUtils");
+                    var season=misc.getDeclaredField("festivity");
+                    season.setAccessible(true);
+                    Object previous=misc.getMethod("getFestivity").invoke(null);
+                    try {
+                        for(String mode:List.of("NONE","CHRISTMAS")){
+                            Object state=season.getType().getField(mode).get(null);
+                            season.set(null,state);
+                            inspectLayers(mc,"mercador_"+mode);
+                        }
+                    } finally {season.set(null,previous);}
+                    if(misc.getMethod("getFestivity").invoke(null)!=previous)throw new AssertionError("calendar");
+                    System.out.println("ATELIER CALENDAR restored");
                     clear(mc);
                     var jobs=net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION;
                     for(var key:jobs.keySet().stream().filter(k->!k.getNamespace().equals("minecraft")).sorted().toList()){
@@ -237,6 +255,8 @@ public final class AtelierLab implements ClientModInitializer {
                     System.out.println("ATELIER SERIES "+series);
                     if(!"bigmoncraft".equals(series)||won())throw new AssertionError("series");
                     fighter=com.cobblemon.mod.common.api.pokemon.PokemonProperties.Companion.parse("lucario level=8 moves=aurasphere").create(p);
+                    fighter.getMoveSet().clear();
+                    fighter.getMoveSet().setMove(0,Objects.requireNonNull(com.cobblemon.mod.common.api.moves.Moves.getByName("aurasphere")).create());
                     xpBefore=fighter.getExperience();
                     if(!com.cobblemon.mod.common.Cobblemon.INSTANCE.getStorage().getParty(p).add(fighter))throw new AssertionError("party");
                     var clazz=Class.forName(RCT+"world.entities.TrainerMob");
@@ -277,6 +297,7 @@ public final class AtelierLab implements ClientModInitializer {
                     var req=actor.getRequest();
                     if(t<240||!actor.getMustChoose()||req==null||req.getWait()||req.getActive()==null||req.getActive().isEmpty())return;
                     var move=req.getActive().get(0).getMoves().stream().filter(m->m.canBeUsed()).findFirst().orElseThrow();
+                    if(!"aurasphere".equals(move.getId()))throw new AssertionError("unexpected test move "+move.getId());
                     actor.setActionResponses(List.of(new com.cobblemon.mod.common.battles.MoveActionResponse(move.getId(),actor.getSide().getOppositeSide().getActivePokemon().get(0).getPNX(),null)));
                     System.out.println("ATELIER MOVE "+move.getId()+" turn "+battle.getTurn());
                     actions++;
@@ -386,7 +407,35 @@ public final class AtelierLab implements ClientModInitializer {
         for(Entity e:cast)mc.level.removeEntity(e.getId(),Entity.RemovalReason.DISCARDED);
         cast.clear();
     }
+    // Capture individual layer requests without flushing a second draw to the screen.
+    private void inspectLayers(Minecraft mc,String scene) throws Exception {
+        try(var out=Files.newBufferedWriter(output.resolve("layers-"+scene+".tsv"))){
+            out.write("slot\tentity\ttexture\n");
+            int slot=0;
+            for(Entity e:cast){
+                var memory=new ArrayList<ByteBufferBuilder>();
+                var buffers=new LinkedHashMap<RenderType,BufferBuilder>();
+                try {
+                    mc.getEntityRenderDispatcher().render(e,0,0,4,180,0,new PoseStack(),type->
+                        buffers.computeIfAbsent(type,k->{
+                            var block=new ByteBufferBuilder(65536);
+                            memory.add(block);
+                            return new BufferBuilder(block,k.mode(),k.format());
+                        }),15728880);
+                    var paths=new LinkedHashSet<String>();
+                    var re=java.util.regex.Pattern.compile("[a-z0-9_.-]+:textures/[a-z0-9_./-]+[.]png");
+                    for(var key:buffers.keySet()){
+                        var matches=re.matcher(key.toString());
+                        while(matches.find())paths.add(matches.group());
+                    }
+                    for(String path:paths)out.write(slot+"\t"+e.getClass().getName()+"\t"+path+"\n");
+                } finally {memory.forEach(ByteBufferBuilder::close);}
+                slot++;
+            }
+        }
+    }
     private void shot(Minecraft mc,String name) throws Exception {
+        if(Set.of("comercio","vila","servicos","farol","defensor").contains(name))inspectLayers(mc,name);
         for(Entity e:cast) System.out.println("ATELIER RENDER "+name+" "+e.getClass().getName()+" "+mc.getEntityRenderDispatcher().getRenderer(e).getTextureLocation(e));
         try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             image.writeToFile(output.resolve(name+".png").toFile());

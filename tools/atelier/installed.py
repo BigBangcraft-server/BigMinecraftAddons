@@ -59,6 +59,13 @@ with zipfile.ZipFile(root/'lab-01/build/libs/big-minecraft-addons-0.8.9.jar') as
         for sub in ('trainers','mobs/trainers/single','series'):
             for definition in sorted((folder/'data/rctmod'/sub).glob('*.json')):
                 path=definition.relative_to(folder).as_posix()
+                if path=='data/rctmod/series/bigmoncraft.json':
+                    live=BASE/'BigMonCraft/CincoLuzes/oficial/payload/datapacks/rotas'/path
+                    assert hashlib.sha256(live.read_bytes()).hexdigest()=='4a52cdd36897e2bc1c4cf2338db17a0b3affa25b0ee8323ee4fa050aa652b001'
+                    before,after=[json.loads(item.read_text()) for item in (definition,live)]
+                    before['description']=after['description']
+                    assert before==after
+                    definition=live
                 assert path not in probe.namelist()
                 probe.writestr(path,definition.read_bytes())
     assert sum(n.startswith('data/rctmod/trainers/')for n in probe.namelist())==120
