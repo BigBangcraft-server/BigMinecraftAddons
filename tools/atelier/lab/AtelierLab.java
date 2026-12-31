@@ -27,6 +27,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /** Disposable flat world. No operator commands, profile lookups or user saves. */
 public final class AtelierLab implements ClientModInitializer {
+    private final Set<Integer> interactions=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private int receivedAt=-1;
     private boolean started;
     private int ticks;
     private long start;
@@ -34,6 +36,11 @@ public final class AtelierLab implements ClientModInitializer {
     private final Path output=Path.of("evidence");
     private static final String RCT="com.gitlab.srcmc.rctmod.";
     @Override public void onInitializeClient() {
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player,level,hand,entity,hit)->{
+            if (!level.isClientSide && !player.hasPermissions(2) && entity.getClass().getName().equals(RCT+"world.entities.TrainerMob"))
+                interactions.add(entity.getId());
+            return net.minecraft.world.InteractionResult.PASS;
+        });
         start=System.nanoTime();
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             try {
@@ -168,11 +175,106 @@ public final class AtelierLab implements ClientModInitializer {
                 }
                 if(ticks==345) {
                     shot(mc,"vila");
+                    clear(mc);
+                    send(mc);
+                }
+                if(receivedAt<0 && ticks>385 && received(mc)) {
+                    receivedAt=ticks;
+                    shot(mc,"recebidos");
+                    System.out.println("ATELIER RECEIVED 88 Essentials + 2 RCT, sem OP");
+                    for(int id:actual) {
+                        var mob=mc.level.getEntity(id);
+                        if(!mc.player.canInteractWithEntity(mob,0))throw new AssertionError("fora de alcance");
+                    }
+                }
+                if(receivedAt>0 && (ticks-receivedAt==5||ticks-receivedAt==55)) {
+                    int id=actual.get(ticks-receivedAt==5?0:1);
+                    var mob=Objects.requireNonNull(mc.level.getEntity(id));
+                    var result=mc.gameMode.interact(mc.player,mob,net.minecraft.world.InteractionHand.MAIN_HAND);
+                    System.out.println("ATELIER CLIENT CLICK "+sent.get(id)+" "+result);
+                }
+                if(receivedAt>0 && ticks-receivedAt==110) {
+                    if(!interactions.containsAll(actual))throw new AssertionError("server click");
+                    if(!received(mc))throw new AssertionError("skin after interact");
+                    for(int id:actual)System.out.println("ATELIER SERVER INTERACTION "+sent.get(id)+" OK");
+                    shot(mc,"apos_interacao");
                     System.out.println("ATELIER FRAMES END");
                     mc.stop();
+                } else if(ticks>650){throw new AssertionError("incomplete packet delivery");
                 }
             } catch(Exception e) {throw new AssertionError(e);}
         });
+    }
+    private final Map<Integer,String> sent=new LinkedHashMap<>();
+    private final List<Integer> actual=new ArrayList<>();
+    private volatile boolean ready;
+    private volatile Throwable trouble;
+    private void send(Minecraft mc) {
+        var server=Objects.requireNonNull(mc.getSingleplayerServer());
+        var user=mc.player.getUUID();
+        server.execute(()->{
+            try {
+                var player=Objects.requireNonNull(server.getPlayerList().getPlayer(user));
+                if(player.hasPermissions(2)||server.getPlayerList().isOp(player.getGameProfile()))
+                    throw new AssertionError("operador");
+                var level=player.serverLevel();
+                var base="com.pedrodalben.bigbangessentials.npcs.render.";
+                var tools=Class.forName(base+"NpcPacketSenderImpl");
+                var sender=tools.getConstructor().newInstance();
+                var derive=Class.forName(base+"NpcRenderService").getMethod("deriveUuid",String.class);
+                var sp=net.minecraft.server.level.ServerPlayer.class;
+                var info=tools.getMethod("addPlayerInfo",sp,UUID.class,String.class,String.class,String.class);
+                var spawn=tools.getMethod("spawnEntity",sp,int.class,UUID.class,double.class,double.class,double.class,float.class,float.class);
+                var layers=tools.getMethod("setSkinLayers",sp,int.class,byte.class);
+                var ids=new ArrayList<String>();
+                ids.add("bmc_ruinas_spawn");ids.add("pescador_porto");
+                for(var row:JsonParser.parseString(Files.readString(Path.of("catalogo.json"))).getAsJsonArray()){
+                    var v=row.getAsJsonObject();
+                    if(v.get("kind").getAsString().equals("Porto")&&!ids.contains(v.get("id").getAsString()))ids.add(v.get("id").getAsString());
+                }
+                int n=0;
+                for(String id:ids){
+                    UUID uid=(UUID)derive.invoke(null,id);
+                    int eid=1700000+n;
+                    info.invoke(sender,player,uid,id,null,null);
+                    double dx=n==0?1.8:n==1?-1.8:((n%11)-5)*1.3;
+                    spawn.invoke(sender,player,eid,uid,player.getX()+dx,player.getY(),player.getZ()+(n<2?2.55:-5-n/11),180f,0f);
+                    layers.invoke(sender,player,eid,(byte)127);
+                    sent.put(eid,id);n++;
+                }
+                var clazz=Class.forName(RCT+"world.entities.TrainerMob");
+                var type=(EntityType<?>)clazz.getMethod("getEntityType").invoke(null);
+                for(var key:List.of("bma_rota_04","luzes_bmc_01")){
+                    var entity=(Mob)Objects.requireNonNull(type.create(level));
+                    entity.moveTo(player.getX()+(actual.isEmpty()?.60:-.60),player.getY(),player.getZ()+2.55,180,0);
+                    entity.setYHeadRot(180);entity.setYBodyRot(180);entity.setNoAi(true);
+                    clazz.getMethod("setTrainerId",String.class).invoke(entity,key);
+                    if(!level.addFreshEntity(entity))throw new AssertionError(key);
+                    sent.put(entity.getId(),key);actual.add(entity.getId());
+                }
+                ready=true;
+            }catch(Throwable t){trouble=t;}
+        });
+    }
+    private boolean received(Minecraft mc) throws Exception {
+        if(trouble!=null)throw new AssertionError(trouble);
+        if(!ready)return false;
+        List<String> lines=new ArrayList<>();
+        lines.add("id\tvia\ttexture\tstatus");
+        for(var row:sent.entrySet()){
+            var entity=mc.level.getEntity(row.getKey());
+            var key=row.getValue();
+            if(entity==null)return false;
+            var path=mc.getEntityRenderDispatcher().getRenderer(entity).getTextureLocation(entity);
+            boolean trainer=actual.contains(row.getKey());
+            if(!trainer && (!(entity instanceof RemotePlayer p)||!p.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.JACKET)||!p.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.HAT))) return false;
+            String expected=trainer?"rctmod:textures/trainers/single/"+key+".png":"bigminecraftaddons:textures/guias/"+key+".png";
+            if(!expected.equals(path.toString()))throw new AssertionError(key+" -> "+path);
+            lines.add(key+"\t"+(trainer?"RCT":"Essentials 1699")+"\t"+path+"\tok");
+        }
+        if(lines.size()!=91)throw new AssertionError("delivery count");
+        Files.write(output.resolve("recebidos.tsv"),lines);
+        return true;
     }
     private RemotePlayer guide(Minecraft mc,String id) {
         UUID uuid=UUID.nameUUIDFromBytes(("bigbang-npc:"+id).getBytes(StandardCharsets.UTF_8));

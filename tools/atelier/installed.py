@@ -33,6 +33,14 @@ with zipfile.ZipFile(root/'lab-01/build/libs/big-minecraft-addons-0.8.9.jar') as
     for k in lab.namelist():
         if k.startswith('atelier/') and k.endswith('.class'):probe.writestr(k,lab.read(k))
     # Only for local integrated-server QA. No extra data in the release JAR.
+    # MIT Essentials classes used in the disposable probe only, no server entrypoints or user data.
+    import hashlib
+    ess,=(BASE/'candidatos/gemas47/entrega').glob('*1699.jar')
+    assert hashlib.sha256(ess.read_bytes()).hexdigest()=='c74ff0e2fbb6af50d1fa3126214cd2cb1b8a17069f5946b912e3c6f02a1a61a7'
+    with zipfile.ZipFile(ess) as npc:
+        for path in npc.namelist():
+            if path.startswith('com/pedrodalben/bigbangessentials/npcs/') and path.endswith('.class'):
+                probe.writestr(path,npc.read(path))
     sources=[BASE/'BigMonCraft/CincoLuzes/oficial/base/datapacks/rotas',
              BASE/'BigMonCraft/CincoLuzes/oficial/payload/datapacks/cinco_luzes',
              BASE/'cobblemon/servidor-teste/world/datapacks/vigia']
