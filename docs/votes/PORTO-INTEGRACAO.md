@@ -23,3 +23,20 @@ O manifesto registra o SHA-256 da saída, do doador, das bases e os nomes exatos
 Registre o destinatário, as portas e o rollback na janela de infraestrutura aprovada antes de qualquer mudança de painel ou firewall. Não solicite um segundo voto para repetir uma falha. Para conter um provedor após a ativação, pause somente seu envio e sua entrada no receptor pela janela operacional. Para falha de boot, restaure JAR e configuração do backup verificado pelo manifesto. Não restaure ledger ou playerdata antigos. Reabra `/votar` e confira que o resgate por API continua operacional.
 
 O CI do doador testa autenticação, identidade, expiração e recibos. Antes de liberar produção, a sessão de deploy deve verificar separadamente o boot integrado e o resgate de um evento já confirmado ou de um voto orgânico, incluindo reconexão, inventário cheio e anúncio global após a entrega. Não envie votos externos de teste ao credenciamento de produção.
+
+## Ensaio integrado no laboratório conhecido
+
+O script `tools/validate_porto_votes_lab.py` usa o preparo já homologado de `lab12.py`, conferido por SHA-256. Ele prepara uma cópia descartável com o Skills Pokémon.4, Gyms 0.5.12, Essentials 1699, MySQL de laboratório e o Porto composto. O mod cliente vitrine.5 é conferido e copiado para a área descartável. Dois clientes de protocolo Mineflayer verificam o servidor pelo Velocity local. O ensaio não inicia o cliente pessoal.
+
+```sh
+candidato=/tmp/bigmoncraft-votes-380258ed.SGGtgr/porto-votos-integracao.1-server.jar
+python3 tools/validate_porto_votes_lab.py --check --candidate "$candidato"
+saida="/tmp/vote-porto-hml-$(date +%s)"
+CODEX_MINECRAFT_MAX_GIB=14 "$HOME/.local/bin/codex-minecraft" -- \
+  unshare -Urn python3 -u tools/validate_porto_votes_lab.py \
+    --candidate "$candidato" --output "$saida"
+```
+
+`--check` só confere os insumos e a sintaxe composta. A execução completa precisa de autorização normal de laboratório, guarda de RAM, trava livre e namespace sem acesso externo. Os dois tokens V2 e a chave API são sintéticos e exclusivos do ensaio. As notificações são observadas nos logs, e o diretório de evidências é preservado em `$saida`. Os logs e o marcador `VOTE_PORTO_INTEGRATION_PASS` confirmam o fluxo. Em caso de erro, informe o estágio e o log correspondente. Sem o marcador, o ensaio não libera o deploy.
+
+A execução verifica o boot com `activeContext=true`, menu de gemas, comandos de votação e link sem prêmio. Em seguida verifica que token de outra origem, token inválido, challenge incorreto, teste assinado e identidade reservada não gravam recibo. Um voto sintético aceito enquanto o jogador está offline produz um único recibo. Inventário cheio mantém o recibo pendente e o chat sem anúncio. Após liberar espaço, o observador recebe o anúncio exato, e o item e o recibo persistem no mesmo playerdata. O ensaio reinicia apenas o backend descartável e verifica que o reenvio e a reconexão preservam um único item e um único recibo. A chave sintética preserva a configuração mista, sem consultar a API externa.
