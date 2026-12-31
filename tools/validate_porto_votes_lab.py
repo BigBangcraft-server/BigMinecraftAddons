@@ -4,6 +4,8 @@
 import argparse
 import hashlib
 from pathlib import Path
+import re
+import socket
 import sys
 
 HOME = Path("/home/pedro")
@@ -161,10 +163,23 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
+def verify_network_namespace(parent):
+    pattern = r"net:\[[1-9][0-9]*\]"
+    if parent is None or re.fullmatch(pattern, parent) is None:
+        raise ValueError("--parent-netns deve registrar o namespace pai antes de unshare")
+    child = str(Path("/proc/self/ns/net").readlink())
+    if re.fullmatch(pattern, child) is None or child == parent:
+        raise ValueError("O namespace de rede do ensaio deve ser diferente do pai")
+    if socket.if_nameindex() != [(1, "lo")]:
+        raise ValueError("O namespace de rede do ensaio deve conter somente lo")
+    return child
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--parent-netns", help="Identificador de /proc/self/ns/net, lido antes de unshare")
     parser.add_argument("--check", action="store_true", help="Valida hashes e compila a receita, sem gravar ou iniciar processos")
     args = parser.parse_args()
     client, = (WORK / "candidatos/gemas47").glob("*vitrine.5-client.jar")
@@ -192,9 +207,11 @@ def main():
         return
     if args.output is None or args.output.parent.resolve() != Path("/tmp") or args.output.exists():
         parser.error("--output deve ser um diretório novo diretamente em /tmp")
-    net = Path("/proc/self/ns/net").readlink()
-    if net == Path("/proc/1/ns/net").readlink():
-        parser.error("execute isolado com codex-minecraft e unshare -Urn")
+    try:
+        child_netns = verify_network_namespace(args.parent_netns)
+    except (OSError, ValueError) as error:
+        parser.error(f"Isolamento de rede não comprovado: {error}")
+    print(f"VOTE_PORTO_NETNS_PASS parent={args.parent_netns} child={child_netns} interfaces=lo", flush=True)
     sys.dont_write_bytecode = True
     sys.argv = [str(SOURCE), str(args.output), str(SKILLS), str(client),
                 "bigbangleaderboards-0.3.0.jar", str(essentials)]

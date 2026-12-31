@@ -32,11 +32,12 @@ O script `tools/validate_porto_votes_lab.py` usa o preparo já homologado de `la
 candidato=/tmp/bigmoncraft-votes-380258ed.SGGtgr/porto-votos-integracao.1-server.jar
 python3 tools/validate_porto_votes_lab.py --check --candidate "$candidato"
 saida="/tmp/vote-porto-hml-$(date +%s)"
-CODEX_MINECRAFT_MAX_GIB=14 "$HOME/.local/bin/codex-minecraft" -- \
-  unshare -Urn python3 -u tools/validate_porto_votes_lab.py \
-    --candidate "$candidato" --output "$saida"
+CODEX_MINECRAFT_MAX_GIB=14 "$HOME/.local/bin/codex-minecraft" -- bash -c '
+  parent_netns=$(readlink /proc/self/ns/net) || exit 1
+  exec unshare -Urn python3 -u "$@" --parent-netns "$parent_netns"
+' bash tools/validate_porto_votes_lab.py --candidate "$candidato" --output "$saida"
 ```
 
-`--check` só confere os insumos e a sintaxe composta. A execução completa precisa de autorização normal de laboratório, guarda de RAM, trava livre e namespace sem acesso externo. Os dois tokens V2 e a chave API são sintéticos e exclusivos do ensaio. As notificações são observadas nos logs, e o diretório de evidências é preservado em `$saida`. Os logs e o marcador `VOTE_PORTO_INTEGRATION_PASS` confirmam o fluxo. Em caso de erro, informe o estágio e o log correspondente. Sem o marcador, o ensaio não libera o deploy.
+`--check` só confere os insumos e a sintaxe composta. A execução completa precisa de autorização normal de laboratório, guarda de RAM, trava livre e namespace sem acesso externo. O comando lê o namespace pai antes do `unshare`. O ensaio exige outro namespace e somente a interface `lo`, confirmados pelo marcador `VOTE_PORTO_NETNS_PASS`. Os dois tokens V2 e a chave API são sintéticos e exclusivos do ensaio. As notificações são observadas nos logs, e o diretório de evidências é preservado em `$saida`. Os logs e o marcador `VOTE_PORTO_INTEGRATION_PASS` confirmam o fluxo. Em caso de erro, informe o estágio e o log correspondente. Sem o marcador, o ensaio não libera o deploy.
 
 A execução verifica o boot com `activeContext=true`, menu de gemas, comandos de votação e link sem prêmio. Em seguida verifica que token de outra origem, token inválido, challenge incorreto, teste assinado e identidade reservada não gravam recibo. Um voto sintético aceito enquanto o jogador está offline produz um único recibo. Inventário cheio mantém o recibo pendente e o chat sem anúncio. Após liberar espaço, o observador recebe o anúncio exato, e o item e o recibo persistem no mesmo playerdata. O ensaio reinicia apenas o backend descartável e verifica que o reenvio e a reconexão preservam um único item e um único recibo. A chave sintética preserva a configuração mista, sem consultar a API externa.
