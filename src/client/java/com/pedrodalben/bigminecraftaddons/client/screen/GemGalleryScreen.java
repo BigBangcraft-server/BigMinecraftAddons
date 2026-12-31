@@ -8,6 +8,7 @@ import com.pedrodalben.bigminecraftaddons.client.wings.WingClient;
 import com.pedrodalben.bigminecraftaddons.client.wings.WingScreen;
 import com.pedrodalben.bigminecraftaddons.menu.ServiceMenu;
 import com.pedrodalben.bigminecraftaddons.wings.Wings;
+import com.pedrodalben.bigminecraftaddons.wardrobe.FittingFrame;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,7 +22,7 @@ import net.minecraft.world.inventory.ClickType;
 import org.lwjgl.glfw.GLFW;
 
 /** Presentation only. Every non-local click goes through the original server container. */
-final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
+public final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
     private static final int INK = 0xff0c2036, TILE = 0xff19364f, EDGE = 0xff43657e,
             PAPER = 0xfff4f9ff, SUB = 0xffc0dbea, MINT = 0xff70f2db, GOLD = 0xffffd685;
     private static final List<String> REGIONS = com.pedrodalben.bigminecraftaddons.menu.GemGallery.REGIONS;
@@ -42,6 +43,49 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
     private final long balance;
     private WingScreen.Mannequin preview;
     private int x, y, w, h, bottom, columns, capacity, revision, selected = -1, page, region, angle, offset;
+    // One-shot intent for the existing categories / wings container. Never forward purchases.
+    private static int nextRoute;
+    private static long routeUntil;
+    private static java.lang.ref.WeakReference<net.minecraft.client.multiplayer.ClientPacketListener> routeConnection;
+    private static long privateReplyUntil;
+    public static boolean consumePrivateReply() {
+        boolean pending = now() < privateReplyUntil;
+        privateReplyUntil = 0;
+        return pending;
+    }
+
+    private int route, filter, shelfPage;
+    private static long wingReplyUntil;
+    public static boolean returnFromWing() {
+        if (wingReplyUntil==0 || now()>wingReplyUntil) return false;
+        wingReplyUntil=0;
+        var client=net.minecraft.client.Minecraft.getInstance();
+        if (client.screen==null && client.getConnection()!=null && routeConnection!=null &&
+                routeConnection.get()==client.getConnection()) {
+            nextRoute=20;
+            routeUntil=now()+4000;
+            client.getConnection().sendCommand("gemas asas");
+        }
+        return true;
+    }
+
+    private void wingAction(String command) {
+        if (minecraft.getConnection()==null || pending) return;
+        if (phone) fromPhone();
+        wingReplyUntil=now()+5000;
+        routeConnection=new java.lang.ref.WeakReference<>(minecraft.getConnection());
+        onClose();
+        minecraft.getConnection().sendCommand(command);
+    }
+
+    private boolean collection;
+    private FittingFrame frame;
+    private long queryAt, readyAt;
+    private int attempts;
+    private String changing = "", focus = "", feedback = "";
+    private static final String[] GROUPS = {"Asas", "Chapéus", "Mochilas", "Efeitos", "Safári"};
+    private static final String[] ART = {"wing_01", "head_rally", "mochila_treinador", "effects_orvalho", "floresta"};
+    private static long now() { return net.minecraft.Util.getMillis(); }
     private boolean wallet, pending, expanded, spriteOnly;
     private int maxOffset;
     private interface Paint { void draw(GuiGraphics g); }
@@ -59,6 +103,12 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
         phoneUntil = 0;
         data = menu.gemGallery;
         view = data.getString("view");
+        if (routeConnection != null && routeConnection.get() == net.minecraft.client.Minecraft.getInstance().getConnection() && now() < routeUntil) {
+            if (view.equals("categories") && nextRoute >= 11 && nextRoute <= 13) route = nextRoute;
+            collection = view.equals("wings") && nextRoute == 20;
+        }
+        routeConnection = null;
+        nextRoute = 0;
         balance = data.getLong("available");
         for (int i = 0; i < menu.size; i++) if (data.contains("slot" + i)) slots.add(i);
     }
@@ -86,11 +136,73 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
             onClose();
             return;
         }
+        if (route != 0 && menu.revision() != 0) {
+            int target = route;
+            route = 0;
+            send(target);
+            return;
+        }
+        if (needsFrame() && frame == null && attempts < 2 && now() >= queryAt && !pending) {
+            attempts++;
+            queryAt = now()+1600;
+            privateReplyUntil = now()+5500;
+            minecraft.getConnection().sendCommand("bmcprovador");
+        }
+        if (!changing.isEmpty() && now() >= queryAt) {
+            changing = "";
+            frame = null;
+            attempts = 0;
+            feedback = "Conferindo seleção…";
+            rebuild();
+        }
+        if (readyAt != 0 && now() >= readyAt) { readyAt = 0; rebuild(); }
         if (revision != menu.revision()) {
             pending = false;
             rebuild();
         }
     }
+    private boolean needsFrame() {
+        return collection || view.equals("wardrobe") || view.equals("home") && menu.allows(41,0);
+    }
+
+    // Refresh only from a private, server-validated reply. Never retry a toggle.
+    public void receive(FittingFrame result) {
+        if (!needsFrame()) return;
+        frame = result;
+        feedback = "";
+        if (!changing.isEmpty()) {
+            var after = receipt(changing);
+            feedback = after == null || !after.owned() ? "Seleção indisponível" :
+                    after.worn() ? "Visual equipado" : "Visual removido";
+        }
+        changing = "";
+        readyAt = now()+550;
+        rebuild();
+    }
+
+    private FittingFrame.Item receipt(String id) {
+        return frame == null ? null : frame.items().stream().filter(i -> i.id().equals(id)).findFirst().orElse(null);
+    }
+
+    private void change(String id) {
+        var item = receipt(id);
+        if (item == null || !item.owned() || artwork(id)==null || !changing.isEmpty() || readyAt != 0 || minecraft.getConnection()==null) return;
+        changing = id;
+        feedback = "Conferindo seleção…";
+        queryAt = now()+5500;
+        privateReplyUntil = queryAt;
+        minecraft.getConnection().sendCommand("bmcprovador "+id);
+        rebuild();
+    }
+
+    private void navigate(int target) {
+        if (pending) return;
+        nextRoute = target;
+        routeUntil = now()+4000;
+        routeConnection = new java.lang.ref.WeakReference<>(minecraft.getConnection());
+        send(target == 20 ? 20 : 38);
+    }
+
     private void send(int slot) {
         if (pending || !menu.allows(slot, 0) || minecraft.screen != this || minecraft.player == null
                 || minecraft.player.containerMenu != menu || minecraft.gameMode == null) return;
@@ -120,15 +232,21 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
         offset = 0;
         if (expanded) { expanded = false; rebuild(); }
         else if (wallet) { wallet = false; rebuild(); }
+        else if (!focus.isEmpty()) { focus = ""; feedback = ""; rebuild(); }
         else if (selected >= 0) { selected = -1; rebuild(); }
         else if (view.endsWith("_confirm")) send(30);
         else if (view.equals("home")) {
             onClose();
             if (phone) MenuFiles.openDefault(minecraft);
         }
-        else send(45);
+        else if (view.equals("wings") || view.equals("wardrobe")) {
+            if (phone) fromPhone();
+            onClose();
+            if (minecraft.getConnection()!=null) minecraft.getConnection().sendCommand("gemas");
+        } else send(45);
     }
     private void select(int slot) {
+        feedback = "";
         selected = slot;
         if (view.equals("wings")) page=slots.indexOf(slot)/capacity;
         offset = angle = 0;
@@ -140,6 +258,7 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
         revision = menu.revision();
         maxOffset = 0;
         if (revision == 0) { text("Carregando…",x+4,y+10,PAPER); return; }
+        if (route != 0) { text("Abrindo "+GROUPS[route-10]+"…",x+6,y+7,MINT); return; }
         boolean confirm = view.endsWith("_confirm");
         if (expanded) {
             enlarged(confirm ? 22 : selected);
@@ -150,7 +269,7 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
         text(wallet ? "Carteira" : switch (view) {
             case "home" -> phone ? "Gemas" : "BigMonCraft • Gemas";
             case "categories" -> "Categorias";
-            case "wings" -> "Catálogo de asas";
+            case "wings" -> collection ? "Coleção "+count() : "Catálogo de asas";
             case "wardrobe" -> switch (data.getString("category")) {
                 case "head" -> "Chapéus";
                 case "mochila" -> "Mochilas";
@@ -171,8 +290,10 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
             if (view.equals("home") && menu.allows(42,0)) button(x+12,y+124,116,"Histórico",()->send(42));
         } else if (view.equals("home")) home();
         else if (view.equals("categories")) categories();
+        else if (!focus.isEmpty()) shelf();
         else if (view.equals("wardrobe") && selected < 0) wardrobe();
         else if (view.startsWith("wardrobe")) wearable(confirm ? 22 : selected, confirm);
+        else if (collection && selected < 0) shelf();
         else if (view.equals("wings") && selected < 0) wings();
         else if (view.equals("safari") && selected < 0) safari();
         else detail(confirm ? 22 : selected, confirm);
@@ -262,7 +383,51 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
         for(int row=10;row<h;row+=10) g.fill(x,y+row,x+w,y+row+1,0x0bafe2ee);
     }
 
+    private String count() {
+        if (frame == null || frame.items().isEmpty()) return "";
+        long wings = view.equals("home") ? data.getInt("count") :
+                slots.stream().filter(i -> entry(i).getBoolean("owned")).count();
+        return com.pedrodalben.bigminecraftaddons.menu.GemGallery.collectionCount(wings,frame);
+    }
+
+    private void art(GuiGraphics g,String id,int cx,int cy,int size) {
+        var image = artwork(id);
+        if (image == null) icon(g,id,cx,cy,size);
+        else g.blit(image,cx-size/2,cy-size/2,0,0,size,size,size,size);
+    }
+
     private void home() {
+        if (!menu.allows(41,0)) { legacyHome(); return; }
+        int top=y+31, gap=4, cw=(w-2*gap)/3, ch=(bottom-top-10)/2;
+        String[] notes={"15 visuais","23 modelos","54 espaços","12 visuais","Boosters","Permanentes"};
+        for (int i=0;i<6;i++) {
+            int n=i, left=x+(cw+gap)*(i%3), t=top+(ch+gap)*(i/3);
+            String title=i==5?"Coleção":GROUPS[i];
+            String sub=i==5&&!count().isBlank()?count():notes[i];
+            tile(left,t,cw,ch,title+" • "+sub,()->{
+                if (n==0 || n==4) send(n==0?20:22);
+                else navigate(n==5?20:10+n);
+            },g->{
+                int size=Math.min(78,ch-32);
+                stage(g,left+4,t+4,cw-8,ch-32);
+                int cx=left+cw/2,cy=t+(ch-24)/2;
+                if (n==5) {
+                    art(g,"wing_06",cx,cy,size);
+                    art(g,"head_comet",cx,cy,Math.max(16,size/2));
+                } else if (n==4) sprite(g,"item/safari/icons/floresta",cx,cy,32,32,size,size);
+                else art(g,ART[n],cx,cy,size);
+                g.drawCenteredString(font,title,cx,t+ch-24,n==5?GOLD:PAPER);
+                g.drawCenteredString(font,sub,cx,t+ch-12,MINT);
+            },false);
+        }
+        if (menu.allows(24,0) && (data.getBoolean("easyVipCheckout")||data.getBoolean("pixPreview")))
+            primary(x,bottom,112,data.getBoolean("easyVipCheckout")?"Comprar gemas":"Prévia de pacotes",()->send(24));
+        else text("Compra pausada",x+2,bottom+7,SUB);
+        button(x+w-84,bottom,84,"Carteira",()->{wallet=true;rebuild();});
+        if (menu.allows(42,0)) button(x+w-168,bottom,80,"Histórico",()->send(42));
+    }
+
+    private void legacyHome() {
         int cw=(w-6)/2, top=y+34, ch=bottom-top-34;
         for (int i=0; i<2; i++) {
             boolean wing=i==0;
@@ -324,8 +489,113 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
 
     private void fitting(int slot) {
         if (pending || !menu.allows(49, 0)) return;
-        com.pedrodalben.bigminecraftaddons.client.wardrobe.FittingScreen.focusNext(entry(slot).getString("id"));
-        send(49);
+        focus = entry(slot).getString("id");
+        filter = focus.startsWith("head_") ? 1 : focus.startsWith("mochila_") ? 2 : 3;
+        offset = 0;
+        feedback = "";
+        rebuild();
+    }
+
+    private String status(FittingFrame.Item item) {
+        if (item == null) return frame == null && attempts < 2 ? "Consultando coleção…" : "Indisponível";
+        if (!item.owned()) return "Bloqueado";
+        if (!item.worn()) return "Na coleção";
+        String id=item.id();
+        if (id.startsWith("mochila_") && com.pedrodalben.bigminecraftaddons.client.wings.MochilaWingVisibility.occupied(minecraft.player))
+            return "Equipada • Oculta pelas asas";
+        if (id.startsWith("mochila_") && minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(net.minecraft.world.item.Items.ELYTRA))
+            return "Equipada • Oculta pelo élitro";
+        if (id.startsWith("head_") && !minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty())
+            return "Equipado • Oculto pelo capacete";
+        return id.startsWith("mochila_") ? "Equipada" : "Equipado";
+    }
+
+    private void equipButton(FittingFrame.Item item) {
+        boolean enabled = item!=null && item.owned() && changing.isEmpty() && readyAt==0;
+        String label = !changing.isEmpty() ? "Aguarde…" : item==null ? "Consultar" : item.worn() ? "Desequipar" : "Equipar";
+        primary(x+w-125,bottom,125,label,enabled ? ()->change(item.id()) :
+                item==null && attempts>=2 ? ()->{attempts=0;queryAt=now();rebuild();} : null);
+    }
+
+    private String titleFor(String id) {
+        var effect=Effect.lookup(id);
+        if (effect!=null) return effect.title;
+        if (id.startsWith("head_")) return HeadCosmetics.items().stream().filter(i->i.id().equals(id))
+                .map(HeadCosmetics.Item::name).findFirst().orElse("Indisponível");
+        return Mochilas.catalog().stream().filter(i->i.id().equals(id)).map(Mochilas.Entry::name)
+                .findFirst().orElse("Indisponível");
+    }
+
+    private void shelf() {
+        if (!focus.isEmpty()) {
+            var item=receipt(focus);
+            var effect=Effect.lookup(focus);
+            int cy=(y+30+bottom)/2;
+            labels.add(g->{
+                stage(g,x,y+30,100,bottom-y-38);
+                if (effect!=null) EffectPreview.draw(g,effect,x+2,cy-32,
+                    minecraft.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL ? 10 : minecraft.player.tickCount);
+                else art(g,focus,x+50,cy,82);
+            });
+            String note=effect==null ? filter==2 ? "A troca de visual preserva os espaços de /mochila." :
+                    "Um chapéu por vez." : switch (effect.slot) {
+                case AURA -> "Aura";
+                case TRAIL -> "Rastro";
+                case ARRIVAL -> "Chegada";
+                case CAPTURE -> "Captura";
+            }+" • Um por tipo";
+            paragraphs(List.of(titleFor(focus),status(item),note,feedback),x+110,y+36,w-110,bottom-y-44);
+            button(x,bottom,92,collection?"‹ Coleção":"‹ Catálogo",this::back);
+            if (item!=null && !item.owned()) {
+                if (collection) button(x+w-135,bottom,135,"Ver "+GROUPS[filter],()->navigate(filter+10));
+                else text("Prévia gratuita",x+w-99,bottom+7,MINT);
+            }
+            else equipButton(item);
+            return;
+        }
+        int step=(w+3)/4;
+        for(int i=0;i<4;i++) {
+            int n=i;
+            Runnable action=()->{filter=n;shelfPage=0;rebuild();};
+            if (filter==i) primary(x+step*i,y+30,step-3,GROUPS[i],action);
+            else button(x+step*i,y+30,step-3,GROUPS[i],action);
+        }
+        if (filter!=0 && (frame==null || frame.items().isEmpty())) {
+            text(frame==null && attempts<2?"Consultando coleção…":"Coleção indisponível",x+6,y+70,SUB);
+            button(x,bottom,110,"Atualizar",()->{frame=null;attempts=0;queryAt=now();});
+            return;
+        }
+        String prefix=switch(filter) {case 1->"head_";case 2->"mochila_";default->"effects_";};
+        var ids=new ArrayList<String>();
+        if (filter==0) for(int slot:slots) ids.add(entry(slot).getString("id"));
+        else for(var item:frame.items()) if(item.id().startsWith(prefix)) ids.add(item.id());
+        // Keep acquired items first without moving the selected page on equip.
+        ids.sort(java.util.Comparator.comparing(id -> filter==0 ? !entry(find(id)).getBoolean("owned") : !receipt(id).owned()));
+        if (ids.isEmpty()) { text("Sem itens",x+6,y+70,SUB);return; }
+        int rows=h>=237?2:1, limit=columns*rows, pages=(ids.size()+limit-1)/limit;
+        shelfPage=Math.min(shelfPage,pages-1);
+        int cw=(w+4)/columns-4,ch=(bottom-y-56)/rows-4;
+        for (int i=0;i<limit && shelfPage*limit+i<ids.size();i++) {
+            String id=ids.get(shelfPage*limit+i);
+            int slot=find(id), wing=Wings.index(id);
+            int l=x+i%columns*(cw+4),t=y+56+i/columns*(ch+4);
+            String title=wing>0?name(slot):titleFor(id);
+            String state=wing>0 ? !entry(slot).getBoolean("owned")?"Bloqueada":WingClient.equipped(wing)?"Equipada":"Na coleção"
+                    : status(receipt(id));
+            tile(l,t,cw,ch,title+" • "+state,()->{
+                if(wing>0) select(slot);
+                else {focus=id;feedback="";offset=0;rebuild();}
+            },g->{
+                art(g,id,l+cw/2,t+(ch-24)/2,Math.min(69,ch-29));
+                g.drawString(font,font.plainSubstrByWidth(title,cw-10),l+5,t+ch-24,PAPER,false);
+                g.drawString(font,font.plainSubstrByWidth(state,cw-10),l+5,t+ch-12,
+                        state.startsWith("Bloq")?SUB:state.startsWith("Equip")?MINT:GOLD,false);
+            },false);
+        }
+        button(x,bottom,30,"‹",shelfPage==0?null:()->{shelfPage--;rebuild();});
+        text((shelfPage+1)+" / "+pages,x+37,bottom+7,PAPER);
+        button(x+78,bottom,30,"›",shelfPage+1>=pages?null:()->{shelfPage++;rebuild();});
+        button(x+w-110,bottom,110,"Ver loja",this::back);
     }
 
     private void wardrobe() {
@@ -336,7 +606,7 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
             var item = entry(slot);
             var art = artwork(item.getString("id"));
             String title = name(slot);
-            String status = item.getBoolean("owned") ? "Na coleção" : item.getLong("cost") + " gemas"
+            String status = item.getBoolean("owned") ? status(receipt(item.getString("id"))) : item.getLong("cost") + " gemas"
                     + (item.getBoolean("available") ? "  ›" : " • Bloqueado");
             tile(left, top, cw, ch, title + " • " + status, () -> select(slot), g -> {
                 int size = Math.min(82, ch - 36);
@@ -344,7 +614,7 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
                 if (art != null) g.blit(art, left + (cw-size)/2, top + (ch-26-size)/2, 0, 0, size, size, size, size);
                 else g.drawCenteredString(font, "Sem prévia", left + cw/2, top + 10, SUB);
                 g.drawString(font, font.plainSubstrByWidth(title, cw-12), left+6, top+ch-25, PAPER, false);
-                g.drawString(font, status, left+6, top+ch-13, item.getBoolean("owned") ? MINT : GOLD, false);
+                g.drawString(font, font.plainSubstrByWidth(status,cw-12), left+6, top+ch-13, item.getBoolean("owned") ? MINT : GOLD, false);
             }, false);
         }
         int pages = (slots.size()+capacity-1)/capacity;
@@ -371,14 +641,19 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
                     minecraft.options.particles().get() == net.minecraft.client.ParticleStatus.MINIMAL ? 10 : minecraft.player.tickCount);
             else if (art != null) g.blit(art, x+15, center-36, 0, 0, 72, 72, 72, 72);
         });
-        String state = mine ? "Na coleção • Equipe no provador" : !available ? "Compra indisponível" :
+        var saved = receipt(id);
+        String state = mine ? status(saved) : !available ? "Compra indisponível" :
                 balance < cost ? "Faltam " + (cost-balance) + " gemas" : "Saldo após a compra • " + (balance-cost);
-        paragraphs(List.of(name(slot), item.getString("detail"), cost+" gemas", state),
+        paragraphs(List.of(name(slot), item.getString("detail"), cost+" gemas", state, feedback),
                 left, y+36, w-110, bottom-y-46);
-        if (confirm || mine || !available) button(x,bottom,100,confirm ? "Cancelar" : "‹ Catálogo",this::back);
+        if (mine && id.startsWith("mochila_") && com.pedrodalben.bigminecraftaddons.client.wings.MochilaWingVisibility.occupied(minecraft.player)) {
+            button(x,bottom-24,100,"Desativar asa",()->wingAction("asas desativar"));
+        }
+        if (confirm || !available && !mine) button(x,bottom,100,confirm ? "Cancelar" : "‹ Catálogo",this::back);
         else button(x,bottom,100,"Provador grátis",()->fitting(slot));
         if (confirm) primary(x+w-166,bottom,166,"Confirmar • "+cost+" gemas",menu.allows(32,0) && art != null ? ()->send(32) : null);
-        else if (mine || !available) button(x+w-140,bottom,140,"Abrir provador",()->fitting(slot));
+        else if (mine) equipButton(saved);
+        else if (!available) button(x+w-140,bottom,140,"Abrir provador",()->fitting(slot));
         else primary(x+w-166,bottom,166,art == null ? "Sem prévia" : "Revisar compra",art == null ? null : ()->send(slot));
     }
 
@@ -410,7 +685,7 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
         button(x,bottom,32,"‹",page==0?null:()->{page--;rebuild();});
         text((page+1)+" / "+pages,x+41,bottom+7,PAPER);
         button(x+79,bottom,32,"›",page+1==pages?null:()->{page++;rebuild();});
-        button(x+w-97,bottom,97,"Minhas asas",()->send(49));
+        button(x+w-97,bottom,97,"Coleção",()->{collection=true;rebuild();});
     }
     private String reason(int slot) {
         var d = entry(slot);
@@ -556,9 +831,9 @@ final class GemGalleryScreen extends Screen implements MenuAccess<ServiceMenu> {
                 button(x,bottom,30,"‹",()->select(slots.get(Math.floorMod(slots.indexOf(slot)-1,slots.size()))));
                 button(x+34,bottom,30,"›",()->select(slots.get((slots.indexOf(slot)+1)%slots.size())));
             } else button(x,bottom,79,"Atualizar",()->send(43));
-            primary(x+w-178,bottom,178,owned ? "Abrir minha coleção" :
+            primary(x+w-178,bottom,178,owned ? WingClient.equipped(wing) ? "Desativar asa" : "Equipar asa" :
                     blocked.isBlank() ? (wing>0 ? "Revisar compra" : "Revisar ativação") : "Indisponível",
-                    owned ? ()->send(49) : blocked.isBlank() ? ()->send(slot) : null);
+                    owned ? ()->wingAction(WingClient.equipped(wing) ? "asas desativar" : "asas equipar "+id) : blocked.isBlank() ? ()->send(slot) : null);
         }
     }
     private void paragraphs(List<String> sections,int left,int top,int width,int height) {

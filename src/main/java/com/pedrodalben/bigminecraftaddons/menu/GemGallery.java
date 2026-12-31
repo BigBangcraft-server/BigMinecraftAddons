@@ -1,6 +1,7 @@
 package com.pedrodalben.bigminecraftaddons.menu;
 
 import com.pedrodalben.bigminecraftaddons.wings.Wings;
+import com.pedrodalben.bigminecraftaddons.wardrobe.FittingFrame;
 import java.util.HashSet;
 import java.util.List;
 import java.util.function.IntPredicate;
@@ -11,6 +12,18 @@ public final class GemGallery {
     public static final List<String> REGIONS = List.of("floresta", "deserto", "oceano", "vale", "ruinas", "draconico");
 
     private GemGallery() {}
+
+    /** Only permanent products count. Never infer a receipt from a selection or a booster. */
+    public static String collectionCount(long wings, FittingFrame frame) {
+        if (frame == null || frame.items().isEmpty() || wings < 0 || wings > 15) return "";
+        var ids = new HashSet<String>();
+        long count = wings;
+        for (var item : frame.items()) {
+            if (!ids.add(item.id()) || !item.id().matches("(head|mochila|effects)_[a-z0-9_]+")) return "";
+            if (item.owned()) count++;
+        }
+        return count + "/" + (15 + ids.size());
+    }
 
     static boolean accepts(CompoundTag data, String page, IntPredicate action) {
         if (data.getInt("version") != 2 || !data.contains("available") || !action.test(45)) return false;

@@ -4,6 +4,7 @@ import com.pedrodalben.bigminecraftaddons.client.head.HeadCosmetics;
 import com.pedrodalben.bigminecraftaddons.client.mochila.Mochilas;
 import com.pedrodalben.bigminecraftaddons.wardrobe.AppearanceFrame;
 import com.pedrodalben.bigminecraftaddons.wardrobe.FittingFrame;
+import com.pedrodalben.bigminecraftaddons.client.screen.GemGalleryScreen;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -28,6 +29,7 @@ public final class FittingClient implements ClientModInitializer {
         Mochilas.register(p -> bags.get(p.getUUID()), () -> bags.isEmpty() ? 0 : 32);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             FittingScreen.clearShopFocus();
+            GemGalleryScreen.consumePrivateReply();
             heads.clear();
             bags.clear();
             multiplayer = false;
@@ -48,10 +50,13 @@ public final class FittingClient implements ClientModInitializer {
                 }
                 display(ctx.player().getUUID(), head, bag);
             }
-            if (client.screen instanceof FittingScreen screen) {
+            boolean requestedByGallery = GemGalleryScreen.consumePrivateReply();
+            if (client.screen instanceof GemGalleryScreen gallery) {
+                gallery.receive(frame);
+            } else if (client.screen instanceof FittingScreen screen) {
                 if (frame.items().isEmpty()) screen.onClose();
                 else screen.update(frame);
-            } else if (client.screen == null && !frame.items().isEmpty()) {
+            } else if (!requestedByGallery && client.screen == null && !frame.items().isEmpty()) {
                 client.setScreen(new FittingScreen(frame, multiplayer));
             }
         });

@@ -1,6 +1,7 @@
 package com.pedrodalben.bigminecraftaddons.menu;
 
 import com.pedrodalben.bigminecraftaddons.wings.Wings;
+import com.pedrodalben.bigminecraftaddons.wardrobe.FittingFrame;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,6 +13,18 @@ class GemGalleryTest {
         d.putString("view", name);
         d.putLong("available", 0L);
         return d;
+    }
+
+    @Test void collectionCountsWingsAndReceiptsButNotSafariOrDuplicateIds() {
+        var all = new java.util.ArrayList<FittingFrame.Item>();
+        for (int i=0;i<47;i++) all.add(new FittingFrame.Item(
+                i<23?"head_"+i:i<35?"mochila_"+i:"effects_"+i,i==23,i==23));
+        assertEquals("3/62",GemGallery.collectionCount(2,new FittingFrame(all)));
+        assertEquals("",GemGallery.collectionCount(2,null));
+        all.add(all.getFirst());
+        assertEquals("",GemGallery.collectionCount(2,new FittingFrame(all)));
+        all.set(47,new FittingFrame.Item("shiny",true,false));
+        assertEquals("",GemGallery.collectionCount(2,new FittingFrame(all)));
     }
 
     @Test void legacyAndUnrecognizedPagesKeepServiceScreen() {

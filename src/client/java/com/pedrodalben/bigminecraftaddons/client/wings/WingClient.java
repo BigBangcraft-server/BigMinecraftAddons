@@ -42,7 +42,9 @@ public final class WingClient implements ClientModInitializer {
             else DISPLAY.put(frame.player(), index);
             if (!ctx.player().getUUID().equals(frame.player())) return;
             predict = index >= 0 && frame.flight();
-            if (frame.opensCollection()) ctx.client().setScreen(new WingScreen(frame));
+            if (frame.opensCollection() &&
+                    !com.pedrodalben.bigminecraftaddons.client.screen.GemGalleryScreen.returnFromWing())
+                ctx.client().setScreen(new WingScreen(frame));
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             DISPLAY.clear();
