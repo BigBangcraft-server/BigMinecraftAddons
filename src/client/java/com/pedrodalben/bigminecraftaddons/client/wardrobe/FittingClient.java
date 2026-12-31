@@ -5,6 +5,7 @@ import com.pedrodalben.bigminecraftaddons.client.mochila.Mochilas;
 import com.pedrodalben.bigminecraftaddons.wardrobe.AppearanceFrame;
 import com.pedrodalben.bigminecraftaddons.wardrobe.FittingFrame;
 import com.pedrodalben.bigminecraftaddons.client.screen.GemGalleryScreen;
+import com.pedrodalben.bigminecraftaddons.client.screen.BenefitsScreen;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -25,6 +26,10 @@ public final class FittingClient implements ClientModInitializer {
     }
 
     @Override public void onInitializeClient() {
+        BenefitsScreen.register();
+        // Older servers still emit this tutorial on every open. Keep all denial and error messages.
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.ALLOW_GAME.register((message,overlay) ->
+                overlay || !message.getString().equals("Clique para mover a pilha ou use o botão direito para mover 1."));
         net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
             var client = net.minecraft.client.Minecraft.getInstance();
             if (!overlay && client.gameMode != null
@@ -59,7 +64,9 @@ public final class FittingClient implements ClientModInitializer {
                 }
                 display(ctx.player().getUUID(), head, bag);
             }
+            BenefitsScreen.wardrobe(frame);
             boolean requestedByGallery = GemGalleryScreen.consumePrivateReply();
+            if (client.screen instanceof BenefitsScreen) return;
             if (client.screen instanceof GemGalleryScreen gallery) {
                 gallery.receive(frame);
             } else if (client.screen instanceof FittingScreen screen) {
