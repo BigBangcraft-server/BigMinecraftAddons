@@ -3,6 +3,10 @@
   "package": "com.pedrodalben.bigminecraftaddons.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "PortoWardrobe",
+    "NarrativeWardrobe",
+    "DefenderLabel",
+    "TowerWardrobe",
     "MissionGlow",
     "PortoMapClearance",
     "ItemInHandLayerMixin",

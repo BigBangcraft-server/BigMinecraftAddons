@@ -1,0 +1,53 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BigBangCraft • Galeria de trajes</title>
+<style>
+*{box-sizing:border-box}body{background:#0d1a21;color:#f3e6cb;font:16px system-ui;margin:0 auto;padding:30px 4%;max-width:1700px}
+header{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}h1{font-size:clamp(32px,4vw,64px);margin:5px 0;letter-spacing:-2px}small,a{color:#e2aa50;letter-spacing:1px}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;background:#0d1a21ee;padding:12px 0;z-index:2}
+input,select,button{border:1px solid #426665;color:white;background:#183038;padding:12px;border-radius:8px;font:inherit}button{cursor:pointer}button:hover{background:#247b78}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}article{background:#152a33;border:1px solid #2d4952;border-radius:15px;padding:16px;min-width:0}
+img{image-rendering:pixelated;max-width:100%;display:block;margin:auto;background:radial-gradient(ellipse,#476569,#1f3944);border-radius:9px}
+h2{font-size:19px;margin:5px 0 0}p{color:#bfd2ce;font-size:14px;line-height:1.5}code{font-size:12px;overflow-wrap:anywhere;color:#99cac7}
+i{display:inline-block;width:19px;height:19px;border:1px solid #ffffff47;border-radius:50%;margin-right:5px;vertical-align:middle}
+details{overflow-wrap:anywhere;margin:12px 0;color:#bdd2ce;font-size:14px}summary{cursor:pointer}article a{font-size:13px}b{color:#f4c76a}
+</style>
+<header><div><small>BIGBANGCRAFT　 /　 ALÉM DAS RUÍNAS</small><h1>Galeria de trajes</h1></div>
+<div><a href="mapa.csv">Mapa de IDs ↓</a>　<a href="catalogo.json">Catálogo ↓</a></div></header>
+<p>Frente e costas em projeção 3D local. As profissões mostram só a roupa sobreposta. As prévias não comprovam o carregamento no jogo. O estado de cada vínculo aparece na ficha.</p>
+<nav><input id="q" placeholder="Nome, função ou ID" aria-label="Buscar"><select id="kind" aria-label="Família"><option value="">Todas as famílias</option></select><button id="prev">←</button><button id="next">→</button><span id="counter"></span></nav>
+<main id="grid"></main>
+<script>
+const data=CATALOG_DATA, $=id=>document.getElementById(id), per=24;
+let page=0;
+for(const k of [...new Set(data.map(r=>r.kind))].sort())$('kind').add(new Option(k,k));
+const termos={band:"faixa",beanie:"gorro",beard:"barba",braid:"trança",cap:"boné",glasses:"óculos",goggles:"óculos de proteção",helmet:"capacete",hood:"capuz",knot:"coque",monocle:"monóculo",nurse:"touca de enfermagem",peaked:"quepe",sailor:"gorro de marinheiro",scarf:"lenço",silver:"prata",sunhat:"chapéu de sol",visor:"viseira",admiral:"almirante",apron:"avental",bib:"jardineira",cardigan:"cardigã",cloak:"capa",coat:"casaco",crown:"traje real",dive:"mergulho",flight:"jaqueta de voo",hoodie:"moletom",jersey:"camisa esportiva",lab:"laboratório",medic:"saúde",ref:"arbitragem",sail:"náutico",sash:"faixa transversal",tailcoat:"fraque",vest:"colete",wader:"macacão de pesca",wrap:"transpassado",arch:"arco",ash:"cinzas",banner:"estandarte",bell:"sino",binocular:"binóculos",bolt:"raio",book:"livro",cards:"cartas",chain:"corrente",clock:"relógio",coal:"carvão",coil:"espiral",compass:"bússola",fish:"peixe",flame:"chama",flask:"frasco",fossil:"fóssil",gem:"gema",glove:"luva",hammer:"martelo",honey:"mel",ice:"gelo",ingot:"lingote",key:"chave",lamp:"lanterna",leaf:"folha",map:"mapa",mirror:"espelho",moon:"lua",net:"rede",orbit:"órbita",prism:"prisma",radio:"rádio",rail:"trilho",rain:"chuva",ring:"anel",rope:"corda",shield:"escudo",stars:"estrelas",sun:"sol",tag:"placa",wave:"onda",whistle:"apito",wings:"asas",wrench:"chave de boca"};
+const first=['bmc_ruinas_spawn','bma_rota_04','luzes_bmc_01','bmc_ruinas_p02','bmc_ruinas_p03','pescador_porto','luzes_bmc_02','luzes_bmc_03','luzes_bmc_54','guardiao_coroa','nacar'];
+const rank=r=>first.includes(r.id)?first.indexOf(r.id):r.kind==='RCT'?100:50;
+data.sort((a,b)=>rank(a)-rank(b));
+function el(t,s,p){let a=document.createElement(t);a.textContent=s;p.append(a);return a}
+function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function show(){
+ const a=data.filter(r=>(!$('kind').value||r.kind===$('kind').value)&&norm([r.id,r.name,r.role,r.ace,r.condition].join(' ')).includes(norm($('q').value)));
+ const grid=$('grid');grid.replaceChildren();$('counter').textContent=a.length+' registros · '+(page+1)+' / '+Math.max(1,Math.ceil(a.length/per));
+ $('prev').disabled=page<=0;$('next').disabled=(page+1)*per>=a.length;
+ for(const r of a.slice(page*per,(page+1)*per)){
+ const card=el('article','',grid);el('small',r.kind.toUpperCase()+'　·　'+r.model,card);el('h2',r.name,card);el('code',r.id,card);
+ el('p',r.role+' · '+r.condition,card);
+ if(r.path){let img=el('img','',card);img.alt='Frente e costas de '+r.name;img.src='views/'+r.id+'.png';img.loading='lazy';
+ let st=r.style,p=el('p','',card);for(const color of [st.cloth,st.trim,st.hair].filter(Boolean))el('i','',p).style.background='#'+color;
+ el('span',[st.cut,st.hat,st.prop].map(s=>termos[s]||s).join(' · '),p);
+ el('a','Abrir textura 64×64',card).href='pack/'+r.path;}
+ const d=el('details','',card);el('summary','Ficha e validação',d);
+ el('p',r.sourceArt,d);el('p',r.binding||r.path||r.condition,d);
+ if(r.sha256){el('p','UV '+r.uv+' · Marca '+r.badge+' · Contraste '+r.contrast+':1',d);el('code',r.sha256,d)}
+ if(r.sheet)el('a','Prancha '+r.sheet+' · posição '+r.slot,d).href='revisao/'+String(r.sheet).padStart(2,'0')+'.png';
+ if(r.portrait)el('p','Rosto recorrente · '+r.portrait,d);
+ if(r.theme)el('p','Tipo mais frequente na equipe base · '+r.theme,d);
+ if(r.source)el('p','Origem · '+r.source,d);
+ if(r.biomes)el('p','Biomas · '+(r.biomes.join(', ')||'livres')+' · Peso '+r.weight,d);
+ if(r.prior?.length)el('p','Pré-requisitos · '+r.prior.join(', '),d);
+ el('p','Jogo · '+r.runtime,d);
+ el('p',[r.review,'Produção '+(r.production||'pendente')].filter(Boolean).join(' · '),d);
+ }}
+$('q').oninput=$('kind').onchange=()=>{page=0;show()};
+$('prev').onclick=()=>{page--;show();scrollTo(0,0)};$('next').onclick=()=>{page++;show();scrollTo(0,0)};show();
+</script></html>
