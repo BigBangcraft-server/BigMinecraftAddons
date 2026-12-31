@@ -74,6 +74,56 @@ MineVotes, mais dois sites diários, representam cinco oportunidades nominais po
 
 Para pausar, desligue o envio no painel e feche a rota de ingresso. Prepare `enabled=false` para a próxima janela de reinício. Preserve o mundo, o inventário e o registro de votação durante ajustes de versão.
 
+## Conferência de produção e prova por provedor
+
+No diretório do backend, este inventário somente leitura mostra as flags e o total de recibos por origem. Informe como argumento o diretório efetivo do mundo quando ele não for `world`. Use a conta operacional existente. A saída omite nomes de jogadores, UUIDs, IDs de evento e credenciais.
+
+```sh
+python3 - world <<'PY'
+from collections import Counter
+from pathlib import Path
+import json
+import sys
+
+config = json.loads(Path("config/bigbangvotes/votes.json").read_text())
+for key in ("enabled", "menuOnly", "publicLinks", "minecraftMpApi"):
+    print(key, config.get(key) is True)
+for site in config.get("sites", []):
+    print("site", site["id"], "callback", site.get("enabled") is True,
+          "teste_verificado", site.get("testIdentityVerified") is True)
+
+ledger = Path(sys.argv[1]) / "bigbangvotes" / "players"
+counts = Counter()
+if not ledger.is_dir():
+    print("ledger ausente")
+else:
+    known = {site["id"] for site in config.get("sites", [])}
+    unreadable = 0
+    for file in ledger.glob("*.json"):
+        try:
+            for row in json.loads(file.read_text()).get("entries", []):
+                origin = row["site"] if row["site"] in known else "outro"
+                state = "entregue" if row.get("settled") is True else "pendente"
+                counts[(origin, state)] += 1
+        except (OSError, ValueError, TypeError, AttributeError, KeyError):
+            unreadable += 1
+    for (site, state), count in sorted(counts.items()):
+        print("recibos", site, state, count)
+    print("recibos contabilizados", sum(counts.values()), "arquivos ilegíveis", unreadable)
+PY
+```
+
+Leia também a mensagem de inicialização do BigBangVotes no log do backend e compare os JARs e hashes com o manifesto da janela. O ping do jogo comprova apenas a disponibilidade do jogo. A prova de callback vem do painel do provedor e da observação redigida no receptor isolado, sem exportar o payload bruto. Correlacione uma ocorrência real com um recibo e confira o anúncio apenas após o resgate. Um painel com voto na fila ainda não comprova entrega.
+
+| Provedor | Endpoint e credencial | Condição para habilitar recompensa |
+| --- | --- | --- |
+| Minecraft-MP | HTTPS de saída para a API oficial da ficha. Chave própria no arquivo `minecraftmp-api.secret`. | O testador oficial também exercita a API. Exija um campo ou consulta oficial que confirme que a mesma ocorrência é válida para o ranking. Status positivo, timestamp bruto e total mensal agregado não identificam teste por ocorrência. Use o testador apenas numa ficha isolada. |
+| MineVotes | Destino TCP V2 dedicado, com token exclusivo `minevotes.secret`. | O transporte V2 já foi observado. Falta uma distinção comprovada entre o teste oficial e o voto válido, por exemplo sinal assinado ou identidade de teste fixa garantida pelo provedor. |
+| MinecraftServers.org | Destino TCP V2 dedicado, com token exclusivo `minecraftserversorg.secret`. | Confirme serviço assinado e comportamento do testador antes de ativar o envio da ficha. A virada diária é 00h UTC. |
+| ceu.gg | Destino TCP V2 dedicado, com token exclusivo `ceugg.secret`. | Compare o resultado do testador isolado com o contrato de voto real. O painel confirma validade e estado de entrega, mas o pacote assinado ainda precisa comprovar que é de produção. Não redirecione uma fila real para o receptor de teste. |
+
+As portas públicas e o encaminhamento de cada destino dependem da aprovação da infraestrutura. O mod aceita um único bind por instância. Entradas públicas distintas podem encaminhar a esse receptor, que separa as origens pelo serviço assinado e tokens distintos. Use um receptor de homologação isolado sem acesso ao jogo e ao ledger, com credenciais próprias. Troque o destino do painel somente dentro da janela aprovada, com restauração confirmada. O perfil de recompensa continua desativado enquanto não houver prova suficiente por provedor.
+
 ## Validação local
 
 `./gradlew --offline --no-daemon --max-workers=2 test --tests '*VoteFlowTest'` usa loopback e tokens sintéticos. Verifique callback aceito, origem simulada, teste sem prêmio, assinatura/nonce incorretos, replay, prazo e conta não vinculada. O ensaio com Minecraft deve ser executado pelo lançador local em janela de laboratório própria.
