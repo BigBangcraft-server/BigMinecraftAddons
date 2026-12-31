@@ -16,6 +16,38 @@ SOURCES = {ROOT + path for path in (
 META = "fabric.mod.json"
 
 
+MANIFEST = "META-INF/MANIFEST.MF"
+HEADER = b"Fabric-Loom-Client-Only-Entries: "
+NEW_CLIENT = {ROOT + "client/screen/" + name + ".class" for name in (
+    "BenefitFrame", "BenefitFrame$Boost", "BenefitsScreen", "BenefitsScreen$Card", "GemGalleryScreen$2")}
+
+
+def client_entries(raw):
+    main = raw.split(b"\r\n\r\n", 1)[0]
+    lines = main.split(b"\r\n")
+    starts = [i for i, line in enumerate(lines) if line.startswith(HEADER)]
+    if len(starts) != 1:
+        raise ValueError("Cabeçalho de cliente ausente ou duplicado")
+    start, = starts
+    end = start + 1
+    while end < len(lines) and lines[end].startswith(b" "):
+        end += 1
+    value = lines[start][len(HEADER):] + b"".join(line[1:] for line in lines[start+1:end])
+    return set(value.decode().split(";")), len(b"\r\n".join(lines[:end]))
+
+
+def extend_manifest(base, donor, updates):
+    original, offset = client_entries(base)
+    source, _ = client_entries(donor)
+    client = {name for name in updates if name.startswith(ROOT + "client/")}
+    if client - original != NEW_CLIENT or not client <= source:
+        raise ValueError("Lista de classes exclusivas do cliente divergente")
+    # Keep all base bytes, including existing folds. CRLF + space continues the header.
+    suffix = (";" + ";".join(sorted(NEW_CLIENT))).encode("ascii")
+    folded = b"".join(b"\r\n " + suffix[i:i+69] for i in range(0, len(suffix), 69))
+    return base[:offset] + folded + base[offset:]
+
+
 def ui(name):
     return name.endswith(".class") and name[:-6].split("$")[0] in SOURCES
 
@@ -42,6 +74,7 @@ def compose(skins, donor, expected):
         raise ValueError("Classes de benefícios incompletas")
     if any(ui(k) and k not in updates for k in before):
         raise ValueError("Classe interna removida, revisar composição")
+    updates[MANIFEST] = extend_manifest(before[MANIFEST], compiled[MANIFEST], updates)
     meta["version"] += ".hud.1"
     if len(meta["version"]) > 64:
         raise ValueError("Versão incompatível com o limite do cliente")
@@ -53,7 +86,7 @@ def compose(skins, donor, expected):
             out.writestr(ZipInfo(k), v, compress_type=ZIP_DEFLATED)
     final = output.getvalue()
     after = entries(final)
-    if any(after.get(k) != v for k, v in before.items() if k != META and not ui(k)):
+    if any(after.get(k) != v for k, v in before.items() if k not in (META, MANIFEST) and not ui(k)):
         raise ValueError("Alteração fora do escopo de benefícios")
     return final
 
