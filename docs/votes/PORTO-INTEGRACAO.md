@@ -56,3 +56,29 @@ Guarde o caminho de backup impresso. A saída `PORTO_VOTOS_SWAP_OK` prova a troc
 Em caso de falha com o backend ainda funcional, agende a mesma janela, valide `sha256sum -c backup.sha256` dentro do backup e use `--rollback` com o caminho de `porto-anterior.jar`. O script exige a mesma configuração do piloto e as mesmas travas. Se o backend não chegar ao ping ou o listener impedir a partida, o watchdog pode já ter tentado recuperar o processo. Nesse caso, a sessão operacional precisa confirmar parada e launcher travado antes de restaurar atomicamente o JAR anterior. Nunca restaurar o ledger ou o playerdata de um backup antigo.
 
 A ativação V2 é uma janela posterior. O código lê a configuração no evento `SERVER_STARTED` e encerra o receptor em `SERVER_STOPPING`. Não há comando de recarga do receptor e o `/reload` do Minecraft não executa esses eventos. Para cada fornecedor aprovado, faça backup do perfil, instale seu token exclusivo e reinicie somente o backend sob a mesma guarda operacional. O primeiro perfil misto preserva `minecraftMpApi: true`, usa `enabled: true` e `menuOnly: false`, e liga somente `ceugg`. Após o boot local, confira o listener em bind privado antes de alterar o destino no painel ou liberar a rota pública já autorizada. A primeira validação passa por voto orgânico e recibo na conta autenticada. No rollback do primeiro callback, restaure o perfil piloto com callbacks desligados e reinicie, preservando o ledger.
+
+## Instalação pendente para o próximo start completo
+
+A supervisão atual mantém `ops/servidor.lock` aberto durante a JVM. Um `stop` simples no console pode reiniciar a JVM dentro do mesmo processo de launcher, ainda lendo a versão anterior de `startserver.sh`. O próximo reinício precisa usar a parada normal do backend e iniciar um processo novo de launcher. O preparo abaixo não para a instância, não envia avisos e não substitui o JAR carregado.
+
+Execute do diretório do backend com o script revisado em staging. Confira o hash do launcher que está em uso antes de usar a mesma referência em ambas as chamadas.
+
+```sh
+launcher_sha=$(sha256sum startserver.sh | cut -d' ' -f1)
+python3 /caminho/staging/stage_porto_votes_next_start.py \
+  --stage /caminho/staging/porto-votos-integracao.1-server.jar --launcher-sha256 "$launcher_sha" --dry-run
+python3 /caminho/staging/stage_porto_votes_next_start.py \
+  --stage /caminho/staging/porto-votos-integracao.1-server.jar --launcher-sha256 "$launcher_sha"
+```
+
+Revise o diff da primeira chamada e o marcador `PORTO_VOTOS_STAGE_CHECK_OK`. O preparo efetivo copia o candidato e os backups para `ops/votos-next-start` fora de `mods`, grava um marcador pendente e adiciona um hook atômico ao arquivo do launcher. O marcador `PORTO_VOTOS_STAGED` confirma que o hook está pronto e o JAR ativo ainda tem o hash anterior. Se a estrutura do launcher ou o manifesto operacional tiverem mudado, o script recusa o preparo.
+
+Na próxima janela completa, a supervisão existente deve salvar e encerrar o backend através de `ops/parar.sh`. Depois a rotina de recuperação atual inicia um launcher novo. Antes da JVM, o hook verifica a trava efetiva no descritor 9, ausência da JVM antiga no diretório, hashes do Porto, Skills e Gyms, perfil piloto e manifesto de rede. Só então troca o Porto atomicamente e consome o marcador uma vez. Procure `PORTO_VOTOS_NEXT_START_APPLIED` em `ops/votos-next-start/apply.log`, confira o hash no disco, `Done`, `activeContext=true`, inicialização do piloto Minecraft-MP e `/votar` em jogo. Os novos callbacks continuam desligados nessa partida.
+
+Se for preciso cancelar antes do boot, sob a trava da janela operacional renomeie `ops/votos-next-start/pending` para `ops/votos-next-start/cancelled`. A ausência do marcador deixa o hook inerte. Se o candidato já entrou e o boot não estiver saudável, coordene a parada normal, aguarde a JVM encerrar e faça rollback sob a trava de launcher. Exemplo, com o backend comprovadamente parado e a janela já trancada pelo operador:
+
+```sh
+( flock -n 9 && python3 ops/votos-next-start/apply.py --rollback-offline ) 9>ops/servidor.lock
+```
+
+O rollback repõe apenas o JAR salvo. Não restaure versões antigas do ledger, do inventário ou da configuração de voto durante a reversão. A ativação do ceu.gg depende da conferência em jogo e de uma janela própria.
