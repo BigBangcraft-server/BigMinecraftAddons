@@ -75,7 +75,7 @@ def compose(skins, donor, expected):
     if any(ui(k) and k not in updates for k in before):
         raise ValueError("Classe interna removida, revisar composição")
     updates[MANIFEST] = extend_manifest(before[MANIFEST], compiled[MANIFEST], updates)
-    meta["version"] += ".hud.1"
+    meta["version"] += ".hud.2"
     if len(meta["version"]) > 64:
         raise ValueError("Versão incompatível com o limite do cliente")
     output = BytesIO()

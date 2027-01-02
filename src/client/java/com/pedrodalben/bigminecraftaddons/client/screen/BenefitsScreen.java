@@ -116,12 +116,16 @@ public final class BenefitsScreen extends Screen {
     private static void overlay(GuiGraphics g,int mx,int my) {
         Minecraft mc=Minecraft.getInstance();
         if (mc.player==null || mc.options.hideGui || mc.player.isSpectator() || !fresh() || mode==2) return;
+        boolean inventory=mc.screen instanceof InventoryScreen;
         int margin=g.guiWidth()/2-96;
-        int width=mode==1 && margin>=124?120:21;
-        int x=g.guiWidth()-width-5;
-        int y=g.guiHeight()-27;
+        int width=!inventory && mode==1 && margin>=124?120:21;
+        // Keep the inventory icons around the center, away from JEI's side panels and controls.
+        int count=Math.min(3,live.size());
+        int x=inventory?(g.guiWidth()-count*23+2)/2:g.guiWidth()-width-5;
+        // Leave the bottom-right strip available for the pack's existing counters.
+        int y=inventory?Math.max(2,(g.guiHeight()-166)/2-25):g.guiHeight()-49;
         Card tip=null;
-        if (margin>=25) for (int i=0;i<live.size() && i<3;i++) {
+        if (inventory || margin>=25) for (int i=0;i<count;i++) {
             Card card=live.get(i);
             if (card.wing() && !WingClient.equipped(Wings.index(frame.wing()))) continue;
             if (width>21) {
@@ -131,9 +135,15 @@ public final class BenefitsScreen extends Screen {
             }
             icon(g,card,x,y);
             if (mx>=x && mx<x+width && my>=y && my<y+21) tip=card;
-            y-=23;
+            if (inventory) x+=23;
+            else y-=23;
         }
-        if (tip!=null) g.renderTooltip(mc.font,mc.font.split(Component.literal(tip.title()+"\n"+tip.status()+"\n"+tip.detail()),Math.min(180,g.guiWidth()-30)),mx,my);
+        if (tip!=null) {
+            // Keep long tooltips clear of the notification area and the inventory shortcuts.
+            int tooltipX=Math.max(0,g.guiWidth()/2-146);
+            g.renderTooltip(mc.font,mc.font.split(
+                    Component.literal(tip.title()+"\n"+tip.status()+"\n"+tip.detail()),128),tooltipX,Math.max(54,my));
+        }
         if (mx<0 && Util.getMillis()<noticeEnd) {
             int cx=g.guiWidth()/2, bottom=g.guiHeight()-72;
             int half=Math.min(cx-8,Math.max(mc.font.width(notice),mc.font.width(note))/2+10);
